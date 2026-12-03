@@ -67,3 +67,37 @@ The fat-oxidation curve is labelled as illustrative.
 - The figure is a static anatomical pose. For exercise motion (squats, running), add a rigged GLB via `engine/anatomy.ts` or skeletal deformation of the SDF.
 - There's no voice-over yet. Caption cues double as the VO script, so a TTS track can drop into `DocumentaryVideo`.
 - CPU (SwiftShader) rendering runs at roughly 2 fps at half resolution. A GPU machine is roughly 10× faster.
+
+---
+
+# Reels: 3D Coach line-art format (Reel #03 "12-3-30 vs RUNNING")
+
+`GCF-03-1230vsRunning`: 60 s, 1080×1920, 30 fps. It is one continuous 3D split screen. On the left the official GOALCRUSH Coach walks uphill (12%, 3 mph). On the right the same coach runs on a flat treadmill.
+
+```bash
+# 1. voice-over (Kokoro TTS, am_michael, speed 1.0; offline, venv in /opt/kokoro)
+/opt/kokoro/venv/bin/python scripts/build-voice.py src/reels/twelve-three-thirty/vo-script.json
+# 2. music bed + SFX (procedural, deterministic)
+node scripts/build-reel-audio.mjs public/audio/reel-1230 60
+# 3. QC
+node scripts/dev/qc-gait.mjs walk     # foot-contact / belt-slip / IK-reach report
+node scripts/stills.mjs --comp=GCF-03-1230vsRunning --frames=45,285,640
+# 4. render
+node scripts/render.mjs --comp=GCF-03-1230vsRunning --preview      # half-res
+node scripts/render.mjs --comp=GCF-03-1230vsRunning --concurrency=4
+```
+
+| Module | What it does |
+|---|---|
+| `src/coach/coachAsset.ts` | Loads `public/coach/coach3.glb` (Mixamo rig, 52 joints). Bakes black shorts (kit rule) and 8 soft muscle-group masks into the bind pose. Provides a per-instance `SkeletonUtils` clone. |
+| `src/coach/coachMaterial.ts` | Matte white mannequin material. Electric-blue activation per muscle group and per side. `uXray` gives the anatomical line-art mode: a dark body, white contours, and blue muscles with fibre lines. |
+| `src/coach/gait.ts` | `CoachRig`: a procedural biomechanical gait (walk / run) on the real skeleton with analytic two-bone leg IK. Stance feet move at exactly the belt speed, so they don't slide. It also handles heel and toe rockers, pelvis bob/sway/yaw/list, thorax counter-rotation, arm swing and finger curl, and supports inclined belts. |
+| `src/coach/Coach.tsx`, `Lane.tsx`, `Treadmill.tsx` | The posed coach with gait-synced muscle activation, and a self-lit lane (floor, spot rig, treadmill). The treadmill has an incline that pivots on the rear roller, a scrolling belt, and a live console. |
+| `src/engine/SplitStage.tsx` | One WebGL canvas, N cameras, scissored viewports. Panel rects and cameras are data, so the split can animate. `projectPanel` locks 2D labels onto 3D points. |
+| `src/coach/useGaitProbe.ts` | A headless twin rig, so leader lines can track live joints (hand, knee, glutes…). |
+| `src/reels/kit.tsx` | Reel design system: titles (Outfit 800), captions (Inter 600, 2–4 words, word-by-word highlight), leader labels, lime counters/bars, badges, pills and the code-drawn logo. |
+| `src/reels/voTimeline.ts` | Builds the VO manifest into an absolute timeline (`S(line)`, `word(line, "13")`) plus the freeze clock. Every scene beat is keyed to the real narration. |
+
+Colour rules are enforced by the kit: electric blue `#3D7BFF` only for working muscles (in the shader), lime `#B5FF3A` only for numbers and data, and white line-art on `#050505`.
+
+**Missing asset → solution used.** The coach kit has no walking clip, and Mixamo cannot be reached from the build machine (it needs an Adobe login). Retargeting the `jog` clip from `coach.glb` needs a −90° root fix-up, and it is a jog-in-place without belt-locked feet. So both gaits are generated procedurally on the real rig. To use mocap later, export Mixamo "Walking" / "Running" (In Place) for `coach3.glb` as glTF and drop them into `public/coach/anims/`. `scripts/dev/probe-clip.mjs` shows how to inspect and fix up a clip.

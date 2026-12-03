@@ -1,0 +1,93 @@
+import * as THREE from 'three';
+import {MUSCLES, MuscleGroup} from './coachAsset';
+
+/**
+ * Coach skin: matte white studio "mannequin" material (kit spec). Black
+ * shorts come from vertex colours. Muscle activation turns electric blue and
+ * is controlled per side (bind-pose x > 0 is the coach's left side).
+ *
+ * uXray blends to the anatomical line-art look: a dark body, white
+ * silhouette/contour lines, and blue working muscles with fibre striations.
+ */
+export type Activation = Partial<Record<MuscleGroup, number>>;
+
+export type CoachMaterial = THREE.MeshStandardMaterial & {
+  userData: {
+    uAL0: {value: THREE.Vector4};
+    uAL1: {value: THREE.Vector4};
+    uAR0: {value: THREE.Vector4};
+    uAR1: {value: THREE.Vector4};
+    uXray: {value: number};
+    uBlue: {value: THREE.Color};
+  };
+};
+
+export const createCoachMaterial = (): CoachMaterial => {
+  const u = {
+    uAL0: {value: new THREE.Vector4()},
+    uAL1: {value: new THREE.Vector4()},
+    uAR0: {value: new THREE.Vector4()},
+    uAR1: {value: new THREE.Vector4()},
+    uXray: {value: 0},
+    uBlue: {value: new THREE.Color('#3D7BFF')},
+  };
+  const m = new THREE.MeshStandardMaterial({color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0}) as CoachMaterial;
+  m.userData = u;
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, u);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        attribute vec4 aM0; attribute vec4 aM1;
+        uniform vec4 uAL0; uniform vec4 uAL1; uniform vec4 uAR0; uniform vec4 uAR1;
+        varying float vAct; varying vec3 vBind;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vBind = position;
+        bool leftSide = position.x >= 0.0;
+        vAct = clamp(dot(aM0, leftSide ? uAL0 : uAR0) + dot(aM1, leftSide ? uAL1 : uAR1), 0.0, 1.0);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray;\nvarying float vAct; varying vec3 vBind;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // the black shorts stay black on the solid figure; x-ray mode shows muscles through them
+        float skinMask = smoothstep(0.3, 0.7, vColor.r);
+        float act = vAct * mix(skinMask, 1.0, uXray);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uBlue, act * 0.92);`,
+      )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uBlue * act * 0.22;')
+      .replace(
+        '#include <opaque_fragment>',
+        `#include <opaque_fragment>
+        if (uXray > 0.001) {
+          vec3 V = normalize(vViewPosition);
+          float facing = abs(dot(normalize(normal), V));
+          float rim = pow(1.0 - facing, 2.6);
+          float contour = smoothstep(0.62, 0.95, 1.0 - facing);
+          float fibres = 0.55 + 0.45 * smoothstep(0.35, 0.5, abs(fract(vBind.y * 70.0 + vBind.x * 8.0) - 0.5));
+          vec3 body = vec3(0.018) + vec3(1.0) * (rim * 0.55 + contour * 0.6);
+          vec3 musc = uBlue * (0.35 + 0.65 * fibres) * (0.75 + 0.6 * rim);
+          vec3 xray = mix(body, musc + vec3(1.0) * contour * 0.35, vAct);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, xray, uXray);
+        }`,
+      );
+  };
+  return m;
+};
+
+const order0: MuscleGroup[] = MUSCLES.slice(0, 4) as MuscleGroup[];
+const order1: MuscleGroup[] = MUSCLES.slice(4, 8) as MuscleGroup[];
+
+/** Write activations (0–1) for the left and right side of the body. */
+export const setActivation = (m: CoachMaterial, left: Activation, right: Activation = left) => {
+  const d = m.userData;
+  d.uAL0.value.set(...(order0.map((g) => left[g] ?? 0) as [number, number, number, number]));
+  d.uAL1.value.set(...(order1.map((g) => left[g] ?? 0) as [number, number, number, number]));
+  d.uAR0.value.set(...(order0.map((g) => right[g] ?? 0) as [number, number, number, number]));
+  d.uAR1.value.set(...(order1.map((g) => right[g] ?? 0) as [number, number, number, number]));
+};
