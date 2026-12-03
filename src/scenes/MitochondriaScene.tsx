@@ -39,7 +39,7 @@ export const MitochondriaScene: React.FC<{scene: SceneOf<'mitochondria'>}> = ({s
     const r = rng(77);
     return Array.from({length: 34}, (_, i) => ({kind: i % 6 === 5 ? 'h2o' : 'co2', x: (r() - 0.5) * 7, z: (r() - 0.5) * 4 - 0.5, delay: r() * 120, speed: 0.9 + r() * 0.8, spin: r() * 6}));
   }, []);
-  const mitoRot: [number, number, number] = [0.35, 1.2 + t * 0.08, 0.55];
+  const mitoRot: [number, number, number] = [0, 1.15 + t * 0.06, 0.5];
 
   return (
     <AbsoluteFill>

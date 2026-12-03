@@ -309,28 +309,29 @@ export const Mitochondrion: React.FC<{time: number; activity: number; scale?: nu
     const outer = new THREE.LatheGeometry(prof(1, 1.6), 64, 0, Math.PI * 1.25);
     const inner = new THREE.LatheGeometry(prof(0.88, 1.5), 64, 0, Math.PI * 1.25);
     // cristae: wavy folded plates across the long axis
-    const plate = new THREE.RingGeometry(0.06, 0.8, 64, 10);
+    const plate = new THREE.RingGeometry(0.12, 0.82, 48, 8, -Math.PI * 0.42, Math.PI * 0.84); // fold reaching in from one wall
     const pos = plate.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i);
-      pos.setZ(i, Math.sin(x * 9 + y * 3) * 0.06);
+      pos.setX(i, x + 0.12); // anchor the fold to the membrane wall
+      pos.setZ(i, Math.sin(y * 11 + x * 4) * 0.05);
     }
     plate.computeVertexNormals();
     const outerMat = new THREE.MeshPhysicalMaterial({color: '#a8401c', roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3, side: THREE.DoubleSide, emissive: '#1e0602', emissiveIntensity: 0.4, sheen: 0.6, sheenColor: new THREE.Color('#ff8a5a')});
     const innerMat = new THREE.MeshPhysicalMaterial({color: '#4a1c08', roughness: 0.6, side: THREE.DoubleSide, emissive: '#120500', emissiveIntensity: 0.3});
-    const cristaeMat = new THREE.MeshStandardMaterial({color: '#f0a040', roughness: 0.45, side: THREE.DoubleSide, emissive: '#35ff8c', emissiveIntensity: 0});
+    const cristaeMat = new THREE.MeshStandardMaterial({color: '#b0602a', roughness: 0.5, side: THREE.DoubleSide, emissive: '#35ff8c', emissiveIntensity: 0});
     return {outer, inner, cristae: plate, outerMat, innerMat, cristaeMat};
   }, []);
-  cristaeMat.emissiveIntensity = activity * (0.35 + 0.15 * Math.sin(time * 6));
-  const plates = 9;
+  cristaeMat.emissiveIntensity = activity * (0.18 + 0.08 * Math.sin(time * 6));
+  const plates = 12;
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <mesh geometry={outer} material={outerMat} />
       <mesh geometry={inner} material={innerMat} />
       {Array.from({length: plates}, (_, i) => {
-        const y = -1.75 + (i + 0.5) * (3.5 / plates);
+        const y = -1.9 + (i + 0.5) * (3.8 / plates);
         const w = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, Math.abs(y) - 1.4) / 0.9, 2)));
-        return <mesh key={i} geometry={cristae} material={cristaeMat} position={[0, y, 0]} rotation={[Math.PI / 2, 0, (i % 2 ? 0.2 : -0.2)]} scale={[w, 1, 1]} />;
+        return <mesh key={i} geometry={cristae} material={cristaeMat} position={[0, y, 0]} rotation={[Math.PI / 2, 0, i % 2 ? Math.PI : 0]} scale={[w, w, 1]} />;
       })}
     </group>
   );
