@@ -4,6 +4,7 @@ import {ensureFonts} from './brand/fonts';
 import {format} from './brand/theme';
 import {AnatomyLab} from './dev/AnatomyLab';
 import {CoachLab} from './dev/CoachLab';
+import {PullUpLab} from './dev/PullUpLab';
 import {Reel1230, REEL_1230_SECONDS} from './reels/twelve-three-thirty/Reel1230';
 import {ReelWhichOne, WHICH_ONE_SECONDS} from './reels/which-one/ReelWhichOne';
 import {DocumentaryVideo} from './videos/DocumentaryVideo';
@@ -44,6 +45,7 @@ export const Root: React.FC = () => (
       <Composition id="GCF-05-WhichOne-Darija" component={ReelWhichOne} defaultProps={{lang: 'ary' as const, sound: false}} durationInFrames={WHICH_ONE_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
     </Folder>
     <Folder name="Dev">
+      <Composition id="PullUpLab" component={PullUpLab} durationInFrames={90} fps={30} width={format.width} height={format.height} defaultProps={{rate: 0.8, lo: 0, hi: 1}} />
       <Composition id="CoachLab" component={CoachLab} durationInFrames={90} fps={30} width={format.width} height={format.height} defaultProps={{view: 'split' as 'split' | 'walk' | 'run' | 'side', xray: 0}} />
       <Composition id="AnatomyLab" component={AnatomyLab} durationInFrames={120} fps={30} width={format.width} height={format.height} defaultProps={{mode: 'muscles' as const}} />
     </Folder>

@@ -172,6 +172,53 @@ export class PoseRig extends CoachRig {
     this.curlFingers(0.08);
   }
 
+  /**
+   * Pull-up on a bar (lane space: bar along x at height `bar`, z = 0, coach facing +z).
+   * k: 0 = dead hang (arms straight), 1 = top (chin over the bar).
+   * Hands stay locked on the bar; the body is placed so the shoulders sit where the arm
+   * geometry puts them, elbows/shoulders follow by IK, legs hang slightly bent and swing.
+   */
+  pullUp({k, bar, swing = 0, kick = 0, time = 0}: {k: number; bar: number; swing?: number; kick?: number; time?: number}) {
+    this.reset();
+    const R = this.rest.pos;
+    const grip = 0.36;
+    const wristY = bar - 0.085;
+    const wristZ = -0.035;
+    // shoulder-joint height: dead hang (arms ~straight) → top (chin just over the bar)
+    const armLen = R.LeftArm.distanceTo(R.LeftForeArm) + R.LeftForeArm.distanceTo(R.LeftHand);
+    const dx = grip - R.LeftArm.x;
+    const hangD = armLen * 0.975;
+    const bodyZ = -0.08 - 0.07 * k; // at the top the chest comes to the bar, head slightly behind it
+    const hangS = wristY - Math.sqrt(Math.max(0, hangD * hangD - dx * dx - (wristZ - bodyZ) ** 2));
+    const topS = bar - 0.17;
+    const S = hangS + (topS - hangS) * k;
+    // pendulum swing about the hands (small), lean back a touch at the top
+    const q = qAxis(X, swing - 0.1 * k);
+    this.setBody(q, v(0, R.LeftArm.y, R.LeftArm.z), v(0, S, bodyZ));
+    // scapulae: elevated in the dead hang, depressed as the pull starts
+    for (const [side, s] of SIDES) this.rotateRig(`${side}Shoulder`, qAxis(v(0, 0, 1), s * (0.3 * (1 - k) - 0.05)));
+    // chest up toward the bar near the top
+    this.rotateRig('Spine2', qAxis(X, -0.12 * k));
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      const target = v(sx * grip, wristY, wristZ);
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, target, v(sx * 1, -0.6, 0.25));
+      // overhand grip: fingers up and over the bar, palm facing forward
+      this.orientHand(side, v(sx * 0.05, 1, 0.1), v(0, 0, 1));
+    }
+    this.curlFingers(1.35);
+    // head: neutral in the hang, chin lifts to clear the bar at the top
+    this.rotateRig('Neck', qAxis(X, 0.05 - 0.22 * k));
+    // legs: slightly bent, ankles crossed-ish, knees come up a little on the pull (kick)
+    const hips = this.joint('Hips');
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      const foot = hips.clone().add(v(sx * 0.07 - sx * 0.02 * kick, -0.84 + 0.1 * kick, -0.13 + 0.12 * kick + 0.01 * Math.sin(time * 2 + s)));
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, foot, v(0, 0, 1));
+      this.aim(`${side}Foot`, `${side}ToeBase`, this.dirToRig(v(0, -0.75, 0.6)));
+    }
+  }
+
   /** Sitting on the floor, knees up, forearms on the knees, head hanging. */
   sitTired(breath = 0) {
     this.reset();
