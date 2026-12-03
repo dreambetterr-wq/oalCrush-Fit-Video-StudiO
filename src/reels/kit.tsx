@@ -1,4 +1,5 @@
 import React from 'react';
+import {Img, staticFile} from 'remotion';
 import {clamp01, ease} from '../engine/timeline';
 
 /**
@@ -276,29 +277,43 @@ export const Pill: React.FC<{text: string; x: number; y: number; k: number; soli
   );
 };
 
-/** GOALCRUSH FIT logo: hexagon mark with rising chevrons + wordmark (code-drawn, no bitmap). */
-export const Logo: React.FC<{x: number; y: number; k: number; scale?: number}> = ({x, y, k, scale = 1}) => {
+/**
+ * GOALCRUSH FIT logo: the official mark (assets/brand/goalcrush-mark-source.png),
+ * split into layers by scripts/split-logo.py, then the wordmark. Reveal: the
+ * white G sweeps round its centre, the lime C draws, the arrow shoots out
+ * toward the upper right, then the wordmark settles in.
+ */
+export const Logo: React.FC<{x: number; y: number; k: number; scale?: number; wordmark?: boolean}> = ({x, y, k, scale = 1, wordmark = true}) => {
   if (k <= 0.001) return null;
-  const draw = ease('power2.inOut')(clamp01(k * 1.4));
-  const word = ease('expo.out')(clamp01(k * 1.6 - 0.5));
-  const hex = Array.from({length: 6}, (_, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI) / 3;
-    return `${60 + Math.cos(a) * 54},${60 + Math.sin(a) * 54}`;
-  }).join(' ');
-  const per = 6 * 54;
+  const gK = ease('power3.inOut')(clamp01(k / 0.5));
+  const cK = ease('power3.inOut')(clamp01((k - 0.18) / 0.42));
+  const aK = ease('power3.out')(clamp01((k - 0.4) / 0.35));
+  const pop = 1 + 0.05 * Math.sin(Math.PI * clamp01((k - 0.62) / 0.25));
+  const word = ease('expo.out')(clamp01((k - 0.55) / 0.45));
+  const S = 460; // layer box; the mark itself spans ~49% of it, centred
+  const centre = '48.9% 51.1%';
+  const sweep = (v: number, from: number) => `conic-gradient(from ${from}deg at ${centre}, #000 ${v * 360}deg, transparent ${v * 360 + 0.5}deg)`;
+  const layer = (src: string, mask: string, extra: React.CSSProperties = {}) => (
+    <Img src={staticFile(src)} style={{position: 'absolute', inset: 0, width: S, height: S, WebkitMaskImage: mask, maskImage: mask, ...extra}} />
+  );
+  const arrowMask = `linear-gradient(45deg, #000 ${aK * 100}%, transparent ${aK * 100 + 0.5}%)`;
   return (
     <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${scale})`, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-      <svg width={180} height={180} viewBox="0 0 120 120">
-        <polygon points={hex} fill="none" stroke={reel.white} strokeWidth={5} strokeLinejoin="round" strokeDasharray={per} strokeDashoffset={per * (1 - draw)} />
-        <polyline points="36,74 60,52 84,74" fill="none" stroke={reel.lime} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={70} strokeDashoffset={70 * (1 - clamp01(draw * 2 - 0.6))} />
-        <polyline points="40,92 60,74 80,92" fill="none" stroke={reel.white} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={60} strokeDashoffset={60 * (1 - clamp01(draw * 2 - 0.9))} />
-      </svg>
-      <div style={{marginTop: 18, fontFamily: reel.title, fontWeight: 800, fontSize: 92, letterSpacing: `${0.04 + (1 - word) * 0.25}em`, color: reel.white, opacity: word, lineHeight: 1, whiteSpace: 'nowrap'}}>
-        GOALCRUSH <span style={{color: reel.lime}}>FIT</span>
+      <div style={{position: 'relative', width: S, height: S, margin: `${-0.25 * S}px 0`, transform: `scale(${pop})`}}>
+        {layer('brand/mark-g.png', sweep(gK, 30), {opacity: clamp01(gK * 4)})}
+        {layer('brand/mark-c.png', sweep(cK, 330), {opacity: clamp01(cK * 4)})}
+        {layer('brand/mark-arrow.png', arrowMask, {transform: `translate(${-(1 - aK) * 26}px, ${(1 - aK) * 26}px)`, opacity: clamp01(aK * 3)})}
       </div>
+      {wordmark ? (
+        <div style={{marginTop: 26, fontFamily: reel.title, fontWeight: 800, fontSize: 92, letterSpacing: `${0.04 + (1 - word) * 0.25}em`, color: reel.white, opacity: word, lineHeight: 1, whiteSpace: 'nowrap'}}>
+          GOALCRUSH <span style={{color: MARK_LIME}}>FIT</span>
+        </div>
+      ) : null}
     </div>
   );
 };
+/** The mark's own green (kept exact; the reel's data lime is reel.lime). */
+export const MARK_LIME = '#8BD23F';
 
 /** Word-by-word captions in 2–4 word chunks; the spoken word is lit. */
 export type TimedWord = {text: string; start: number; end: number};

@@ -561,23 +561,23 @@ const EndCard: React.FC<{t: number; cxW: number; cxR: number; splitX: number}> =
   const kRun = pr(t, CTA.run - 0.06, CTA.run + 0.3, 'none');
   const kQ = pr(t, CTA.run + 0.25, CTA.run + 0.75, 'power2.out');
   const kFol = pr(t, CTA.follow - 0.06, CTA.follow + 0.35, 'none');
-  const kLogo = pr(t, CTA.follow + 0.3, CTA.follow + 1.4, 'none');
+  const kLogo = pr(t, CTA.follow + 0.15, CTA.follow + 1.25, "none");
   // a light "tap" on each choice after both are on screen
   const tapW = (t - (CTA.run + 0.9)) / 0.35;
   const tapR = (t - (CTA.run + 1.35)) / 0.35;
   return (
     <>
-      <Pill text="SAVE THIS" x={540} y={848} k={kSave} solid icon={<SaveIcon />} />
-      <Title text="COMMENT" x={540} y={935} size={70} k={kCom} tracking={0.04} />
-      <Choice text="WALK" x={cxW} y={1078} k={kWalk} tap={tapW} />
-      <div style={{position: 'absolute', left: splitX, top: 1078, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * kOr})`, opacity: kOr, fontFamily: reel.title, fontWeight: 800, fontSize: 40, color: reel.dim}}>OR</div>
-      <Choice text="RUN" x={cxR} y={1078} k={kRun} tap={tapR} />
+      <Pill text="SAVE THIS" x={540} y={840} k={kSave} solid icon={<SaveIcon />} />
+      <Title text="COMMENT" x={540} y={924} size={70} k={kCom} tracking={0.04} />
+      <Choice text="WALK" x={cxW} y={1064} k={kWalk} tap={tapW} />
+      <div style={{position: 'absolute', left: splitX, top: 1064, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * kOr})`, opacity: kOr, fontFamily: reel.title, fontWeight: 800, fontSize: 40, color: reel.dim}}>OR</div>
+      <Choice text="RUN" x={cxR} y={1064} k={kRun} tap={tapR} />
       <div
         style={{
           position: 'absolute',
           left: 60,
           right: 60,
-          top: 1168,
+          top: 1150,
           textAlign: 'center',
           fontFamily: reel.body,
           fontWeight: 600,
@@ -591,8 +591,8 @@ const EndCard: React.FC<{t: number; cxW: number; cxR: number; splitX: number}> =
       >
         — WHICH ONE WOULD YOU CHOOSE?
       </div>
-      <Pill text="FOLLOW FOR MORE" x={540} y={1300} k={kFol} />
-      <Logo x={540} y={1452} k={kLogo} scale={0.56} />
+      <Pill text="FOLLOW FOR MORE" x={540} y={1274} k={kFol} />
+      <Logo x={540} y={1452} k={kLogo} scale={0.62} />
     </>
   );
 };
@@ -738,7 +738,7 @@ const ReelAudio: React.FC = () => {
     ['tick', CTA.walk, 0.3],
     ['tick', CTA.run, 0.3],
     ['hit', CTA.follow, 0.3],
-    ['sting', CTA.follow + 0.35, 0.36],
+    ['sting', CTA.follow + 0.2, 0.36],
   ];
   const musicVol = (frame: number) => {
     const s = frame / fps;
