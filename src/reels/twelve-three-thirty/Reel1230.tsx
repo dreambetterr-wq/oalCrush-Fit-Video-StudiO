@@ -113,6 +113,7 @@ export const Reel1230: React.FC = () => {
   const drift = 0.35 * Math.sin((t / 60) * Math.PI * 2 * 3);
   const az = -0.16 + 0.07 * Math.sin((t / 60) * Math.PI * 2 * 2 + 0.6);
   const camDist = 12.6 + push * 1.3 + drift;
+  // when the 3D band shrinks, push in so the coaches keep a readable size
   const fovFocus = (open: number) => 26 - 2 * open;
   const focusWalk = kf(t, [
     [S(2) - 0.1, 0],
@@ -128,8 +129,9 @@ export const Reel1230: React.FC = () => {
   const runAnchor = treadmillAnchor(0);
   const walkTarget = walkAnchor.clone().add(new THREE.Vector3(0, 0.92, 0.1 - 0.45 * focusWalk));
   const runTarget = runAnchor.clone().add(new THREE.Vector3(0, 0.92, 0.1));
-  const camWalk = sideCam(-1, walkTarget, camDist - 1.2 * focusWalk, az, 0.55, fovFocus(focusWalk));
-  const camRun = sideCam(1, runTarget, camDist, az, 0.55);
+  const bandZoom = 0.52 + 0.48 * (bandH / 1920);
+  const camWalk = sideCam(-1, walkTarget, (camDist - 1.2 * focusWalk) * bandZoom, az, 0.55 * bandZoom, fovFocus(focusWalk));
+  const camRun = sideCam(1, runTarget, camDist * bandZoom, az, 0.55 * bandZoom);
   const band = {y: bandY, h: bandH};
   const panels: Panel[] = [
     {rect: {x: 0, y: band.y, w: splitX, h: band.h}, camera: camWalk, lane: LANE_WALK},
@@ -251,6 +253,7 @@ export const Reel1230: React.FC = () => {
         <>
           <Kicker text="The study" x={540} y={titleY + 10} k={env(t, S(3) + 0.1, S(4) + 0.2, 0.4, 0.3)} color={reel.white} />
           <Kicker text="Source: Fox News Digital · Dec 27, 2025" x={540} y={titleY + 52} size={18} k={env(t, S(3) + 0.3, S(4) + 0.2, 0.4, 0.3)} />
+          <Title text={<><DataText>12-3-30</DataText> <span style={{color: reel.dim}}>vs</span> RUNNING</>} x={540} y={titleY + 110} size={72} k={env(t, S(3) + 0.15, W(3, 'same') - 0.05, 0.4, 0.25)} />
           <SameCalories t={t} start={W(3, 'same')} end={S(4) + 0.2} splitX={splitX} y={titleY + 120} />
         </>
       ) : null}
@@ -299,9 +302,10 @@ export const Reel1230: React.FC = () => {
             );
           })()}
           <Kicker text="Working muscles" x={540} y={1330} size={22} color={reel.blue} k={env(t, S(5) + 0.9, W(5, '41%') + 0.1, 0.5, 0.35)} />
-          <Badge text="WALK WINS" x={cxW} y={1372} k={env(t, T.lines[4].end - 0.2, RESUME_AT, 0.35, 0.3)} strike={pr(t, FREEZE_AT + 0.25, FREEZE_AT + 0.6, 'power3.inOut')} />
         </>
       ) : null}
+
+      <Badge text="WALK WINS" x={cxW} y={1372} k={env(t, T.lines[4].end - 0.2, RESUME_AT, 0.35, 0.3)} strike={pr(t, FREEZE_AT + 0.25, FREEZE_AT + 0.6, 'power3.inOut')} />
 
       {/* ═══ 6 · TWIST ═══ */}
       {t > S(6) - 0.2 && t < RESUME_AT + 0.6 ? (
@@ -521,14 +525,14 @@ const DailyBalance: React.FC<{t: number; start: number; part2: number; scale: nu
               <circle cx={480} cy={60} r={7} fill="#050505" stroke="#fff" strokeWidth={2} />
               <g transform={`rotate(${-tilt} 190 60)`}>
                 <line x1={190} y1={60} x2={190} y2={110} stroke="#fff" strokeWidth={1.5} />
-                <rect x={100} y={110} width={180} height={64} rx={10} fill="#050505" stroke="#fff" strokeWidth={1.5} />
+                <rect x={75} y={110} width={230} height={64} rx={10} fill="#050505" stroke="#fff" strokeWidth={1.5} />
                 <text x={190} y={152} textAnchor="middle" fill="#fff" style={{fontFamily: reel.title, fontWeight: 800, fontSize: 30}}>
                   CALORIES IN
                 </text>
               </g>
               <g transform={`rotate(${-tilt} 770 60)`}>
                 <line x1={770} y1={60} x2={770} y2={110} stroke="#fff" strokeWidth={1.5} />
-                <rect x={680} y={110} width={180} height={64} rx={10} fill="#050505" stroke="#fff" strokeWidth={1.5} />
+                <rect x={655} y={110} width={230} height={64} rx={10} fill="#050505" stroke="#fff" strokeWidth={1.5} />
                 <text x={770} y={152} textAnchor="middle" fill="#fff" style={{fontFamily: reel.title, fontWeight: 800, fontSize: 30}}>
                   CALORIES OUT
                 </text>
@@ -585,7 +589,7 @@ const ReelAudio: React.FC = () => {
     ['swish', W(9, 'shorter'), 0.3],
     ['swish', W(9, 'hold') - 0.15, 0.3],
     ['whoosh', S(10) - 0.15, 0.3],
-    ['sting', LOGO_AT + 0.35, 0.55],
+    ['sting', LOGO_AT + 0.35, 0.38],
     ['swish', W(10, 'Save'), 0.3],
     ['hit', W(10, 'follow'), 0.3],
   ];
