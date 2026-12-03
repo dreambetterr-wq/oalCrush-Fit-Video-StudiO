@@ -75,7 +75,8 @@ export class PoseRig extends CoachRig {
    * possible to `ref`. Unlike a shortest-arc aim, this pins the bone's roll, so there is
    * no twist/flip however far the bone swings.
    */
-  aimFrame(name: string, child: string, axis: THREE.Vector3, ref: THREE.Vector3, refRest: THREE.Vector3) {
+  /** Rig-space orientation that aimFrame would give (without applying it). */
+  frameQuat(name: string, child: string, axis: THREE.Vector3, ref: THREE.Vector3, refRest: THREE.Vector3) {
     const b = this.bones[name];
     const qc = this.rigQ(b);
     const restQ = this.rest.rootQ.get(name)!;
@@ -94,7 +95,83 @@ export class PoseRig extends CoachRig {
     const B0 = basis(a0, s0);
     const B1 = basis(axis, ref);
     const R = new THREE.Quaternion().setFromRotationMatrix(B1.multiply(B0.transpose()));
-    this.setRigQ(name, R.multiply(qc));
+    return R.multiply(qc);
+  }
+  aimFrame(name: string, child: string, axis: THREE.Vector3, ref: THREE.Vector3, refRest: THREE.Vector3) {
+    this.setRigQ(name, this.frameQuat(name, child, axis, ref, refRest));
+  }
+
+  /** Rest palm normal (rig space): the A-pose palm faces the body (medial). */
+  private restPalm(side: 'Left' | 'Right') {
+    const R = this.rest.pos;
+    const s = side === 'Left' ? 1 : -1;
+    const f = R[`${side}HandMiddle1`].clone().sub(R[`${side}Hand`]).normalize();
+    const across = R[`${side}HandPinky1`].clone().sub(R[`${side}HandIndex1`]);
+    const n = across.cross(f).normalize();
+    if (n.x * s > 0) n.negate();
+    return n;
+  }
+
+  /**
+   * Overhand grip on a bar running along lane x at height `bar`, z = 0.
+   * The hand gets a full target orientation (fingers `f`, palm forward); the twist about
+   * the forearm axis is split: the hand takes at most ±30°, the forearm the rest, so the
+   * wrist never candy-wraps. Fingers then wrap around the bar on a path that stays
+   * outside the bar surface, the thumb wraps underneath, opposite the fingers.
+   */
+  gripBar(side: 'Left' | 'Right', f: THREE.Vector3, n: THREE.Vector3, barCentre: THREE.Vector3) {
+    const hand = `${side}Hand`;
+    const sx = this.sideX(side === 'Left' ? 1 : -1);
+    // 1. target hand orientation (rig space)
+    const qt = this.frameQuat(hand, `${side}HandMiddle1`, this.dirToRig(f), this.dirToRig(n), this.restPalm(side));
+    // 2. twist about the forearm axis → split between forearm and hand
+    const qc = this.rigQ(this.bones[hand]);
+    const delta = qt.clone().multiply(qc.clone().invert());
+    const axis = this.rigPos(this.bones[hand]).sub(this.rigPos(this.bones[`${side}ForeArm`])).normalize();
+    const proj = delta.x * axis.x + delta.y * axis.y + delta.z * axis.z;
+    let tau = 2 * Math.atan2(proj, delta.w);
+    if (tau > Math.PI) tau -= 2 * Math.PI;
+    if (tau < -Math.PI) tau += 2 * Math.PI;
+    const lim = (30 * Math.PI) / 180;
+    const handTw = Math.max(-lim, Math.min(lim, tau / 2));
+    this.rotateRig(`${side}ForeArm`, qAxis(axis, tau - handTw));
+    this.setRigQ(hand, qt);
+    // 3. fingers: spiral over the top of the bar toward the front (lane +z)
+    const xR = this.dirToRig(X);
+    const rEnd = 0.031;
+    for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) {
+      const names = [1, 2, 3].map((j) => `${side}Hand${F}${j}`);
+      if (!names.every((nm) => this.bones[nm])) continue;
+      const R = this.rest.pos;
+      const lens = [R[names[0]].distanceTo(R[names[1]]), R[names[1]].distanceTo(R[names[2]]), 0.022];
+      const K = this.joint(names[0]);
+      const rel = (p: THREE.Vector3) => ({r: Math.hypot(p.y - barCentre.y, p.z - barCentre.z), phi: Math.atan2(p.y - barCentre.y, p.z - barCentre.z)});
+      let {r, phi} = rel(K);
+      const pts: THREE.Vector3[] = [];
+      for (let j = 0; j < 3; j++) {
+        const r1 = r + (rEnd - r) * (1 / (3 - j));
+        const dphi = 2 * Math.asin(Math.min(1, lens[j] / (r + r1)));
+        phi -= dphi;
+        r = r1;
+        pts.push(v(K.x, barCentre.y + r * Math.sin(phi), barCentre.z + r * Math.cos(phi)));
+      }
+      this.aim(names[0], names[1], this.dirToRig(pts[0].clone().sub(this.joint(names[0]))));
+      this.aim(names[1], names[2], this.dirToRig(pts[1].clone().sub(this.joint(names[1]))));
+      // last phalanx has no child bone: bend it about the bar axis by the remaining wrap
+      const d2 = pts[1].clone().sub(this.joint(names[1]));
+      const d3 = pts[2].clone().sub(pts[1]);
+      const bend = Math.atan2(d2.clone().cross(d3).x, d2.dot(d3));
+      this.rotateRig(names[2], qAxis(xR, bend));
+    }
+    // 4. thumb: forward under the bar, opposite the fingers, tip curling up the front
+    const T1 = this.joint(`${side}HandThumb1`);
+    const pt = (phiDeg: number, r: number, dx: number) => {
+      const ph = (phiDeg * Math.PI) / 180;
+      return v(T1.x - sx * dx, barCentre.y + r * Math.sin(ph), barCentre.z + r * Math.cos(ph));
+    };
+    this.aim(`${side}HandThumb1`, `${side}HandThumb2`, this.dirToRig(pt(285, 0.05, 0.008).sub(T1)));
+    this.aim(`${side}HandThumb2`, `${side}HandThumb3`, this.dirToRig(pt(330, 0.037, 0.014).sub(this.joint(`${side}HandThumb2`))));
+    this.rotateRig(`${side}HandThumb3`, qAxis(xR, -0.7));
   }
 
   /**
@@ -221,8 +298,13 @@ export class PoseRig extends CoachRig {
     this.reset();
     const R = this.rest.pos;
     const grip = 0.36;
-    const wristY = bar - 0.085;
-    const wristZ = -0.035;
+    // hand frame on the bar: metacarpals nearly vertical, palm facing forward (away from the coach);
+    // the bar sits in the palm just under the base of the fingers
+    const handF = v(0, 1, 0.05).normalize();
+    const handN = v(0, 0, 1).sub(handF.clone().multiplyScalar(handF.z)).normalize();
+    const wristOff = handF.clone().multiplyScalar(-0.105).addScaledVector(handN, -0.04);
+    const wristY = bar + wristOff.y;
+    const wristZ = wristOff.z;
     // shoulder-joint height: dead hang (arms ~straight) → top (chin just over the bar)
     const armLen = R.LeftArm.distanceTo(R.LeftForeArm) + R.LeftForeArm.distanceTo(R.LeftHand);
     const dx = grip - R.LeftArm.x;
@@ -242,10 +324,10 @@ export class PoseRig extends CoachRig {
       const target = v(sx * grip, wristY, wristZ);
       // stable pole: elbows out and down, a little forward (never behind the body → no flip)
       this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, target, v(sx * 1, -0.6, 0.25), undefined, refs?.[side]);
-      // overhand grip: fingers up and over the bar, palm facing forward
-      this.orientHand(side, v(sx * 0.05, 1, 0.1), v(0, 0, 1));
+      // overhand grip: palm forward, knuckles on top of the bar, fingers wrapped
+      const f = handF.clone().add(v(sx * 0.04, 0, 0)).normalize();
+      this.gripBar(side, f, handN, v(sx * grip, bar, 0));
     }
-    this.curlFingers(1.35);
     // head stays neutral (eyes forward); the chin clears the bar by height alone
     this.rotateRig('Neck', qAxis(X, 0.04 - 0.06 * k));
     // legs: relaxed, knees bent ~25°, ankles together; they swing opposite to the body (±5°)

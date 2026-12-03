@@ -5,14 +5,19 @@ import {PoseCoach} from '../reels/which-one/PoseCoach';
 import {BAR_Y, PullUpBar, pullK, pullSwing} from '../reels/which-one/pullup';
 
 /** 3 s test: one coach doing IK pull-ups, side view (top) and front view (bottom). */
-export const PullUpLab: React.FC<{rate?: number; lo?: number; hi?: number; fixK?: number; back?: boolean}> = ({rate = 0.8, lo = 0, hi = 1, fixK, back}) => {
+export const PullUpLab: React.FC<{rate?: number; lo?: number; hi?: number; fixK?: number; back?: boolean; view?: 'split' | 'hand'}> = ({rate = 0.8, lo = 0, hi = 1, fixK, back, view = 'split'}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const ph = 0.15 + t * rate;
   const k = fixK ?? pullK(ph, lo, hi);
   const {swing, kick} = pullSwing(ph);
-  const panels: Panel[] = [
+  const handPanels: Panel[] = [
+    {rect: {x: 0, y: 0, w: 1080, h: 640}, camera: {position: [0.36, 2.3, 0.75], target: [0.36, 2.27, -0.02], fov: 22}, lane: [0, 0, 0]},
+    {rect: {x: 0, y: 640, w: 1080, h: 640}, camera: {position: [1.05, 2.2, 0.36], target: [0.36, 2.27, -0.02], fov: 22}, lane: [0, 0, 0]},
+    {rect: {x: 0, y: 1280, w: 1080, h: 640}, camera: {position: [0, 1.4, 4.6], target: [0, 1.35, 0], fov: 36}, lane: [0, 0, 0]},
+  ];
+  const panels: Panel[] = view === 'hand' ? handPanels : [
     {rect: {x: 0, y: 0, w: 1080, h: 960}, camera: {position: [3.45, 1.45, 3.1], target: [0, 1.35, 0], fov: 34}, lane: [0, 0, 0]},
     {rect: {x: 0, y: 960, w: 1080, h: 960}, camera: {position: [0, 1.35, back ? -4.6 : 4.6], target: [0, 1.35, 0], fov: 34}, lane: [0, 0, 0]},
   ];
@@ -30,12 +35,14 @@ export const PullUpLab: React.FC<{rate?: number; lo?: number; hi?: number; fixK?
         <PullUpBar />
         <PoseCoach accent="#3D7BFF" rim={0.6} position={[0, 0, 0]} rotationY={0} pose={(rig) => rig.pullUp({k, bar: BAR_Y, swing, kick, time: t})} />
       </SplitStage>
-      {['3/4 SIDE', 'FRONT'].map((l, i) => (
-        <div key={l} style={{position: 'absolute', left: 40, top: 40 + i * 960, fontFamily: '"JetBrains Mono", monospace', fontSize: 30, color: 'rgba(255,255,255,0.7)'}}>
+      {(view === 'hand' ? ['HAND · FRONT', 'HAND · SIDE', 'FULL BODY · FRONT'] : ['3/4 SIDE', 'FRONT']).map((l, i) => (
+        <div key={l} style={{position: 'absolute', left: 40, top: 40 + i * (view === 'hand' ? 640 : 960), fontFamily: '"JetBrains Mono", monospace', fontSize: 30, color: 'rgba(255,255,255,0.7)'}}>
           {l} · k={k.toFixed(2)} · rep {Math.max(0, Math.floor(ph))}
         </div>
       ))}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 958, height: 4, background: '#222'}} />
+      {(view === 'hand' ? [638, 1278] : [958]).map((y) => (
+        <div key={y} style={{position: 'absolute', left: 0, right: 0, top: y, height: 4, background: '#222'}} />
+      ))}
     </AbsoluteFill>
   );
 };
