@@ -19,6 +19,8 @@ export type CoachMaterial = THREE.MeshStandardMaterial & {
     uAR1: {value: THREE.Vector4};
     uXray: {value: number};
     uBlue: {value: THREE.Color};
+    uRim: {value: THREE.Color};
+    uRimK: {value: number};
   };
 };
 
@@ -30,6 +32,9 @@ export const createCoachMaterial = (): CoachMaterial => {
     uAR1: {value: new THREE.Vector4()},
     uXray: {value: 0},
     uBlue: {value: new THREE.Color('#3D7BFF')},
+    // optional accent outline glow (fresnel rim), off by default
+    uRim: {value: new THREE.Color('#ffffff')},
+    uRimK: {value: 0},
   };
   const m = new THREE.MeshStandardMaterial({color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0}) as CoachMaterial;
   m.userData = u;
@@ -51,7 +56,7 @@ export const createCoachMaterial = (): CoachMaterial => {
         vAct = clamp(dot(aM0, leftSide ? uAL0 : uAR0) + dot(aM1, leftSide ? uAL1 : uAR1), 0.0, 1.0);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray;\nvarying float vAct; varying vec3 vBind;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK;\nvarying float vAct; varying vec3 vBind;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -60,7 +65,12 @@ export const createCoachMaterial = (): CoachMaterial => {
         float act = vAct * mix(skinMask, 1.0, uXray);
         diffuseColor.rgb = mix(diffuseColor.rgb, uBlue, act * 0.92);`,
       )
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uBlue * act * 0.22;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += uBlue * act * 0.22;
+        if (uRimK > 0.0) {
+          float rf = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+          totalEmissiveRadiance += uRim * uRimK * (smoothstep(0.55, 0.95, rf) * 1.6 + pow(rf, 3.0) * 0.5);
+        }`)
       .replace(
         '#include <opaque_fragment>',
         `#include <opaque_fragment>

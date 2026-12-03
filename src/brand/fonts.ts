@@ -8,6 +8,8 @@ import '@fontsource/outfit/700.css';
 import '@fontsource/outfit/800.css';
 import '@fontsource/cairo/600.css';
 import '@fontsource/cairo/800.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import {continueRender, delayRender} from 'remotion';
@@ -24,8 +26,8 @@ export const ensureFonts = () => {
     '700 40px "Outfit"', '800 40px "Outfit"', '400 40px "JetBrains Mono"', '500 40px "JetBrains Mono"',
   ];
   // Cairo carries the Arabic glyphs (Darija cuts); load it with Arabic sample text
-  const arabic = ['600 40px "Cairo"', '800 40px "Cairo"'];
-  Promise.all([...faces.map((f) => document.fonts.load(f)), ...arabic.map((f) => document.fonts.load(f, 'المشي الجري'))])
+  const arabic = ['600 40px "Cairo"', '800 40px "Cairo"', '600 40px "IBM Plex Sans Arabic"', '700 40px "IBM Plex Sans Arabic"'];
+  Promise.all([...faces.map((f) => document.fonts.load(f)), ...arabic.map((f) => document.fonts.load(f, 'المشي الجري الإيگو واش نتا شكون فيهم؟'))])
     .then(() => document.fonts.ready)
     .then(() => continueRender(handle))
     .catch(() => continueRender(handle));
