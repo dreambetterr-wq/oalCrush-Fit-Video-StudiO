@@ -1,0 +1,26 @@
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import {continueRender, delayRender} from 'remotion';
+
+let started = false;
+/** Blocks rendering until all brand fonts are decoded (prevents fallback-font frames). */
+export const ensureFonts = () => {
+  if (started || typeof document === 'undefined') return;
+  started = true;
+  const handle = delayRender('Loading brand fonts');
+  const faces = [
+    '400 40px "Space Grotesk"', '500 40px "Space Grotesk"', '700 40px "Space Grotesk"',
+    '400 40px "Inter"', '500 40px "Inter"', '600 40px "Inter"',
+    '400 40px "JetBrains Mono"', '500 40px "JetBrains Mono"',
+  ];
+  Promise.all(faces.map((f) => document.fonts.load(f)))
+    .then(() => document.fonts.ready)
+    .then(() => continueRender(handle))
+    .catch(() => continueRender(handle));
+};

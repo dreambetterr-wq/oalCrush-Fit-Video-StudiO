@@ -1,0 +1,685 @@
+{
+  "generator": "goalcrush-anatomy-builder@1",
+  "units": "metres",
+  "resolution": 0.0065,
+  "height": 1.8,
+  "joints": {
+    "shoulder": [
+      0.2,
+      1.425,
+      -0.01
+    ],
+    "elbow": [
+      0.268,
+      1.135,
+      -0.025
+    ],
+    "wrist": [
+      0.318,
+      0.885,
+      0.01
+    ],
+    "hip": [
+      0.092,
+      0.93,
+      0
+    ],
+    "knee": [
+      0.105,
+      0.51,
+      0.012
+    ],
+    "ankle": [
+      0.11,
+      0.085,
+      -0.02
+    ],
+    "toe": [
+      0.125,
+      0.022,
+      0.12
+    ]
+  },
+  "meshes": [
+    {
+      "id": "skin",
+      "kind": "skin",
+      "position": {
+        "offset": 0,
+        "length": 180258,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 721032,
+        "length": 180258,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 1442064,
+        "length": 360516,
+        "type": "u32"
+      },
+      "attributes": {
+        "fat": {
+          "offset": 2884128,
+          "length": 60086,
+          "type": "f32"
+        }
+      }
+    },
+    {
+      "id": "skeleton",
+      "kind": "skeleton",
+      "position": {
+        "offset": 3124472,
+        "length": 108612,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 3558920,
+        "length": 108612,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 3993368,
+        "length": 217128,
+        "type": "u32"
+      }
+    },
+    {
+      "id": "muscle:pectorals",
+      "kind": "muscle",
+      "position": {
+        "offset": 4861880,
+        "length": 29523,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 4979972,
+        "length": 29523,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 5098064,
+        "length": 59136,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "pectorals",
+        "name": "Pectoralis Major",
+        "group": "chest",
+        "facing": "front",
+        "anchor": [
+          0.07094709663230205,
+          1.3377852536222834,
+          0.10549933085002244
+        ],
+        "fiber": [
+          0.9701425001453319,
+          0.24253562503633297,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:deltoids",
+      "kind": "muscle",
+      "position": {
+        "offset": 5334608,
+        "length": 45624,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 5517104,
+        "length": 45624,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 5699600,
+        "length": 91320,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "deltoids",
+        "name": "Deltoids",
+        "group": "shoulders",
+        "facing": "side",
+        "anchor": [
+          0.2517905057805359,
+          1.392743873856521,
+          -0.00720894138185966
+        ],
+        "fiber": [
+          0.19611613513818402,
+          0.9805806756909201,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:biceps",
+      "kind": "muscle",
+      "position": {
+        "offset": 6064880,
+        "length": 12966,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 6116744,
+        "length": 12966,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 6168608,
+        "length": 25908,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "biceps",
+        "name": "Biceps Brachii",
+        "group": "arms",
+        "facing": "front",
+        "anchor": [
+          0.237385566204733,
+          1.263508095510957,
+          0.048193545002416974
+        ],
+        "fiber": [
+          0.21486178267511977,
+          0.9766444667050899,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:triceps",
+      "kind": "muscle",
+      "position": {
+        "offset": 6272240,
+        "length": 22620,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 6362720,
+        "length": 22620,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 6453200,
+        "length": 45252,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "triceps",
+        "name": "Triceps",
+        "group": "arms",
+        "facing": "back",
+        "anchor": [
+          0.23931808659603238,
+          1.2526798901046337,
+          -0.07850812491678033
+        ],
+        "fiber": [
+          0.21486178267511977,
+          0.9766444667050899,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:forearms",
+      "kind": "muscle",
+      "position": {
+        "offset": 6634208,
+        "length": 42702,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 6805016,
+        "length": 42702,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 6975824,
+        "length": 85404,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "forearms",
+        "name": "Forearm Flexors",
+        "group": "arms",
+        "facing": "front",
+        "anchor": [
+          0.28765130157247343,
+          1.0384084820916586,
+          0.021831821469157787
+        ],
+        "fiber": [
+          0.19611613513818402,
+          0.9805806756909201,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:abs",
+      "kind": "muscle",
+      "position": {
+        "offset": 7317440,
+        "length": 20334,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 7398776,
+        "length": 20334,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 7480112,
+        "length": 40584,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "abs",
+        "name": "Rectus Abdominis",
+        "group": "core",
+        "facing": "front",
+        "anchor": [
+          0.04141664828861778,
+          1.1030149491588075,
+          0.09014779815272471
+        ],
+        "fiber": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:serratus",
+      "kind": "muscle",
+      "position": {
+        "offset": 7642448,
+        "length": 6099,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 7666844,
+        "length": 6099,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 7691240,
+        "length": 12204,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "serratus",
+        "name": "Serratus Anterior",
+        "group": "core",
+        "facing": "side",
+        "anchor": [
+          0.14572717585111325,
+          1.250815658701267,
+          0.01941174478396652
+        ],
+        "fiber": [
+          0.5144957554275266,
+          0.8574929257125443,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:obliques",
+      "kind": "muscle",
+      "position": {
+        "offset": 7740056,
+        "length": 33690,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 7874816,
+        "length": 33690,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 8009576,
+        "length": 67380,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "obliques",
+        "name": "Obliques",
+        "group": "core",
+        "facing": "side",
+        "anchor": [
+          0.13675113011490214,
+          1.0786919081427835,
+          0.009522754642038224
+        ],
+        "fiber": [
+          -0.4472135954999579,
+          0.8944271909999159,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:traps",
+      "kind": "muscle",
+      "position": {
+        "offset": 8279096,
+        "length": 31293,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 8404268,
+        "length": 31293,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 8529440,
+        "length": 62772,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "traps",
+        "name": "Trapezius",
+        "group": "back",
+        "facing": "back",
+        "anchor": [
+          0.07905608680497536,
+          1.4390849062760578,
+          -0.08602873794680363
+        ],
+        "fiber": [
+          0.9284766908852592,
+          -0.37139067635410367,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:lats",
+      "kind": "muscle",
+      "position": {
+        "offset": 8780528,
+        "length": 41229,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 8945444,
+        "length": 41229,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 9110360,
+        "length": 82488,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "lats",
+        "name": "Latissimus Dorsi",
+        "group": "back",
+        "facing": "back",
+        "anchor": [
+          0.09992792830839414,
+          1.2315253671537056,
+          -0.09706805386932117
+        ],
+        "fiber": [
+          0.5144957554275266,
+          0.8574929257125443,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:erectors",
+      "kind": "muscle",
+      "position": {
+        "offset": 9440312,
+        "length": 14226,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 9497216,
+        "length": 14226,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 9554120,
+        "length": 28440,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "erectors",
+        "name": "Erector Spinae",
+        "group": "back",
+        "facing": "back",
+        "anchor": [
+          0.02711650991961541,
+          1.112150664323742,
+          -0.09229618769356059
+        ],
+        "fiber": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:glutes",
+      "kind": "muscle",
+      "position": {
+        "offset": 9667880,
+        "length": 38397,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 9821468,
+        "length": 38397,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 9975056,
+        "length": 76860,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "glutes",
+        "name": "Gluteus Maximus",
+        "group": "legs",
+        "facing": "back",
+        "anchor": [
+          0.07833148759367772,
+          0.911956571675935,
+          -0.13494377706026842
+        ],
+        "fiber": [
+          0.8192319205190405,
+          -0.5734623443633283,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:quadriceps",
+      "kind": "muscle",
+      "position": {
+        "offset": 10282496,
+        "length": 57504,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 10512512,
+        "length": 57504,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 10742528,
+        "length": 115032,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "quadriceps",
+        "name": "Quadriceps",
+        "group": "legs",
+        "facing": "front",
+        "anchor": [
+          0.10482821887919827,
+          0.7376161261779315,
+          0.08508080358012635
+        ],
+        "fiber": [
+          0.04993761694389223,
+          0.9987523388778446,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:adductors",
+      "kind": "muscle",
+      "position": {
+        "offset": 11202656,
+        "length": 19926,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 11282360,
+        "length": 19926,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 11362064,
+        "length": 39828,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "adductors",
+        "name": "Adductors",
+        "group": "legs",
+        "facing": "front",
+        "anchor": [
+          0.0411645376123488,
+          0.7784384573499362,
+          0.057002175816645226
+        ],
+        "fiber": [
+          -0.2873478855663454,
+          0.9578262852211513,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:hamstrings",
+      "kind": "muscle",
+      "position": {
+        "offset": 11521376,
+        "length": 29718,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 11640248,
+        "length": 29718,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 11759120,
+        "length": 59412,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "hamstrings",
+        "name": "Hamstrings",
+        "group": "legs",
+        "facing": "back",
+        "anchor": [
+          0.10333656337034035,
+          0.6857506880393395,
+          -0.05976738618439311
+        ],
+        "fiber": [
+          0.04993761694389223,
+          0.9987523388778446,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:calves",
+      "kind": "muscle",
+      "position": {
+        "offset": 11996768,
+        "length": 24096,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 12093152,
+        "length": 24096,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 12189536,
+        "length": 48180,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "calves",
+        "name": "Gastrocnemius",
+        "group": "legs",
+        "facing": "back",
+        "anchor": [
+          0.10945640713686035,
+          0.388575165612357,
+          -0.07625269713028082
+        ],
+        "fiber": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "muscle:tibialis",
+      "kind": "muscle",
+      "position": {
+        "offset": 12382256,
+        "length": 16890,
+        "type": "f32"
+      },
+      "normal": {
+        "offset": 12449816,
+        "length": 16890,
+        "type": "f32"
+      },
+      "index": {
+        "offset": 12517376,
+        "length": 33756,
+        "type": "u32"
+      },
+      "meta": {
+        "muscle": "tibialis",
+        "name": "Tibialis Anterior",
+        "group": "legs",
+        "facing": "front",
+        "anchor": [
+          0.11841637165240795,
+          0.325641223015765,
+          0.03642664993809742
+        ],
+        "fiber": [
+          0,
+          1,
+          0
+        ]
+      }
+    }
+  ]
+}
