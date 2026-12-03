@@ -602,7 +602,9 @@ const EndCard: React.FC<{t: number; cxW: number; cxR: number; splitX: number}> =
   const kRun = pr(t, CTA.run - 0.06, CTA.run + 0.3, 'none');
   const kQ = pr(t, CTA.run + 0.25, CTA.run + 0.75, 'power2.out');
   const kFol = pr(t, CTA.follow - 0.06, CTA.follow + 0.35, 'none');
-  const kLogo = pr(t, CTA.follow + 0.15, CTA.follow + 1.25, "none");
+  // the logo must finish before the 59.55 s fade, whatever the VO pace
+  const logoAt = Math.min(CTA.follow + 0.15, 58.2);
+  const kLogo = pr(t, logoAt, logoAt + 1.1, 'none');
   // a light "tap" on each choice after both are on screen
   const tapW = (t - (CTA.run + 0.9)) / 0.35;
   const tapR = (t - (CTA.run + 1.35)) / 0.35;
@@ -781,7 +783,7 @@ const ReelAudio: React.FC = () => {
     ['tick', CTA.walk, 0.3],
     ['tick', CTA.run, 0.3],
     ['hit', CTA.follow, 0.3],
-    ['sting', CTA.follow + 0.2, 0.36],
+    ['sting', Math.min(CTA.follow + 0.15, 58.2) + 0.05, 0.36],
   ];
   const musicVol = (frame: number) => {
     const s = frame / fps;
