@@ -2,15 +2,15 @@ import {CameraState} from '../../engine/camera';
 import {clamp01, ease} from '../../engine/timeline';
 
 /**
- * Reel #05 "Which one are you?" — the whole story as pure functions of time.
+ * Reel #05 "Which one are you?" — a pull-up race, as pure functions of time.
  *
- * 35 s loop. Five coaches do push-ups side by side; each one is a mindset.
- * Counters are story counters (no study, no claim). Every function also
- * works for t < 0, because the last second cross-fades into t − 35 so the
- * final frame flows straight into frame 0.
+ * 35 s loop. Five coaches on five bars side by side, front view. Each one is a
+ * mindset. Counters are story counters (no study, no claim). Every function
+ * also works for t < 0: the last second cross-fades into t − 35, so the final
+ * frame flows straight into frame 0.
  */
 export const SECONDS = 35;
-export const LOOP_FADE = 1; // last second: cross-fade into t − 35
+export const LOOP_FADE = 1;
 
 export type CoachId = 'tomorrow' | 'motivation' | 'ego' | 'discipline' | 'obsession';
 export const ORDER: CoachId[] = ['tomorrow', 'motivation', 'ego', 'discipline', 'obsession'];
@@ -23,22 +23,15 @@ export const ACCENT: Record<CoachId, string> = {
   obsession: '#B05CFF',
 };
 
-// ── stage layout ───────────────────────────────────────────────────────
-// Each lane: toe pivot at the origin, body along +x (head to the right).
-// Rows recede into depth so the vertical frame stacks them top → bottom.
-export const LANE: Record<CoachId, [number, number, number]> = {
-  tomorrow: [-0.55, 0, -6.4],
-  motivation: [-0.3, 0, -4.8],
-  ego: [-0.05, 0, -3.2],
-  discipline: [0.2, 0, -1.6],
-  obsession: [0.45, 0, 0],
-};
+// ── stage: five stations along x, bars at z = 0, coaches face the camera (+z) ──
+export const PITCH = 1.16;
+export const STATION_X: Record<CoachId, number> = Object.fromEntries(ORDER.map((id, i) => [id, (i - 2) * PITCH])) as Record<CoachId, number>;
 
 // ── helpers ────────────────────────────────────────────────────────────
 export const pr = (t: number, a: number, b: number, e = 'power2.inOut') => ease(e)(clamp01((t - a) / Math.max(1e-4, b - a)));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
-/** Rep-phase table from piecewise-linear rate keys (reps/s), integrated. */
+/** Rep-phase table from piecewise-linear rate keys (reps/s), integrated both ways from t = 0. */
 const DT = 1 / 240;
 const T0 = -3;
 const T1 = SECONDS + 1;
@@ -56,37 +49,51 @@ const integrate = (start: number, keys: [number, number][]) => {
   };
   const n = Math.ceil((T1 - T0) / DT) + 1;
   const tab = new Float64Array(n);
-  // phase(0) = start; integrate both ways from t = 0
   const i0 = Math.round(-T0 / DT);
   tab[i0] = start;
   for (let i = i0 + 1; i < n; i++) tab[i] = tab[i - 1] + ((rate(T0 + (i - 1) * DT) + rate(T0 + i * DT)) / 2) * DT;
   for (let i = i0 - 1; i >= 0; i--) tab[i] = tab[i + 1] - ((rate(T0 + (i + 1) * DT) + rate(T0 + i * DT)) / 2) * DT;
-  return (t: number) => {
+  const f = (t: number) => {
     const x = (Math.min(T1, Math.max(T0, t)) - T0) / DT;
     const i = Math.min(n - 2, Math.floor(x));
     return lerp(tab[i], tab[i + 1], x - i);
   };
+  /** first time the phase reaches `ph` (bisection on the monotone table) */
+  const when = (ph: number) => {
+    let a = T0;
+    let b = T1;
+    for (let i = 0; i < 50; i++) {
+      const m = (a + b) / 2;
+      if (f(m) < ph) a = m;
+      else b = m;
+    }
+    return b;
+  };
+  return Object.assign(f, {when});
 };
 
-// MOTIVATION: explodes out of the gate (~20 by 0:05), fades, stalls on 23.
-const phMotivation = integrate(3.18, [
-  [0, 3.6],
-  [3, 3.6],
-  [5, 2.1],
-  [7, 0.75],
-  [8.6, 0.32],
-  [9.05, 0.2],
+// MOTIVATION: explodes out of the gate, fades, last rep = 23, hangs, lets go ~0:10.
+const phMotivation = integrate(1.34, [
+  [0, 3.0],
+  [3, 3.0],
+  [6, 2.0],
+  [8.5, 1.2],
+  [9.6, 0.9],
 ]);
-export const MOTIVATION_STOP = 9.05;
-export const MOTIVATION_SIT = [9.5, 10.6] as const;
+/** phase where the last lowering ends in a dead hang (23rd rep done) */
+const MOT_HANG_PH = 23.58;
+export const MOT_HANG = phMotivation.when(MOT_HANG_PH);
+export const MOT_RELEASE = Math.max(MOT_HANG + 0.15, 10.0);
+export const MOT_STAND = 0.35; // after landing: settle on the feet
+export const MOT_SIT = [MOT_RELEASE + 0.9, MOT_RELEASE + 1.9] as const;
 
-// EGO: fast half reps the whole time; its counter jumps (it counts generously).
-export const EGO_CRACK = 20.0;
-const phEgo = integrate(0.15, [
-  [0, 2.1],
+// EGO: fast half reps the whole time; its counter jumps (it counts generously). Lets go at 0:20.
+export const EGO_RELEASE = 20.0;
+const phEgo = integrate(0.3, [
+  [0, 2.2],
   [14, 2.3],
-  [17, 3.0],
-  [19.6, 3.4],
+  [17, 2.8],
+  [19.8, 3.0],
 ]);
 const EGO_COUNT: [number, number][] = [
   [-99, 0],
@@ -104,28 +111,29 @@ const EGO_COUNT: [number, number][] = [
   [16.6, 17],
   [18.3, 18],
 ];
+/** k range of a half rep: never straight arms, never chin over the bar */
+export const EGO_RANGE = [0.45, 0.92] as const;
 
-// DISCIPLINE: one perfect rep every 1.4 s. Never changes.
-const phDiscipline = integrate(0.45, [[0, 1 / 1.4]]);
+// DISCIPLINE: one full rep every ~1.7 s. Never changes.
+const phDiscipline = integrate(0.3, [[0, 0.6]]);
 
-// OBSESSION: steady, then speeds up when the night comes; ends highest.
-const phObsession = integrate(0.2, [
-  [0, 0.74],
-  [19.5, 0.76],
-  [23, 1.45],
-  [27.6, 1.5],
-  [28.6, 1.1],
-  [31, 1.2],
+// OBSESSION: steady, faster when the night comes, a slow last rep in the medium shot; ends highest.
+const phObsession = integrate(0.25, [
+  [0, 0.65],
+  [19, 0.65],
+  [23, 1.25],
+  [27.8, 1.25],
+  [28.2, 0.7],
+  [30.4, 0.7],
+  [31, 1.1],
 ]);
 
-export const depthOf = (ph: number) => 0.5 - 0.5 * Math.cos(ph * Math.PI * 2);
-
-export type CoachState =
-  | {pose: 'plank'; depth: number; look?: number; sag?: number; shake?: number; count: number}
-  | {pose: 'phone'; count: number}
-  | {pose: 'blend'; from: 'plank' | 'prone'; to: 'prone' | 'sit'; k: number; depth: number; count: number}
-  | {pose: 'prone'; count: number}
-  | {pose: 'sit'; count: number};
+export const PHASE: Record<Exclude<CoachId, 'tomorrow'>, (t: number) => number> = {
+  motivation: (t) => Math.min(phMotivation(t), MOT_HANG_PH),
+  ego: (t) => phEgo(Math.min(t, EGO_RELEASE)),
+  discipline: phDiscipline,
+  obsession: phObsession,
+};
 
 const stepCount = (keys: [number, number][], t: number) => {
   let c = 0;
@@ -133,130 +141,82 @@ const stepCount = (keys: [number, number][], t: number) => {
   return c;
 };
 
-/** Time when a stepped counter last changed (for the pop animation). */
+/** Counter shown on the scoreboard. A rep counts when the chin reaches the bar (integer phase). */
+export const countOf = (id: CoachId, t: number) => {
+  if (id === 'tomorrow') return 0;
+  if (id === 'ego') return stepCount(EGO_COUNT, t);
+  return Math.max(0, Math.floor(PHASE[id](t)));
+};
+
+/** Time the counter last changed (for the pop animation). */
 export const countChangedAt = (id: CoachId, t: number) => {
+  if (id === 'tomorrow') return -99;
   if (id === 'ego') {
     let last = -99;
     for (const [tk] of EGO_COUNT) if (t >= tk) last = tk;
     return last;
   }
-  const ph = id === 'motivation' ? phMotivation : id === 'discipline' ? phDiscipline : id === 'obsession' ? phObsession : null;
-  if (!ph) return -99;
-  // walk back to the last integer crossing (coarse search is fine: rates ≤ 4/s)
-  const c = Math.floor(ph(t));
-  let a = t - 1.5;
+  const c = countOf(id, t);
+  let a = t - 2;
   let b = t;
-  if (Math.floor(ph(a)) === c) return -99;
+  if (countOf(id, a) === c) return -99;
   for (let i = 0; i < 24; i++) {
     const m = (a + b) / 2;
-    if (Math.floor(ph(m)) === c) b = m;
+    if (countOf(id, m) === c) b = m;
     else a = m;
   }
   return b;
 };
 
-export const coachState = (id: CoachId, t: number): CoachState => {
-  switch (id) {
-    case 'tomorrow':
-      return {pose: 'phone', count: 0};
-    case 'motivation': {
-      const tt = Math.min(t, MOTIVATION_STOP);
-      const ph = phMotivation(tt);
-      const count = Math.max(0, Math.floor(ph));
-      if (t < MOTIVATION_STOP) {
-        const tired = pr(t, 5.5, 9);
-        return {pose: 'plank', depth: depthOf(ph), sag: 0.12 * tired, shake: 0.02 * tired, count};
-      }
-      // stall at the bottom, drop, then sit up exhausted
-      const drop = pr(t, MOTIVATION_STOP, MOTIVATION_STOP + 0.35, 'power2.in');
-      if (t < MOTIVATION_SIT[0]) return {pose: 'blend', from: 'plank', to: 'prone', k: drop, depth: depthOf(ph), count};
-      const sit = pr(t, MOTIVATION_SIT[0], MOTIVATION_SIT[1], 'power2.inOut');
-      if (sit < 1) return {pose: 'blend', from: 'prone', to: 'sit', k: sit, depth: 1, count};
-      return {pose: 'sit', count};
-    }
-    case 'ego': {
-      const count = stepCount(EGO_COUNT, t);
-      if (t < EGO_CRACK) {
-        const ph = phEgo(t);
-        // half range only (never below ~40 % depth)
-        const d = 0.38 * depthOf(ph);
-        const look = 0.55 * (pr(t, 1.6, 2.1) - pr(t, 3.4, 3.9) + pr(t, 6.3, 6.8) - pr(t, 8.9, 9.4) + pr(t, 12.2, 12.7) - pr(t, 13.6, 14.1) + pr(t, 16.0, 16.4) - pr(t, 17.4, 17.9));
-        return {pose: 'plank', depth: d, look, shake: 0.03 * pr(t, 16, 19.8), sag: 0.05 * pr(t, 15, 19.8), count};
-      }
-      const k = pr(t, EGO_CRACK, EGO_CRACK + 0.22, 'power3.in');
-      if (k < 1) return {pose: 'blend', from: 'plank', to: 'prone', k, depth: 0.38 * depthOf(phEgo(EGO_CRACK)), count};
-      return {pose: 'prone', count};
-    }
-    case 'discipline': {
-      const ph = phDiscipline(t);
-      return {pose: 'plank', depth: depthOf(ph), count: Math.max(0, Math.floor(ph))};
-    }
-    case 'obsession': {
-      const ph = phObsession(t);
-      return {pose: 'plank', depth: depthOf(ph), count: Math.max(0, Math.floor(ph))};
-    }
-  }
-};
+/** Has this coach quit (scoreboard column greys out)? */
+export const quitAt: Partial<Record<CoachId, number>> = {tomorrow: -99, motivation: MOT_RELEASE, ego: EGO_RELEASE};
 
-// ── time of day ────────────────────────────────────────────────────────
-/** 0 = day, 1 = sunset, 2 = night (continuous). */
+// ── time of day: 0 = day, 1 = sunset, 2 = night (continuous) ───────────
 export const dayPhase = (t: number) => {
   if (t < 0) return 0;
   return pr(t, 10, 17, 'sine.inOut') + pr(t, 18, 22, 'sine.inOut');
 };
-/** Clock shown in the corner (time-lapse 07:00 → 22:40). */
+/** Clock in the corner (time-lapse 07:00 → 22:40). */
 export const clockMinutes = (t: number) => {
   const k = t < 10 ? t / 10 : t < 22 ? 1 + (t - 10) / 12 : 2 + Math.min(1, (t - 22) / 12);
-  // 0→07:00, 1→12:30, 2→19:40, 3→22:40 (piecewise)
   const pts = [7 * 60, 12 * 60 + 30, 19 * 60 + 40, 22 * 60 + 40];
   const i = Math.min(2, Math.floor(Math.max(0, k)));
   return Math.round(lerp(pts[i], pts[i + 1], Math.max(0, k) - i));
 };
-export const STREETLAMP_ON = 20.7;
+export const LAMP_ON = 20.7;
 
 // ── camera ─────────────────────────────────────────────────────────────
-const WIDE: CameraState = {position: [2.05, 7.4, 6.6], target: [0.2, 0.15, -3.45], fov: 37};
-const mixCam = (a: CameraState, b: CameraState, k: number): CameraState => ({
-  position: [lerp(a.position[0], b.position[0], k), lerp(a.position[1], b.position[1], k), lerp(a.position[2], b.position[2], k)],
-  target: [lerp(a.target[0], b.target[0], k), lerp(a.target[1], b.target[1], k), lerp(a.target[2], b.target[2], k)],
-  fov: lerp(a.fov, b.fov, k),
-  roll: lerp(a.roll ?? 0, b.roll ?? 0, k),
-});
-const offset = (c: CameraState, d: [number, number, number]): CameraState => ({
-  ...c,
-  position: [c.position[0] + d[0], c.position[1] + d[1], c.position[2] + d[2]],
-  target: [c.target[0] + d[0], c.target[1] + d[1], c.target[2] + d[2]],
-});
-/** A low three-quarter close-up from in front of the coach's head. */
-const close = (id: CoachId, dolly: number, side = 1): CameraState => {
-  const [x, , z] = LANE[id];
-  return {
-    position: [x + 4.7 - dolly * 0.45, 1.45 - dolly * 0.15, z + side * (1.25 - dolly * 0.2)],
-    target: [x + 0.75, 0.32, z],
-    fov: 34,
-  };
+// FRONT view at chest height, long lens (all five the same size), slow dolly in.
+// Two medium shots in 3/4 view: EGO letting go, OBSESSION's last rep.
+const FOV = 22;
+export const CAM_TARGET_Y = 2.95;
+const tanH = Math.tan(((FOV / 2) * Math.PI) / 180) * (1080 / 1920);
+/** Wide front camera that frames `width` metres across. */
+const front = (width: number): CameraState => {
+  const d = width / 2 / tanH;
+  return {position: [0, 2.0, d], target: [0, CAM_TARGET_Y, 0], fov: FOV};
+};
+const medium = (id: CoachId, dolly: number): CameraState => {
+  // 3/4 from the camera side, far enough that the whole body sits under the scoreboard
+  const x = STATION_X[id];
+  const d = 12 - dolly * 0.9;
+  const a = 0.68;
+  return {position: [x + d * Math.sin(a), 2.3, d * Math.cos(a)], target: [x, 2.75, 0], fov: 30};
 };
 
 export type Shot = {cam: CameraState; focus: CoachId | null};
-export const CLOSE_QUIT = [8.6, 11.6] as const;
-export const CLOSE_CRACK = [19.55, 21.9] as const;
-export const CLOSE_OBS = [28, 29.6] as const;
-export const CLOSE_DIS = [29.6, 31] as const;
+export const MED_EGO = [19.3, 22.4] as const;
+export const MED_OBS = [28.0, 30.5] as const;
 
 export const shot = (t: number): Shot => {
-  if (t >= CLOSE_QUIT[0] && t < CLOSE_QUIT[1]) return {cam: close('motivation', pr(t, CLOSE_QUIT[0], CLOSE_QUIT[1], 'none'), -1), focus: 'motivation'};
-  if (t >= CLOSE_CRACK[0] && t < CLOSE_CRACK[1]) {
-    const c = close('ego', pr(t, CLOSE_CRACK[0], CLOSE_CRACK[1], 'none'));
-    return {cam: c, focus: 'ego'};
-  }
-  if (t >= CLOSE_OBS[0] && t < CLOSE_OBS[1]) return {cam: close('obsession', 0.4 + pr(t, CLOSE_OBS[0], CLOSE_OBS[1], 'none')), focus: 'obsession'};
-  if (t >= CLOSE_DIS[0] && t < CLOSE_DIS[1]) return {cam: close('discipline', 0.4 + pr(t, CLOSE_DIS[0], CLOSE_DIS[1], 'none'), -1), focus: 'discipline'};
-  // wide: gentle lateral dolly through the day; night pushes in toward the last two
-  const drift = 0.12 * Math.sin((t / SECONDS) * Math.PI * 2);
-  let cam = offset(WIDE, [drift, 0, 0]);
-  if (t >= 22 && t < 28) {
-    const k = 0.6 * pr(t, 22, 28, 'sine.inOut');
-    cam = mixCam(cam, {position: [1.95, 5.7, 5.5], target: [0.3, 0.2, -2.1], fov: 37}, k);
-  }
-  return {cam, focus: null};
+  if (t >= MED_EGO[0] && t < MED_EGO[1]) return {cam: medium('ego', pr(t, MED_EGO[0], MED_EGO[1], 'none')), focus: 'ego'};
+  if (t >= MED_OBS[0] && t < MED_OBS[1]) return {cam: medium('obsession', pr(t, MED_OBS[0], MED_OBS[1], 'none')), focus: 'obsession'};
+  // slow dolly in over the whole loop
+  return {cam: wideCam(t), focus: null};
 };
+
+/** The wide front camera at time t (also used to place the fixed scoreboard columns). */
+export const wideCam = (t: number): CameraState => front(lerp(6.1, 5.6, clamp01(t / SECONDS)));
+/** EGO hits the floor this long after letting go. */
+export const EGO_FALL = 0.34;
+export const EGO_CRACK = EGO_RELEASE + EGO_FALL;

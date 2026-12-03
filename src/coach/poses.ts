@@ -362,11 +362,10 @@ export class PoseRig extends CoachRig {
   }
 
   /** Sitting on the floor, knees up, forearms on the knees, head hanging. */
-  sitTired(breath = 0) {
+  sitTired(breath = 0, yaw = -0.6, at = v(0, 0.12, 0.85)) {
     this.reset();
-    const yaw = -0.6; // turned toward the camera side of the lane
     const q = qAxis(Y, yaw).multiply(qAxis(X, 0.12));
-    const H = v(0, 0.12, 0.85);
+    const H = at.clone();
     this.setBody(q, this.rest.pos.Hips, H);
     const fwd = v(Math.sin(yaw), 0, Math.cos(yaw));
     const lat = v(Math.cos(yaw), 0, -Math.sin(yaw)); // coach's left
@@ -383,6 +382,71 @@ export class PoseRig extends CoachRig {
     this.rotateRig('Neck', qAxis(X, 0.5));
     this.rotateRig('Head', qAxis(X, 0.35));
     this.curlFingers(0.5);
+  }
+
+  /** Sitting on the floor facing +z, knees up, both hands holding a phone; returns the phone frame. */
+  sitPhone(t: number, at = v(0, 0.12, 0.4)) {
+    this.reset();
+    const H = at.clone();
+    this.setBody(qAxis(X, 0.1), this.rest.pos.Hips, H);
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, v(H.x + sx * 0.2, 0.1, H.z + 0.5), v(sx * 0.3, 1.2, 1));
+    }
+    this.rotateRig('Spine1', qAxis(X, 0.15));
+    this.rotateRig('Spine2', qAxis(X, 0.12));
+    const phone = v(H.x, 0.6 + 0.008 * Math.sin(t * 1.3), H.z + 0.36);
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, phone.clone().add(v(sx * 0.06, -0.03, -0.02)), v(sx, -1, -0.2));
+      this.orientHand(side, v(-sx * 0.25, 0.7, 0.5), v(-sx, 0.1, 0));
+    }
+    this.curlFingers(0.75);
+    this.rotateRig('Neck', qAxis(X, 0.42));
+    this.rotateRig('Head', qAxis(X, 0.15));
+    return {pos: phone, tilt: 2.1};
+  }
+
+  /** Slumped on the floor after a fall: legs out, leaning back on the hands, head down. */
+  sitBack(t = 0, at = v(0, 0.11, 0.35)) {
+    this.reset();
+    const H = at.clone();
+    this.setBody(qAxis(X, -0.38), this.rest.pos.Hips, H);
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, v(H.x + sx * 0.16, 0.09, H.z + 0.82), v(0, 1, 0.3));
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, v(H.x + sx * 0.26, 0.05, H.z - 0.32), v(sx * 0.5, 0, -1));
+    }
+    this.rotateRig('Neck', qAxis(X, 0.55 + 0.03 * Math.sin(t * 1.7)));
+    this.curlFingers(0.3);
+  }
+
+  /** Standing, arms hanging, a little slouched. Feet on the floor at `at`. */
+  standIdle(t = 0, at = v(0, 0, 0)) {
+    this.reset();
+    this.setBody(new THREE.Quaternion(), v(0, 0, 0), at);
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      this.aim(`${side}Arm`, `${side}ForeArm`, this.dirToRig(v(sx * 0.22, -1, 0.02)));
+      this.aim(`${side}ForeArm`, `${side}Hand`, this.dirToRig(v(sx * 0.12, -1, 0.12)));
+    }
+    this.rotateRig('Spine2', qAxis(X, 0.1 + 0.02 * Math.sin(t * 4)));
+    this.rotateRig('Neck', qAxis(X, 0.3));
+    this.curlFingers(0.4);
+  }
+
+  /**
+   * Let go of the bar: the hang pose at `k`, falling under gravity for `tau` seconds until
+   * the feet reach the floor. Returns whether it has landed and when.
+   */
+  dropFromBar(k: number, bar: number, tau: number) {
+    this.pullUp({k, bar});
+    const low = Math.min(this.joint('LeftToeBase').y, this.joint('RightToeBase').y) - 0.06;
+    const h = Math.max(0, low);
+    const fall = 4.9 * Math.max(0, tau) ** 2;
+    this.bodyPos.y -= Math.min(fall, h);
+    this.root.updateMatrixWorld(true);
+    return {landed: fall >= h, landT: Math.sqrt(h / 4.9)};
   }
 
   /** Lying on the back, one knee up, holding a phone above the face. Returns the phone frame. */

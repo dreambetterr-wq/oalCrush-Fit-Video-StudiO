@@ -1,8 +1,8 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 
-/** Bar height (m). Dead-hang feet clear the floor by ~0.2 m. */
-export const BAR_Y = 2.32;
+/** Bar height (m). Dead-hang feet clear the floor by ~0.3 m. */
+export const BAR_Y = 2.48;
 export const POST_X = 0.72;
 
 const fract = (x: number) => x - Math.floor(x);
