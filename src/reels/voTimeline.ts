@@ -5,7 +5,7 @@
  * visuals always follow the real narration.
  */
 export type VoManifest = {
-  lines: {id: number; file: string; text: string; duration: number; words: {text: string; start: number; end: number}[]}[];
+  lines: {id: number; file: string; text: string; duration: number; words: {text: string; start: number; end: number; key?: string}[]}[];
 };
 
 export type TimedLine = {
@@ -14,7 +14,7 @@ export type TimedLine = {
   text: string;
   start: number;
   end: number;
-  words: {text: string; start: number; end: number}[];
+  words: {text: string; start: number; end: number; key?: string}[];
 };
 
 export const buildVoTimeline = (vo: VoManifest, opts: {start: number; gap: number; pauseAfter?: Record<number, number>}) => {
@@ -27,15 +27,21 @@ export const buildVoTimeline = (vo: VoManifest, opts: {start: number; gap: numbe
       text: l.text,
       start,
       end: start + l.duration,
-      words: l.words.map((w) => ({text: w.text, start: start + w.start, end: start + w.end})),
+      words: l.words.map((w) => ({text: w.text, key: w.key, start: start + w.start, end: start + w.end})),
     };
     t = line.end + opts.gap + (opts.pauseAfter?.[l.id] ?? 0);
     return line;
   });
-  /** Absolute start of the nth word in a line that begins with `prefix`. */
+  /**
+   * Absolute start of the nth word in a line that begins with `prefix`.
+   * Words may carry a `key` (the cue word they stand for in another
+   * language); keyed words are matched first, so one scene timeline serves
+   * every translation.
+   */
   const word = (lineId: number, prefix: string, nth = 0) => {
     const l = lines[lineId - 1];
-    const hits = l.words.filter((w) => w.text.toLowerCase().startsWith(prefix.toLowerCase()));
+    const keyed = l.words.filter((w) => w.key?.toLowerCase() === prefix.toLowerCase());
+    const hits = keyed.length ? keyed : l.words.filter((w) => w.text.toLowerCase().startsWith(prefix.toLowerCase()));
     const w = hits[nth];
     if (!w) throw new Error(`word "${prefix}" #${nth} not found in line ${lineId}`);
     return w.start;

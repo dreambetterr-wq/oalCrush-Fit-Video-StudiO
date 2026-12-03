@@ -10,7 +10,9 @@ import {CameraState} from '../../engine/camera';
 import {ease} from '../../engine/timeline';
 import {Panel, projectPanel, SplitStage} from '../../engine/SplitStage';
 import {Badge, Bar, Captions, Counter, DataText, env, Kicker, Leader, Logo, Pill, pr, reel, Title} from '../kit';
-import {buildVoTimeline, freezeClock, kf} from '../voTimeline';
+import {buildVoTimeline, freezeClock, kf, VoManifest} from '../voTimeline';
+import voAry from './darija/vo-darija.json';
+import {ARY, EN, ReelStrings} from './strings';
 import vo from './vo.json';
 
 /**
@@ -33,14 +35,32 @@ import vo from './vo.json';
  */
 export const REEL_1230_SECONDS = 60;
 
-const T = buildVoTimeline(vo, {start: 0.15, gap: 0.09, pauseAfter: {6: 0.5}});
-const {S, word: W} = T;
+/** Everything that depends on the narration: timeline, beats and words. */
+const makePack = (manifest: VoManifest, s: ReelStrings, opts: Parameters<typeof buildVoTimeline>[1]) => {
+  const T = buildVoTimeline(manifest, opts);
+  const {S, word: W} = T;
+  const FREEZE_AT = W(6, 'Not');
+  return {
+    T,
+    S,
+    W,
+    s,
+    FREEZE_AT,
+    RESUME_AT: S(7) + 0.15,
+    LOGO_AT: W(10, 'Save') - 0.25, // end card takes over
+    CTA: {save: W(10, 'Save'), comment: W(10, 'comment'), walk: W(10, 'walk'), run: W(10, 'run'), follow: W(10, 'follow')},
+  };
+};
+type Pack = ReturnType<typeof makePack>;
+export const REEL_1230_PACKS = {
+  en: makePack(vo, EN, {start: 0.15, gap: 0.09, pauseAfter: {6: 0.5}}),
+  // Darija (ar-MA neural voice): same scenes, beats keyed to the English cue words
+  ary: makePack(voAry, ARY, {start: 0.15, gap: 0.06, pauseAfter: {6: 0.35}}),
+};
+export type ReelLang = keyof typeof REEL_1230_PACKS;
+const PackCtx = React.createContext<Pack & {music: boolean}>({...REEL_1230_PACKS.en, music: true});
+const usePack = () => React.useContext(PackCtx);
 
-// key beats (seconds)
-const FREEZE_AT = W(6, 'Not');
-const RESUME_AT = S(7) + 0.15;
-const LOGO_AT = W(10, 'Save') - 0.25; // end card takes over
-const CTA = {save: W(10, 'Save'), comment: W(10, 'comment'), walk: W(10, 'walk'), run: W(10, 'run'), follow: W(10, 'follow')};
 
 const e = (name: string) => ease(name);
 const LANE_WALK: [number, number, number] = [-15, 0, 0];
@@ -53,7 +73,17 @@ const sideCam = (side: 1 | -1, target: THREE.Vector3, dist: number, az: number, 
   fov,
 });
 
-export const Reel1230: React.FC = () => {
+export const Reel1230: React.FC<{lang?: ReelLang; music?: boolean}> = ({lang = 'en', music = true}) => {
+  const pack = REEL_1230_PACKS[lang];
+  return (
+    <PackCtx.Provider value={{...pack, music}}>
+      <ReelBody />
+    </PackCtx.Provider>
+  );
+};
+
+const ReelBody: React.FC = () => {
+  const {T, S, W, s, FREEZE_AT, RESUME_AT, LOGO_AT, CTA} = usePack();
   const frame = useCurrentFrame();
   const {fps, width: Wd, height: Hd} = useVideoConfig();
   const t = frame / fps;
@@ -201,7 +231,9 @@ export const Reel1230: React.FC = () => {
   const titleY = 200;
 
   return (
-    <AbsoluteFill style={{background: reel.bg}}>
+    <AbsoluteFill style={{background: reel.bg, direction: s.rtl ? 'rtl' : 'ltr'}} className={s.rtl ? 'reel-rtl' : undefined}>
+      {/* Arabic is cursive: tracking would break the letter joins */}
+      {s.rtl ? <style>{'.reel-rtl *:not(.keep-track){letter-spacing:0 !important}.reel-rtl .reel-title{line-height:1.2 !important}'}</style> : null}
       <SplitStage panels={panels} exposure={0.95}>
         <ambientLight intensity={0.05 * light} />
         <hemisphereLight args={['#ffffff', '#050505', 0.28 * light]} />
@@ -231,10 +263,10 @@ export const Reel1230: React.FC = () => {
       {/* ═══ 1 · HOOK ═══ */}
       {t < S(2) + 0.6 ? (
         <>
-          <Title text="WALK" x={cxW} y={titleY + 60} size={128} width={540} k={env(t, 0.35, S(2) + 0.5, 0.5, 0.4)} />
-          <Title text="RUN" x={cxR} y={titleY + 60} size={128} width={540} k={env(t, 0.55, S(2) + 0.5, 0.5, 0.4)} />
-          <Kicker text="Uphill" x={cxW} y={titleY + 200} k={env(t, 1.0, S(2) + 0.4, 0.4, 0.3)} />
-          <Kicker text="Flat" x={cxR} y={titleY + 200} k={env(t, 1.1, S(2) + 0.4, 0.4, 0.3)} />
+          <Title text={s.walk} x={cxW} y={titleY + 60} size={128} width={540} k={env(t, 0.35, S(2) + 0.5, 0.5, 0.4)} />
+          <Title text={s.run} x={cxR} y={titleY + 60} size={128} width={540} k={env(t, 0.55, S(2) + 0.5, 0.5, 0.4)} />
+          <Kicker text={s.uphill} x={cxW} y={titleY + 200} k={env(t, 1.0, S(2) + 0.4, 0.4, 0.3)} />
+          <Kicker text={s.flat} x={cxR} y={titleY + 200} k={env(t, 1.1, S(2) + 0.4, 0.4, 0.3)} />
           <VsChip x={splitX} y={titleY + 112} k={env(t, 0.8, S(2) + 0.3, 0.3, 0.3)} pulse={pr(t, W(1, "Let's"), W(1, "Let's") + 0.5)} />
         </>
       ) : null}
@@ -253,9 +285,9 @@ export const Reel1230: React.FC = () => {
             const L = {size: 36, tailLen: 30};
             return (
               <>
-                <Leader {...L} from={deckRear} to={{x: 300, y: 1040}} side="left" k={k1} label={<DataText>12% INCLINE</DataText>} sub="GRADE" />
-                <Leader {...L} from={belt} to={{x: 300, y: 1190}} side="left" k={k2} label={<DataText>3 MPH</DataText>} sub="BELT SPEED" />
-                <Leader {...L} from={consoleP} to={{x: consoleP.x - 40, y: 515}} side="left" k={k3} label={<DataText>30 MINUTES</DataText>} />
+                <Leader {...L} from={deckRear} to={{x: 300, y: 1040}} side="left" k={k1} label={<DataText>{s.inclineLabel}</DataText>} sub={s.inclineSub} />
+                <Leader {...L} from={belt} to={{x: 300, y: 1190}} side="left" k={k2} label={<DataText>{s.speedLabel}</DataText>} sub={s.speedSub} />
+                <Leader {...L} from={consoleP} to={{x: consoleP.x - 40, y: 515}} side="left" k={k3} label={<DataText>{s.timeLabel}</DataText>} />
               </>
             );
           })()}
@@ -266,9 +298,9 @@ export const Reel1230: React.FC = () => {
       {/* ═══ 3 · SAME TOTAL CALORIES ═══ */}
       {t > S(3) - 0.2 && t < S(4) + 0.4 ? (
         <>
-          <Kicker text="The study" x={540} y={titleY + 10} k={env(t, S(3) + 0.1, S(4) + 0.2, 0.4, 0.3)} color={reel.white} />
+          <Kicker text={s.study} x={540} y={titleY + 10} k={env(t, S(3) + 0.1, S(4) + 0.2, 0.4, 0.3)} color={reel.white} />
           <Kicker text="Wong et al. · Int J Exerc Sci · 2025 · n = 14" x={540} y={titleY + 52} size={18} k={env(t, S(3) + 0.3, S(4) + 0.2, 0.4, 0.3)} />
-          <Title text={<><DataText>12-3-30</DataText> <span style={{color: reel.dim}}>vs</span> RUNNING</>} x={540} y={titleY + 110} size={72} k={env(t, S(3) + 0.15, W(3, 'same') - 0.05, 0.4, 0.25)} />
+          <Title text={<><DataText>12-3-30</DataText> <span style={{color: reel.dim}}>{s.vs}</span> {s.running}</>} x={540} y={titleY + 110} size={72} k={env(t, S(3) + 0.15, W(3, 'same') - 0.05, 0.4, 0.25)} />
           <SameCalories t={t} start={W(3, 'same')} end={S(4) + 0.2} splitX={splitX} y={titleY + 120} />
         </>
       ) : null}
@@ -276,30 +308,30 @@ export const Reel1230: React.FC = () => {
       {/* ═══ 4 · ROUND ONE: SPEED ═══ */}
       {t > S(4) - 0.2 && t < S(5) + 0.3 ? (
         <>
-          <RoundCard n={1} name="SPEED" t={t} start={S(4)} end={S(5) + 0.1} />
-          <Kicker text="Calorie burn rate" x={540} y={titleY + 190} size={22} k={env(t, W(4, 'Running'), S(5) + 0.1, 0.4, 0.3)} />
-          <Counter value={13} prefix="~" unit="kcal/min" x={cxR} y={titleY + 225} size={120} k={pr(t, W(4, '13') - 0.05, W(4, '13') + 0.4, 'none') * (1 - pr(t, S(5), S(5) + 0.3))} />
-          <Counter value={10} prefix="~" unit="kcal/min" x={cxW} y={titleY + 225} size={120} k={pr(t, W(4, '10') - 0.05, W(4, '10') + 0.4, 'none') * (1 - pr(t, S(5), S(5) + 0.3))} />
-          <Kicker text="Running" x={cxR} y={titleY + 395} size={22} k={env(t, W(4, '13'), S(5) + 0.1, 0.3, 0.3)} color={reel.white} />
+          <RoundCard n={1} name={s.speed} t={t} start={S(4)} end={S(5) + 0.1} />
+          <Kicker text={s.burnRate} x={540} y={titleY + 190} size={22} k={env(t, W(4, 'Running'), S(5) + 0.1, 0.4, 0.3)} />
+          <Counter value={13} prefix="~" unit={s.kcalMin} x={cxR} y={titleY + 225} size={120} k={pr(t, W(4, '13') - 0.05, W(4, '13') + 0.4, 'none') * (1 - pr(t, S(5), S(5) + 0.3))} />
+          <Counter value={10} prefix="~" unit={s.kcalMin} x={cxW} y={titleY + 225} size={120} k={pr(t, W(4, '10') - 0.05, W(4, '10') + 0.4, 'none') * (1 - pr(t, S(5), S(5) + 0.3))} />
+          <Kicker text={s.runningLc} x={cxR} y={titleY + 395} size={22} k={env(t, W(4, '13'), S(5) + 0.1, 0.3, 0.3)} color={reel.white} />
           <Kicker text="12-3-30" x={cxW} y={titleY + 395} size={22} k={env(t, W(4, '10'), S(5) + 0.1, 0.3, 0.3)} color={reel.white} />
           <Bar x={cxR - 190} y={titleY + 436} w={380} value={13 / 13} k={env(t, W(4, '13'), S(5) + 0.1, 0.7, 0.3)} />
           <Bar x={cxW - 190} y={titleY + 436} w={380} value={10 / 13} k={env(t, W(4, '10'), S(5) + 0.1, 0.6, 0.3)} />
-          <Badge text="RUNNING WINS" x={cxR} y={1372} k={env(t, T.lines[3].end - 0.15, S(5) + 0.15, 0.35, 0.3)} />
+          <Badge text={s.runningWins} x={cxR} y={1372} k={env(t, T.lines[3].end - 0.15, S(5) + 0.15, 0.35, 0.3)} />
         </>
       ) : null}
 
       {/* ═══ 5 · ROUND TWO: FUEL ═══ */}
       {t > S(5) - 0.2 && t < S(6) + 0.6 && wp && rp ? (
         <>
-          <RoundCard n={2} name="FUEL" t={t} start={S(5)} end={S(6) + 0.1} />
-          <Kicker text="Energy from fat" x={540} y={titleY + 190} size={22} k={env(t, W(5, '41%'), S(6) + 0.3, 0.4, 0.3)} />
+          <RoundCard n={2} name={s.fuel} t={t} start={S(5)} end={S(6) + 0.1} />
+          <Kicker text={s.energyFromFat} x={540} y={titleY + 190} size={22} k={env(t, W(5, '41%'), S(6) + 0.3, 0.4, 0.3)} />
           <Counter value={41} unit="%" x={cxW} y={titleY + 225} size={120} k={pr(t, W(5, '41%') - 0.05, W(5, '41%') + 0.4, 'none') * (1 - pr(t, S(6) + 0.2, S(6) + 0.5))} />
           <Counter value={33} unit="%" x={cxR} y={titleY + 225} size={120} k={pr(t, W(5, '33%') - 0.05, W(5, '33%') + 0.4, 'none') * (1 - pr(t, S(6) + 0.2, S(6) + 0.5))} />
           <FuelBar x={cxW - 200} y={titleY + 436} w={400} fat={0.41} carbs={0.6} k={env(t, W(5, '41%'), S(6) + 0.4, 0.8, 0.3)} />
           <FuelBar x={cxR - 200} y={titleY + 436} w={400} fat={0.33} carbs={0.67} k={env(t, W(5, '33%'), S(6) + 0.4, 0.8, 0.3)} />
           <Kicker text="12-3-30" x={cxW} y={titleY + 395} size={22} k={env(t, W(5, '41%'), S(6) + 0.4, 0.3, 0.3)} color={reel.white} />
-          <Kicker text="Running" x={cxR} y={titleY + 395} size={22} k={env(t, W(5, '33%'), S(6) + 0.4, 0.3, 0.3)} color={reel.white} />
-          <Kicker text="share of energy used during the workout" x={540} y={titleY + 522} size={18} k={env(t, W(5, '41%') + 0.4, S(6) + 0.3, 0.4, 0.3)} />
+          <Kicker text={s.runningLc} x={cxR} y={titleY + 395} size={22} k={env(t, W(5, '33%'), S(6) + 0.4, 0.3, 0.3)} color={reel.white} />
+          <Kicker text={s.shareOfEnergy} x={540} y={titleY + 522} size={18} k={env(t, W(5, '41%') + 0.4, S(6) + 0.3, 0.4, 0.3)} />
           {(() => {
             const k = env(t, S(5) + 0.9, W(5, '41%') + 0.1, 0.5, 0.35);
             const glute = pW(toLane(wp('Hips', [-0.09, -0.07, -0.13]), walkAnchor));
@@ -309,24 +341,24 @@ export const Reel1230: React.FC = () => {
             const L = {size: 32, tailLen: 24};
             return (
               <>
-                <Leader {...L} from={glute} to={{x: Math.min(glute.x - 40, 200), y: glute.y - 80}} side="left" k={k} label="GLUTES" />
-                <Leader {...L} from={calf} to={{x: Math.min(calf.x - 40, 200), y: calf.y + 60}} side="left" k={k} label="CALVES" />
-                <Leader {...L} from={quad} to={{x: Math.max(quad.x - 40, splitX + 210), y: quad.y - 90}} side="left" k={k} label="QUADS" />
-                <Leader {...L} from={rglute} to={{x: Math.max(rglute.x + 40, 880), y: rglute.y - 70}} side="right" k={k} label="GLUTES" />
+                <Leader {...L} from={glute} to={{x: Math.min(glute.x - 40, 200), y: glute.y - 80}} side="left" k={k} label={s.glutes} />
+                <Leader {...L} from={calf} to={{x: Math.min(calf.x - 40, 200), y: calf.y + 60}} side="left" k={k} label={s.calves} />
+                <Leader {...L} from={quad} to={{x: Math.max(quad.x - 40, splitX + 210), y: quad.y - 90}} side="left" k={k} label={s.quads} />
+                <Leader {...L} from={rglute} to={{x: Math.max(rglute.x + 40, 880), y: rglute.y - 70}} side="right" k={k} label={s.glutes} />
               </>
             );
           })()}
-          <Kicker text="Working muscles" x={540} y={1330} size={22} color={reel.blue} k={env(t, S(5) + 0.9, W(5, '41%') + 0.1, 0.5, 0.35)} />
+          <Kicker text={s.workingMuscles} x={540} y={1330} size={22} color={reel.blue} k={env(t, S(5) + 0.9, W(5, '41%') + 0.1, 0.5, 0.35)} />
         </>
       ) : null}
 
-      <Badge text="WALK WINS" x={cxW} y={1372} k={env(t, T.lines[4].end - 0.2, RESUME_AT, 0.35, 0.3)} strike={pr(t, FREEZE_AT + 0.25, FREEZE_AT + 0.6, 'power3.inOut')} />
+      <Badge text={s.walkWins} x={cxW} y={1372} k={env(t, T.lines[4].end - 0.2, RESUME_AT, 0.35, 0.3)} strike={pr(t, FREEZE_AT + 0.25, FREEZE_AT + 0.6, 'power3.inOut')} />
 
       {/* ═══ 6 · TWIST ═══ */}
       {t > S(6) - 0.2 && t < RESUME_AT + 0.6 ? (
         <>
-          <Title text="SO WALKING WINS?" x={540} y={titleY + 40} size={84} k={env(t, S(6) + 0.1, FREEZE_AT + 0.05, 0.4, 0.2)} />
-          <Title text="NOT SO FAST." x={540} y={760} size={150} k={env(t, FREEZE_AT + 0.05, RESUME_AT + 0.35, 0.3, 0.35)} />
+          <Title text={s.soWalkingWins} x={540} y={titleY + 40} size={84} k={env(t, S(6) + 0.1, FREEZE_AT + 0.05, 0.4, 0.2)} />
+          <Title text={s.notSoFast} x={540} y={760} size={150} k={env(t, FREEZE_AT + 0.05, RESUME_AT + 0.35, 0.3, 0.35)} />
         </>
       ) : null}
 
@@ -336,13 +368,13 @@ export const Reel1230: React.FC = () => {
       {/* ═══ 8 · FASTER vs EASIER TO KEEP ═══ */}
       {t > S(8) - 0.2 && t < S(9) + 0.4 && wp ? (
         <>
-          <Title text="RUNNING:" x={cxR} y={titleY + 70} size={58} width={520} k={env(t, S(8) + 0.25, S(9) + 0.2, 0.4, 0.3)} color={reel.dim} />
-          <Title text="FASTER" x={cxR} y={titleY + 130} size={96} width={520} k={env(t, S(8) + 0.35, S(9) + 0.2, 0.4, 0.3)} />
+          <Title text={s.runningColon} x={cxR} y={titleY + 70} size={58} width={520} k={env(t, S(8) + 0.25, S(9) + 0.2, 0.4, 0.3)} color={reel.dim} />
+          <Title text={s.faster} x={cxR} y={titleY + 130} size={96} width={520} k={env(t, S(8) + 0.35, S(9) + 0.2, 0.4, 0.3)} />
           <Title text={<DataText>12-3-30:</DataText>} x={cxW} y={titleY + 70} size={58} width={520} k={env(t, W(8, '12-3-30'), S(9) + 0.2, 0.4, 0.3)} color={reel.dim} />
-          <Title text="EASIER TO KEEP" x={cxW} y={titleY + 130} size={70} width={520} k={env(t, W(8, 'keep'), S(9) + 0.2, 0.4, 0.3)} />
+          <Title text={s.easierToKeep} x={cxW} y={titleY + 130} size={70} width={520} k={env(t, W(8, 'keep'), S(9) + 0.2, 0.4, 0.3)} />
           {(() => {
             const knee = pW(toLane(wp('RightLeg', [-0.07, 0, 0.03]), walkAnchor));
-            return <Leader from={knee} to={{x: Math.min(knee.x - 30, 230), y: knee.y + 150}} side="left" size={34} tailLen={30} k={env(t, W(8, 'joints') - 0.1, S(9) + 0.1, 0.6, 0.3)} label="EASIER" sub="ON JOINTS" />;
+            return <Leader from={knee} to={{x: Math.min(knee.x - 30, 230), y: knee.y + 150}} side="left" size={34} tailLen={30} k={env(t, W(8, 'joints') - 0.1, S(9) + 0.1, 0.6, 0.3)} label={s.easier} sub={s.onJoints} />;
           })()}
         </>
       ) : null}
@@ -351,7 +383,7 @@ export const Reel1230: React.FC = () => {
       {t > S(9) - 0.2 && t < S(10) + 0.4 ? (
         <>
           <TipTag x={cxW} y={titleY + 20} k={env(t, S(9) + 0.1, S(10) + 0.2, 0.4, 0.3)} />
-          <Title text="START LOWER" x={cxW} y={titleY + 80} size={96} width={760} k={env(t, W(9, 'lower') - 0.1, S(10) + 0.2, 0.45, 0.3)} />
+          <Title text={s.startLower} x={cxW} y={titleY + 80} size={96} width={760} k={env(t, W(9, 'lower') - 0.1, S(10) + 0.2, 0.45, 0.3)} />
           {(() => {
             const deckRear = pW(deckPoint(-0.4, 0.55, incline, 0.0));
             const consoleP = pW(deckPoint(0, 1.556, incline, 1.236));
@@ -359,9 +391,9 @@ export const Reel1230: React.FC = () => {
             const L = {size: 36, tailLen: 30};
             return (
               <>
-                <Leader {...L} from={deckRear} to={{x: 330, y: 1130}} side="left" k={env(t, W(9, 'lower'), S(10) + 0.1, 0.7, 0.3)} label="LOWER INCLINE" />
-                <Leader {...L} from={consoleP} to={{x: consoleP.x - 40, y: 520}} side="left" k={env(t, W(9, 'shorter'), S(10) + 0.1, 0.7, 0.3)} label="SHORTER TIME" />
-                <Leader {...L} from={hand} to={{x: 300, y: 860}} side="left" k={env(t, W(9, 'hold') - 0.15, S(10) + 0.1, 0.7, 0.3)} label={<>DON'T HOLD<br />THE RAILS</>} />
+                <Leader {...L} from={deckRear} to={{x: 330, y: 1130}} side="left" k={env(t, W(9, 'lower'), S(10) + 0.1, 0.7, 0.3)} label={s.lowerIncline} />
+                <Leader {...L} from={consoleP} to={{x: consoleP.x - 40, y: 520}} side="left" k={env(t, W(9, 'shorter'), S(10) + 0.1, 0.7, 0.3)} label={s.shorterTime} />
+                <Leader {...L} from={hand} to={{x: 300, y: 860}} side="left" k={env(t, W(9, 'hold') - 0.15, S(10) + 0.1, 0.7, 0.3)} label={<>{s.dontHold}<br />{s.theRails}</>} />
               </>
             );
           })()}
@@ -371,16 +403,19 @@ export const Reel1230: React.FC = () => {
       {/* ═══ 10 · CTA: SAVE THIS → COMMENT WALK OR RUN → FOLLOW FOR MORE ═══ */}
       {t > S(10) - 0.2 ? (
         <>
-          <Title text="THE BEST ONE IS" x={540} y={titleY + 10} size={80} k={env(t, S(10) + 0.05, LOGO_AT + 0.4, 0.4, 0.35)} />
-          <Title text="THE ONE YOU'LL DO" x={540} y={titleY + 100} size={80} k={env(t, W(10, 'one', 1) - 0.05, LOGO_AT + 0.4, 0.4, 0.35)} />
+          <Title text={s.bestIs} x={540} y={titleY + 10} size={80} k={env(t, S(10) + 0.05, LOGO_AT + 0.4, 0.4, 0.35)} />
+          <Title text={s.oneYoullDo} x={540} y={titleY + 100} size={80} k={env(t, W(10, 'one', 1) - 0.05, LOGO_AT + 0.4, 0.4, 0.35)} />
           <EndCard t={t} cxW={cxW} cxR={cxR} splitX={splitX} />
         </>
       ) : null}
 
       {/* captions (2–4 words, word-by-word), hidden while the end card owns the bottom */}
-      {T.lines.map((l) =>
-        t > l.start - 0.3 && t < l.end + 0.6 && !(l.id === 10 && t > CTA.save - 0.1) ? <Captions key={l.id} words={l.words} t={t} y={1450} /> : null,
-      )}
+      {T.lines.map((l, i) => {
+        // a line's last caption clears before the next line's first one appears
+        const next = T.lines[i + 1]?.start ?? Infinity;
+        const hold = Math.max(0, Math.min(0.35, next - l.end - 0.12));
+        return t > l.start - 0.3 && t < l.end + 0.6 && !(l.id === 10 && t > CTA.save - 0.1) ? <Captions key={l.id} words={l.words} t={t} y={1450} hideAfter={hold} /> : null;
+      })}
 
       <SeriesLabel k={pr(t, 0.25, 0.8)} />
 
@@ -405,6 +440,7 @@ const VsChip: React.FC<{x: number; y: number; k: number; pulse: number}> = ({x, 
 };
 
 const TrendChip: React.FC<{x: number; y: number; k: number; t: number}> = ({x, y, k, t}) => {
+  const {s} = usePack();
   if (k <= 0.001) return null;
   const d = Math.max(0, Math.min(1, t / 1.2));
   const pts = [
@@ -422,12 +458,13 @@ const TrendChip: React.FC<{x: number; y: number; k: number; t: number}> = ({x, y
       <svg width={190} height={46} viewBox="-5 -2 195 46">
         <path d={path} fill="none" stroke="#fff" strokeWidth={3} strokeLinejoin="round" strokeDasharray={260} strokeDashoffset={260 * (1 - d)} />
       </svg>
-      <span style={{fontFamily: reel.body, fontWeight: 600, fontSize: 26, letterSpacing: '0.16em', color: '#fff', whiteSpace: 'nowrap'}}>VIRAL ON TIKTOK</span>
+      <span style={{fontFamily: reel.body, fontWeight: 600, fontSize: 26, letterSpacing: '0.16em', color: '#fff', whiteSpace: 'nowrap'}}>{s.viral}</span>
     </div>
   );
 };
 
 const SameCalories: React.FC<{t: number; start: number; end: number; splitX: number; y: number}> = ({t, start, end, splitX, y}) => {
+  const {s} = usePack();
   const k = env(t, start - 0.2, end, 0.5, 0.35);
   if (k <= 0.001) return null;
   const fill = pr(t, start, start + 1.1, 'power2.inOut');
@@ -443,16 +480,17 @@ const SameCalories: React.FC<{t: number; start: number; end: number; splitX: num
   );
   return (
     <div style={{position: 'absolute', inset: 0, opacity: k}}>
-      <Title text="SAME TOTAL CALORIES" x={540} y={y - 10} size={80} k={k} />
+      <Title text={s.sameTotal} x={540} y={y - 10} size={80} k={k} />
       {tank(cxW, '12-3-30')}
-      {tank(cxR, 'RUNNING')}
+      {tank(cxR, s.running)}
       <div style={{position: 'absolute', left: splitX, top: y + 143, transform: 'translate(-50%,-50%)', width: 64, height: 64, borderRadius: 32, background: '#050505', border: '2px solid #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: reel.title, fontWeight: 800, fontSize: 44, color: '#fff', opacity: pr(t, start + 0.8, start + 1.2)}}>=</div>
-      <Kicker text="calories burned, matched" x={540} y={y + 235} size={20} k={pr(t, start + 0.6, start + 1.0)} />
+      <Kicker text={s.matched} x={540} y={y + 235} size={20} k={pr(t, start + 0.6, start + 1.0)} />
     </div>
   );
 };
 
 const RoundCard: React.FC<{n: number; name: string; t: number; start: number; end: number}> = ({n, name, t, start, end}) => {
+  const {s} = usePack();
   const k = env(t, start - 0.05, end, 0.35, 0.3);
   if (k <= 0.001) return null;
   const wipe = pr(t, start - 0.05, start + 0.45, 'power3.inOut');
@@ -461,7 +499,7 @@ const RoundCard: React.FC<{n: number; name: string; t: number; start: number; en
       <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
         <div style={{width: 90 * wipe, height: 2, background: '#fff'}} />
         <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 28, letterSpacing: '0.3em', color: reel.dim}}>
-          ROUND <span style={{color: reel.lime}}>{n}</span>
+          {s.round} <span style={{color: reel.lime}}>{n}</span>
         </div>
         <div style={{width: 90 * wipe, height: 2, background: '#fff'}} />
       </div>
@@ -471,10 +509,11 @@ const RoundCard: React.FC<{n: number; name: string; t: number; start: number; en
 };
 
 const TipTag: React.FC<{x: number; y: number; k: number}> = ({x, y, k}) => {
+  const {s} = usePack();
   if (k <= 0.001) return null;
   return (
     <div style={{position: 'absolute', left: x, top: y, transform: 'translateX(-50%)', opacity: k, padding: '8px 18px', border: '1.5px solid rgba(255,255,255,0.55)', borderRadius: 30, fontFamily: reel.body, fontWeight: 600, fontSize: 22, letterSpacing: '0.2em', color: '#fff', whiteSpace: 'nowrap'}}>
-      GENERAL TIP · NOT A STUDY RESULT
+      {s.tip}
     </div>
   );
 };
@@ -483,7 +522,7 @@ const TipTag: React.FC<{x: number; y: number; k: number}> = ({x, y, k}) => {
 const SeriesLabel: React.FC<{k: number}> = ({k}) => (
   <div style={{position: 'absolute', left: 0, right: 0, top: 118, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, opacity: k}}>
     <div style={{width: 34, height: 1.5, background: 'rgba(255,255,255,0.5)'}} />
-    <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 24, letterSpacing: '0.26em', color: 'rgba(255,255,255,0.86)', whiteSpace: 'nowrap', textShadow: '0 2px 10px rgba(0,0,0,0.8)'}}>
+    <div className="keep-track" style={{direction: 'ltr', fontFamily: reel.body, fontWeight: 600, fontSize: 24, letterSpacing: '0.26em', color: 'rgba(255,255,255,0.86)', whiteSpace: 'nowrap', textShadow: '0 2px 10px rgba(0,0,0,0.8)'}}>
       BODY EXPLAINED <span style={{color: reel.lime}}>#03</span>
     </div>
     <div style={{width: 34, height: 1.5, background: 'rgba(255,255,255,0.5)'}} />
@@ -492,6 +531,7 @@ const SeriesLabel: React.FC<{k: number}> = ({k}) => (
 
 /** Fat vs carbohydrate share of workout energy (study Table 1). Lime = fat. */
 const FuelBar: React.FC<{x: number; y: number; w: number; fat: number; carbs: number; k: number}> = ({x, y, w, fat, carbs, k}) => {
+  const {s} = usePack();
   if (k <= 0.001) return null;
   const h = 34;
   const grow = ease('power3.out')(clamp(k));
@@ -504,9 +544,9 @@ const FuelBar: React.FC<{x: number; y: number; w: number; fat: number; carbs: nu
         <div style={{position: 'absolute', left: 3 + fw + 3, top: 3, bottom: 3, width: Math.max(0, cw - 3), background: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.32) 0 2px, transparent 2px 9px)', borderRadius: 5}} />
       </div>
       <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 10, fontFamily: reel.body, fontWeight: 600, fontSize: 19, letterSpacing: '0.16em'}}>
-        <span style={{color: '#fff'}}>FAT</span>
+        <span style={{color: '#fff'}}>{s.fat}</span>
         <span style={{color: reel.dim, opacity: clamp(k * 1.4 - 0.4)}}>
-          CARBS <span style={{color: reel.lime}}>~{Math.round(carbs * 100)}%</span>
+          {s.carbs} <span style={{color: reel.lime}}>~{Math.round(carbs * 100)}%</span>
         </span>
       </div>
     </div>
@@ -553,6 +593,7 @@ const Choice: React.FC<{text: string; x: number; y: number; k: number; tap: numb
  * FOLLOW FOR MORE, logo. Everything sits above the IG bottom UI (y < 1560).
  */
 const EndCard: React.FC<{t: number; cxW: number; cxR: number; splitX: number}> = ({t, cxW, cxR, splitX}) => {
+  const {s, CTA} = usePack();
   if (t < CTA.save - 0.2) return null;
   const kSave = pr(t, CTA.save - 0.06, CTA.save + 0.35, 'none');
   const kCom = pr(t, CTA.comment - 0.08, CTA.comment + 0.3);
@@ -567,11 +608,11 @@ const EndCard: React.FC<{t: number; cxW: number; cxR: number; splitX: number}> =
   const tapR = (t - (CTA.run + 1.35)) / 0.35;
   return (
     <>
-      <Pill text="SAVE THIS" x={540} y={840} k={kSave} solid icon={<SaveIcon />} />
-      <Title text="COMMENT" x={540} y={924} size={70} k={kCom} tracking={0.04} />
-      <Choice text="WALK" x={cxW} y={1064} k={kWalk} tap={tapW} />
-      <div style={{position: 'absolute', left: splitX, top: 1064, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * kOr})`, opacity: kOr, fontFamily: reel.title, fontWeight: 800, fontSize: 40, color: reel.dim}}>OR</div>
-      <Choice text="RUN" x={cxR} y={1064} k={kRun} tap={tapR} />
+      <Pill text={s.saveThis} x={540} y={840} k={kSave} solid icon={<SaveIcon />} />
+      <Title text={s.comment} x={540} y={924} size={70} k={kCom} tracking={s.rtl ? 0 : 0.04} />
+      <Choice text={s.walk} x={cxW} y={1064} k={kWalk} tap={tapW} />
+      <div style={{position: 'absolute', left: splitX, top: 1064, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * kOr})`, opacity: kOr, fontFamily: reel.title, fontWeight: 800, fontSize: 40, color: reel.dim}}>{s.or}</div>
+      <Choice text={s.run} x={cxR} y={1064} k={kRun} tap={tapR} />
       <div
         style={{
           position: 'absolute',
@@ -589,9 +630,9 @@ const EndCard: React.FC<{t: number; cxW: number; cxR: number; splitX: number}> =
           whiteSpace: 'nowrap',
         }}
       >
-        — WHICH ONE WOULD YOU CHOOSE?
+        {s.whichOne}
       </div>
-      <Pill text="FOLLOW FOR MORE" x={540} y={1274} k={kFol} />
+      <Pill text={s.follow} x={540} y={1274} k={kFol} />
       <Logo x={540} y={1452} k={kLogo} scale={0.62} />
     </>
   );
@@ -609,6 +650,7 @@ const SaveIcon: React.FC = () => (
  * invented: the only figure shown is the 30-minute session inside 24 hours.
  */
 const DailyBalance: React.FC<{t: number; start: number; ne: number; lose: number; part2: number; scale: number; end: number}> = ({t, start, ne, lose, part2, scale, end}) => {
+  const {s} = usePack();
   const k = env(t, start + 0.3, end, 0.5, 0.35);
   if (k <= 0.001) return null;
   const kA = env(t, start + 0.3, part2 + 0.1, 0.5, 0.35);
@@ -626,32 +668,32 @@ const DailyBalance: React.FC<{t: number; start: number; ne: number; lose: number
       {/* part A: two boxes with ≠ */}
       <div style={{position: 'absolute', left: 60, right: 60, top: y0, height: 380, opacity: kA, transform: `translateY(${(1 - kA) * 20}px)`}}>
         <div style={{position: 'absolute', left: 0, top: 70, width: 400, height: 200, border: '1.5px solid rgba(255,255,255,0.6)', borderRadius: 18, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center'}}>
-          <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 46, color: '#fff', lineHeight: 1.05}}>FAT USED</div>
-          <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 22, color: reel.dim, letterSpacing: '0.16em', marginTop: 10}}>DURING EXERCISE</div>
+          <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 46, color: '#fff', lineHeight: 1.05}}>{s.fatUsed}</div>
+          <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 22, color: reel.dim, letterSpacing: '0.16em', marginTop: 10}}>{s.duringExercise}</div>
           <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 22, color: '#fff', letterSpacing: '0.08em', marginTop: 14, opacity: kData}}>
             <span style={{color: reel.lime}}>41%</span> vs <span style={{color: reel.lime}}>33%</span>
           </div>
         </div>
         <div style={{position: 'absolute', left: 400, width: 160, top: 120, textAlign: 'center', fontFamily: reel.title, fontWeight: 800, fontSize: 110, color: '#fff', lineHeight: 1, opacity: kNe, transform: `scale(${0.6 + 0.4 * ease('back.out(2)')(kNe)})`}}>≠</div>
         <div style={{position: 'absolute', right: 0, top: 70, width: 400, height: 200, border: '1.5px solid rgba(255,255,255,0.6)', borderRadius: 18, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', opacity: kLose, transform: `translateX(${(1 - kLose) * 24}px)`}}>
-          <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 46, color: '#fff', lineHeight: 1.05}}>BODY FAT</div>
-          <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 22, color: reel.dim, letterSpacing: '0.16em', marginTop: 10}}>LOST OVER TIME</div>
+          <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 46, color: '#fff', lineHeight: 1.05}}>{s.bodyFat}</div>
+          <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 22, color: reel.dim, letterSpacing: '0.16em', marginTop: 10}}>{s.lostOverTime}</div>
         </div>
       </div>
       {/* part B: 24-hour day with the 30-min session, then the balance */}
       <div style={{position: 'absolute', left: 60, right: 60, top: y0 - 10, height: 520, opacity: kB, transform: `translateY(${(1 - kB) * 20}px)`}}>
-        <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 24, letterSpacing: '0.2em', color: '#fff', textAlign: 'center'}}>OVERALL DAILY CALORIE BALANCE</div>
+        <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 24, letterSpacing: '0.2em', color: '#fff', textAlign: 'center'}}>{s.dailyBalance}</div>
         {/* day bar */}
         <div style={{position: 'absolute', left: 0, right: 0, top: 92, height: 34}}>
           <div style={{position: 'absolute', left: 0, top: 0, height: 34, width: `${day * 100}%`, border: '1.5px solid rgba(255,255,255,0.55)', borderRadius: 8}} />
           <div style={{position: 'absolute', left: `${(17 / 24) * 100}%`, top: 3, height: 28, width: `${(0.5 / 24) * 100}%`, background: reel.lime, borderRadius: 3, opacity: pr(t, part2 + 0.6, part2 + 0.9)}} />
           {Array.from({length: 5}, (_, i) => (
             <div key={i} style={{position: 'absolute', left: `${(i / 4) * 100}%`, top: 44, transform: 'translateX(-50%)', fontFamily: reel.body, fontWeight: 600, fontSize: 18, color: reel.dim, opacity: day}}>
-              {i * 6}h
+              {i * 6}{s.hour}
             </div>
           ))}
           <div style={{position: 'absolute', left: `${(17.25 / 24) * 100}%`, top: -32, transform: 'translateX(-50%)', fontFamily: reel.body, fontWeight: 600, fontSize: 20, color: '#fff', whiteSpace: 'nowrap', opacity: pr(t, part2 + 0.7, part2 + 1.0)}}>
-            WORKOUT
+            {s.workout}
           </div>
         </div>
         {/* balance */}
@@ -666,14 +708,14 @@ const DailyBalance: React.FC<{t: number; start: number; ne: number; lose: number
                 <line x1={190} y1={60} x2={190} y2={110} stroke="#fff" strokeWidth={1.5} />
                 <rect x={75} y={110} width={230} height={64} rx={10} fill="#050505" stroke="#fff" strokeWidth={1.5} />
                 <text x={190} y={152} textAnchor="middle" fill="#fff" style={{fontFamily: reel.title, fontWeight: 800, fontSize: 30}}>
-                  CALORIES IN
+                  {s.calIn}
                 </text>
               </g>
               <g transform={`rotate(${-tilt} 770 60)`}>
                 <line x1={770} y1={60} x2={770} y2={110} stroke="#fff" strokeWidth={1.5} />
                 <rect x={655} y={110} width={230} height={64} rx={10} fill="#050505" stroke="#fff" strokeWidth={1.5} />
                 <text x={770} y={152} textAnchor="middle" fill="#fff" style={{fontFamily: reel.title, fontWeight: 800, fontSize: 30}}>
-                  CALORIES OUT
+                  {s.calOut}
                 </text>
               </g>
             </g>
@@ -684,7 +726,7 @@ const DailyBalance: React.FC<{t: number; start: number; ne: number; lose: number
             <path d="M 709 154 L 720 170 L 731 154" fill="none" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" opacity={kArrow > 0.95 ? 1 : 0} />
           </svg>
           <div style={{position: 'absolute', left: 0, right: 0, top: 268, textAlign: 'center', fontFamily: reel.body, fontWeight: 600, fontSize: 22, letterSpacing: '0.18em', color: reel.dim, opacity: pr(t, scale + 0.6, scale + 1.0)}}>
-            THIS DECIDES FAT LOSS
+            {s.decides}
           </div>
         </div>
       </div>
@@ -694,6 +736,7 @@ const DailyBalance: React.FC<{t: number; start: number; ne: number; lose: number
 
 // ── audio: VO lines, music bed at -18 dB under narration, synced SFX ────
 const ReelAudio: React.FC = () => {
+  const {T, S, W, FREEZE_AT, RESUME_AT, CTA, music} = usePack();
   const {fps} = useVideoConfig();
   const f = (s: number) => Math.max(0, Math.round(s * fps));
   const sfx: [string, number, number][] = [
@@ -750,7 +793,7 @@ const ReelAudio: React.FC = () => {
   };
   return (
     <>
-      <Audio src={staticFile('audio/reel-1230/music.wav')} volume={musicVol} />
+      {music ? <Audio src={staticFile('audio/reel-1230/music.wav')} volume={musicVol} /> : null}
       {T.lines.map((l) => (
         <Sequence key={l.id} from={f(l.start)} layout="none">
           <Audio src={staticFile(l.file)} volume={1} />

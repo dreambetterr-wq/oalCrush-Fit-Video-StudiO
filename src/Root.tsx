@@ -38,6 +38,7 @@ export const Root: React.FC = () => (
     </Folder>
     <Folder name="Reels">
       <Composition id="GCF-03-1230vsRunning" component={Reel1230} durationInFrames={REEL_1230_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
+      <Composition id="GCF-03-1230vsRunning-Darija" component={Reel1230} defaultProps={{lang: 'ary' as const}} durationInFrames={REEL_1230_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
     </Folder>
     <Folder name="Dev">
       <Composition id="CoachLab" component={CoachLab} durationInFrames={90} fps={30} width={format.width} height={format.height} defaultProps={{view: 'split' as 'split' | 'walk' | 'run' | 'side', xray: 0}} />

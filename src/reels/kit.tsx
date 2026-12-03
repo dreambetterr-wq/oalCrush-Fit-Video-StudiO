@@ -19,8 +19,8 @@ export const reel = {
   line: 'rgba(255,255,255,0.7)',
   blue: '#3D7BFF',
   lime: '#B5FF3A',
-  title: '"Outfit", "Inter", sans-serif',
-  body: '"Inter", sans-serif',
+  title: '"Outfit", "Cairo", "Inter", sans-serif',
+  body: '"Inter", "Cairo", sans-serif',
   W: 1080,
   H: 1920,
 } as const;
@@ -63,9 +63,12 @@ export const Title: React.FC<{text: React.ReactNode; x: number; y: number; size?
         color,
         opacity: k,
         transform: `translateY(${(1 - k) * 26}px)`,
-        clipPath: `inset(0 0 ${(1 - k) * 100}% 0)`,
+        // reveal from the top; the mask overhangs so tall glyphs (Arabic
+        // hamza, dots below) are never cut
+        clipPath: `inset(-30% -6% ${(1 - k) * 130 - 30}% -6%)`,
         textTransform: 'uppercase',
       }}
+      className="reel-title"
     >
       {text}
     </div>
@@ -127,6 +130,7 @@ export const Counter: React.FC<{value: number; k: number; x: number; y: number; 
         top: y,
         width: w,
         textAlign: align,
+        direction: 'ltr',
         opacity: Math.min(1, k * 4),
         clipPath: `inset(${(1 - e) * 100}% 0 0 0)`,
         transform: `translateY(${(1 - e) * 24}px) scale(${0.94 + 0.06 * e})`,
@@ -212,7 +216,7 @@ export const DataText: React.FC<{children: string}> = ({children}) => (
   <>
     {children.split(/(\d+(?:[-.]\d+)*%?(?:-\d+)*)/).map((part, i) =>
       /\d/.test(part) ? (
-        <span key={i} style={{color: reel.lime}}>
+        <span key={i} style={{color: reel.lime, direction: 'ltr', unicodeBidi: 'isolate'}}>
           {part}
         </span>
       ) : (
