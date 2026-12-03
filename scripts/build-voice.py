@@ -11,9 +11,10 @@ Outputs (paths come from the script JSON):
   public/<audioDir>/vo-01.wav ...   trimmed mono 24 kHz WAVs
   <manifest>                        durations + per-word timings for captions
 
-Word timing: Kokoro (v1.0 ONNX) does not expose durations. We therefore
-detect the pauses Kokoro inserts at punctuation, anchor phrase boundaries to
-them, and spread each phrase's speech across its words by phoneme count.
+Word timing: Kokoro (v1.0 ONNX) does not expose durations. Phrase boundaries
+are matched to the real pauses in each take (positions estimated by
+synthesising the line prefix), and words inside a phrase are spread by
+phoneme count, snapped to the quietest nearby frame.
 """
 import json
 import re
@@ -46,7 +47,7 @@ def envelope(x, sr):
     return 20 * np.log10(rms / (rms.max() + 1e-12))
 
 
-def silences(db, thresh=-38.0, min_len=0.06):
+def silences(db, thresh=-38.0, min_len=0.04):
     quiet = db < thresh
     gaps, start = [], None
     for i, q in enumerate(list(quiet) + [False]):
@@ -96,7 +97,11 @@ for li, tokens in enumerate(spec['lines']):
     name = f'vo-{li + 1:02d}.wav'
     write_wav(out_dir / name, clip, sr)
 
-    # phrases split after tokens that end with punctuation
+    # Word timing. Kokoro gives no durations. Phrase boundaries (after
+    # punctuation) are matched to the real pauses in this take; where each
+    # boundary should fall is estimated by synthesising the line's prefix up
+    # to it (same voice/speed; Kokoro is deterministic). Words inside a
+    # phrase are spread by phoneme count and snapped to quiet frames.
     phrases, cur = [], []
     for i, (d, s) in enumerate(pairs):
         cur.append(i)
@@ -106,45 +111,88 @@ for li, tokens in enumerate(spec['lines']):
     if cur:
         phrases.append(cur)
     weights = [phonemes(s) + 1.5 for _, s in pairs]
-    total_w = sum(weights)
     db_c = envelope(clip, sr)
     gaps = [g for g in silences(db_c) if g[0] > 0.05 and g[1] < dur - 0.05]
-    # expected boundary times by weight, then snap to the nearest real pause
-    bounds = []
-    acc = 0.0
-    used = set()
+    nb = len(phrases) - 1
+    spoken_words = [s for _, s in pairs]
+    expect = []
     for ph in phrases[:-1]:
-        acc += sum(weights[i] for i in ph)
-        expect = acc / total_w * dur
-        best = None
-        for gi, (a, b) in enumerate(gaps):
-            if gi in used:
-                continue
-            c = (a + b) / 2
-            if abs(c - expect) < 0.6 and (best is None or abs(c - expect) < abs((gaps[best][0] + gaps[best][1]) / 2 - expect)):
-                best = gi
-        if best is not None:
-            used.add(best)
-            bounds.append(gaps[best])
+        pa, _ = k.create(' '.join(spoken_words[: ph[-1] + 1]), voice=voice, speed=speed, lang=lang)
+        v = np.where(envelope(pa, sr) > -42)[0]
+        expect.append((v[-1] - v[0] + 1) * HOP - 0.08)  # minus final lengthening
+    strength = [2 if re.search(r'[.!?]$', pairs[ph[-1]][1]) else 1 for ph in phrases[:-1]]
+    # Monotonic DP: each boundary takes one real pause (or none). Cost is the
+    # distance from the estimate, minus a bonus for longer pauses; very short
+    # dips (< 60 ms) are usually inside a word.
+    INF = float('inf')
+    G = len(gaps)
+    dp = [[INF] * (G + 1) for _ in range(nb + 1)]
+    bk = [[None] * (G + 1) for _ in range(nb + 1)]
+    for j in range(G + 1):
+        dp[0][j] = 0.0
+    for i in range(1, nb + 1):
+        for j in range(G + 1):
+            best, arg = dp[i - 1][j] + 0.5 * strength[i - 1], ('skip', j)
+            if j > 0:
+                a, b = gaps[j - 1]
+                c = abs(a - expect[i - 1]) - 0.8 * (b - a) * strength[i - 1] + (0.3 if b - a < 0.06 else 0.0)
+                for jj in range(j):
+                    if dp[i - 1][jj] + c < best:
+                        best, arg = dp[i - 1][jj] + c, ('take', jj)
+                if dp[i][j - 1] < best:
+                    best, arg = dp[i][j - 1], ('carry', j - 1)
+            dp[i][j], bk[i][j] = best, arg
+    fixed, i, j = {}, nb, G
+    while i > 0:
+        kind, jj = bk[i][j]
+        if kind == 'carry':
+            j = jj
+            continue
+        if kind == 'take':
+            fixed[i - 1] = gaps[j - 1]
+        i, j = i - 1, jj
+    used = set(fixed)
+    bounds = []
+    for i in range(nb):
+        if i in fixed:
+            bounds.append(fixed[i])
         else:
-            bounds.append((expect, expect))
+            lo = bounds[-1][1] + 0.1 if bounds else 0.15
+            x = max(lo, expect[i])
+            bounds.append((x, x))
     spans = []
     start = 0.03
     for (a, b) in bounds:
         spans.append((start, a))
         start = b
     spans.append((start, dur - 0.06))
+
+    def snap(t, lo, hi, win=0.07):
+        # move a word boundary to the quietest 10 ms frame nearby
+        i0 = max(int((t - win) / HOP), int(lo / HOP))
+        i1 = min(int((t + win) / HOP), int(hi / HOP))
+        if i1 <= i0:
+            return t
+        seg = db_c[i0:i1]
+        j = int(np.argmin(seg))
+        return (i0 + j) * HOP if seg[j] < db_c[int(t / HOP)] - 3 else t
+
     words = []
     for ph, (a, b) in zip(phrases, spans):
         w = [weights[i] for i in ph]
         tw = sum(w)
         t = a
-        for i, wi in zip(ph, w):
-            d = (b - a) * wi / tw
-            words.append({'text': pairs[i][0], 'start': round(t, 3), 'end': round(t + d, 3)})
-            t += d
+        cuts = [a]
+        for n, wi in enumerate(w[:-1]):
+            t += (b - a) * wi / tw
+            lo = cuts[-1] + 0.6 * (b - a) * wi / tw
+            hi = b - 0.6 * (b - a) * sum(w[n + 1:]) / tw
+            cuts.append(snap(t, lo, hi))
+        cuts.append(b)
+        for n, i in enumerate(ph):
+            words.append({'text': pairs[i][0], 'start': round(cuts[n], 3), 'end': round(cuts[n + 1], 3)})
     manifest['lines'].append({'id': li + 1, 'file': f"{spec['audioDir']}/{name}", 'text': display, 'duration': round(dur, 3), 'words': words})
-    print(f'{li + 1:2d} {dur:5.2f}s  phrases={len(phrases)} pauses_found={len(used)}/{len(phrases) - 1}  {display}')
+    print(f'{li + 1:2d} {dur:5.2f}s  pauses={len(used)}/{nb} gaps=' + ' '.join(f'{a:.2f}-{b:.2f}' for a, b in gaps) + f'  {display}')
 
 Path(spec['manifest']).write_text(json.dumps(manifest, indent=1))
 print('total speech', round(sum(l['duration'] for l in manifest['lines']), 2), 's ->', spec['manifest'])

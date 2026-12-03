@@ -98,7 +98,11 @@ export const Kicker: React.FC<{text: string; x: number; y: number; k: number; al
   );
 };
 
-/** Lime number that counts up. */
+/**
+ * Lime data number. It always shows the FINAL value: an intermediate
+ * count-up frame (e.g. "5" on the way to 10) would be a wrong figure on
+ * screen, so the number is revealed with a wipe + settle instead.
+ */
 export const Counter: React.FC<{value: number; k: number; x: number; y: number; size?: number; prefix?: string; unit?: string; align?: 'center' | 'left'; decimals?: number}> = ({
   value,
   k,
@@ -111,10 +115,23 @@ export const Counter: React.FC<{value: number; k: number; x: number; y: number; 
   decimals = 0,
 }) => {
   if (k <= 0.001) return null;
-  const v = (value * ease('power2.out')(k)).toFixed(decimals);
+  const v = value.toFixed(decimals);
   const w = 500;
+  const e = ease('power3.out')(clamp01(k));
   return (
-    <div style={{position: 'absolute', left: align === 'center' ? x - w / 2 : x, top: y, width: w, textAlign: align, opacity: Math.min(1, k * 3)}}>
+    <div
+      style={{
+        position: 'absolute',
+        left: align === 'center' ? x - w / 2 : x,
+        top: y,
+        width: w,
+        textAlign: align,
+        opacity: Math.min(1, k * 4),
+        clipPath: `inset(${(1 - e) * 100}% 0 0 0)`,
+        transform: `translateY(${(1 - e) * 24}px) scale(${0.94 + 0.06 * e})`,
+        transformOrigin: align === 'center' ? '50% 100%' : '0% 100%',
+      }}
+    >
       <span style={{fontFamily: reel.title, fontWeight: 800, fontSize: size, color: reel.lime, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums'}}>
         {prefix}
         {v}

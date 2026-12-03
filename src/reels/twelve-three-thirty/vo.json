@@ -17,26 +17,26 @@
     {
      "text": "uphill",
      "start": 0.427,
-     "end": 0.824
+     "end": 0.88
     },
     {
      "text": "burns",
-     "start": 0.824,
-     "end": 1.159
+     "start": 0.88,
+     "end": 1.2
     },
     {
      "text": "more",
-     "start": 1.159,
-     "end": 1.434
+     "start": 1.2,
+     "end": 1.48
     },
     {
      "text": "fat",
-     "start": 1.434,
-     "end": 1.709
+     "start": 1.48,
+     "end": 1.76
     },
     {
      "text": "than",
-     "start": 1.709,
+     "start": 1.76,
      "end": 1.983
     },
     {
@@ -47,16 +47,16 @@
     {
      "text": "Let's",
      "start": 2.75,
-     "end": 3.038
+     "end": 3.04
     },
     {
      "text": "test",
-     "start": 3.038,
-     "end": 3.327
+     "start": 3.04,
+     "end": 3.36
     },
     {
      "text": "it.",
-     "start": 3.327,
+     "start": 3.36,
      "end": 3.51
     }
    ]
@@ -70,81 +70,81 @@
     {
      "text": "This",
      "start": 0.03,
-     "end": 0.35
+     "end": 0.41
     },
     {
      "text": "is",
-     "start": 0.35,
-     "end": 0.599
+     "start": 0.41,
+     "end": 0.55
     },
     {
      "text": "12-3-30:",
-     "start": 0.599,
+     "start": 0.55,
      "end": 1.56
     },
     {
      "text": "12%",
      "start": 1.96,
-     "end": 2.705
+     "end": 2.65
     },
     {
      "text": "incline,",
-     "start": 2.705,
-     "end": 3.212
+     "start": 2.65,
+     "end": 3.12
     },
     {
      "text": "3",
-     "start": 3.212,
-     "end": 3.552
+     "start": 3.12,
+     "end": 3.36
     },
     {
      "text": "miles",
-     "start": 3.552,
-     "end": 4.043
+     "start": 3.36,
+     "end": 3.902
     },
     {
      "text": "an",
-     "start": 4.043,
-     "end": 4.307
+     "start": 3.902,
+     "end": 4.21
     },
     {
      "text": "hour,",
-     "start": 4.307,
-     "end": 4.647
+     "start": 4.21,
+     "end": 4.47
     },
     {
      "text": "30",
-     "start": 4.647,
-     "end": 4.991
+     "start": 4.47,
+     "end": 4.9
     },
     {
      "text": "minutes.",
-     "start": 4.991,
+     "start": 4.9,
      "end": 5.46
     },
     {
      "text": "It",
      "start": 5.87,
-     "end": 6.088
+     "end": 6.03
     },
     {
      "text": "blew",
-     "start": 6.088,
-     "end": 6.368
+     "start": 6.03,
+     "end": 6.35
     },
     {
      "text": "up",
-     "start": 6.368,
-     "end": 6.586
+     "start": 6.35,
+     "end": 6.59
     },
     {
      "text": "on",
-     "start": 6.586,
-     "end": 6.803
+     "start": 6.59,
+     "end": 6.84
     },
     {
      "text": "TikTok.",
-     "start": 6.803,
+     "start": 6.84,
      "end": 7.27
     }
    ]
@@ -158,21 +158,21 @@
     {
      "text": "Researchers",
      "start": 0.03,
-     "end": 0.543
+     "end": 0.48
     },
     {
      "text": "compared",
-     "start": 0.543,
-     "end": 1.001
+     "start": 0.48,
+     "end": 0.93
     },
     {
      "text": "it",
-     "start": 1.001,
-     "end": 1.19
+     "start": 0.93,
+     "end": 1.21
     },
     {
      "text": "to",
-     "start": 1.19,
+     "start": 1.21,
      "end": 1.379
     },
     {
@@ -183,31 +183,31 @@
     {
      "text": "with",
      "start": 2.12,
-     "end": 2.398
+     "end": 2.45
     },
     {
      "text": "the",
-     "start": 2.398,
+     "start": 2.45,
      "end": 2.614
     },
     {
      "text": "same",
      "start": 2.614,
-     "end": 2.953
+     "end": 2.88
     },
     {
      "text": "total",
-     "start": 2.953,
+     "start": 2.88,
      "end": 3.416
     },
     {
      "text": "calories",
      "start": 3.416,
-     "end": 3.941
+     "end": 4.0
     },
     {
      "text": "burned.",
-     "start": 3.941,
+     "start": 4.0,
      "end": 4.28
     }
    ]
@@ -236,51 +236,51 @@
     {
      "text": "Running",
      "start": 1.64,
-     "end": 2.081
+     "end": 2.03
     },
     {
      "text": "burned",
-     "start": 2.081,
-     "end": 2.453
+     "start": 2.03,
+     "end": 2.38
     },
     {
      "text": "calories",
-     "start": 2.453,
-     "end": 3.029
+     "start": 2.38,
+     "end": 2.95
     },
     {
      "text": "faster,",
-     "start": 3.029,
+     "start": 2.95,
      "end": 3.47
     },
     {
      "text": "about",
      "start": 3.54,
-     "end": 3.9
+     "end": 3.83
     },
     {
      "text": "13",
-     "start": 3.9,
-     "end": 4.26
+     "start": 3.83,
+     "end": 4.14
     },
     {
      "text": "a",
-     "start": 4.26,
-     "end": 4.454
+     "start": 4.14,
+     "end": 4.25
     },
     {
      "text": "minute,",
-     "start": 4.454,
-     "end": 4.814
+     "start": 4.25,
+     "end": 4.53
     },
     {
      "text": "versus",
-     "start": 4.814,
-     "end": 5.249
+     "start": 4.53,
+     "end": 5.133
     },
     {
      "text": "10.",
-     "start": 5.249,
+     "start": 5.133,
      "end": 5.55
     }
    ]
@@ -294,51 +294,51 @@
     {
      "text": "Round",
      "start": 0.03,
-     "end": 0.514
+     "end": 0.43
     },
     {
      "text": "two:",
-     "start": 0.514,
-     "end": 0.775
+     "start": 0.43,
+     "end": 0.75
     },
     {
      "text": "fuel.",
-     "start": 0.775,
+     "start": 0.75,
      "end": 1.21
     },
     {
      "text": "12-3-30",
      "start": 1.74,
-     "end": 2.543
+     "end": 2.58
     },
     {
      "text": "got",
-     "start": 2.543,
-     "end": 2.811
+     "start": 2.58,
+     "end": 2.75
     },
     {
      "text": "41%",
-     "start": 2.811,
-     "end": 3.733
+     "start": 2.75,
+     "end": 3.69
     },
     {
      "text": "of",
-     "start": 3.733,
-     "end": 3.941
+     "start": 3.69,
+     "end": 3.92
     },
     {
      "text": "its",
-     "start": 3.941,
+     "start": 3.92,
      "end": 4.209
     },
     {
      "text": "energy",
      "start": 4.209,
-     "end": 4.655
+     "end": 4.69
     },
     {
      "text": "from",
-     "start": 4.655,
+     "start": 4.69,
      "end": 4.982
     },
     {
@@ -372,36 +372,36 @@
     {
      "text": "So",
      "start": 0.03,
-     "end": 0.374
+     "end": 0.26
     },
     {
      "text": "walking",
-     "start": 0.374,
-     "end": 0.87
+     "start": 0.26,
+     "end": 0.68
     },
     {
      "text": "wins,",
-     "start": 0.87,
-     "end": 1.29
+     "start": 0.68,
+     "end": 1.09
     },
     {
      "text": "right?",
-     "start": 1.51,
-     "end": 1.489
+     "start": 1.09,
+     "end": 1.29
     },
     {
      "text": "Not",
-     "start": 1.489,
-     "end": 1.775
+     "start": 1.51,
+     "end": 1.77
     },
     {
      "text": "so",
-     "start": 1.775,
-     "end": 2.061
+     "start": 1.77,
+     "end": 2.12
     },
     {
      "text": "fast.",
-     "start": 2.061,
+     "start": 2.12,
      "end": 2.41
     }
    ]
@@ -425,11 +425,11 @@
     {
      "text": "fat",
      "start": 0.706,
-     "end": 0.983
+     "end": 1.04
     },
     {
      "text": "during",
-     "start": 0.983,
+     "start": 1.04,
      "end": 1.444
     },
     {
@@ -440,11 +440,11 @@
     {
      "text": "workout",
      "start": 1.66,
-     "end": 2.121
+     "end": 2.17
     },
     {
      "text": "doesn't",
-     "start": 2.121,
+     "start": 2.17,
      "end": 2.582
     },
     {
@@ -460,11 +460,11 @@
     {
      "text": "more",
      "start": 3.258,
-     "end": 3.535
+     "end": 3.46
     },
     {
      "text": "body",
-     "start": 3.535,
+     "start": 3.46,
      "end": 3.873
     },
     {
@@ -475,36 +475,36 @@
     {
      "text": "What",
      "start": 4.82,
-     "end": 5.098
+     "end": 5.02
     },
     {
      "text": "decides",
-     "start": 5.098,
+     "start": 5.02,
      "end": 5.624
     },
     {
      "text": "that",
      "start": 5.624,
-     "end": 5.902
+     "end": 5.93
     },
     {
      "text": "is",
-     "start": 5.902,
-     "end": 6.118
+     "start": 5.93,
+     "end": 6.17
     },
     {
      "text": "your",
-     "start": 6.118,
+     "start": 6.17,
      "end": 6.396
     },
     {
      "text": "total",
      "start": 6.396,
-     "end": 6.86
+     "end": 6.92
     },
     {
      "text": "calories",
-     "start": 6.86,
+     "start": 6.92,
      "end": 7.385
     },
     {
@@ -520,11 +520,11 @@
     {
      "text": "whole",
      "start": 7.942,
-     "end": 8.282
+     "end": 8.22
     },
     {
      "text": "day.",
-     "start": 8.282,
+     "start": 8.22,
      "end": 8.56
     }
    ]
@@ -538,81 +538,81 @@
     {
      "text": "Running",
      "start": 0.03,
-     "end": 0.403
+     "end": 0.42
     },
     {
      "text": "gets",
-     "start": 0.403,
-     "end": 0.718
+     "start": 0.42,
+     "end": 0.72
     },
     {
      "text": "it",
-     "start": 0.718,
-     "end": 0.919
+     "start": 0.72,
+     "end": 0.97
     },
     {
      "text": "done",
-     "start": 0.919,
-     "end": 1.177
+     "start": 0.97,
+     "end": 1.23
     },
     {
      "text": "faster.",
-     "start": 1.177,
+     "start": 1.23,
      "end": 1.55
     },
     {
      "text": "12-3-30",
      "start": 2.06,
-     "end": 2.946
+     "end": 2.99
     },
     {
      "text": "is",
-     "start": 2.946,
-     "end": 3.175
+     "start": 2.99,
+     "end": 3.16
     },
     {
      "text": "easier",
-     "start": 3.175,
+     "start": 3.16,
      "end": 3.536
     },
     {
      "text": "on",
      "start": 3.536,
-     "end": 3.766
+     "end": 3.69
     },
     {
      "text": "your",
-     "start": 3.766,
-     "end": 4.061
+     "start": 3.69,
+     "end": 4.12
     },
     {
      "text": "joints",
-     "start": 4.061,
-     "end": 4.618
+     "start": 4.12,
+     "end": 4.57
     },
     {
      "text": "and",
-     "start": 4.618,
+     "start": 4.57,
      "end": 4.914
     },
     {
      "text": "easier",
      "start": 4.914,
-     "end": 5.274
+     "end": 5.33
     },
     {
      "text": "to",
-     "start": 5.274,
-     "end": 5.504
+     "start": 5.33,
+     "end": 5.47
     },
     {
      "text": "keep",
-     "start": 5.504,
-     "end": 5.799
+     "start": 5.47,
+     "end": 5.72
     },
     {
      "text": "doing.",
-     "start": 5.799,
+     "start": 5.72,
      "end": 6.16
     }
    ]
@@ -626,61 +626,61 @@
     {
      "text": "New",
      "start": 0.03,
-     "end": 0.217
+     "end": 0.27
     },
     {
      "text": "to",
-     "start": 0.217,
-     "end": 0.403
+     "start": 0.27,
+     "end": 0.46
     },
     {
      "text": "it?",
-     "start": 0.403,
+     "start": 0.46,
      "end": 0.59
     },
     {
      "text": "Start",
      "start": 0.97,
-     "end": 1.317
+     "end": 1.32
     },
     {
      "text": "with",
-     "start": 1.317,
+     "start": 1.32,
      "end": 1.557
     },
     {
      "text": "a",
      "start": 1.557,
-     "end": 1.744
+     "end": 1.79
     },
     {
      "text": "lower",
-     "start": 1.744,
-     "end": 2.038
+     "start": 1.79,
+     "end": 2.07
     },
     {
      "text": "incline",
-     "start": 2.038,
+     "start": 2.07,
      "end": 2.492
     },
     {
      "text": "and",
      "start": 2.492,
-     "end": 2.732
+     "end": 2.68
     },
     {
      "text": "a",
-     "start": 2.732,
-     "end": 2.919
+     "start": 2.68,
+     "end": 2.96
     },
     {
      "text": "shorter",
-     "start": 2.919,
-     "end": 3.266
+     "start": 2.96,
+     "end": 3.19
     },
     {
      "text": "time,",
-     "start": 3.266,
+     "start": 3.19,
      "end": 3.56
     },
     {
@@ -696,26 +696,26 @@
     {
      "text": "not",
      "start": 4.341,
-     "end": 4.558
+     "end": 4.48
     },
     {
      "text": "to",
-     "start": 4.558,
-     "end": 4.726
+     "start": 4.48,
+     "end": 4.65
     },
     {
      "text": "hold",
-     "start": 4.726,
-     "end": 5.039
+     "start": 4.65,
+     "end": 4.96
     },
     {
      "text": "the",
-     "start": 5.039,
-     "end": 5.207
+     "start": 4.96,
+     "end": 5.26
     },
     {
      "text": "rails.",
-     "start": 5.207,
+     "start": 5.26,
      "end": 5.52
     }
    ]
@@ -723,108 +723,103 @@
   {
    "id": 10,
    "file": "audio/reel-1230/vo-10.wav",
-   "text": "The best one is the one you'll actually do. Save this for your next treadmill day, and follow for more.",
-   "duration": 6.04,
+   "text": "The best one is the one you'll actually do. Save this, comment walk or run, and follow for more.",
+   "duration": 6.25,
    "words": [
     {
      "text": "The",
      "start": 0.03,
-     "end": 0.217
+     "end": 0.17
     },
     {
      "text": "best",
-     "start": 0.217,
-     "end": 0.511
+     "start": 0.17,
+     "end": 0.42
     },
     {
      "text": "one",
-     "start": 0.511,
-     "end": 0.751
+     "start": 0.42,
+     "end": 0.65
     },
     {
      "text": "is",
-     "start": 0.751,
-     "end": 0.938
+     "start": 0.65,
+     "end": 0.8
     },
     {
      "text": "the",
-     "start": 0.938,
-     "end": 1.125
+     "start": 0.8,
+     "end": 1.043
     },
     {
      "text": "one",
-     "start": 1.125,
-     "end": 1.365
+     "start": 1.043,
+     "end": 1.31
     },
     {
      "text": "you'll",
-     "start": 1.365,
-     "end": 1.606
+     "start": 1.31,
+     "end": 1.51
     },
     {
      "text": "actually",
-     "start": 1.606,
-     "end": 2.113
+     "start": 1.51,
+     "end": 2.0
     },
     {
      "text": "do.",
-     "start": 2.113,
-     "end": 2.3
+     "start": 2.0,
+     "end": 2.13
     },
     {
      "text": "Save",
-     "start": 2.82,
-     "end": 3.109
+     "start": 2.64,
+     "end": 3.009
     },
     {
-     "text": "this",
-     "start": 3.109,
-     "end": 3.346
+     "text": "this,",
+     "start": 3.009,
+     "end": 3.31
     },
     {
-     "text": "for",
-     "start": 3.346,
-     "end": 3.582
+     "text": "comment",
+     "start": 3.61,
+     "end": 3.94
     },
     {
-     "text": "your",
-     "start": 3.582,
-     "end": 3.819
+     "text": "walk",
+     "start": 3.94,
+     "end": 4.048
     },
     {
-     "text": "next",
-     "start": 3.819,
-     "end": 4.161
+     "text": "or",
+     "start": 4.048,
+     "end": 4.12
     },
     {
-     "text": "treadmill",
-     "start": 4.161,
-     "end": 4.607
-    },
-    {
-     "text": "day,",
-     "start": 4.607,
-     "end": 4.844
+     "text": "run,",
+     "start": 4.12,
+     "end": 4.34
     },
     {
      "text": "and",
-     "start": 4.844,
-     "end": 5.1
+     "start": 4.41,
+     "end": 4.74
     },
     {
      "text": "follow",
-     "start": 5.1,
-     "end": 5.469
+     "start": 4.74,
+     "end": 5.389
     },
     {
      "text": "for",
-     "start": 5.469,
-     "end": 5.724
+     "start": 5.389,
+     "end": 5.75
     },
     {
      "text": "more.",
-     "start": 5.724,
-     "end": 5.98
+     "start": 5.75,
+     "end": 6.19
     }
    ]
   }

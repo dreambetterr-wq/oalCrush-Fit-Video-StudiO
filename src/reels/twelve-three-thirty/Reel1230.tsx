@@ -20,19 +20,27 @@ import vo from './vo.json';
  * 3 mph. RIGHT: the same coach runs on a flat treadmill. Every scene beat is
  * keyed to the real narration timeline (Kokoro am_michael, speed 1.0).
  *
- * Study facts used (source: Fox News Digital, Dec 27, 2025): 12% / 3 mph /
- * 30 min, ~10 vs ~13 kcal/min, 41% vs 33% of energy from fat, total calories
- * matched. Nothing else is presented as a study result.
+ * Study facts used — primary source: Wong MWH, Davis DW, Perez OR, Weyers B,
+ * Green DM, Garcia AV, Navalta JW. "An Exploratory Study Comparing the
+ * Metabolic Responses between the 12-3-30 Treadmill Workout and Self-Paced
+ * Treadmill Running." Int J Exerc Sci. 2025;18(6):56-64. doi:10.70252/UBIX5911
+ * (PMID 39917588, PMC11798546). n = 14. Table 1, means:
+ *   12-3-30 (3.0 mph, 12% grade, 30 min): 10.23 kcal/min, 40.56 % fat, 59.98 % CHO
+ *   self-paced run (0%, until same kcal):  13.08 kcal/min, 33.12 % fat, 67.47 % CHO
+ *   total energy 307.58 vs 309.74 kcal (matched by design), run 23.89 min.
+ * On screen: ~10 vs ~13 kcal/min, 41% vs 33% fat, ~60% vs ~67% carbs, same
+ * total calories. Nothing else is presented as a study result.
  */
 export const REEL_1230_SECONDS = 60;
 
-const T = buildVoTimeline(vo, {start: 0.2, gap: 0.12, pauseAfter: {6: 0.55}});
+const T = buildVoTimeline(vo, {start: 0.15, gap: 0.09, pauseAfter: {6: 0.5}});
 const {S, word: W} = T;
 
 // key beats (seconds)
 const FREEZE_AT = W(6, 'Not');
 const RESUME_AT = S(7) + 0.15;
-const LOGO_AT = W(10, 'Save') - 0.25;
+const LOGO_AT = W(10, 'Save') - 0.25; // end card takes over
+const CTA = {save: W(10, 'Save'), comment: W(10, 'comment'), walk: W(10, 'walk'), run: W(10, 'run'), follow: W(10, 'follow')};
 
 const e = (name: string) => ease(name);
 const LANE_WALK: [number, number, number] = [-15, 0, 0];
@@ -81,7 +89,7 @@ export const Reel1230: React.FC = () => {
     [S(8) - 0.15, 150],
     [S(8) + 0.6, 0, e('power3.inOut')],
     [LOGO_AT, 0],
-    [LOGO_AT + 0.9, 200, e('power3.inOut')],
+    [LOGO_AT + 0.9, 175, e('power3.inOut')],
   ]);
   const bandH = kf(t, [
     [S(7) - 0.05, 1920],
@@ -89,7 +97,7 @@ export const Reel1230: React.FC = () => {
     [S(8) - 0.15, 760],
     [S(8) + 0.6, 1920, e('power3.inOut')],
     [LOGO_AT, 1920],
-    [LOGO_AT + 0.9, 700, e('power3.inOut')],
+    [LOGO_AT + 0.9, 590, e('power3.inOut')],
   ]);
   const xray = kf(t, [
     [S(5) + 0.15, 0],
@@ -125,10 +133,17 @@ export const Reel1230: React.FC = () => {
     [S(10) - 0.1, 1],
     [S(10) + 0.6, 0],
   ]);
+  // rounds 1–2 stack numbers + bars at the top: lower the coaches in frame
+  const roundsLift = kf(t, [
+    [S(4) - 0.4, 0],
+    [S(4) + 0.4, 0.42, e('power3.inOut')],
+    [S(6) - 0.1, 0.42],
+    [S(6) + 0.7, 0, e('power3.inOut')],
+  ]);
   const walkAnchor = treadmillAnchor(incline);
   const runAnchor = treadmillAnchor(0);
-  const walkTarget = walkAnchor.clone().add(new THREE.Vector3(0, 0.92, 0.1 - 0.45 * focusWalk));
-  const runTarget = runAnchor.clone().add(new THREE.Vector3(0, 0.92, 0.1));
+  const walkTarget = walkAnchor.clone().add(new THREE.Vector3(0, 0.92 + roundsLift, 0.1 - 0.45 * focusWalk));
+  const runTarget = runAnchor.clone().add(new THREE.Vector3(0, 0.92 + roundsLift, 0.1));
   const bandZoom = 0.52 + 0.48 * (bandH / 1920);
   const camWalk = sideCam(-1, walkTarget, (camDist - 1.2 * focusWalk) * bandZoom, az, 0.55 * bandZoom, fovFocus(focusWalk));
   const camRun = sideCam(1, runTarget, camDist * bandZoom, az, 0.55 * bandZoom);
@@ -182,7 +197,7 @@ export const Reel1230: React.FC = () => {
   const runAct = gaitActivation(clock, RUN, 0, act, RUN_PHASE);
 
   // ── overlay helpers ────────────────────────────────────────────────
-  const divider = env(t, 0.5, 200, 0.6, 0.1) * (1 - pr(t, LOGO_AT + 0.2, LOGO_AT + 0.9));
+  const divider = env(t, 0.5, 200, 0.6, 0.1);
   const titleY = 200;
 
   return (
@@ -235,7 +250,7 @@ export const Reel1230: React.FC = () => {
             const deckRear = pW(deckPoint(-0.4, 0.55, incline, 0.0));
             const belt = pW(deckPoint(-0.18, TM.beltStart + 0.2, incline, 0.01));
             const consoleP = pW(deckPoint(0, 1.556, incline, 1.236));
-            const L = {size: 38, tailLen: 30};
+            const L = {size: 36, tailLen: 30};
             return (
               <>
                 <Leader {...L} from={deckRear} to={{x: 300, y: 1040}} side="left" k={k1} label={<DataText>12% INCLINE</DataText>} sub="GRADE" />
@@ -252,7 +267,7 @@ export const Reel1230: React.FC = () => {
       {t > S(3) - 0.2 && t < S(4) + 0.4 ? (
         <>
           <Kicker text="The study" x={540} y={titleY + 10} k={env(t, S(3) + 0.1, S(4) + 0.2, 0.4, 0.3)} color={reel.white} />
-          <Kicker text="Source: Fox News Digital · Dec 27, 2025" x={540} y={titleY + 52} size={18} k={env(t, S(3) + 0.3, S(4) + 0.2, 0.4, 0.3)} />
+          <Kicker text="Wong et al. · Int J Exerc Sci · 2025 · n = 14" x={540} y={titleY + 52} size={18} k={env(t, S(3) + 0.3, S(4) + 0.2, 0.4, 0.3)} />
           <Title text={<><DataText>12-3-30</DataText> <span style={{color: reel.dim}}>vs</span> RUNNING</>} x={540} y={titleY + 110} size={72} k={env(t, S(3) + 0.15, W(3, 'same') - 0.05, 0.4, 0.25)} />
           <SameCalories t={t} start={W(3, 'same')} end={S(4) + 0.2} splitX={splitX} y={titleY + 120} />
         </>
@@ -263,8 +278,8 @@ export const Reel1230: React.FC = () => {
         <>
           <RoundCard n={1} name="SPEED" t={t} start={S(4)} end={S(5) + 0.1} />
           <Kicker text="Calorie burn rate" x={540} y={titleY + 190} size={22} k={env(t, W(4, 'Running'), S(5) + 0.1, 0.4, 0.3)} />
-          <Counter value={13} prefix="~" unit="kcal/min" x={cxR} y={titleY + 225} size={120} k={pr(t, W(4, '13'), W(4, '13') + 0.7, 'none') * (1 - pr(t, S(5), S(5) + 0.3))} />
-          <Counter value={10} prefix="~" unit="kcal/min" x={cxW} y={titleY + 225} size={120} k={pr(t, W(4, '10'), W(4, '10') + 0.45, 'none') * (1 - pr(t, S(5), S(5) + 0.3))} />
+          <Counter value={13} prefix="~" unit="kcal/min" x={cxR} y={titleY + 225} size={120} k={pr(t, W(4, '13') - 0.05, W(4, '13') + 0.4, 'none') * (1 - pr(t, S(5), S(5) + 0.3))} />
+          <Counter value={10} prefix="~" unit="kcal/min" x={cxW} y={titleY + 225} size={120} k={pr(t, W(4, '10') - 0.05, W(4, '10') + 0.4, 'none') * (1 - pr(t, S(5), S(5) + 0.3))} />
           <Kicker text="Running" x={cxR} y={titleY + 395} size={22} k={env(t, W(4, '13'), S(5) + 0.1, 0.3, 0.3)} color={reel.white} />
           <Kicker text="12-3-30" x={cxW} y={titleY + 395} size={22} k={env(t, W(4, '10'), S(5) + 0.1, 0.3, 0.3)} color={reel.white} />
           <Bar x={cxR - 190} y={titleY + 436} w={380} value={13 / 13} k={env(t, W(4, '13'), S(5) + 0.1, 0.7, 0.3)} />
@@ -278,20 +293,20 @@ export const Reel1230: React.FC = () => {
         <>
           <RoundCard n={2} name="FUEL" t={t} start={S(5)} end={S(6) + 0.1} />
           <Kicker text="Energy from fat" x={540} y={titleY + 190} size={22} k={env(t, W(5, '41%'), S(6) + 0.3, 0.4, 0.3)} />
-          <Counter value={41} unit="%" x={cxW} y={titleY + 225} size={120} k={pr(t, W(5, '41%'), W(5, '41%') + 0.8, 'none') * (1 - pr(t, S(6) + 0.2, S(6) + 0.5))} />
-          <Counter value={33} unit="%" x={cxR} y={titleY + 225} size={120} k={pr(t, W(5, '33%'), W(5, '33%') + 0.8, 'none') * (1 - pr(t, S(6) + 0.2, S(6) + 0.5))} />
-          <Bar x={cxW - 190} y={titleY + 436} w={380} value={0.41} k={env(t, W(5, '41%'), S(6) + 0.4, 0.8, 0.3)} />
-          <Bar x={cxR - 190} y={titleY + 436} w={380} value={0.33} k={env(t, W(5, '33%'), S(6) + 0.4, 0.8, 0.3)} />
+          <Counter value={41} unit="%" x={cxW} y={titleY + 225} size={120} k={pr(t, W(5, '41%') - 0.05, W(5, '41%') + 0.4, 'none') * (1 - pr(t, S(6) + 0.2, S(6) + 0.5))} />
+          <Counter value={33} unit="%" x={cxR} y={titleY + 225} size={120} k={pr(t, W(5, '33%') - 0.05, W(5, '33%') + 0.4, 'none') * (1 - pr(t, S(6) + 0.2, S(6) + 0.5))} />
+          <FuelBar x={cxW - 200} y={titleY + 436} w={400} fat={0.41} carbs={0.6} k={env(t, W(5, '41%'), S(6) + 0.4, 0.8, 0.3)} />
+          <FuelBar x={cxR - 200} y={titleY + 436} w={400} fat={0.33} carbs={0.67} k={env(t, W(5, '33%'), S(6) + 0.4, 0.8, 0.3)} />
           <Kicker text="12-3-30" x={cxW} y={titleY + 395} size={22} k={env(t, W(5, '41%'), S(6) + 0.4, 0.3, 0.3)} color={reel.white} />
           <Kicker text="Running" x={cxR} y={titleY + 395} size={22} k={env(t, W(5, '33%'), S(6) + 0.4, 0.3, 0.3)} color={reel.white} />
-          <Kicker text="% of workout energy" x={540} y={titleY + 470} size={18} k={env(t, W(5, '41%') + 0.4, S(6) + 0.3, 0.4, 0.3)} />
+          <Kicker text="share of energy used during the workout" x={540} y={titleY + 522} size={18} k={env(t, W(5, '41%') + 0.4, S(6) + 0.3, 0.4, 0.3)} />
           {(() => {
             const k = env(t, S(5) + 0.9, W(5, '41%') + 0.1, 0.5, 0.35);
             const glute = pW(toLane(wp('Hips', [-0.09, -0.07, -0.13]), walkAnchor));
             const calf = pW(toLane(wp('RightLeg', [-0.03, 0, -0.07], 'RightFoot', 0.3), walkAnchor));
             const quad = pR(toLane(rp('LeftUpLeg', [0.05, 0, 0.08], 'LeftLeg', 0.5), runAnchor));
             const rglute = pR(toLane(rp('Hips', [0.09, -0.07, -0.13]), runAnchor));
-            const L = {size: 30, tailLen: 24};
+            const L = {size: 32, tailLen: 24};
             return (
               <>
                 <Leader {...L} from={glute} to={{x: Math.min(glute.x - 40, 200), y: glute.y - 80}} side="left" k={k} label="GLUTES" />
@@ -316,7 +331,7 @@ export const Reel1230: React.FC = () => {
       ) : null}
 
       {/* ═══ 7 · DAILY CALORIE BALANCE ═══ */}
-      {t > S(7) - 0.1 && t < S(8) + 0.5 ? <DailyBalance t={t} start={S(7)} part2={W(7, 'What')} scale={W(7, 'total')} end={S(8) + 0.3} /> : null}
+      {t > S(7) - 0.1 && t < S(8) + 0.5 ? <DailyBalance t={t} start={S(7)} ne={W(7, "doesn't")} lose={W(7, 'losing')} part2={W(7, 'What')} scale={W(7, 'total')} end={S(8) + 0.3} /> : null}
 
       {/* ═══ 8 · FASTER vs EASIER TO KEEP ═══ */}
       {t > S(8) - 0.2 && t < S(9) + 0.4 && wp ? (
@@ -344,7 +359,7 @@ export const Reel1230: React.FC = () => {
             const L = {size: 36, tailLen: 30};
             return (
               <>
-                <Leader {...L} size={32} from={deckRear} to={{x: 330, y: 1130}} side="left" k={env(t, W(9, 'lower'), S(10) + 0.1, 0.7, 0.3)} label="LOWER INCLINE" />
+                <Leader {...L} from={deckRear} to={{x: 330, y: 1130}} side="left" k={env(t, W(9, 'lower'), S(10) + 0.1, 0.7, 0.3)} label="LOWER INCLINE" />
                 <Leader {...L} from={consoleP} to={{x: consoleP.x - 40, y: 520}} side="left" k={env(t, W(9, 'shorter'), S(10) + 0.1, 0.7, 0.3)} label="SHORTER TIME" />
                 <Leader {...L} from={hand} to={{x: 300, y: 860}} side="left" k={env(t, W(9, 'hold') - 0.15, S(10) + 0.1, 0.7, 0.3)} label={<>DON'T HOLD<br />THE RAILS</>} />
               </>
@@ -353,21 +368,21 @@ export const Reel1230: React.FC = () => {
         </>
       ) : null}
 
-      {/* ═══ 10 · CTA + LOGO ═══ */}
+      {/* ═══ 10 · CTA: SAVE THIS → COMMENT WALK OR RUN → FOLLOW FOR MORE ═══ */}
       {t > S(10) - 0.2 ? (
         <>
           <Title text="THE BEST ONE IS" x={540} y={titleY + 10} size={80} k={env(t, S(10) + 0.05, LOGO_AT + 0.4, 0.4, 0.35)} />
           <Title text="THE ONE YOU'LL DO" x={540} y={titleY + 100} size={80} k={env(t, W(10, 'one', 1) - 0.05, LOGO_AT + 0.4, 0.4, 0.35)} />
-          <Logo x={540} y={1120} k={pr(t, LOGO_AT + 0.4, LOGO_AT + 1.6, 'none')} scale={0.95} />
-          <Pill text="SAVE THIS" x={540} y={1340} k={pr(t, W(10, 'Save'), W(10, 'Save') + 0.45, 'none')} solid icon={<SaveIcon />} />
-          <Pill text="FOLLOW FOR MORE" x={540} y={1470} k={pr(t, W(10, 'follow'), W(10, 'follow') + 0.45, 'none')} />
+          <EndCard t={t} cxW={cxW} cxR={cxR} splitX={splitX} />
         </>
       ) : null}
 
       {/* captions (2–4 words, word-by-word), hidden while the end card owns the bottom */}
       {T.lines.map((l) =>
-        t > l.start - 0.3 && t < l.end + 0.6 && !(l.id === 10 && t > LOGO_AT + 0.3) ? <Captions key={l.id} words={l.words} t={t} y={1450} /> : null,
+        t > l.start - 0.3 && t < l.end + 0.6 && !(l.id === 10 && t > CTA.save - 0.1) ? <Captions key={l.id} words={l.words} t={t} y={1450} /> : null,
       )}
+
+      <SeriesLabel k={pr(t, 0.25, 0.8)} />
 
       {/* fade from / to black */}
       <AbsoluteFill style={{background: '#000', opacity: 1 - pr(t, 0, 0.25, 'power1.out') + pr(t, 59.55, 60, 'power1.in'), pointerEvents: 'none'}} />
@@ -464,6 +479,124 @@ const TipTag: React.FC<{x: number; y: number; k: number}> = ({x, y, k}) => {
   );
 };
 
+/** Series tag, identical on every frame: small, top-centre, above the titles. */
+const SeriesLabel: React.FC<{k: number}> = ({k}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, top: 118, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, opacity: k}}>
+    <div style={{width: 34, height: 1.5, background: 'rgba(255,255,255,0.5)'}} />
+    <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 24, letterSpacing: '0.26em', color: 'rgba(255,255,255,0.86)', whiteSpace: 'nowrap', textShadow: '0 2px 10px rgba(0,0,0,0.8)'}}>
+      BODY EXPLAINED <span style={{color: reel.lime}}>#03</span>
+    </div>
+    <div style={{width: 34, height: 1.5, background: 'rgba(255,255,255,0.5)'}} />
+  </div>
+);
+
+/** Fat vs carbohydrate share of workout energy (study Table 1). Lime = fat. */
+const FuelBar: React.FC<{x: number; y: number; w: number; fat: number; carbs: number; k: number}> = ({x, y, w, fat, carbs, k}) => {
+  if (k <= 0.001) return null;
+  const h = 34;
+  const grow = ease('power3.out')(clamp(k));
+  const fw = (w - 6) * fat * grow;
+  const cw = (w - 6) * Math.min(carbs, 1 - fat) * ease('power3.out')(clamp(k * 1.4 - 0.4));
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: w, opacity: Math.min(1, k * 4)}}>
+      <div style={{position: 'relative', height: h, border: '1.5px solid rgba(255,255,255,0.5)', borderRadius: 8}}>
+        <div style={{position: 'absolute', left: 3, top: 3, bottom: 3, width: fw, background: reel.lime, borderRadius: 5}} />
+        <div style={{position: 'absolute', left: 3 + fw + 3, top: 3, bottom: 3, width: Math.max(0, cw - 3), background: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.32) 0 2px, transparent 2px 9px)', borderRadius: 5}} />
+      </div>
+      <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 10, fontFamily: reel.body, fontWeight: 600, fontSize: 19, letterSpacing: '0.16em'}}>
+        <span style={{color: '#fff'}}>FAT</span>
+        <span style={{color: reel.dim, opacity: clamp(k * 1.4 - 0.4)}}>
+          CARBS <span style={{color: reel.lime}}>~{Math.round(carbs * 100)}%</span>
+        </span>
+      </div>
+    </div>
+  );
+};
+const clamp = (x: number) => Math.max(0, Math.min(1, x));
+
+/** Choice chip for the comment CTA. */
+const Choice: React.FC<{text: string; x: number; y: number; k: number; tap: number}> = ({text, x, y, k, tap}) => {
+  if (k <= 0.001) return null;
+  const s = ease('back.out(2.4)')(clamp(k));
+  const press = 1 - 0.06 * Math.sin(Math.PI * clamp(tap));
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        transform: `translate(-50%, -50%) scale(${(0.6 + 0.4 * s) * press})`,
+        opacity: clamp(k * 3),
+        width: 300,
+        padding: '20px 0 16px',
+        borderRadius: 22,
+        border: '3px solid #fff',
+        background: tap > 0 && tap < 1 ? 'rgba(255,255,255,0.12)' : 'rgba(5,5,5,0.7)',
+        textAlign: 'center',
+        fontFamily: reel.title,
+        fontWeight: 800,
+        fontSize: 84,
+        lineHeight: 1,
+        color: '#fff',
+        letterSpacing: '0.02em',
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+/**
+ * End card, synced to the last VO sentence: "Save this, comment walk or
+ * run, and follow for more." Layout (top→bottom): both coaches in a band,
+ * SAVE THIS, COMMENT + WALK/RUN choices under their coach, the question,
+ * FOLLOW FOR MORE, logo. Everything sits above the IG bottom UI (y < 1560).
+ */
+const EndCard: React.FC<{t: number; cxW: number; cxR: number; splitX: number}> = ({t, cxW, cxR, splitX}) => {
+  if (t < CTA.save - 0.2) return null;
+  const kSave = pr(t, CTA.save - 0.06, CTA.save + 0.35, 'none');
+  const kCom = pr(t, CTA.comment - 0.08, CTA.comment + 0.3);
+  const kWalk = pr(t, CTA.walk - 0.06, CTA.walk + 0.3, 'none');
+  const kOr = pr(t, CTA.walk + 0.08, CTA.walk + 0.3);
+  const kRun = pr(t, CTA.run - 0.06, CTA.run + 0.3, 'none');
+  const kQ = pr(t, CTA.run + 0.25, CTA.run + 0.75, 'power2.out');
+  const kFol = pr(t, CTA.follow - 0.06, CTA.follow + 0.35, 'none');
+  const kLogo = pr(t, CTA.follow + 0.3, CTA.follow + 1.4, 'none');
+  // a light "tap" on each choice after both are on screen
+  const tapW = (t - (CTA.run + 0.9)) / 0.35;
+  const tapR = (t - (CTA.run + 1.35)) / 0.35;
+  return (
+    <>
+      <Pill text="SAVE THIS" x={540} y={848} k={kSave} solid icon={<SaveIcon />} />
+      <Title text="COMMENT" x={540} y={935} size={70} k={kCom} tracking={0.04} />
+      <Choice text="WALK" x={cxW} y={1078} k={kWalk} tap={tapW} />
+      <div style={{position: 'absolute', left: splitX, top: 1078, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * kOr})`, opacity: kOr, fontFamily: reel.title, fontWeight: 800, fontSize: 40, color: reel.dim}}>OR</div>
+      <Choice text="RUN" x={cxR} y={1078} k={kRun} tap={tapR} />
+      <div
+        style={{
+          position: 'absolute',
+          left: 60,
+          right: 60,
+          top: 1168,
+          textAlign: 'center',
+          fontFamily: reel.body,
+          fontWeight: 600,
+          fontSize: 34,
+          letterSpacing: '0.12em',
+          color: '#fff',
+          opacity: kQ,
+          clipPath: `inset(0 ${(1 - kQ) * 100}% 0 0)`,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        — WHICH ONE WOULD YOU CHOOSE?
+      </div>
+      <Pill text="FOLLOW FOR MORE" x={540} y={1300} k={kFol} />
+      <Logo x={540} y={1452} k={kLogo} scale={0.56} />
+    </>
+  );
+};
+
 const SaveIcon: React.FC = () => (
   <svg width={34} height={40} viewBox="0 0 34 40">
     <path d="M4 3 h26 v34 l-13 -9 l-13 9 z" fill="none" stroke="#050505" strokeWidth={4} strokeLinejoin="round" />
@@ -475,11 +608,14 @@ const SaveIcon: React.FC = () => (
  * loss is the total calorie balance over the whole day. No numbers are
  * invented: the only figure shown is the 30-minute session inside 24 hours.
  */
-const DailyBalance: React.FC<{t: number; start: number; part2: number; scale: number; end: number}> = ({t, start, part2, scale, end}) => {
+const DailyBalance: React.FC<{t: number; start: number; ne: number; lose: number; part2: number; scale: number; end: number}> = ({t, start, ne, lose, part2, scale, end}) => {
   const k = env(t, start + 0.3, end, 0.5, 0.35);
   if (k <= 0.001) return null;
   const kA = env(t, start + 0.3, part2 + 0.1, 0.5, 0.35);
-  const kNe = pr(t, start + 2.6, start + 3.1);
+  const kNe = pr(t, ne - 0.1, ne + 0.35);
+  const kLose = pr(t, lose - 0.1, lose + 0.4);
+  const kData = pr(t, start + 1.0, start + 1.5);
+  const kArrow = pr(t, scale + 0.05, scale + 0.65, 'power2.inOut');
   const kB = env(t, part2 - 0.1, end, 0.5, 0.35);
   const day = pr(t, part2, part2 + 1.0, 'power2.inOut');
   const kS = pr(t, scale - 0.2, scale + 0.5);
@@ -492,9 +628,12 @@ const DailyBalance: React.FC<{t: number; start: number; part2: number; scale: nu
         <div style={{position: 'absolute', left: 0, top: 70, width: 400, height: 200, border: '1.5px solid rgba(255,255,255,0.6)', borderRadius: 18, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center'}}>
           <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 46, color: '#fff', lineHeight: 1.05}}>FAT USED</div>
           <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 22, color: reel.dim, letterSpacing: '0.16em', marginTop: 10}}>DURING EXERCISE</div>
+          <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 22, color: '#fff', letterSpacing: '0.08em', marginTop: 14, opacity: kData}}>
+            <span style={{color: reel.lime}}>41%</span> vs <span style={{color: reel.lime}}>33%</span>
+          </div>
         </div>
         <div style={{position: 'absolute', left: 400, width: 160, top: 120, textAlign: 'center', fontFamily: reel.title, fontWeight: 800, fontSize: 110, color: '#fff', lineHeight: 1, opacity: kNe, transform: `scale(${0.6 + 0.4 * ease('back.out(2)')(kNe)})`}}>≠</div>
-        <div style={{position: 'absolute', right: 0, top: 70, width: 400, height: 200, border: '1.5px solid rgba(255,255,255,0.6)', borderRadius: 18, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', opacity: kNe}}>
+        <div style={{position: 'absolute', right: 0, top: 70, width: 400, height: 200, border: '1.5px solid rgba(255,255,255,0.6)', borderRadius: 18, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', opacity: kLose, transform: `translateX(${(1 - kLose) * 24}px)`}}>
           <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 46, color: '#fff', lineHeight: 1.05}}>BODY FAT</div>
           <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 22, color: reel.dim, letterSpacing: '0.16em', marginTop: 10}}>LOST OVER TIME</div>
         </div>
@@ -503,7 +642,7 @@ const DailyBalance: React.FC<{t: number; start: number; part2: number; scale: nu
       <div style={{position: 'absolute', left: 60, right: 60, top: y0 - 10, height: 520, opacity: kB, transform: `translateY(${(1 - kB) * 20}px)`}}>
         <div style={{fontFamily: reel.body, fontWeight: 600, fontSize: 24, letterSpacing: '0.2em', color: '#fff', textAlign: 'center'}}>OVERALL DAILY CALORIE BALANCE</div>
         {/* day bar */}
-        <div style={{position: 'absolute', left: 0, right: 0, top: 70, height: 34}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 92, height: 34}}>
           <div style={{position: 'absolute', left: 0, top: 0, height: 34, width: `${day * 100}%`, border: '1.5px solid rgba(255,255,255,0.55)', borderRadius: 8}} />
           <div style={{position: 'absolute', left: `${(17 / 24) * 100}%`, top: 3, height: 28, width: `${(0.5 / 24) * 100}%`, background: reel.lime, borderRadius: 3, opacity: pr(t, part2 + 0.6, part2 + 0.9)}} />
           {Array.from({length: 5}, (_, i) => (
@@ -511,8 +650,8 @@ const DailyBalance: React.FC<{t: number; start: number; part2: number; scale: nu
               {i * 6}h
             </div>
           ))}
-          <div style={{position: 'absolute', left: `${(17.25 / 24) * 100}%`, top: -46, transform: 'translateX(-50%)', fontFamily: reel.body, fontWeight: 600, fontSize: 20, color: '#fff', whiteSpace: 'nowrap', opacity: pr(t, part2 + 0.7, part2 + 1.0)}}>
-            <span style={{color: reel.lime}}>30</span> MIN WORKOUT
+          <div style={{position: 'absolute', left: `${(17.25 / 24) * 100}%`, top: -32, transform: 'translateX(-50%)', fontFamily: reel.body, fontWeight: 600, fontSize: 20, color: '#fff', whiteSpace: 'nowrap', opacity: pr(t, part2 + 0.7, part2 + 1.0)}}>
+            WORKOUT
           </div>
         </div>
         {/* balance */}
@@ -538,6 +677,11 @@ const DailyBalance: React.FC<{t: number; start: number; part2: number; scale: nu
                 </text>
               </g>
             </g>
+          </svg>
+          {/* the workout's calories count toward CALORIES OUT */}
+          <svg width={960} height={260} viewBox="0 0 960 260" style={{position: 'absolute', left: 0, top: -44, overflow: 'visible'}}>
+            <path d="M 696 0 C 700 50, 716 110, 720 166" fill="none" stroke="#fff" strokeWidth={2.5} strokeDasharray="8 7" pathLength={100} strokeDashoffset={0} style={{clipPath: `inset(0 0 ${(1 - kArrow) * 100}% 0)`}} />
+            <path d="M 709 154 L 720 170 L 731 154" fill="none" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" opacity={kArrow > 0.95 ? 1 : 0} />
           </svg>
           <div style={{position: 'absolute', left: 0, right: 0, top: 268, textAlign: 'center', fontFamily: reel.body, fontWeight: 600, fontSize: 22, letterSpacing: '0.18em', color: reel.dim, opacity: pr(t, scale + 0.6, scale + 1.0)}}>
             THIS DECIDES FAT LOSS
@@ -566,14 +710,14 @@ const ReelAudio: React.FC = () => {
     ['swish', W(3, 'same') - 0.1, 0.3],
     ['whoosh', S(4) - 0.1, 0.35],
     ['hit', S(4) + 0.3, 0.3],
-    ...Array.from({length: 7}, (_, i): [string, number, number] => ['tick', W(4, '13') + i * 0.09, 0.22]),
-    ...Array.from({length: 6}, (_, i): [string, number, number] => ['tick', W(4, '10') + i * 0.09, 0.22]),
+    ['tick', W(4, '13'), 0.3],
+    ['tick', W(4, '10'), 0.3],
     ['hit', T.lines[3].end - 0.15, 0.42],
     ['whoosh', S(5) - 0.1, 0.35],
     ['hit', S(5) + 0.3, 0.3],
     ['riser', S(5) + 0.1, 0.25],
-    ...Array.from({length: 8}, (_, i): [string, number, number] => ['tick', W(5, '41%') + i * 0.09, 0.22]),
-    ...Array.from({length: 8}, (_, i): [string, number, number] => ['tick', W(5, '33%') + i * 0.09, 0.22]),
+    ['tick', W(5, '41%'), 0.3],
+    ['tick', W(5, '33%'), 0.3],
     ['hit', T.lines[4].end - 0.2, 0.42],
     ['freeze', FREEZE_AT - 0.05, 0.5],
     ['hit', FREEZE_AT + 0.05, 0.45],
@@ -589,9 +733,12 @@ const ReelAudio: React.FC = () => {
     ['swish', W(9, 'shorter'), 0.3],
     ['swish', W(9, 'hold') - 0.15, 0.3],
     ['whoosh', S(10) - 0.15, 0.3],
-    ['sting', LOGO_AT + 0.35, 0.38],
-    ['swish', W(10, 'Save'), 0.3],
-    ['hit', W(10, 'follow'), 0.3],
+    ['swish', CTA.save - 0.05, 0.3],
+    ['swish', CTA.comment - 0.05, 0.28],
+    ['tick', CTA.walk, 0.3],
+    ['tick', CTA.run, 0.3],
+    ['hit', CTA.follow, 0.3],
+    ['sting', CTA.follow + 0.35, 0.36],
   ];
   const musicVol = (frame: number) => {
     const s = frame / fps;

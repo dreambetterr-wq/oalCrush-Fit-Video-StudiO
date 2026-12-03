@@ -354,7 +354,8 @@ export class CoachRig {
     this.rotateRig('Spine1', qAxis(Y, -yaw * 0.9).multiply(qAxis(Z, -roll * 0.6)));
     this.rotateRig('Spine2', qAxis(Y, -yaw * 0.7).multiply(qAxis(X, g.lean * 0.25)));
     // head stays level and looking forward (+ tiny run nod)
-    this.setRigQ('Neck', R.rootQ.get('Neck')!.clone().premultiply(qAxis(X, -g.lean * 0.6)));
+    // neck takes back part of the thorax yaw so the gaze stays forward
+    this.setRigQ('Neck', R.rootQ.get('Neck')!.clone().premultiply(qAxis(X, -g.lean * 0.6)).premultiply(qAxis(Y, yaw * 0.15)));
     this.setRigQ('Head', R.rootQ.get('Head')!.clone().premultiply(qAxis(X, g.headBob * Math.cos(2 * TAU * phiL))));
 
     // ── arms: opposite to the same-side leg ──────────────────────────────
@@ -369,7 +370,9 @@ export class CoachRig {
       const down = new THREE.Vector3(sign * (g.run ? 0.16 : 0.13), -1, -0.02).normalize();
       const upper = down.clone().applyQuaternion(qAxis(X, -swing));
       this.aim(`${side}Arm`, `${side}ForeArm`, upper);
-      const flex = g.elbow + g.elbowSwing * (0.5 + 0.5 * sw);
+      // the forearm trails the upper arm slightly (it is a passive pendulum)
+      const swLag = -Math.cos(TAU * (phi - 0.06));
+      const flex = g.elbow + g.elbowSwing * (0.5 + 0.5 * swLag);
       const fore = new THREE.Vector3(sign * (g.run ? -0.12 : 0.02), -1, 0).normalize().applyQuaternion(qAxis(X, -(swing + flex)));
       this.aim(`${side}ForeArm`, `${side}Hand`, fore);
     }
