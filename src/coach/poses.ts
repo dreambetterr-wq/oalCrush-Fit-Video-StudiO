@@ -69,8 +69,40 @@ export class PoseRig extends CoachRig {
   }
 
   // ── IK ─────────────────────────────────────────────────────────────
-  /** Two-bone IK in rig space toward a lane-space target with a lane-space pole. */
-  limbIK(upper: string, mid: string, end: string, target: THREE.Vector3, pole: THREE.Vector3) {
+  /**
+   * Rotate a bone so its axis (toward `child`) points along `axis` AND a reference direction
+   * fixed to the bone (`refRest`, given in rig space at the rest pose) points as close as
+   * possible to `ref`. Unlike a shortest-arc aim, this pins the bone's roll, so there is
+   * no twist/flip however far the bone swings.
+   */
+  aimFrame(name: string, child: string, axis: THREE.Vector3, ref: THREE.Vector3, refRest: THREE.Vector3) {
+    const b = this.bones[name];
+    const qc = this.rigQ(b);
+    const restQ = this.rest.rootQ.get(name)!;
+    // reference vector carried by the bone in its current orientation
+    const local = refRest.clone().applyQuaternion(restQ.clone().invert());
+    const s0 = local.applyQuaternion(qc);
+    const a0 = this.rigPos(this.bones[child]).sub(this.rigPos(b)).normalize();
+    const basis = (a: THREE.Vector3, r: THREE.Vector3) => {
+      const x = a.clone().normalize();
+      const y = r.clone().sub(x.clone().multiplyScalar(r.dot(x)));
+      if (y.lengthSq() < 1e-8) y.set(0, 0, 1).sub(x.clone().multiplyScalar(x.z));
+      y.normalize();
+      const z = x.clone().cross(y);
+      return new THREE.Matrix4().makeBasis(x, y, z);
+    };
+    const B0 = basis(a0, s0);
+    const B1 = basis(axis, ref);
+    const R = new THREE.Quaternion().setFromRotationMatrix(B1.multiply(B0.transpose()));
+    this.setRigQ(name, R.multiply(qc));
+  }
+
+  /**
+   * Two-bone IK in rig space toward a lane-space target with a lane-space pole.
+   * With `anterior` (rig-space rest direction the limb flexes toward, e.g. +z for the
+   * elbow), the upper bone's roll is pinned to the bend plane — stable, flip-free.
+   */
+  limbIK(upper: string, mid: string, end: string, target: THREE.Vector3, pole: THREE.Vector3, anterior?: THREE.Vector3, ref?: {q: THREE.Quaternion; dir: THREE.Vector3}) {
     const R = this.rest.pos;
     const a = R[upper].distanceTo(R[mid]);
     const b = R[mid].distanceTo(R[end]);
@@ -85,7 +117,12 @@ export class PoseRig extends CoachRig {
     const h = Math.sqrt(Math.max(0, a * a - x * x));
     const w = P.sub(u.clone().multiplyScalar(P.dot(u))).normalize();
     const K = H.clone().addScaledVector(u, x).addScaledVector(w, h);
-    this.aim(upper, mid, K.clone().sub(H));
+    if (ref) {
+      // swing from a known-good reference orientation (no roll drift)
+      const arc = new THREE.Quaternion().setFromUnitVectors(ref.dir, K.clone().sub(H).normalize());
+      this.setRigQ(upper, arc.multiply(ref.q.clone()));
+    } else if (anterior) this.aimFrame(upper, mid, K.clone().sub(H), w.clone().negate(), anterior);
+    else this.aim(upper, mid, K.clone().sub(H));
     this.aim(mid, end, H.clone().addScaledVector(u, d).sub(this.rigPos(this.bones[mid])));
   }
 
@@ -178,7 +215,9 @@ export class PoseRig extends CoachRig {
    * Hands stay locked on the bar; the body is placed so the shoulders sit where the arm
    * geometry puts them, elbows/shoulders follow by IK, legs hang slightly bent and swing.
    */
-  pullUp({k, bar, swing = 0, kick = 0, time = 0}: {k: number; bar: number; swing?: number; kick?: number; time?: number}) {
+  pullUp({k, bar, swing = 0, time = 0}: {k: number; bar: number; swing?: number; kick?: number; time?: number}) {
+    // pass 1: the dead hang defines each upper arm's reference orientation (its roll)
+    const refs = k > 0 ? this.pullUpArmRefs(bar) : null;
     this.reset();
     const R = this.rest.pos;
     const grip = 0.36;
@@ -188,35 +227,56 @@ export class PoseRig extends CoachRig {
     const armLen = R.LeftArm.distanceTo(R.LeftForeArm) + R.LeftForeArm.distanceTo(R.LeftHand);
     const dx = grip - R.LeftArm.x;
     const hangD = armLen * 0.975;
-    const bodyZ = -0.08 - 0.07 * k; // at the top the chest comes to the bar, head slightly behind it
+    const bodyZ = -0.08 - 0.05 * k; // chest comes toward the bar at the top
     const hangS = wristY - Math.sqrt(Math.max(0, hangD * hangD - dx * dx - (wristZ - bodyZ) ** 2));
     const topS = bar - 0.17;
     const S = hangS + (topS - hangS) * k;
-    // pendulum swing about the hands (small), lean back a touch at the top
-    const q = qAxis(X, swing - 0.1 * k);
+    // Body orientation: ONLY a small pitch (pendulum swing about the bar axis).
+    // No yaw or roll is ever applied to the hips/spine: the chest always faces +z.
+    const q = qAxis(X, swing);
     this.setBody(q, v(0, R.LeftArm.y, R.LeftArm.z), v(0, S, bodyZ));
-    // scapulae: elevated in the dead hang, depressed as the pull starts
+    // scapulae: elevated in the dead hang, depressed as the pull starts (rotation in the frontal plane only)
     for (const [side, s] of SIDES) this.rotateRig(`${side}Shoulder`, qAxis(v(0, 0, 1), s * (0.3 * (1 - k) - 0.05)));
-    // chest up toward the bar near the top
-    this.rotateRig('Spine2', qAxis(X, -0.12 * k));
     for (const [side, s] of SIDES) {
       const sx = this.sideX(s);
       const target = v(sx * grip, wristY, wristZ);
-      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, target, v(sx * 1, -0.6, 0.25));
+      // stable pole: elbows out and down, a little forward (never behind the body → no flip)
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, target, v(sx * 1, -0.6, 0.25), undefined, refs?.[side]);
       // overhand grip: fingers up and over the bar, palm facing forward
       this.orientHand(side, v(sx * 0.05, 1, 0.1), v(0, 0, 1));
     }
     this.curlFingers(1.35);
-    // head: neutral in the hang, chin lifts to clear the bar at the top
-    this.rotateRig('Neck', qAxis(X, 0.05 - 0.22 * k));
-    // legs: slightly bent, ankles crossed-ish, knees come up a little on the pull (kick)
-    const hips = this.joint('Hips');
+    // head stays neutral (eyes forward); the chin clears the bar by height alone
+    this.rotateRig('Neck', qAxis(X, 0.04 - 0.06 * k));
+    // legs: relaxed, knees bent ~25°, ankles together; they swing opposite to the body (±5°)
+    const legSwing = -swing * 1.9;
+    const bend = (25 * Math.PI) / 180;
+    const a = R.LeftUpLeg.distanceTo(R.LeftLeg);
+    const b = R.LeftLeg.distanceTo(R.LeftFoot);
+    const d = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(Math.PI - bend));
     for (const [side, s] of SIDES) {
       const sx = this.sideX(s);
-      const foot = hips.clone().add(v(sx * 0.07 - sx * 0.02 * kick, -0.84 + 0.1 * kick, -0.13 + 0.12 * kick + 0.01 * Math.sin(time * 2 + s)));
-      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, foot, v(0, 0, 1));
-      this.aim(`${side}Foot`, `${side}ToeBase`, this.dirToRig(v(0, -0.75, 0.6)));
+      const hip = this.joint(`${side}UpLeg`);
+      // ankle just under the pelvis centre, slightly behind (knees forward)
+      const dir = v(sx * 0.06 - hip.x, -1, -0.12).normalize();
+      dir.applyAxisAngle(X, legSwing);
+      const foot = hip.clone().addScaledVector(dir, d);
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, foot, v(0, 0.15, 1));
+      this.aim(`${side}Foot`, `${side}ToeBase`, this.dirToRig(v(0, -0.8, 0.55).applyAxisAngle(X, legSwing)));
     }
+    void time;
+  }
+
+  private pullUpArmRefs(bar: number) {
+    this.pullUp({k: 0, bar});
+    const out = {} as Record<'Left' | 'Right', {q: THREE.Quaternion; dir: THREE.Vector3}>;
+    for (const [side] of SIDES) {
+      out[side] = {
+        q: this.rigQ(this.bones[`${side}Arm`]),
+        dir: this.rigPos(this.bones[`${side}ForeArm`]).sub(this.rigPos(this.bones[`${side}Arm`])).normalize(),
+      };
+    }
+    return out;
   }
 
   /** Sitting on the floor, knees up, forearms on the knees, head hanging. */

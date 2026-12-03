@@ -30,7 +30,7 @@ export const pullK = (ph: number, lo = 0, hi = 1) => {
 export const pullSwing = (ph: number, amp = 1) => {
   const u = fract(ph + 0.42);
   return {
-    swing: amp * 0.045 * Math.sin((u - 0.1) * Math.PI * 2),
+    swing: amp * 0.04 * Math.sin((u - 0.1) * Math.PI * 2),
     kick: amp * (u > 0.06 && u < 0.45 ? Math.sin(((u - 0.06) / 0.39) * Math.PI) : 0),
   };
 };
