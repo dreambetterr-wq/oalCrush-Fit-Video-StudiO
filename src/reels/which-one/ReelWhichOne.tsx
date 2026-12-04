@@ -3,6 +3,7 @@ import {ThreeCanvas} from '@remotion/three';
 import React, {useLayoutEffect, useMemo} from 'react';
 import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
+import {cloneCoach, useCoachSource} from '../../coach/coachAsset';
 import {PoseRig} from '../../coach/poses';
 import {CameraState, projectToScreen} from '../../engine/camera';
 import {clamp01} from '../../engine/timeline';
@@ -344,6 +345,12 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
   );
 };
 
+/** OBSESSION's last rep in the final 3/4 shot: the working muscles glow (blue x-ray accent). */
+const heroGlow = (t: number) => {
+  const g = pr(t, 29.0, 29.5) * (1 - pr(t, 30.4, 30.9));
+  return g > 0 ? {arms: g, back: g, core: g * 0.8} : {};
+};
+
 const Scene3D: React.FC<{t: number; cam: CameraState}> = ({t, cam}) => {
   const {width, height} = useVideoConfig();
   const p = dayPhase(t);
@@ -371,7 +378,16 @@ const Scene3D: React.FC<{t: number; cam: CameraState}> = ({t, cam}) => {
         const out = {phone: null as PhoneOut};
         const quit = quitAt[id] !== undefined && t > (quitAt[id] as number) + 1;
         return (
-          <PoseCoach key={id} accent={ACCENT[id]} rim={(quit ? 0.35 : 0.55) + 0.45 * night} position={[STATION_X[id], 0, 0]} rotationY={0} pose={poseFor(id, t, out)}>
+          <PoseCoach
+            key={id}
+            accent={ACCENT[id]}
+            rim={(quit ? 0.35 : 0.55) + 0.45 * night}
+            position={[STATION_X[id], 0, 0]}
+            rotationY={0}
+            pose={poseFor(id, t, out)}
+            shirt={id === 'obsession' ? null : ACCENT[id]}
+            act={id === 'obsession' ? heroGlow(t) : {}}
+          >
             {id === 'tomorrow' ? <PhoneSlot out={out} t={t} night={night} /> : null}
           </PoseCoach>
         );
@@ -412,15 +428,14 @@ const Bubble: React.FC<{x: number; y: number; text: string; k: number; color: st
   );
 };
 
-/** Fixed scoreboard: one column per coach, exactly above its station. */
-const BOARD_Y = 640;
-const Column: React.FC<{x: number; id: CoachId; s: Strings; lang: Lang; count: number; pop: number; dim: number; quit: number; pulse: number; hl: number}> = ({x, id, s, lang, count, pop, dim, quit, pulse, hl}) => {
+/** Name tag + counter that floats above a coach's head. Anchor = bottom centre. */
+const Tag: React.FC<{x: number; y: number; id: CoachId; s: Strings; lang: Lang; count: number; pop: number; k: number; scale: number; pulse: number}> = ({x, y, id, s, lang, count, pop, k, scale, pulse}) => {
+  if (k <= 0.001) return null;
   const ar = isAr(lang);
-  const c = col(ACCENT[id], '#5a5d63', quit * 0.65);
-  const sc = (1 + 0.1 * pulse) * (1 + 0.12 * hl);
+  const c = ACCENT[id];
   return (
-    <div style={{position: 'absolute', left: x, top: BOARD_Y, width: 0, opacity: dim, direction: 'ltr'}}>
-      <div style={{position: 'absolute', left: 0, top: 0, transform: `translateX(-50%) scale(${sc})`, transformOrigin: '50% 0%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
+    <div style={{position: 'absolute', left: x, top: y, width: 0, height: 0, opacity: k, direction: 'ltr'}}>
+      <div style={{position: 'absolute', left: 0, bottom: 0, transform: `translateX(-50%) scale(${scale * (1 + 0.1 * pulse)})`, transformOrigin: '50% 100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4}}>
         <div
           style={{
             fontFamily: fontFor(lang, 'title'),
@@ -434,7 +449,7 @@ const Column: React.FC<{x: number; id: CoachId; s: Strings; lang: Lang; count: n
             borderRadius: 8,
             whiteSpace: 'nowrap',
             direction: ar ? 'rtl' : 'ltr',
-            boxShadow: `0 0 ${14 + 30 * pulse}px ${c}${pulse > 0.05 ? 'cc' : '55'}`,
+            boxShadow: `0 2px 10px rgba(0,0,0,0.35), 0 0 ${10 + 26 * pulse}px ${c}${pulse > 0.05 ? 'cc' : '00'}`,
           }}
         >
           {s.label[id]}
@@ -443,13 +458,16 @@ const Column: React.FC<{x: number; id: CoachId; s: Strings; lang: Lang; count: n
           style={{
             fontFamily: reel.title,
             fontWeight: 800,
-            fontSize: 104,
+            fontSize: 76,
             lineHeight: 1,
             color: c,
             fontVariantNumeric: 'tabular-nums',
             letterSpacing: '-0.03em',
-            textShadow: `0 0 ${24 + 20 * pop}px ${c}${quit > 0.5 ? '33' : '88'}, 0 2px 10px rgba(0,0,0,0.6)`,
+            WebkitTextStroke: '3px rgba(10,10,10,0.85)',
+            paintOrder: 'stroke fill',
+            textShadow: `0 3px 12px rgba(0,0,0,0.55), 0 0 ${10 + 18 * pop}px ${c}66`,
             transform: `scale(${1 + 0.22 * pop})`,
+            transformOrigin: '50% 80%',
           }}
         >
           {count}
@@ -544,55 +562,77 @@ const Question: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) =
   );
 };
 
+/** Headless copies of the five coaches, posed exactly like the 3D ones, to find their heads. */
+const useHeadRigs = () => {
+  const src = useCoachSource();
+  return useMemo(() => (src ? ORDER.map(() => new PoseRig(cloneCoach(src))) : null), [src]);
+};
+/** 1 while the coach hangs on the bar, 0 once on the floor. */
+const onBar = (id: CoachId, t: number) =>
+  id === 'tomorrow' ? 0 : id === 'motivation' ? 1 - pr(t, MOT_RELEASE, MOT_RELEASE + 0.6) : id === 'ego' ? 1 - pr(t, EGO_RELEASE, EGO_CRACK + 0.5) : 1;
+
 const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; lang: Lang}> = ({t, cam, focus, lang}) => {
   const s = STRINGS[lang];
   const W = 1080;
   const H = 1920;
-  const proj = (id: CoachId, y: number, z = 0) => projectToScreen([STATION_X[id], y, z], cam, W, H);
-  const board = wideCam(t);
+  const rigs = useHeadRigs();
+  if (!rigs) return null;
+  const heads = Object.fromEntries(
+    ORDER.map((id, i) => {
+      poseFor(id, t, {phone: null})(rigs[i]);
+      const h = rigs[i].joint('Head');
+      return [id, new THREE.Vector3(STATION_X[id] + h.x, h.y, h.z)];
+    }),
+  ) as Record<CoachId, THREE.Vector3>;
   const popOf = (id: CoachId) => {
     const dt = t - countChangedAt(id, t);
     return dt >= 0 && dt < 0.3 ? 1 - dt / 0.3 : 0;
   };
-  // after the question lands, each column pulses once, left → right
+  // after the question lands, each tag pulses once, left → right
   const askPulse = (i: number) => {
     const c = 31.6 + i * 0.42;
     return t > c - 0.2 && t < c + 0.5 ? Math.sin(clamp01((t - c + 0.2) / 0.7) * Math.PI) : 0;
   };
-  const wide = focus === null;
-  const band = dayNum(dayPhase(t), 0.5, 0.42, 0.3);
-  // the scoreboard slides down a little when the question arrives
-  const boardShift = pr(t, Q0 - 0.2, Q0 + 0.4) * 0;
-  const medK = (a: number, b: number) => pr(t, a, a + 0.3) * (1 - pr(t, b - 0.3, b));
-  const focusK = focus === 'ego' ? medK(MED_EGO[0], MED_EGO[1]) : focus === 'obsession' ? medK(MED_OBS[0], MED_OBS[1]) : 0;
+  /** Tag anchor: above the head. On the bar it follows the head at half travel (readable while the reps bounce). */
+  const tagPt = (id: CoachId) => {
+    const h = heads[id];
+    const hang = onBar(id, t);
+    const y = lerp(h.y + 0.3, 0.5 * h.y + 0.5 * (BAR_Y + 0.22) + 0.33, hang);
+    const x = lerp(h.x, STATION_X[id], 0.5);
+    return projectToScreen([x, y, h.z], cam, W, H);
+  };
+  /** Screen point just beside the head, for speech bubbles. */
+  const sidePt = (id: CoachId, dx: number, dy: number) => {
+    const h = heads[id];
+    return projectToScreen([h.x + dx, h.y + dy, h.z], cam, W, H);
+  };
   const bubbles: React.ReactNode[] = [];
-  if (wide) {
-    // TOMORROW: "Later…" (sitting, head ~0.95 m)
-    const a = proj('tomorrow', 1.15, 0.4);
-    bubbles.push(<Bubble key="later" x={a.x - 10} y={a.y} text={s.later} k={pr(t, 1.0, 1.35, 'back.out(2)') * (1 - pr(t, 3.3, 3.6))} color={ACCENT.tomorrow} lang={lang} />);
-    // EGO: "I'm the best" while hanging
-    const e = proj('ego', BAR_Y + 0.42);
+  if (!focus) {
+    const a = sidePt('tomorrow', 0.2, -0.1);
+    bubbles.push(<Bubble key="later" x={a.x} y={a.y} text={s.later} k={pr(t, 1.0, 1.35, 'back.out(2)') * (1 - pr(t, 3.3, 3.6))} color={ACCENT.tomorrow} lang={lang} />);
+    const e = sidePt('ego', 0.26, -0.3);
     const best = pr(t, 6.5, 6.85, 'back.out(2)') * (1 - pr(t, 8.4, 8.65)) + pr(t, 15.5, 15.85, 'back.out(2)') * (1 - pr(t, 17.2, 17.45));
-    bubbles.push(<Bubble key="best" x={e.x - 6} y={e.y} text={s.best} k={best} color={ACCENT.ego} lang={lang} />);
-    // MOTIVATION: "Monday…" once it sits down
-    const m = proj('motivation', 1.15, 0.3);
-    bubbles.push(<Bubble key="monday" x={m.x - 10} y={m.y} text={s.monday} k={pr(t, 11.8, 12.15, 'back.out(2)') * (1 - pr(t, 14.4, 14.7))} color={ACCENT.motivation} lang={lang} />);
+    bubbles.push(<Bubble key="best" x={e.x} y={e.y} text={s.best} k={best} color={ACCENT.ego} lang={lang} />);
+    const m = sidePt('motivation', 0.2, -0.12);
+    bubbles.push(<Bubble key="monday" x={m.x} y={m.y} text={s.monday} k={pr(t, 11.8, 12.15, 'back.out(2)') * (1 - pr(t, 14.4, 14.7))} color={ACCENT.motivation} lang={lang} />);
   }
-  const crackPt = projectToScreen([STATION_X.ego, 1.75, 0.3], cam, W, H);
+  const crackPt = projectToScreen([STATION_X.ego + 0.35, 2.45, 0.3], cam, W, H);
   return (
     <AbsoluteFill style={{direction: 'ltr'}}>
-      {/* soft dark band behind the scoreboard */}
-      <div style={{position: 'absolute', left: 0, right: 0, top: BOARD_Y - 40, height: 230, background: `linear-gradient(180deg, transparent, rgba(8,10,20,${band}) 28%, rgba(8,10,20,${band}) 72%, transparent)`}} />
       {ORDER.map((id, i) => {
-        const x = projectToScreen([STATION_X[id], BAR_Y, 0], board, W, H).x;
+        // medium shots: only the focused coach's tag (the 3/4 view stacks the others)
+        if (focus && id !== focus) return null;
+        const pt = tagPt(id);
+        if (!pt.visible) return null;
         const q = quitAt[id];
-        const quit = q === undefined ? 0 : id === 'tomorrow' ? 0.4 : pr(t, q + 0.6, q + 1.4);
-        const dim = focus && id !== focus ? 1 - 0.6 * focusK : 1;
-        return <Column key={id} x={x} id={id} s={s} lang={lang} count={countOf(id, t)} pop={popOf(id)} dim={dim} quit={quit} pulse={askPulse(i)} hl={focus === id ? focusK : 0} />;
+        const quit = q === undefined || id === 'tomorrow' ? 0 : pr(t, q + 0.6, q + 1.4);
+        const k = 1 - 0.5 * quit;
+        // keep the whole tag inside the frame while the camera drifts
+        const half = (lang === 'ary' ? 70 : 92) * (focus ? 1.3 : 1);
+        return <Tag key={id} x={Math.min(W - half - 10, Math.max(half + 10, pt.x))} y={pt.y} id={id} s={s} lang={lang} count={countOf(id, t)} pop={popOf(id)} k={k} scale={focus ? 1.3 : 1} pulse={askPulse(i)} />;
       })}
-      {boardShift ? null : null}
       {bubbles}
-      {focus === 'ego' ? <Crack t={t} x={Math.min(760, Math.max(320, crackPt.x))} y={Math.min(1350, Math.max(1000, crackPt.y))} text={s.crack} /> : null}
+      {focus === 'ego' ? <Crack t={t} x={Math.min(760, Math.max(320, crackPt.x))} y={Math.min(1000, Math.max(560, crackPt.y))} text={s.crack} /> : null}
       <Clock t={t} />
       <Question t={t} s={s} lang={lang} />
     </AbsoluteFill>
@@ -627,7 +667,7 @@ const Backdrop: React.FC<{t: number; cam: CameraState; focus: CoachId | null}> =
     sx = 540;
     blur = 10;
   } else {
-    s = 1 + 0.035 * clamp01(t / SECONDS);
+    s = 1.12 + 0.035 * clamp01(t / SECONDS); // margin for the orbit drift
     cx = PLATE_GATE_X;
     sx = projectToScreen([0, 0, -30], cam, 1080, 1920).x;
   }

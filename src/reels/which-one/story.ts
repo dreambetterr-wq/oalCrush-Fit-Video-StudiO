@@ -24,7 +24,7 @@ export const ACCENT: Record<CoachId, string> = {
 };
 
 // ── stage: five stations along x, bars at z = 0, coaches face the camera (+z) ──
-export const PITCH = 1.16;
+export const PITCH = 0.98;
 export const STATION_X: Record<CoachId, number> = Object.fromEntries(ORDER.map((id, i) => [id, (i - 2) * PITCH])) as Record<CoachId, number>;
 
 // ── helpers ────────────────────────────────────────────────────────────
@@ -186,8 +186,10 @@ export const clockMinutes = (t: number) => {
 export const LAMP_ON = 20.7;
 
 // ── camera ─────────────────────────────────────────────────────────────
-// FRONT view at chest height, long lens (all five the same size), slow dolly in.
-// Two medium shots in 3/4 view: EGO letting go, OBSESSION's last rep.
+// FRONT view, long lens, close: the five bars fill the frame width. It never
+// stops moving: a slow eased push-in, a gentle orbit drift (±~4°) and an up/down
+// float, like a drone holding position. Two 3/4 medium shots (EGO's crack,
+// OBSESSION's last rep) that keep drifting too.
 const FOV = 22;
 const FOCAL = 960 / Math.tan(((FOV / 2) * Math.PI) / 180); // px
 const tanH = Math.tan(((FOV / 2) * Math.PI) / 180) * (1080 / 1920);
@@ -197,21 +199,31 @@ const tanH = Math.tan(((FOV / 2) * Math.PI) / 180) * (1080 / 1920);
  */
 export const PLATE_HORIZON = 1150;
 export const PLATE_GATE_X = 585;
-/** Camera height that puts the bars' feet on the sand at ~y 1640 (wide 6.9 m) at the start. */
-const CAM_H = 3.05;
-/** Wide front camera that frames `width` metres across, horizon on the plate's horizon. */
-const front = (width: number): CameraState => {
+/** Camera height that puts the bars' feet on the sand at ~y 1790 (frame 5.05 m wide). */
+const CAM_H = 2.95;
+const TAU = Math.PI * 2;
+/** Slow periodic wobble (period 35 s multiples, so the loop end matches the start). */
+const wob = (t: number, a: [number, number][], ph = 0) => a.reduce((acc, [n, amp], i) => acc + amp * Math.sin((TAU * n * t) / SECONDS + ph + i * 1.7), 0);
+
+/** Wide front camera framing `width` metres, orbiting `yaw` rad around the stage, floating `lift` m. */
+const front = (width: number, yaw = 0, lift = 0): CameraState => {
   const d = width / 2 / tanH;
-  const pxPerM = 540 / (width / 2);
-  const x = -(PLATE_GATE_X - 540) / pxPerM; // shift so world x = 0 lands on the gate
-  return {position: [x, CAM_H, d], target: [x, CAM_H + (d * (PLATE_HORIZON - 960)) / FOCAL, 0], fov: FOV};
+  // the stage is centred in frame (the bars fill it); the plate is shifted so its gate sits behind the middle bar
+  const x = 0;
+  return {
+    position: [x + d * Math.sin(yaw), CAM_H + lift, d * Math.cos(yaw)],
+    target: [x, CAM_H + (d * (PLATE_HORIZON - 960)) / FOCAL + lift * 0.6, 0],
+    fov: FOV,
+  };
 };
-const medium = (id: CoachId, dolly: number): CameraState => {
-  // 3/4 from the camera side, far enough that the whole body sits under the scoreboard
+const medium = (id: CoachId, k: number, t: number): CameraState => {
+  // 3/4 from the camera side, the whole body in frame; slow arc + push while it plays
   const x = STATION_X[id];
-  const d = 12 - dolly * 0.9;
-  const a = 0.68;
-  return {position: [x + d * Math.sin(a), 2.3, d * Math.cos(a)], target: [x, 2.75, 0], fov: 30};
+  const e = ease('sine.inOut')(k);
+  const d = 9.6 - e * 0.9;
+  const a = 0.74 - e * 0.12;
+  const lift = 0.05 * Math.sin(t * 1.3);
+  return {position: [x + d * Math.sin(a), 2.0 + lift, d * Math.cos(a)], target: [x - 0.05, 2.12 + lift * 0.5, 0], fov: 30};
 };
 
 export type Shot = {cam: CameraState; focus: CoachId | null};
@@ -219,16 +231,20 @@ export const MED_EGO = [19.3, 22.4] as const;
 export const MED_OBS = [28.0, 30.5] as const;
 
 export const shot = (t: number): Shot => {
-  if (t >= MED_EGO[0] && t < MED_EGO[1]) return {cam: medium('ego', pr(t, MED_EGO[0], MED_EGO[1], 'none')), focus: 'ego'};
-  if (t >= MED_OBS[0] && t < MED_OBS[1]) return {cam: medium('obsession', pr(t, MED_OBS[0], MED_OBS[1], 'none')), focus: 'obsession'};
-  // slow dolly in over the whole loop
+  if (t >= MED_EGO[0] && t < MED_EGO[1]) return {cam: medium('ego', (t - MED_EGO[0]) / (MED_EGO[1] - MED_EGO[0]), t), focus: 'ego'};
+  if (t >= MED_OBS[0] && t < MED_OBS[1]) return {cam: medium('obsession', (t - MED_OBS[0]) / (MED_OBS[1] - MED_OBS[0]), t), focus: 'obsession'};
   return {cam: wideCam(t), focus: null};
 };
 
-/** The wide front camera at time t (also used to place the fixed scoreboard columns). */
-export const WIDE_W0 = 6.9;
-export const WIDE_W1 = 6.5;
-export const wideCam = (t: number): CameraState => front(lerp(WIDE_W0, WIDE_W1, clamp01(t / SECONDS)));
+export const WIDE_W0 = 5.05;
+export const WIDE_W1 = 4.86;
+/** The wide front camera at time t. */
+export const wideCam = (t: number): CameraState => {
+  const push = ease('sine.inOut')(clamp01(t / SECONDS));
+  const yaw = wob(t, [[1, 0.055], [3, 0.012]], 0.4);
+  const lift = wob(t, [[4, 0.07], [7, 0.025]], 1.1);
+  return front(lerp(WIDE_W0, WIDE_W1, push), yaw, lift);
+};
 /** EGO hits the floor this long after letting go. */
 export const EGO_FALL = 0.34;
 export const EGO_CRACK = EGO_RELEASE + EGO_FALL;

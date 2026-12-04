@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {MUSCLES, MuscleGroup} from './coachAsset';
+import {BODY, MUSCLES, MuscleGroup} from './coachAsset';
 
 /**
  * Coach skin: matte white studio "mannequin" material (kit spec). Black
@@ -21,6 +21,9 @@ export type CoachMaterial = THREE.MeshStandardMaterial & {
     uBlue: {value: THREE.Color};
     uRim: {value: THREE.Color};
     uRimK: {value: number};
+    uShirt: {value: THREE.Color};
+    uShirtK: {value: number};
+    uCrisp: {value: number};
   };
 };
 
@@ -35,11 +38,26 @@ export const createCoachMaterial = (): CoachMaterial => {
     // optional accent outline glow (fresnel rim), off by default
     uRim: {value: new THREE.Color('#ffffff')},
     uRimK: {value: 0},
+    // optional plain T-shirt (mask baked in aShirt), off by default
+    uShirt: {value: new THREE.Color('#ffffff')},
+    uShirtK: {value: 0},
+    // per-pixel shorts edge (instead of the per-vertex colour)
+    uCrisp: {value: 0},
   };
   const m = new THREE.MeshStandardMaterial({color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0}) as CoachMaterial;
   m.userData = u;
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, u);
+    Object.assign(shader.uniforms, u, {
+      uMinY: {value: BODY.minY},
+      uBodyH: {value: BODY.H},
+      uCx: {value: BODY.cx},
+      uShX: {value: BODY.shoulderX},
+      uNeck: {value: BODY.neck},
+      uArmL0: {value: BODY.armL0},
+      uArmL1: {value: BODY.armL1},
+      uArmR0: {value: BODY.armR0},
+      uArmR1: {value: BODY.armR1},
+    });
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -56,14 +74,32 @@ export const createCoachMaterial = (): CoachMaterial => {
         vAct = clamp(dot(aM0, leftSide ? uAL0 : uAR0) + dot(aM1, leftSide ? uAL1 : uAR1), 0.0, 1.0);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK;\nvarying float vAct; varying vec3 vBind;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1;\nvarying float vAct; varying vec3 vBind;\n\
+float segT(vec3 p, vec3 a, vec3 b, out float d) { vec3 ab = b - a; float t = dot(p - a, ab) / dot(ab, ab); d = length(p - (a + ab * t)); return t; }\n\
+float shortsMask(vec3 p) { float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); return smoothstep(0.383, 0.387, yn) * (1.0 - smoothstep(0.583, 0.587, yn)) * (1.0 - smoothstep(0.158 * uBodyH, 0.162 * uBodyH, ax)); }\n\
+float shirtMask(vec3 p) {\n\
+  float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); float d;\n\
+  float t = p.x >= uCx ? segT(p, uArmL0, uArmL1, d) : segT(p, uArmR0, uArmR1, d);\n\
+  float hem = smoothstep(0.553, 0.557, yn);\n\
+  float neckY = uNeck.y - 0.03 - 0.035 * smoothstep(0.02, 0.08, p.z - uNeck.z);\n\
+  float nearNeck = 1.0 - smoothstep(0.075, 0.09, ax);\n\
+  float below = (1.0 - nearNeck * smoothstep(neckY - 0.004, neckY, p.y)) * (1.0 - smoothstep(uNeck.y + 0.08, uNeck.y + 0.09, p.y));\n\
+  float tube = 1.0 - smoothstep(0.115, 0.135, d);\n\
+  float beyond = tube * smoothstep(0.405, 0.415, t) * smoothstep(uShX, uShX + 0.04, ax);\n\
+  float trunk = hem * below * (1.0 - smoothstep(uShX + 0.1, uShX + 0.13, ax)) * (1.0 - beyond);\n\
+  float sleeve = tube * smoothstep(-0.05, 0.0, t) * (1.0 - smoothstep(0.405, 0.415, t)) * below;\n\
+  return max(trunk, sleeve);\n\
+}')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
         // the black shorts stay black on the solid figure; x-ray mode shows muscles through them
         float skinMask = smoothstep(0.3, 0.7, vColor.r);
-        float act = vAct * mix(skinMask, 1.0, uXray);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uBlue, act * 0.92);`,
+        if (uCrisp > 0.5) diffuseColor.rgb = diffuse * mix(vec3(1.0, 1.0, 1.02), vec3(0.035, 0.035, 0.0357), shortsMask(vBind));
+        float shirtK = uShirtK > 0.0 ? shirtMask(vBind) * uShirtK * (1.0 - uXray) : 0.0;
+        float act = vAct * mix(skinMask, 1.0, uXray) * (1.0 - shirtK);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uBlue, act * 0.92);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uShirt, shirtK);`,
       )
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += uBlue * act * 0.22;

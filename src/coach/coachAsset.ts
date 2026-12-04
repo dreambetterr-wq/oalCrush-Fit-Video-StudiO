@@ -11,12 +11,29 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
  * pose geometry (once, then shared by every clone):
  *   color  — black athletic shorts (kit spec: 0.385–0.585 of height, |x| < 0.16·H)
  *   aM0/aM1 — soft muscle-group masks (8 groups) for electric-blue activation
+ * and keep the bind-pose landmarks (BODY) for per-pixel masks in the material:
+ * crisp shorts edges and a plain T-shirt painted on the skin, so it follows the
+ * skinning exactly (no stretching, no clipping)
  */
 
 export const MUSCLES = ['glutes', 'quads', 'hamstrings', 'calves', 'core', 'shins', 'arms', 'back'] as const;
 export type MuscleGroup = (typeof MUSCLES)[number];
 
 type CoachSource = {gltf: GLTF; height: number};
+
+/** Bind-pose landmarks of the coach mesh (filled at load). */
+export const BODY = {
+  ready: false,
+  minY: 0,
+  H: 1.8,
+  cx: 0,
+  shoulderX: 0.18,
+  neck: new THREE.Vector3(),
+  armL0: new THREE.Vector3(),
+  armL1: new THREE.Vector3(),
+  armR0: new THREE.Vector3(),
+  armR1: new THREE.Vector3(),
+};
 let cache: Promise<CoachSource> | null = null;
 
 const smooth = (a: number, b: number, x: number) => {
@@ -97,6 +114,18 @@ const bakeAttributes = (mesh: THREE.SkinnedMesh) => {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geo.setAttribute('aM0', new THREE.BufferAttribute(m0, 4));
   geo.setAttribute('aM1', new THREE.BufferAttribute(m1, 4));
+  Object.assign(BODY, {
+    ready: true,
+    minY: bb.min.y,
+    H,
+    cx,
+    shoulderX: Math.abs(J.LeftArm.x - cx),
+    neck: J.Neck.clone(),
+    armL0: J.LeftArm.clone(),
+    armL1: J.LeftForeArm.clone(),
+    armR0: J.RightArm.clone(),
+    armR1: J.RightForeArm.clone(),
+  });
   return H;
 };
 

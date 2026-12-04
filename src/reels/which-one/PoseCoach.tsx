@@ -3,7 +3,7 @@ import React, {useLayoutEffect, useMemo, useState} from 'react';
 import {continueRender, delayRender} from 'remotion';
 import * as THREE from 'three';
 import {cloneCoach, useCoachSource} from '../../coach/coachAsset';
-import {createCoachMaterial, setActivation} from '../../coach/coachMaterial';
+import {Activation, createCoachMaterial, setActivation} from '../../coach/coachMaterial';
 import {PoseRig} from '../../coach/poses';
 
 /**
@@ -17,8 +17,12 @@ export const PoseCoach: React.FC<{
   rim?: number;
   position: [number, number, number];
   rotationY?: number;
+  /** plain T-shirt colour (null = shirtless) */
+  shirt?: string | null;
+  /** muscle glow (blue x-ray accent) */
+  act?: Activation;
   children?: React.ReactNode;
-}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, children}) => {
+}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, children}) => {
   const src = useCoachSource();
   const advance = useThree((s) => s.advance);
   const [mountHandle] = useState(() => delayRender('PoseCoach first draw'));
@@ -45,7 +49,10 @@ export const PoseCoach: React.FC<{
   }, [inst]);
   if (!inst) return null;
   pose(inst.rig);
-  setActivation(inst.material, {}, {});
+  setActivation(inst.material, act, act);
+  inst.material.userData.uCrisp.value = 1;
+  inst.material.userData.uShirtK.value = shirt ? 1 : 0;
+  if (shirt) inst.material.userData.uShirt.value.set(shirt);
   inst.material.userData.uRim.value.set(accent);
   inst.material.userData.uRimK.value = rim;
   const {bodyPos, bodyQ} = inst.rig;
