@@ -34,6 +34,9 @@ export type PlankOpts = {
   time?: number;
 };
 
+/** Pull-up tuning (metres / radians), checked numerically against the bar (CollisionLab). */
+export const PULL = {z0: -0.12, z1: -0.05, top: 0.12, lean: 0.17};
+
 export class PoseRig extends CoachRig {
   /** Rig → lane transform. */
   readonly bodyPos = new THREE.Vector3();
@@ -138,7 +141,7 @@ export class PoseRig extends CoachRig {
     this.setRigQ(hand, qt);
     // 3. fingers: spiral over the top of the bar toward the front (lane +z)
     const xR = this.dirToRig(X);
-    const rEnd = 0.031;
+    const rEnd = 0.034;
     for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) {
       const names = [1, 2, 3].map((j) => `${side}Hand${F}${j}`);
       if (!names.every((nm) => this.bones[nm])) continue;
@@ -216,6 +219,98 @@ export class PoseRig extends CoachRig {
     const wantAcross = (s === 1 ? want.clone().cross(f) : f.clone().cross(want)).normalize();
     const ang = Math.atan2(across.clone().cross(wantAcross).dot(f), across.dot(wantAcross));
     this.rotateRig(hand, qAxis(f, ang));
+  }
+
+  /** Current palm frame (rig space): fingers f, across (index → pinky), palm normal n (out of the palm). */
+  palmFrame(side: 'Left' | 'Right') {
+    const Hp = this.rigPos(this.bones[`${side}Hand`]);
+    const f = this.rigPos(this.bones[`${side}HandMiddle1`]).sub(Hp).normalize();
+    const across = this.rigPos(this.bones[`${side}HandPinky1`]).sub(this.rigPos(this.bones[`${side}HandIndex1`]));
+    across.sub(f.clone().multiplyScalar(across.dot(f))).normalize();
+    // anatomical palm: the rest (A-pose) palm faces the body; rotations keep the handedness
+    const R = this.rest.pos;
+    const f0 = R[`${side}HandMiddle1`].clone().sub(R[`${side}Hand`]).normalize();
+    const a0 = R[`${side}HandPinky1`].clone().sub(R[`${side}HandIndex1`]);
+    const sgn = Math.sign(a0.cross(f0).dot(this.restPalm(side))) || 1;
+    const n = across.clone().cross(f).multiplyScalar(sgn).normalize();
+    return {f, across, n};
+  }
+
+  /** Hand with fingers along `f` and the (anatomical) palm facing `n` (lane space), like the bar grip. */
+  orientPalm(side: 'Left' | 'Right', f: THREE.Vector3, n: THREE.Vector3) {
+    this.setRigQ(`${side}Hand`, this.frameQuat(`${side}Hand`, `${side}HandMiddle1`, this.dirToRig(f), this.dirToRig(n), this.restPalm(side)));
+  }
+
+  /** Limit the wrist bend (angle between forearm and hand) to `maxDeg`. */
+  clampWrist(side: 'Left' | 'Right', maxDeg = 30) {
+    const fa = this.rigPos(this.bones[`${side}Hand`]).sub(this.rigPos(this.bones[`${side}ForeArm`])).normalize();
+    const hd = this.rigPos(this.bones[`${side}HandMiddle1`]).sub(this.rigPos(this.bones[`${side}Hand`])).normalize();
+    const ang = fa.angleTo(hd);
+    const max = (maxDeg * Math.PI) / 180;
+    if (ang <= max) return;
+    const axis = hd.clone().cross(fa).normalize();
+    this.rotateRig(`${side}Hand`, qAxis(axis, ang - max));
+  }
+
+  /**
+   * Pose every finger bone of one hand from scratch: fingers spread apart (no mitten), each
+   * joint curled toward the palm (`curl` per finger, index → pinky, ~radians at the middle joint),
+   * the thumb flexed (`thumb`) and swung across the palm (`thumbAcross`).
+   */
+  handShape(side: 'Left' | 'Right', {curl = [0.35, 0.38, 0.42, 0.46], spread = 0.1, thumb = 0.3, thumbAcross = 0.2}: {curl?: number[]; spread?: number; thumb?: number; thumbAcross?: number} = {}) {
+    const F = ['Index', 'Middle', 'Ring', 'Pinky'];
+    for (const f of [...F, 'Thumb'])
+      for (let j = 1; j <= 3; j++) {
+        const b = this.bones[`${side}Hand${f}${j}`];
+        if (b) b.quaternion.copy(this.rest.q.get(b)!);
+      }
+    this.bones[`${side}Hand`].updateMatrixWorld(true);
+    const {n, across} = this.palmFrame(side);
+    const dirOf = (name: string, next: string, prev: string) => {
+      const nb = this.bones[next];
+      return nb ? this.rigPos(nb).sub(this.rigPos(this.bones[name])).normalize() : this.rigPos(this.bones[name]).sub(this.rigPos(this.bones[prev])).normalize();
+    };
+    const off: Record<string, number> = {Index: -1, Middle: -0.1, Ring: 0.75, Pinky: 1.5};
+    const jointK = [0.85, 1.15, 0.85];
+    F.forEach((f, i) => {
+      const b1 = `${side}Hand${f}1`;
+      if (!this.bones[b1]) return;
+      // spread: swing the first phalanx about the palm normal, away from the middle finger
+      const d1 = dirOf(b1, `${side}Hand${f}2`, `${side}Hand`);
+      const sgn = Math.sign(n.clone().cross(d1).dot(across)) || 1;
+      this.rotateRig(b1, qAxis(n, sgn * spread * off[f]));
+      for (let j = 1; j <= 3; j++) {
+        const nm = `${side}Hand${f}${j}`;
+        if (!this.bones[nm]) continue;
+        const d = dirOf(nm, `${side}Hand${f}${j + 1}`, `${side}Hand${f}${j - 1}`);
+        const axis = d.clone().cross(n).normalize();
+        this.rotateRig(nm, qAxis(axis, (curl[i] ?? 0.4) * jointK[j - 1]));
+      }
+    });
+    // thumb: across the palm, then flexed
+    const t1 = `${side}HandThumb1`;
+    if (this.bones[t1]) {
+      const d = dirOf(t1, `${side}HandThumb2`, `${side}Hand`);
+      const sgn = Math.sign(n.clone().cross(d).dot(across)) || 1;
+      this.rotateRig(t1, qAxis(n, sgn * thumbAcross));
+      for (let j = 1; j <= 3; j++) {
+        const nm = `${side}HandThumb${j}`;
+        if (!this.bones[nm]) continue;
+        const dj = dirOf(nm, `${side}HandThumb${j + 1}`, `${side}HandThumb${j - 1}`);
+        this.rotateRig(nm, qAxis(dj.clone().cross(n).normalize(), thumb * (j === 1 ? 0.5 : 0.8)));
+      }
+    }
+  }
+
+  /** QC: both arms forward, palms requested UP, fingers curled (left hand bent more). */
+  palmTest() {
+    this.standIdle(0);
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, v(sx * 0.2, 1.1, 0.4), v(sx, -1, 0));
+      this.orientPalm(side, v(0, 0, 1), v(0, 1, 0));
+      this.handShape(side, {curl: side === 'Left' ? [0.9, 0.9, 0.9, 0.9] : [0.4, 0.4, 0.4, 0.4], spread: 0.15, thumb: 0.2, thumbAcross: 0});
+    }
   }
 
   // ── snapshots ──────────────────────────────────────────────────────
@@ -302,20 +397,24 @@ export class PoseRig extends CoachRig {
     // the bar sits in the palm just under the base of the fingers
     const handF = v(0, 1, 0.05).normalize();
     const handN = v(0, 0, 1).sub(handF.clone().multiplyScalar(handF.z)).normalize();
-    const wristOff = handF.clone().multiplyScalar(-0.105).addScaledVector(handN, -0.04);
+    const wristOff = handF.clone().multiplyScalar(-0.105).addScaledVector(handN, -0.047);
     const wristY = bar + wristOff.y;
     const wristZ = wristOff.z;
     // shoulder-joint height: dead hang (arms ~straight) → top (chin just over the bar)
     const armLen = R.LeftArm.distanceTo(R.LeftForeArm) + R.LeftForeArm.distanceTo(R.LeftHand);
     const dx = grip - R.LeftArm.x;
     const hangD = armLen * 0.975;
-    const bodyZ = -0.08 - 0.05 * k; // chest comes toward the bar at the top
+    // the body stays behind the bar so the head clears it: the chest comes toward the bar,
+    // the upper body leans back ~10° and the face passes just behind the bar
+    const bodyZ = PULL.z0 + PULL.z1 * k;
     const hangS = wristY - Math.sqrt(Math.max(0, hangD * hangD - dx * dx - (wristZ - bodyZ) ** 2));
-    const topS = bar - 0.17;
+    const topS = bar - PULL.top;
     const S = hangS + (topS - hangS) * k;
     // Body orientation: ONLY a small pitch (pendulum swing about the bar axis).
     // No yaw or roll is ever applied to the hips/spine: the chest always faces +z.
-    const q = qAxis(X, swing);
+    const kl = Math.min(1, k / 0.55);
+    const lean = PULL.lean * kl * (2 - kl);
+    const q = qAxis(X, swing - lean);
     this.setBody(q, v(0, R.LeftArm.y, R.LeftArm.z), v(0, S, bodyZ));
     // scapulae: elevated in the dead hang, depressed as the pull starts (rotation in the frontal plane only)
     for (const [side, s] of SIDES) this.rotateRig(`${side}Shoulder`, qAxis(v(0, 0, 1), s * (0.3 * (1 - k) - 0.05)));
@@ -376,12 +475,19 @@ export class PoseRig extends CoachRig {
     this.rotateRig('Spine1', qAxis(X, 0.22 + breath * 0.04));
     this.rotateRig('Spine2', qAxis(X, 0.2 + breath * 0.03));
     for (const [side, s] of SIDES) {
-      const hand = H.clone().addScaledVector(fwd, 0.55).addScaledVector(lat, s * 0.1).setY(0.36 + breath * 0.01);
+      const hand = H.clone().addScaledVector(fwd, 0.55).addScaledVector(lat, s * 0.135).setY(0.36 + breath * 0.01);
       this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, hand, lat.clone().multiplyScalar(s).add(v(0, -0.6, 0)));
     }
     this.rotateRig('Neck', qAxis(X, 0.5));
     this.rotateRig('Head', qAxis(X, 0.35));
-    this.curlFingers(0.5);
+    // hands hang over the knees: palms down/back, fingers forward-down, never turned in toward each other
+    const fH = fwd.clone().multiplyScalar(0.55).add(v(0, -0.83, 0)).normalize();
+    const nH = v(0, -1, 0).addScaledVector(fwd, -0.66).normalize();
+    for (const [side] of SIDES) {
+      this.orientPalm(side, fH, nH);
+      this.clampWrist(side, 30);
+      this.handShape(side, {curl: [0.4, 0.45, 0.5, 0.55], spread: 0.08, thumb: 0.25, thumbAcross: 0.1});
+    }
   }
 
   /** Sitting on the floor facing +z, knees up, both hands holding a phone; returns the phone frame. */
@@ -416,9 +522,11 @@ export class PoseRig extends CoachRig {
   }
 
   /**
-   * Sitting on a chair (seat ~0.46 m), facing +z, with a phone. Weights blend the arm/head actions:
-   * wave (one hand up, waving), stretch (yawn, both arms up), sleep (slumped, hands on the lap),
-   * laugh (shaking, head back), raise (one hand up, index up: "Tomorrow!"). Returns the phone frame.
+   * Sitting on a chair (seat ~0.46 m), facing +z. The coach's LEFT hand holds a phone (thumb on
+   * the screen), the RIGHT hand rests on the right knee. Weights blend the actions:
+   * wave (right hand up, open, waving), stretch (yawn, both arms up), sleep (slumped, phone on
+   * the lap), laugh (head back, right hand patting the knee), raise (right index up: "Tomorrow!").
+   * The two hands never meet. Returns the phone frame (lane space).
    */
   sitChair(t: number, w: {wave?: number; stretch?: number; sleep?: number; laugh?: number; raise?: number} = {}, at = v(0, 0.52, 0)) {
     this.reset();
@@ -438,33 +546,76 @@ export class PoseRig extends CoachRig {
     }
     this.rotateRig('Spine1', qAxis(X, 0.1 + sleep * 0.18));
     this.rotateRig('Spine2', qAxis(X, 0.08 + sleep * 0.12 + shake));
-    // hands: phone at the chest (both hands) by default
-    const phone = v(H.x, H.y + 0.56 + 0.006 * Math.sin(t * 1.3), H.z + 0.33);
-    const lap = v(H.x, H.y + 0.13, H.z + 0.3);
-    const phonePos = phone.clone().lerp(lap, sleep);
-    const busy = Math.max(stretch, raise);
-    for (const [side, s] of SIDES) {
-      const sx = this.sideX(s);
-      // the coach's right hand (screen left) is the one that waves / points
-      const free = side === 'Right' ? Math.max(wave, raise) : 0;
-      let target = phonePos.clone().add(v(sx * 0.055, -0.03, -0.02));
-      if (free > 0) {
-        const wv = side === 'Right' && wave > 0 ? Math.sin(t * 13) * 0.07 * wave : 0;
-        const up = v(H.x + sx * 0.3 + wv, H.y + 0.98, H.z + 0.12);
-        target.lerp(up, free);
-      }
-      if (stretch > 0) target.lerp(v(H.x + sx * 0.26, H.y + 1.28, H.z - 0.02), stretch);
-      const pole = v(sx, -0.6, -0.2).lerp(v(sx, -0.2, -0.6), Math.max(free, stretch));
-      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, target, pole);
-      if (free > 0.5 || stretch > 0.5) this.orientHand(side, v(sx * 0.1, 1, 0.1), v(0, 0, 1));
-      else this.orientHand(side, v(-sx * 0.25, 0.7, 0.5), v(-sx, 0.1, 0));
+    const sL = this.sideX(1);
+    const sR = this.sideX(-1);
+    const orth = (f: THREE.Vector3, n: THREE.Vector3) => f.clone().sub(n.clone().multiplyScalar(f.dot(n))).normalize();
+    // ── left hand: the phone, in front of the chest, screen toward the face
+    const face = v(H.x, H.y + 0.74, H.z + 0.08);
+    const ph = v(H.x + sL * 0.05, H.y + 0.47 + 0.006 * Math.sin(t * 1.3), H.z + 0.45);
+    ph.lerp(v(H.x + sL * 0.13, H.y + 0.17, H.z + 0.34), sleep);
+    ph.lerp(v(H.x + sL * 0.27, H.y + 1.22, H.z + 0.02), stretch);
+    // nearly upright, screen toward the face (the camera sees the phone's back)
+    let nL = face.clone().sub(ph).normalize().lerp(v(0, 0.25, -1), 0.55).normalize();
+    nL.lerp(v(sL * 0.2, 1, 0.1), sleep).lerp(v(0, 0, 1), stretch).normalize();
+    const fL = orth(v(-sL, 0.3, 0.15).lerp(v(-sL * 0.3, 0.1, 1), sleep).lerp(v(-sL * 0.2, 1, 0), stretch), nL);
+    const wristL = ph.clone().addScaledVector(fL, -0.09).addScaledVector(nL, -0.035);
+    this.limbIK('LeftArm', 'LeftForeArm', 'LeftHand', wristL, v(sL, -0.7, -0.25).lerp(v(sL, -0.2, -0.6), stretch));
+    this.orientPalm('Left', fL, nL);
+    this.clampWrist('Left', 30);
+    this.handShape('Left', {curl: [0.55, 0.6, 0.65, 0.7], spread: 0.05, thumb: 0.2, thumbAcross: 0.45});
+    // ── right hand: on the knee (patting when he laughs), up to wave / point, both up to stretch
+    const knee = this.joint('RightLeg');
+    const pat = laugh * 0.05 * Math.abs(Math.sin(t * 13));
+    const target = knee.clone().add(v(sR * 0.01, 0.075 + pat, -0.06));
+    let fR = v(0, -0.5, 1).normalize();
+    let nR = orth(v(0, -1, -0.4), fR);
+    const up = Math.max(wave, raise);
+    if (up > 0) {
+      const wv = wave > 0 ? Math.sin(t * 13) * 0.07 * wave : 0;
+      target.lerp(v(H.x + sR * 0.33 + wv, H.y + 0.92, H.z + 0.16), up);
+      fR = fR.lerp(v(sR * 0.1 + wv * 2, 1, 0.1), up).normalize();
+      nR = orth(nR.clone().lerp(v(0, 0, 1), up), fR);
     }
-    this.curlFingers(0.75 - 0.5 * Math.max(wave, stretch) - 0.2 * busy);
+    if (stretch > 0) {
+      target.lerp(v(H.x + sR * 0.27, H.y + 1.22, H.z + 0.02), stretch);
+      fR = fR.lerp(v(sR * 0.1, 1, 0), stretch).normalize();
+      nR = orth(nR.clone().lerp(v(0, 0, 1), stretch), fR);
+    }
+    const poleR = v(sR, -0.6, -0.2).lerp(v(sR, -0.2, -0.6), Math.max(up, stretch));
+    this.limbIK('RightArm', 'RightForeArm', 'RightHand', target, poleR);
+    this.orientPalm('Right', fR, nR);
+    this.clampWrist('Right', 30);
+    const open = Math.max(wave, stretch);
+    const relaxed = 0.45 - 0.33 * open;
+    this.handShape('Right', {
+      curl: [relaxed * (1 - raise) + 0.05 * raise, relaxed + 0.8 * raise, relaxed + 0.85 * raise, relaxed + 0.9 * raise],
+      spread: 0.1 + 0.1 * open,
+      thumb: 0.3 + 0.5 * raise,
+      thumbAcross: 0.15 + 0.35 * raise,
+    });
     // head: down at the phone; up to the camera when waving / talking; back for the yawn / laugh
     const toCam = Math.max(wave, raise);
-    this.rotateRig('Neck', qAxis(X, 0.24 * (1 - toCam) * (1 - stretch) * (1 - laugh) + sleep * 0.4 - laugh * 0.2 - stretch * 0.35));
+    this.rotateRig('Neck', qAxis(X, 0.3 * (1 - toCam) * (1 - stretch) * (1 - laugh) + sleep * 0.32 - laugh * 0.2 - stretch * 0.35));
     if (sleep > 0) this.rotateRig('Head', qAxis(new THREE.Vector3(0, 0, 1), -0.32 * sleep));
-    return {pos: phonePos, tilt: 2.1 + sleep * 0.9};
+    return this.phoneFrame('Left');
+  }
+
+  /** Phone lying in the palm of `side`: centre and orientation (lane space; local y = palm → back). */
+  phoneFrame(side: 'Left' | 'Right') {
+    // held in portrait: the fingers wrap across its back, its long side runs index → pinky
+    const Hj = this.joint(`${side}Hand`);
+    const M = this.joint(`${side}HandMiddle1`);
+    const {n, across} = this.palmFrame(side);
+    const q = this.bodyQ;
+    const nl = n.clone().applyQuaternion(q).normalize();
+    const al = across.clone().applyQuaternion(q).normalize();
+    const fl = M.clone().sub(Hj).normalize();
+    const pos = Hj.clone().lerp(M, 0.75).addScaledVector(fl, 0.022).addScaledVector(nl, 0.024).addScaledVector(al, 0.012);
+    const y = nl.clone().negate();
+    const z = al.clone().sub(y.clone().multiplyScalar(al.dot(y))).normalize();
+    const x = y.clone().cross(z).normalize();
+    const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    return {pos, quat};
   }
 
   /** Slumped on the floor after a fall: legs out, leaning back on the hands, head down. */
@@ -501,6 +652,11 @@ export class PoseRig extends CoachRig {
    */
   dropFromBar(k: number, bar: number, tau: number) {
     this.pullUp({k, bar});
+    if (tau > 0) {
+      // let go: the fingers open and the hands come back off the bar before the body drops
+      for (const [side] of SIDES) this.handShape(side, {curl: [0.15, 0.15, 0.18, 0.2], spread: 0.08, thumb: 0.1, thumbAcross: 0});
+      this.bodyPos.z -= 0.06;
+    }
     const low = Math.min(this.joint('LeftToeBase').y, this.joint('RightToeBase').y) - 0.06;
     const h = Math.max(0, low);
     const fall = 4.9 * Math.max(0, tau) ** 2;

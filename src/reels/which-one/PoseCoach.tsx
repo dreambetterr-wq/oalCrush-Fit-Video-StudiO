@@ -1,8 +1,8 @@
 import {useThree} from '@react-three/fiber';
 import React, {useLayoutEffect, useMemo, useState} from 'react';
-import {continueRender, delayRender} from 'remotion';
+import {continueRender, delayRender, staticFile} from 'remotion';
 import * as THREE from 'three';
-import {cloneCoach, useCoachSource} from '../../coach/coachAsset';
+import {BODY, cloneCoach, useCoachSource} from '../../coach/coachAsset';
 import {Activation, createCoachMaterial, setActivation} from '../../coach/coachMaterial';
 import {Face, FaceDecal} from '../../coach/face';
 import {PoseRig} from '../../coach/poses';
@@ -22,10 +22,13 @@ export const PoseCoach: React.FC<{
   shirt?: string | null;
   /** muscle glow (blue x-ray accent) */
   act?: Activation;
+  /** chest print on the T-shirt (public path of a transparent PNG) and its width in metres */
+  logo?: string;
+  logoW?: number;
   /** cartoon face expression (none = blank mannequin head) */
   face?: Face;
   children?: React.ReactNode;
-}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, children}) => {
+}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, logo, logoW = 0.15, children}) => {
   const src = useCoachSource();
   const advance = useThree((s) => s.advance);
   const [mountHandle] = useState(() => delayRender('PoseCoach first draw'));
@@ -50,8 +53,29 @@ export const PoseCoach: React.FC<{
     continueRender(mountHandle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inst]);
+  const logoTex = useMemo(() => {
+    if (!logo) return null;
+    const h = delayRender('shirt logo');
+    // redraw once the image is in, otherwise a frame can be captured before the print shows
+    const done = () => {
+      tex.needsUpdate = true;
+      advance(performance.now());
+      continueRender(h);
+    };
+    const tex = new THREE.TextureLoader().load(staticFile(logo), done, undefined, () => continueRender(h));
+    tex.anisotropy = 8;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    return tex;
+  }, [logo]);
   if (!inst) return null;
   pose(inst.rig);
+  if (logoTex) {
+    inst.material.userData.uLogo.value = logoTex;
+    inst.material.userData.uLogoK.value = 1;
+    inst.material.userData.uLogoW.value = logoW;
+    inst.material.userData.uLogoY.value = BODY.neck.y - 0.17;
+  }
   inst.face.mesh.visible = Boolean(face);
   if (face) inst.face.set(face);
   setActivation(inst.material, act, act);

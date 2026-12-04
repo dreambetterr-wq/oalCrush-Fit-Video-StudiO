@@ -14,6 +14,8 @@ export type Strings = {
   krak: string;
   question: string;
   plan: string;
+  title: string;
+  comment: string;
 };
 
 export const STRINGS: Record<Lang, Strings> = {
@@ -28,7 +30,9 @@ export const STRINGS: Record<Lang, Strings> = {
     bruk: 'BRUK!',
     krak: 'KRAK!',
     question: 'WHICH ONE\nARE YOU?',
-    plan: 'Discipline needs a plan → link in bio',
+    plan: 'Discipline needs a plan —\nlink in bio',
+    title: '5 TYPES OF\nGYM PEOPLE',
+    comment: 'COMMENT:',
   },
   ary: {
     label: {tomorrow: 'غدا نبدا', motivation: 'الحماس', ego: 'الإيگو', discipline: 'الانضباط', obsession: 'الهوس'},
@@ -41,6 +45,8 @@ export const STRINGS: Record<Lang, Strings> = {
     bruk: 'BRUK!',
     krak: 'KRAK!',
     question: 'واش نتا\nشكون فيهم؟',
-    plan: 'الانضباط بلا خطة ما كيدومش → الرابط فالبيو',
+    plan: 'الانضباط خاصو خطة —\nالرابط فالبيو',
+    title: '5 أنواع ديال\nالناس فالجيم',
+    comment: 'كتب:',
   },
 };

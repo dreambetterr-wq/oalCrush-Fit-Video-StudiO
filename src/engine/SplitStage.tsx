@@ -35,7 +35,7 @@ const Renderer: React.FC<{panels: Panel[]; background: string; exposure: number}
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const size = useThree((s) => s.size);
-  const cams = useMemo(() => [0, 1, 2, 3].map(() => new THREE.PerspectiveCamera()), []);
+  const cams = useMemo(() => Array.from({length: 8}, () => new THREE.PerspectiveCamera()), []);
   useFrame(() => {
     gl.toneMappingExposure = exposure;
     gl.autoClear = false;

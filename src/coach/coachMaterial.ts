@@ -24,8 +24,15 @@ export type CoachMaterial = THREE.MeshStandardMaterial & {
     uShirt: {value: THREE.Color};
     uShirtK: {value: number};
     uCrisp: {value: number};
+    uLogo: {value: THREE.Texture};
+    uLogoK: {value: number};
+    uLogoY: {value: number};
+    uLogoW: {value: number};
   };
 };
+
+const BLANK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+BLANK.needsUpdate = true;
 
 export const createCoachMaterial = (): CoachMaterial => {
   const u = {
@@ -43,6 +50,11 @@ export const createCoachMaterial = (): CoachMaterial => {
     uShirtK: {value: 0},
     // per-pixel shorts edge (instead of the per-vertex colour)
     uCrisp: {value: 0},
+    // optional chest print on the T-shirt (transparent texture, sRGB), planar in bind space
+    uLogo: {value: BLANK as THREE.Texture},
+    uLogoK: {value: 0},
+    uLogoY: {value: 0},
+    uLogoW: {value: 0.15},
   };
   const m = new THREE.MeshStandardMaterial({color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0}) as CoachMaterial;
   m.userData = u;
@@ -74,7 +86,7 @@ export const createCoachMaterial = (): CoachMaterial => {
         vAct = clamp(dot(aM0, leftSide ? uAL0 : uAR0) + dot(aM1, leftSide ? uAL1 : uAR1), 0.0, 1.0);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1;\nvarying float vAct; varying vec3 vBind;\n\
+      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1;\nvarying float vAct; varying vec3 vBind;\n\
 float segT(vec3 p, vec3 a, vec3 b, out float d) { vec3 ab = b - a; float t = dot(p - a, ab) / dot(ab, ab); d = length(p - (a + ab * t)); return t; }\n\
 float shortsMask(vec3 p) { float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); return smoothstep(0.383, 0.387, yn) * (1.0 - smoothstep(0.583, 0.587, yn)) * (1.0 - smoothstep(0.158 * uBodyH, 0.162 * uBodyH, ax)); }\n\
 float shirtMask(vec3 p) {\n\
@@ -100,7 +112,15 @@ float shirtMask(vec3 p) {\n\
         float shirtK = uShirtK > 0.0 ? shirtMask(vBind) * uShirtK * (1.0 - uXray) : 0.0;
         float act = vAct * mix(skinMask, 1.0, uXray) * (1.0 - shirtK);
         diffuseColor.rgb = mix(diffuseColor.rgb, uBlue, act * 0.92);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uShirt, shirtK);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, uShirt, shirtK);
+        if (uLogoK > 0.0 && shirtK > 0.01) {
+          vec2 lp = vec2((vBind.x - uCx) / uLogoW + 0.5, (vBind.y - uLogoY) / uLogoW + 0.5);
+          if (lp.x > 0.0 && lp.x < 1.0 && lp.y > 0.0 && lp.y < 1.0) {
+            vec4 L = texture2D(uLogo, lp);
+            float front = smoothstep(uNeck.z - 0.02, uNeck.z + 0.03, vBind.z);
+            diffuseColor.rgb = mix(diffuseColor.rgb, sRGBTransferEOTF(L).rgb, L.a * front * shirtK * uLogoK);
+          }
+        }`,
       )
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += uBlue * act * 0.22;

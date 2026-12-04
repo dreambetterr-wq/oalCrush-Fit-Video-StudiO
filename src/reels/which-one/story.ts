@@ -22,7 +22,7 @@ export const ACCENT: Record<CoachId, string> = {
   tomorrow: '#A3A9B3',
   motivation: '#FFD23F',
   ego: '#FF3B3B',
-  discipline: '#3D7BFF',
+  discipline: '#8BD23F',
   obsession: '#B05CFF',
 };
 export const LIME = '#B5FF3A';
@@ -118,10 +118,21 @@ const phObs = curve([
   [25.35, 67.0],
   [25.95, 67.58],
 ]);
-// DISCIPLINE: the same rhythm all the way; rep 70 at 0:31 (the win), then a calm dead hang.
-export const DIS_WIN = 31.0;
-const DIS_RATE = 70 / DIS_WIN;
-const phDis = (t: number) => (t <= DIS_WIN ? DIS_RATE * t : Math.min(70.58, 70 + DIS_RATE * 0.8 * (t - DIS_WIN)));
+// DISCIPLINE: neck and neck with OBSESSION (1–3 reps behind) until OBSESSION collapses at
+// ~0:26, then alone under the lamp, slower but steady; rep 70 at 0:29.6 (the win), then a calm hang.
+export const DIS_WIN = 29.6;
+const phDisCurve = curve([
+  [0, 0],
+  [6, 14.0],
+  [13, 34.2],
+  [20, 53.4],
+  [24, 62.6],
+  [25.35, 65.4],
+  [26.4, 67.0],
+  [28.0, 68.4],
+  [DIS_WIN, 70.0],
+]);
+const phDis = (t: number) => (t <= DIS_WIN ? phDisCurve(t) : Math.min(70.58, 70 + 0.75 * (t - DIS_WIN)));
 
 export const PHASE: Record<Exclude<CoachId, 'tomorrow'>, (t: number) => number> = {
   motivation: (t) => Math.min(phMot(t), 23.58),
@@ -168,7 +179,7 @@ export const tomWeights = (t: number) => ({
 // ── speech bubbles / sound words ───────────────────────────────────────
 export type Line = {id: CoachId; key: 'gotThis' | 'monday' | 'best' | 'more' | 'later' | 'tomorrow'; t0: number; t1: number};
 export const LINES: Line[] = [
-  {id: 'motivation', key: 'gotThis', t0: 0.35, t1: 2.2},
+  {id: 'motivation', key: 'gotThis', t0: 7.75, t1: 9.2},
   {id: 'tomorrow', key: 'later', t0: 3.55, t1: 5.0},
   {id: 'ego', key: 'best', t0: 5.6, t1: 7.4},
   {id: 'motivation', key: 'monday', t0: 9.4, t1: 10.9},
@@ -285,10 +296,10 @@ const TX = LANE.tomorrow[0];
 const TZ = LANE.tomorrow[2];
 /** head heights: hanging ≈ 2.3, sitting on the chair ≈ 1.45, sitting on the floor ≈ 0.85 */
 const SHOTS: ShotDef[] = [
-  // morning: the whole line on a diagonal from the front left, TOMORROW big in front; push in
-  {t0: -9, t1: 3.1, kind: 'wide', focus: null, a: {x: 0.05, y: 1.25, h: 4.6, yaw: -0.8, el: 1.05}, b: {x: 0.45, y: 1.25, h: 4.4, yaw: -0.76, el: 1.0}},
-  // TOMORROW waves "Later…" at the camera
-  {t0: 3.1, t1: 5.3, kind: 'close', focus: 'tomorrow', a: {x: TX + 0.05, y: 1.22, z: TZ, h: 1.5, yaw: -0.4, el: 0.08, fov: 26}, b: {x: TX + 0.05, y: 1.25, z: TZ, h: 1.3, yaw: -0.52, el: 0.08, fov: 26}},
+  // establishing: all five head to feet (TOMORROW in front), centred, under the title; a slow push
+  {t0: -9, t1: 2.5, kind: 'wide', focus: null, a: {x: 0.35, y: 1.3, h: 6.6, yaw: -0.72, el: 1.3}, b: {x: 0.35, y: 1.3, h: 6.4, yaw: -0.72, el: 1.3}},
+  // TOMORROW laughs at his phone, then waves "Later…" at the camera
+  {t0: 2.5, t1: 5.3, kind: 'close', focus: 'tomorrow', a: {x: TX + 0.05, y: 1.22, z: TZ, h: 1.5, yaw: -0.4, el: 0.08, fov: 26}, b: {x: TX + 0.05, y: 1.25, z: TZ, h: 1.3, yaw: -0.52, el: 0.08, fov: 26}},
   // EGO "I'm the best!", looking at the others
   {t0: 5.3, t1: 7.6, kind: 'medium', focus: 'ego', a: {x: X.ego + 0.15, y: 1.95, h: 3.0, yaw: -0.2, el: 0.1}, b: {x: X.ego, y: 1.95, h: 2.75, yaw: -0.08, el: 0.1}},
   // MOTIVATION lets go and sits
@@ -306,17 +317,17 @@ const SHOTS: ShotDef[] = [
   // night falls, TOMORROW nods off
   {t0: 18.7, t1: 21.8, kind: 'wide', focus: null, a: {x: 0.45, y: 1.25, h: 4.7, yaw: -0.8, el: 1.1}, b: {x: 0.4, y: 1.25, h: 4.4, yaw: -0.74, el: 1.0}},
   // DISCIPLINE calm under the lamp
-  {t0: 21.8, t1: 23.7, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.25, h: 1.4, yaw: 0.12, fov: 26}, b: {x: X.discipline, y: 2.25, h: 1.25, yaw: 0.05, fov: 26}},
+  {t0: 21.8, t1: 23.7, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.2, h: 1.75, yaw: 0.12, el: 0.35, fov: 26}, b: {x: X.discipline, y: 2.2, h: 1.6, yaw: 0.05, el: 0.35, fov: 26}},
   // OBSESSION panics → lets go → KRAK!
   {t0: 23.7, t1: 26.9, kind: 'medium', focus: 'obsession', a: {x: X.obsession, y: 1.95, h: 3.0, yaw: -0.2, el: 0.1}, b: {x: X.obsession, y: 1.3, h: 2.9, yaw: -0.28, el: 0.2}},
   // ... close on his spent face
   {t0: 26.9, t1: 28.4, kind: 'close', focus: 'obsession', a: {x: X.obsession, y: 0.68, z: 0.35, h: 1.35, yaw: -0.2, el: 0.12, fov: 26}, b: {x: X.obsession, y: 0.68, z: 0.35, h: 1.2, yaw: -0.15, el: 0.12, fov: 26}},
   // DISCIPLINE alone: his last rep, 70, the win (hero angle, from a little below)
-  {t0: 28.4, t1: 31.5, kind: 'medium', focus: 'discipline', a: {x: X.discipline, y: 1.85, h: 3.1, yaw: -0.22, el: -0.35}, b: {x: X.discipline, y: 1.95, h: 2.8, yaw: -0.14, el: -0.3}},
+  {t0: 28.4, t1: 29.95, kind: 'medium', focus: 'discipline', a: {x: X.discipline, y: 1.85, h: 3.1, yaw: -0.22, el: -0.35}, b: {x: X.discipline, y: 1.95, h: 2.8, yaw: -0.14, el: -0.3}},
   // ... close on his proud face
-  {t0: 31.5, t1: 32.6, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.25, h: 1.35, yaw: 0.1, fov: 26}, b: {x: X.discipline, y: 2.25, h: 1.22, yaw: 0.06, fov: 26}},
+  {t0: 29.95, t1: 31.0, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.25, h: 1.35, yaw: 0.1, fov: 26}, b: {x: X.discipline, y: 2.25, h: 1.22, yaw: 0.06, fov: 26}},
   // end card over the night diagonal; the scene sits low under the question. TOMORROW wakes up: "Tomorrow!"
-  {t0: 32.6, t1: 99, kind: 'wide', focus: null, a: {x: 0.35, y: 1.75, h: 5.9, yaw: -0.78, el: 1.4}, b: {x: 0.35, y: 1.75, h: 5.6, yaw: -0.74, el: 1.35}},
+  {t0: 31.0, t1: 99, kind: 'wide', focus: null, a: {x: 0.3, y: 2.75, h: 7.2, yaw: -0.72, el: 1.3}, b: {x: 0.3, y: 2.7, h: 6.9, yaw: -0.72, el: 1.25}},
 ];
 
 export type Shot = {cam: CameraState; focus: CoachId | null; kind: ShotKind; t0: number};
@@ -335,4 +346,6 @@ export const shot = (t: number): Shot => {
   return {cam: camOf(sp), focus: s.focus, kind: s.kind, t0: s.t0};
 };
 
-export const END_CARD = 32.6;
+export const END_CARD = 31.0;
+/** Opening title over the establishing shot (also shown in the loop cross-fade, t < 0). */
+export const TITLE_END = 1.5;

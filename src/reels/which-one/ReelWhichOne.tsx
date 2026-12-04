@@ -23,6 +23,7 @@ import {
   EGO_RANGE,
   EGO_RELEASE,
   END_CARD,
+  TITLE_END,
   faceOf,
   LAMP_ON,
   LANE,
@@ -50,6 +51,8 @@ import {Lang, STRINGS, Strings} from './strings';
 
 export const WHICH_ONE_SECONDS = SECONDS;
 
+/** DISCIPLINE wears the GoalCrush Fit kit: dark green-black with the logo on the chest. */
+const BRAND_SHIRT = '#101713';
 const W = 1080;
 const H = 1920;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -167,8 +170,10 @@ const edgeMat = new THREE.LineBasicMaterial({color: 0xffffff, transparent: true,
 const SPAN = PITCH * 5;
 
 /** Five stations: six shared posts and one continuous bar. */
+/** posts reach well above the bar so the top beam never hides a head at the top of a rep */
+const RIG_TOP = 0.48;
 const Rig5: React.FC = () => {
-  const post = useMemo(() => new THREE.BoxGeometry(0.07, BAR_Y + 0.12, 0.07), []);
+  const post = useMemo(() => new THREE.BoxGeometry(0.07, BAR_Y + RIG_TOP, 0.07), []);
   const postEdges = useMemo(() => new THREE.EdgesGeometry(post), [post]);
   const foot = useMemo(() => new THREE.BoxGeometry(0.2, 0.025, 0.42), []);
   const footEdges = useMemo(() => new THREE.EdgesGeometry(foot), [foot]);
@@ -179,15 +184,15 @@ const Rig5: React.FC = () => {
     <group>
       {posts.map((x) => (
         <group key={x} position={[x, 0, 0]}>
-          <mesh geometry={post} material={postMat} position={[0, (BAR_Y + 0.12) / 2, 0]} castShadow receiveShadow />
-          <lineSegments geometry={postEdges} material={edgeMat} position={[0, (BAR_Y + 0.12) / 2, 0]} />
+          <mesh geometry={post} material={postMat} position={[0, (BAR_Y + RIG_TOP) / 2, 0]} castShadow receiveShadow />
+          <lineSegments geometry={postEdges} material={edgeMat} position={[0, (BAR_Y + RIG_TOP) / 2, 0]} />
           <mesh geometry={foot} material={postMat} position={[0, 0.0125, 0]} receiveShadow />
           <lineSegments geometry={footEdges} material={edgeMat} position={[0, 0.0125, 0]} />
         </group>
       ))}
       {/* top beam joins the posts above the bar */}
-      <mesh geometry={beam} material={postMat} position={[0, BAR_Y + 0.155, 0]} castShadow />
-      <lineSegments geometry={beamEdges} material={edgeMat} position={[0, BAR_Y + 0.155, 0]} />
+      <mesh geometry={beam} material={postMat} position={[0, BAR_Y + RIG_TOP - 0.035, 0]} castShadow />
+      <lineSegments geometry={beamEdges} material={edgeMat} position={[0, BAR_Y + RIG_TOP - 0.035, 0]} />
       <mesh material={metal} position={[0, BAR_Y, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
         <cylinderGeometry args={[0.019, 0.019, SPAN, 24]} />
       </mesh>
@@ -197,7 +202,7 @@ const Rig5: React.FC = () => {
 
 /** TOMORROW's lazy chair: a green plastic garden chair (lane space, seat ~0.46 m). */
 const chairMat = new THREE.MeshStandardMaterial({color: '#3f8f5a', roughness: 0.55, metalness: 0});
-const Chair: React.FC = () => {
+export const Chair: React.FC = () => {
   const legs: [number, number][] = [
     [-0.22, -0.16],
     [0.22, -0.16],
@@ -235,7 +240,7 @@ const Chair: React.FC = () => {
 };
 
 /** Phone with a scrolling feed on its screen. */
-const Phone: React.FC<{pos: THREE.Vector3; tilt: number; t: number; night: number}> = ({pos, tilt, t, night}) => {
+export const Phone: React.FC<{pos: THREE.Vector3; quat: THREE.Quaternion; t: number; night: number}> = ({pos, quat, t, night}) => {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -259,12 +264,17 @@ const Phone: React.FC<{pos: THREE.Vector3; tilt: number; t: number; night: numbe
   const f = (t / 1.1) % 1;
   mat.uniforms.uT.value = s * 0.9 + 0.9 * Math.min(1, f / 0.25) ** 0.5;
   return (
-    <group position={pos.toArray()} rotation={[tilt, 0, 0]}>
+    <group position={pos.toArray()} quaternion={quat.toArray() as [number, number, number, number]}>
       <mesh castShadow>
-        <boxGeometry args={[0.078, 0.009, 0.156]} />
-        <meshStandardMaterial color="#111" roughness={0.4} metalness={0.3} />
+        <boxGeometry args={[0.078, 0.011, 0.156]} />
+        <meshStandardMaterial color="#ff6fa3" roughness={0.45} metalness={0.05} />
       </mesh>
-      <mesh position={[0, -0.0052, 0]} rotation={[Math.PI / 2, 0, 0]} material={mat}>
+      {/* camera bump on the back */}
+      <mesh position={[0.02, 0.0065, 0.05]} castShadow>
+        <boxGeometry args={[0.026, 0.003, 0.03]} />
+        <meshStandardMaterial color="#1a1a1a" roughness={0.3} metalness={0.4} />
+      </mesh>
+      <mesh position={[0, -0.0058, 0]} rotation={[Math.PI / 2, 0, 0]} material={mat}>
         <planeGeometry args={[0.07, 0.146]} />
       </mesh>
       <pointLight position={[0, -0.14, 0.1]} intensity={0.5 + night * 1.2} distance={0.9} decay={2} color="#9cc0ff" />
@@ -273,7 +283,12 @@ const Phone: React.FC<{pos: THREE.Vector3; tilt: number; t: number; night: numbe
 };
 
 // ── poses ───────────────────────────────────────────────────────────────
-type PhoneOut = {pos: THREE.Vector3; tilt: number} | null;
+type PhoneOut = {pos: THREE.Vector3; quat: THREE.Quaternion} | null;
+/** Reads the phone frame lazily: the pose runs while PoseCoach renders, after the parent built its children. */
+const PhoneSlot: React.FC<{get: () => PhoneOut; t: number; night: number}> = ({get, t, night}) => {
+  const p = get();
+  return p ? <Phone pos={p.pos} quat={p.quat} t={t} night={night} /> : null;
+};
 
 /** Hanging on the bar at rep phase `ph`. */
 const hang = (rig: PoseRig, ph: number, t: number, lo = 0, hi = 1, amp = 1) => {
@@ -294,7 +309,7 @@ const slump = (rig: PoseRig, t: number, lift: number, at: THREE.Vector3, breathR
   rig.look(0, -lift);
 };
 
-const poseFor = (id: CoachId, t: number, out: {phone: PhoneOut}) => (rig: PoseRig) => {
+export const poseFor = (id: CoachId, t: number, out: {phone: PhoneOut}) => (rig: PoseRig) => {
   switch (id) {
     case 'tomorrow':
       out.phone = rig.sitChair(t, tomWeights(t), v3(0, 0.52, 0));
@@ -461,14 +476,16 @@ const Scene3D: React.FC<{t: number; cam: CameraState}> = ({t, cam}) => {
             position={LANE[id]}
             rotationY={ROT_Y[id]}
             pose={poseFor(id, t, out)}
-            shirt={id === 'obsession' ? null : id === 'tomorrow' ? '#565d6b' : ACCENT[id]}
+            shirt={id === 'obsession' ? null : id === 'tomorrow' ? '#565d6b' : id === 'discipline' ? BRAND_SHIRT : ACCENT[id]}
+            logo={id === 'discipline' ? 'reel-05/goalcrush-logo.png' : undefined}
+            logoW={0.155}
             act={id === 'discipline' ? winGlow(t) : {}}
             face={faceOf(id, t)}
           >
             {id === 'tomorrow' ? (
               <>
                 <Chair />
-                {out.phone ? <Phone pos={out.phone.pos} tilt={out.phone.tilt} t={t} night={night} /> : null}
+                <PhoneSlot get={() => out.phone} t={t} night={night} />
               </>
             ) : null}
           </PoseCoach>
@@ -721,7 +738,7 @@ const Clock: React.FC<{t: number}> = ({t}) => {
   const mm = String(m % 60).padStart(2, '0');
   const p = dayPhase(t);
   return (
-    <div style={{position: 'absolute', right: 52, top: 100, display: 'flex', alignItems: 'center', gap: 12, padding: '6px 18px 6px 12px', borderRadius: 40, background: 'rgba(8,10,20,0.45)', direction: 'ltr', opacity: 0.9 * (1 - pr(t, END_CARD - 0.3, END_CARD))}}>
+    <div style={{position: 'absolute', right: 52, top: 100, display: 'flex', alignItems: 'center', gap: 12, padding: '6px 18px 6px 12px', borderRadius: 40, background: 'rgba(8,10,20,0.45)', direction: 'ltr', opacity: 0.9 * (1 - pr(t, END_CARD - 0.3, END_CARD)) * pr(t, TITLE_END, TITLE_END + 0.4)}}>
       {p < 1.5 ? <SunIcon c={col('#ffe9a8', '#ff9a4a', clamp01(p))} /> : <MoonIcon />}
       <span style={{fontFamily: '"JetBrains Mono", monospace', fontWeight: 500, fontSize: 40, color: '#fff', letterSpacing: '0.02em', fontVariantNumeric: 'tabular-nums'}}>
         {hh}:{mm}
@@ -730,58 +747,115 @@ const Clock: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-/** End card: the question at the top, the plan line at the bottom. */
+/** Opening title over the establishing shot: fully there on frame 0 (and in the loop cross-fade). */
+const Title: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
+  const k = 1 - pr(t, TITLE_END - 0.25, TITLE_END, 'power2.in');
+  if (k <= 0) return null;
+  const ar = isAr(lang);
+  return (
+    <>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0.55) 0%, rgba(3,5,14,0.2) 20%, rgba(3,5,14,0) 28%)', opacity: k}} />
+      <div style={{position: 'absolute', left: 30, right: 30, top: ar ? 120 : 140, textAlign: 'center', direction: ar ? 'rtl' : 'ltr', opacity: k, transform: `translateY(${-(1 - k) * 30}px)`}}>
+        {s.title.split('\n').map((ln, i) => (
+          <div
+            key={i}
+            style={{
+              fontFamily: fontFor(lang, 'title'),
+              fontWeight: ar ? 700 : 800,
+              fontSize: ar ? 100 : 112,
+              lineHeight: ar ? 1.35 : 1.0,
+              letterSpacing: ar ? 0 : '-0.02em',
+              color: i === 0 ? '#fff' : LIME,
+              textShadow: '0 6px 30px rgba(0,0,0,0.65), 0 2px 4px rgba(0,0,0,0.5)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {ln}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
+
+/** End card: logo, the question, the plan line, then "comment:" with the five names in their colours. */
+const COMMENT_ORDER: CoachId[] = ['tomorrow', 'motivation', 'ego', 'obsession', 'discipline'];
 const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
   if (t < END_CARD) return null;
   const ar = isAr(lang);
   const lines = s.question.split('\n');
   const shade = pr(t, END_CARD, END_CARD + 0.5);
-  const kp = pr(t, END_CARD + 0.7, END_CARD + 1.2, 'power3.out');
+  const kl = pr(t, END_CARD, END_CARD + 0.4, 'back.out(1.8)');
+  const k2 = pr(t, END_CARD + 0.55, END_CARD + 0.95, 'power3.out');
+  const k3 = pr(t, END_CARD + 0.95, END_CARD + 1.35, 'power3.out');
+  const TITLE = ar ? 104 : 116;
   return (
     <>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0.72) 0%, rgba(3,5,14,0.25) 30%, rgba(3,5,14,0) 45%, rgba(3,5,14,0) 72%, rgba(3,5,14,0.6) 100%)', opacity: shade}} />
-      <div style={{position: 'absolute', left: 40, right: 40, top: 200, textAlign: 'center', direction: ar ? 'rtl' : 'ltr'}}>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0.86) 0%, rgba(3,5,14,0.72) 30%, rgba(3,5,14,0.35) 44%, rgba(3,5,14,0) 54%)', opacity: shade}} />
+      <div style={{position: 'absolute', left: 40, right: 40, top: 110, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', direction: ar ? 'rtl' : 'ltr'}}>
+        <Img src={staticFile('reel-05/goalcrush-logo.png')} style={{width: 112, height: 112, opacity: Math.min(1, kl * 2), transform: `scale(${0.6 + 0.4 * kl})`, marginBottom: 18}} />
         {lines.map((ln, i) => {
-          const kk = pr(t, END_CARD + i * 0.16, END_CARD + 0.5 + i * 0.16, 'back.out(1.6)');
+          const kk = pr(t, END_CARD + 0.15 + i * 0.16, END_CARD + 0.6 + i * 0.16, 'back.out(1.6)');
           return (
-            <div key={i} style={{padding: ar ? '4px 0' : 0}}>
-              <div
-                style={{
-                  fontFamily: fontFor(lang, 'title'),
-                  fontWeight: ar ? 700 : 800,
-                  fontSize: ar ? 108 : 124,
-                  lineHeight: ar ? 1.35 : 1.0,
-                  letterSpacing: ar ? 0 : '-0.02em',
-                  color: i === lines.length - 1 ? LIME : '#fff',
-                  opacity: Math.min(1, kk * 2),
-                  transform: `translateY(${(1 - kk) * 40}px) scale(${0.85 + 0.15 * kk})`,
-                  textShadow: '0 6px 30px rgba(0,0,0,0.6)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {ln}
-              </div>
+            <div
+              key={i}
+              style={{
+                fontFamily: fontFor(lang, 'title'),
+                fontWeight: ar ? 700 : 800,
+                fontSize: TITLE,
+                lineHeight: ar ? 1.3 : 1.0,
+                letterSpacing: ar ? 0 : '-0.02em',
+                color: i === lines.length - 1 ? LIME : '#fff',
+                opacity: Math.min(1, kk * 2),
+                transform: `translateY(${(1 - kk) * 40}px) scale(${0.85 + 0.15 * kk})`,
+                textShadow: '0 6px 30px rgba(0,0,0,0.6)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {ln}
             </div>
           );
         })}
-      </div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1560, display: 'flex', justifyContent: 'center', opacity: kp, transform: `translateY(${(1 - kp) * 24}px)`}}>
         <div
           style={{
-            fontFamily: fontFor(lang, 'body'),
-            fontWeight: ar ? 700 : 600,
-            fontSize: ar ? 38 : 36,
-            lineHeight: ar ? 1.5 : 1.2,
+            marginTop: 30,
+            maxWidth: 980,
+            fontFamily: fontFor(lang, 'title'),
+            fontWeight: ar ? 700 : 800,
+            fontSize: Math.round(TITLE * (ar ? 0.56 : 0.58)),
+            lineHeight: ar ? 1.4 : 1.08,
+            letterSpacing: ar ? 0 : '-0.01em',
             color: '#fff',
-            background: 'rgba(8,10,20,0.62)',
-            border: `2px solid ${LIME}`,
-            borderRadius: 40,
-            padding: ar ? '6px 28px 10px' : '12px 28px',
-            whiteSpace: 'nowrap',
-            direction: ar ? 'rtl' : 'ltr',
+            opacity: k2,
+            transform: `translateY(${(1 - k2) * 26}px)`,
+            textShadow: '0 4px 20px rgba(0,0,0,0.7)',
+            whiteSpace: 'pre-line',
           }}
         >
           {s.plan}
+        </div>
+        <div
+          style={{
+            marginTop: 26,
+            maxWidth: 1000,
+            fontFamily: fontFor(lang, 'title'),
+            fontWeight: ar ? 700 : 800,
+            fontSize: ar ? 40 : 38,
+            lineHeight: ar ? 1.55 : 1.3,
+            letterSpacing: ar ? 0 : '0.02em',
+            color: '#fff',
+            opacity: k3,
+            transform: `translateY(${(1 - k3) * 20}px)`,
+            textShadow: '0 3px 14px rgba(0,0,0,0.8)',
+          }}
+        >
+          <span>{s.comment} </span>
+          {COMMENT_ORDER.map((id, i) => (
+            <React.Fragment key={id}>
+              <span style={{color: ACCENT[id], whiteSpace: 'nowrap'}}>{s.label[id]}</span>
+              {i < COMMENT_ORDER.length - 1 ? <span style={{color: 'rgba(255,255,255,0.7)'}}> / </span> : null}
+            </React.Fragment>
+          ))}
         </div>
       </div>
     </>
@@ -899,6 +973,7 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; kin
       <Burst t={t} t0={EGO_LAND} x={clamp(egoPt.x + (egoPt.x < W / 2 ? 200 : -200), 330, 750)} y={clamp(egoPt.y - 260, 700, 1350)} text={s.bruk} ink="#FF3B3B" back="#0a0a0a" tilt={-8} />
       <Burst t={t} t0={OBS_LAND} x={clamp(obsPt.x + (obsPt.x < W / 2 ? 200 : -200), 330, 750)} y={clamp(obsPt.y - 260, 700, 1350)} text={s.krak} ink={ACCENT.obsession} back="#0a0a0a" tilt={7} />
       <Clock t={t} />
+      <Title t={t} s={s} lang={lang} />
       <EndCard t={t} s={s} lang={lang} />
     </AbsoluteFill>
   );
