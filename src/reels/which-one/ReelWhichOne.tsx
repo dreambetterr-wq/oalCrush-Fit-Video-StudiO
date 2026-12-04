@@ -68,7 +68,7 @@ const hash = (n: number) => {
 };
 
 /** TOMORROW turns toward the wide camera (front left). */
-const ROT_Y: Record<CoachId, number> = {tomorrow: -0.5, motivation: 0, ego: 0, discipline: 0, obsession: 0};
+const ROT_Y: Record<CoachId, number> = {tomorrow: 0, motivation: 0, ego: 0, discipline: 0, obsession: 0};
 
 // ── camera: the shot list + a shake on each landing ─────────────────────
 const IMPACTS = [EGO_LAND, OBS_LAND];
@@ -897,7 +897,8 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; kin
     const c = END_CARD + 0.9 + i * 0.3;
     return t > c - 0.2 && t < c + 0.5 ? Math.sin(clamp01((t - c + 0.2) / 0.7) * Math.PI) : 0;
   };
-  const tagScale = kind === 'wide' ? 0.92 : kind === 'medium' ? 1.25 : 1.4;
+  // front-view opening: tags sized to fit one level row, one per bay
+  const tagScale = kind === 'wide' ? (t < 2.5 ? 0.88 : 0.92) : kind === 'medium' ? 1.25 : 1.4;
   /** Tag anchor: above the head; on the bar it follows the head at half travel (readable while the reps bounce). */
   const tagPt = (id: CoachId) => {
     const h = heads[id];

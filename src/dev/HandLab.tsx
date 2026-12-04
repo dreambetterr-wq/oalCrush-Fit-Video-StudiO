@@ -8,10 +8,12 @@ import {Chair, Phone} from '../reels/which-one/ReelWhichOne';
 
 /** TOMORROW's hands on the chair: phone hold, knee, wave, "Tomorrow!", stretch, sleep (QC). */
 const STATES = [{}, {wave: 1}, {raise: 1}, {laugh: 1}, {stretch: 1}, {sleep: 1}];
-export const HandLab: React.FC<{zoom?: number; test?: boolean}> = ({zoom = 1, test = false}) => {
+export const HandLab: React.FC<{zoom?: number; test?: boolean; cams?: {position: [number, number, number]; target: [number, number, number]; fov: number}[]; state?: number}> = ({zoom = 1, test = false, cams, state = 0}) => {
   const frame = useCurrentFrame();
   const t = frame / 30 + 0.3;
-  const panels: Panel[] = STATES.map((_, i) => ({
+  const panels: Panel[] = cams
+    ? cams.map((c, i) => ({rect: {x: (i % 2) * 540, y: Math.floor(i / 2) * 640, w: 540, h: 640}, camera: c, lane: [state * 3, 0, 0] as [number, number, number]}))
+    : STATES.map((_, i) => ({
     rect: {x: (i % 2) * 540, y: Math.floor(i / 2) * 640, w: 540, h: 640},
     camera: zoom > 1 ? {position: [0.15, 1.3, 0.4 + 1.9 / zoom], target: [0, 0.82, 0.35], fov: 34} : {position: [0.25, 1.25, 2.1], target: [0, 1.0, 0.2], fov: 34},
     lane: [i * 3, 0, 0],

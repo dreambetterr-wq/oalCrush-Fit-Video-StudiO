@@ -546,48 +546,51 @@ export class PoseRig extends CoachRig {
     }
     this.rotateRig('Spine1', qAxis(X, 0.1 + sleep * 0.18));
     this.rotateRig('Spine2', qAxis(X, 0.08 + sleep * 0.12 + shake));
-    const sL = this.sideX(1);
-    const sR = this.sideX(-1);
+    // phone in the RIGHT hand (P), the LEFT hand (Q) rests on the knee, pats it, waves, points
+    const P = 'Right' as const;
+    const Q = 'Left' as const;
+    const sP = this.sideX(-1);
+    const sQ = this.sideX(1);
     const orth = (f: THREE.Vector3, n: THREE.Vector3) => f.clone().sub(n.clone().multiplyScalar(f.dot(n))).normalize();
-    // ── left hand: the phone, in front of the chest, screen toward the face
+    // ── phone hand: in front of the chest, screen toward the face, fingers wrapped behind it
     const face = v(H.x, H.y + 0.74, H.z + 0.08);
-    const ph = v(H.x + sL * 0.05, H.y + 0.47 + 0.006 * Math.sin(t * 1.3), H.z + 0.45);
-    ph.lerp(v(H.x + sL * 0.13, H.y + 0.17, H.z + 0.34), sleep);
-    ph.lerp(v(H.x + sL * 0.27, H.y + 1.22, H.z + 0.02), stretch);
-    // nearly upright, screen toward the face (the camera sees the phone's back)
-    let nL = face.clone().sub(ph).normalize().lerp(v(0, 0.25, -1), 0.55).normalize();
-    nL.lerp(v(sL * 0.2, 1, 0.1), sleep).lerp(v(0, 0, 1), stretch).normalize();
-    const fL = orth(v(-sL, 0.3, 0.15).lerp(v(-sL * 0.3, 0.1, 1), sleep).lerp(v(-sL * 0.2, 1, 0), stretch), nL);
-    const wristL = ph.clone().addScaledVector(fL, -0.09).addScaledVector(nL, -0.035);
-    this.limbIK('LeftArm', 'LeftForeArm', 'LeftHand', wristL, v(sL, -0.7, -0.25).lerp(v(sL, -0.2, -0.6), stretch));
-    this.orientPalm('Left', fL, nL);
-    this.clampWrist('Left', 30);
-    this.handShape('Left', {curl: [0.55, 0.6, 0.65, 0.7], spread: 0.05, thumb: 0.2, thumbAcross: 0.45});
-    // ── right hand: on the knee (patting when he laughs), up to wave / point, both up to stretch
-    const knee = this.joint('RightLeg');
+    const ph = v(H.x + sP * 0.1, H.y + 0.47 + 0.006 * Math.sin(t * 1.3), H.z + 0.42);
+    ph.lerp(v(H.x + sP * 0.13, H.y + 0.17, H.z + 0.34), sleep);
+    ph.lerp(v(H.x + sP * 0.27, H.y + 1.22, H.z + 0.02), stretch);
+    const nP = face.clone().sub(ph).normalize().lerp(v(0, 0.25, -1), 0.2).normalize();
+    nP.lerp(v(sP * 0.2, 1, 0.1), sleep).lerp(v(0, 0, 1), stretch).normalize();
+    // fingers point across the body (toward his left) and a little up: the phone stands upright
+    const fP = orth(v(-sP, 0.35, 0.3).lerp(v(-sP * 0.3, 0.1, 1), sleep).lerp(v(-sP * 0.2, 1, 0), stretch), nP);
+    const wristP = ph.clone().addScaledVector(fP, -0.075).addScaledVector(nP, -0.03);
+    this.limbIK(`${P}Arm`, `${P}ForeArm`, `${P}Hand`, wristP, v(sP, -0.7, -0.25).lerp(v(sP, -0.2, -0.6), stretch));
+    this.orientPalm(P, fP, nP);
+    this.clampWrist(P, 30);
+    const phone = this.holdPhone(P);
+    // ── free hand: on the knee (patting when he laughs), up to wave / point, up to stretch
+    const knee = this.joint(`${Q}Leg`);
     const pat = laugh * 0.05 * Math.abs(Math.sin(t * 13));
-    const target = knee.clone().add(v(sR * 0.01, 0.075 + pat, -0.06));
-    let fR = v(0, -0.5, 1).normalize();
-    let nR = orth(v(0, -1, -0.4), fR);
+    const target = knee.clone().add(v(sQ * 0.01, 0.075 + pat, -0.06));
+    let fQ = v(0, -0.5, 1).normalize();
+    let nQ = orth(v(0, -1, -0.4), fQ);
     const up = Math.max(wave, raise);
     if (up > 0) {
       const wv = wave > 0 ? Math.sin(t * 13) * 0.07 * wave : 0;
-      target.lerp(v(H.x + sR * 0.33 + wv, H.y + 0.92, H.z + 0.16), up);
-      fR = fR.lerp(v(sR * 0.1 + wv * 2, 1, 0.1), up).normalize();
-      nR = orth(nR.clone().lerp(v(0, 0, 1), up), fR);
+      target.lerp(v(H.x + sQ * 0.33 + wv, H.y + 0.92, H.z + 0.16), up);
+      fQ = fQ.lerp(v(sQ * 0.1 + wv * 2, 1, 0.1), up).normalize();
+      nQ = orth(nQ.clone().lerp(v(0, 0, 1), up), fQ);
     }
     if (stretch > 0) {
-      target.lerp(v(H.x + sR * 0.27, H.y + 1.22, H.z + 0.02), stretch);
-      fR = fR.lerp(v(sR * 0.1, 1, 0), stretch).normalize();
-      nR = orth(nR.clone().lerp(v(0, 0, 1), stretch), fR);
+      target.lerp(v(H.x + sQ * 0.27, H.y + 1.22, H.z + 0.02), stretch);
+      fQ = fQ.lerp(v(sQ * 0.1, 1, 0), stretch).normalize();
+      nQ = orth(nQ.clone().lerp(v(0, 0, 1), stretch), fQ);
     }
-    const poleR = v(sR, -0.6, -0.2).lerp(v(sR, -0.2, -0.6), Math.max(up, stretch));
-    this.limbIK('RightArm', 'RightForeArm', 'RightHand', target, poleR);
-    this.orientPalm('Right', fR, nR);
-    this.clampWrist('Right', 30);
+    const poleQ = v(sQ, -0.6, -0.2).lerp(v(sQ, -0.2, -0.6), Math.max(up, stretch));
+    this.limbIK(`${Q}Arm`, `${Q}ForeArm`, `${Q}Hand`, target, poleQ);
+    this.orientPalm(Q, fQ, nQ);
+    this.clampWrist(Q, 30);
     const open = Math.max(wave, stretch);
     const relaxed = 0.45 - 0.33 * open;
-    this.handShape('Right', {
+    this.handShape(Q, {
       curl: [relaxed * (1 - raise) + 0.05 * raise, relaxed + 0.8 * raise, relaxed + 0.85 * raise, relaxed + 0.9 * raise],
       spread: 0.1 + 0.1 * open,
       thumb: 0.3 + 0.5 * raise,
@@ -597,10 +600,152 @@ export class PoseRig extends CoachRig {
     const toCam = Math.max(wave, raise);
     this.rotateRig('Neck', qAxis(X, 0.3 * (1 - toCam) * (1 - stretch) * (1 - laugh) + sleep * 0.32 - laugh * 0.2 - stretch * 0.35));
     if (sleep > 0) this.rotateRig('Head', qAxis(new THREE.Vector3(0, 0, 1), -0.32 * sleep));
-    return this.phoneFrame('Left');
+    return phone;
   }
 
   /** Phone lying in the palm of `side`: centre and orientation (lane space; local y = palm → back). */
+  /** Phone size (m): width, thickness, length; the screen is on the local −y face. */
+  static readonly PHONE = {w: 0.078, t: 0.011, l: 0.156};
+
+  /**
+   * Hold a phone in the palm (portrait, long side index → pinky). The phone is fixed in the
+   * hand's frame (it moves with the hand bone): its back on the palm, far edge just short of
+   * the middle knuckles. Each finger then closes joint by joint until it touches the phone
+   * (wrapping round its far edge), never entering it; the thumb reaches over the near edge
+   * and rests its tip on the glass. Returns the phone frame (lane space).
+   */
+  holdPhone(side: 'Left' | 'Right') {
+    const {w, t: th, l} = PoseRig.PHONE;
+    const half = v(w / 2, th / 2, l / 2);
+    const J = (nm: string) => this.joint(`${side}Hand${nm}`);
+    const pf = this.palmFrame(side);
+    const f = pf.f.clone().applyQuaternion(this.bodyQ).normalize();
+    const a = pf.across.clone().applyQuaternion(this.bodyQ).normalize();
+    const n = pf.n.clone().applyQuaternion(this.bodyQ).normalize();
+    // reset the fingers so the palm geometry is measured with straight fingers
+    for (const F of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'])
+      for (let j = 1; j <= 3; j++) {
+        const b = this.bones[`${side}Hand${F}${j}`];
+        if (b) b.quaternion.copy(this.rest.q.get(b)!);
+      }
+    this.bones[`${side}Hand`].updateMatrixWorld(true);
+    const W0 = this.joint(`${side}Hand`);
+    const M1 = J('Middle1');
+    const M2 = J('Middle2');
+    const I1 = J('Index1');
+    const K1 = J('Pinky1');
+    // back of the phone clears the palm (palm half-thickness ~1.6 cm at the knuckles)
+    const knuckN = Math.max(...[W0, I1, M1, J('Ring1'), K1].map((p) => p.dot(n)));
+    // far edge along the proximal phalanges: the fingers wrap round it, pads on the edge / bezel
+    const farF = M1.dot(f) + 0.7 * M1.distanceTo(M2);
+    const C = new THREE.Vector3()
+      .addScaledVector(f, farF - w / 2)
+      .addScaledVector(n, knuckN + 0.021 + th / 2)
+      .addScaledVector(a, I1.clone().lerp(K1, 0.5).dot(a) + 0.012);
+    // phone axes: x across its width (along the fingers), y out of the back (into the palm), z its length
+    const y = n.clone().negate();
+    const z = a.clone().sub(y.clone().multiplyScalar(a.dot(y))).normalize();
+    const x = y.clone().cross(z).normalize();
+    const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    const inv = quat.clone().invert();
+    /** signed distance from a lane point to the phone box */
+    const sd = (p: THREE.Vector3) => {
+      const q = p.clone().sub(C).applyQuaternion(inv);
+      const d = v(Math.abs(q.x) - half.x, Math.abs(q.y) - half.y, Math.abs(q.z) - half.z);
+      const out = v(Math.max(d.x, 0), Math.max(d.y, 0), Math.max(d.z, 0)).length();
+      return out + Math.min(Math.max(d.x, d.y, d.z), 0);
+    };
+    /** points along a finger from joint j to the tip (lane space) */
+    /** lane direction of the last phalanx (no child bone): its rest direction carried by its rotation */
+    const tipDir = (F: string) => {
+      const nm3 = `${side}Hand${F}3`;
+      const Rp = this.rest.pos;
+      const d0 = Rp[nm3].clone().sub(Rp[`${side}Hand${F}2`]).normalize();
+      const q = this.rigQ(this.bones[nm3]).multiply(this.rest.rootQ.get(nm3)!.clone().invert());
+      return d0.applyQuaternion(q).applyQuaternion(this.bodyQ).normalize();
+    };
+    const chain = (F: string, from: number) => {
+      const js = [1, 2, 3].map((j) => J(`${F}${j}`));
+      const tip = js[2].clone().addScaledVector(tipDir(F), F === 'Thumb' ? 0.024 : 0.022);
+      const nodes = [...js, tip];
+      const pts: THREE.Vector3[] = [];
+      for (let i = from - 1; i < 3; i++) for (let k = 1; k <= 4; k++) pts.push(nodes[i].clone().lerp(nodes[i + 1], k / 4));
+      return pts;
+    };
+    const clear = (F: string, from: number, r: number) => Math.min(...chain(F, from).map(sd)) - r;
+    // fingers: a little spread, then each joint closes until the finger touches the phone
+    const R: Record<string, number> = {Index: 0.0085, Middle: 0.0088, Ring: 0.0082, Pinky: 0.0074};
+    const off: Record<string, number> = {Index: -1, Middle: -0.1, Ring: 0.75, Pinky: 1.5};
+    const nR = this.dirToRig(n);
+    const aR = this.dirToRig(a);
+    const dbg: string[] = [];
+    const cache = this.gripCache.get(side);
+    for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) {
+      const names = [1, 2, 3].map((j) => `${side}Hand${F}${j}`);
+      if (!names.every((nm) => this.bones[nm])) continue;
+      if (cache) {
+        names.forEach((nm, i) => this.bones[nm].quaternion.copy(cache[F][i]));
+        this.bones[names[0]].updateMatrixWorld(true);
+        continue;
+      }
+      // spread a little (fingers apart), then search the knuckle and middle-joint bends (the last
+      // joint follows at 0.7×) for the most natural pose whose pad touches the phone, nothing inside it
+      const d1 = this.rigPos(this.bones[names[1]]).sub(this.rigPos(this.bones[names[0]])).normalize();
+      const sg = Math.sign(nR.clone().cross(d1).dot(aR)) || 1;
+      this.rotateRig(names[0], qAxis(nR, sg * 0.07 * off[F]));
+      const base = names.map((nm) => this.bones[nm].quaternion.clone());
+      const axisOf = (j: number) => {
+        const nm = names[j];
+        const nx = this.bones[names[j + 1]];
+        const d = (nx ? this.rigPos(nx).sub(this.rigPos(this.bones[nm])) : this.rigPos(this.bones[nm]).sub(this.rigPos(this.bones[names[j - 1]]))).normalize();
+        return d.cross(nR).normalize();
+      };
+      const setPose = (a1: number, a2: number) => {
+        names.forEach((nm, i) => this.bones[nm].quaternion.copy(base[i]));
+        this.bones[names[0]].updateMatrixWorld(true);
+        this.rotateRig(names[0], qAxis(axisOf(0), a1));
+        this.rotateRig(names[1], qAxis(axisOf(1), a2));
+        this.rotateRig(names[2], qAxis(axisOf(2), 0.7 * a2));
+      };
+      let best = {score: Infinity, a1: 0.3, a2: 0.6};
+      for (let a1 = -0.25; a1 <= 1.0; a1 += 0.05)
+        for (let a2 = 0; a2 <= 1.75; a2 += 0.05) {
+          setPose(a1, a2);
+          const c = clear(F, 1, R[F]);
+          if (c < 0.0003) continue;
+          // the last phalanx (pad) should rest on the phone
+          const gap = clear(F, 3, R[F]);
+          const score = Math.abs(gap) + 0.004 * Math.abs(a1 - 0.3) + (gap > 0.002 ? 1 : 0);
+          if (score < best.score) best = {score, a1, a2};
+        }
+      setPose(best.a1, best.a2);
+      dbg.push(`${F}: a1=${best.a1.toFixed(2)} a2=${best.a2.toFixed(2)} s=${(best.score * 1000).toFixed(1)}`);
+    }
+    // thumb: over the near edge, tip resting on the screen (upper half, toward the index side)
+    const rT = 0.0095;
+    const T = C.clone().addScaledVector(n, th / 2 + rT * 1.25).addScaledVector(f, -w / 2 + 0.032).addScaledVector(a, -0.022);
+    const dTip = f.clone().multiplyScalar(0.75).addScaledVector(n, -0.35).addScaledVector(a, -0.25).normalize();
+    const T3 = T.clone().addScaledVector(dTip, -0.024);
+    const pole = n.clone().multiplyScalar(0.8).addScaledVector(f, -0.5).addScaledVector(a, -0.3);
+    this.limbIK(`${side}HandThumb1`, `${side}HandThumb2`, `${side}HandThumb3`, T3, pole);
+    const t3 = this.joint(`${side}HandThumb3`);
+    // the last phalanx has no child: turn it from its current direction onto the tip target
+    const cur = tipDir('Thumb');
+    const want = T.clone().sub(t3).normalize();
+    this.rotateRig(`${side}HandThumb3`, new THREE.Quaternion().setFromUnitVectors(this.dirToRig(cur), this.dirToRig(want)));
+    if (!this.gripCache.has(side)) {
+      const c: Record<string, THREE.Quaternion[]> = {};
+      for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) c[F] = [1, 2, 3].map((j) => this.bones[`${side}Hand${F}${j}`].quaternion.clone());
+      this.gripCache.set(side, c);
+    }
+    this.lastGrip = {C, quat, sd, clear, tipDir, dbg};
+    return {pos: C, quat};
+  }
+  /** finger poses of the phone grip, solved once per hand (the phone is fixed in the hand's frame) */
+  private gripCache = new Map<string, Record<string, THREE.Quaternion[]>>();
+  /** QC: the last phone grip (phone centre/orientation and its distance helpers). */
+  lastGrip: {C: THREE.Vector3; quat: THREE.Quaternion; sd: (p: THREE.Vector3) => number; clear: (F: string, from: number, r: number) => number; tipDir: (F: string) => THREE.Vector3; dbg?: string[]} | null = null;
+
   phoneFrame(side: 'Left' | 'Right') {
     // held in portrait: the fingers wrap across its back, its long side runs index → pinky
     const Hj = this.joint(`${side}Hand`);

@@ -32,7 +32,8 @@ export const PITCH = 0.98;
 export const STATION_X: Record<CoachId, number> = Object.fromEntries(ORDER.map((id, i) => [id, (i - 2) * PITCH])) as Record<CoachId, number>;
 /** Where each coach stands: TOMORROW sits on a chair in front of his empty bar (big, front left). */
 export const LANE: Record<CoachId, [number, number, number]> = {
-  tomorrow: [-2.1, 0, 2.2],
+  // under his own (empty) bar, just in front of the row: same depth as the others in the front view
+  tomorrow: [STATION_X.tomorrow, 0, 0.45],
   motivation: [STATION_X.motivation, 0, 0],
   ego: [STATION_X.ego, 0, 0],
   discipline: [STATION_X.discipline, 0, 0],
@@ -290,17 +291,19 @@ const mixSpec = (a: Spec, b: Spec, k: number): Spec => ({
   fov: lerp(a.fov ?? 28, b.fov ?? 28, k),
 });
 export type ShotKind = 'wide' | 'medium' | 'close';
-type ShotDef = {t0: number; t1: number; kind: ShotKind; focus: CoachId | null; a: Spec; b: Spec};
+/** hold: seconds the camera stays on `a` before moving; still: no handheld drift */
+type ShotDef = {t0: number; t1: number; kind: ShotKind; focus: CoachId | null; a: Spec; b: Spec; hold?: number; still?: boolean};
 
 const X = STATION_X;
 const TX = LANE.tomorrow[0];
 const TZ = LANE.tomorrow[2];
 /** head heights: hanging ≈ 2.3, sitting on the chair ≈ 1.45, sitting on the floor ≈ 0.85 */
 const SHOTS: ShotDef[] = [
-  // establishing: all five head to feet (TOMORROW in front), centred, under the title; a slow push
-  {t0: -9, t1: 2.5, kind: 'wide', focus: null, a: {x: 0.35, y: 1.3, h: 6.6, yaw: -0.72, el: 1.3}, b: {x: 0.35, y: 1.3, h: 6.4, yaw: -0.72, el: 1.3}},
+  // establishing: straight front view at chest height, the five bars one row parallel to the screen,
+  // static for 1 s, then a slow push-in; side angles start only after the 2.5 s cut
+  {t0: -9, t1: 2.5, kind: 'wide', focus: null, a: {x: 0, y: 2.0, z: 0.2, h: 9.4, yaw: 0, el: -0.5, fov: 30}, b: {x: 0, y: 1.95, z: 0.2, h: 8.9, yaw: 0, el: -0.47, fov: 30}, hold: 1.0, still: true},
   // TOMORROW laughs at his phone, then waves "Later…" at the camera
-  {t0: 2.5, t1: 5.3, kind: 'close', focus: 'tomorrow', a: {x: TX + 0.05, y: 1.22, z: TZ, h: 1.5, yaw: -0.4, el: 0.08, fov: 26}, b: {x: TX + 0.05, y: 1.25, z: TZ, h: 1.3, yaw: -0.52, el: 0.08, fov: 26}},
+  {t0: 2.5, t1: 5.3, kind: 'close', focus: 'tomorrow', a: {x: TX + 0.05, y: 1.22, z: TZ, h: 1.5, yaw: 0.1, el: 0.08, fov: 26}, b: {x: TX + 0.05, y: 1.25, z: TZ, h: 1.3, yaw: -0.02, el: 0.08, fov: 26}},
   // EGO "I'm the best!", looking at the others
   {t0: 5.3, t1: 7.6, kind: 'medium', focus: 'ego', a: {x: X.ego + 0.15, y: 1.95, h: 3.0, yaw: -0.2, el: 0.1}, b: {x: X.ego, y: 1.95, h: 2.75, yaw: -0.08, el: 0.1}},
   // MOTIVATION lets go and sits
@@ -308,7 +311,7 @@ const SHOTS: ShotDef[] = [
   // ... close on his exhausted face: "Monday…"
   {t0: 9.3, t1: 11.0, kind: 'close', focus: 'motivation', a: {x: X.motivation, y: 0.68, z: 0.35, h: 1.35, yaw: 0.25, el: 0.12, fov: 26}, b: {x: X.motivation, y: 0.68, z: 0.35, h: 1.2, yaw: 0.18, el: 0.12, fov: 26}},
   // sunset wide: TOMORROW yawns, the race goes on
-  {t0: 11.0, t1: 13.1, kind: 'wide', focus: null, a: {x: 0.35, y: 1.25, h: 4.6, yaw: -0.72, el: 0.95}, b: {x: 0.45, y: 1.25, h: 4.4, yaw: -0.8, el: 1.05}},
+  {t0: 11.0, t1: 13.1, kind: 'wide', focus: null, a: {x: -0.4, y: 1.25, h: 6.4, yaw: -0.6, el: 1.0}, b: {x: -0.35, y: 1.25, h: 6.2, yaw: -0.62, el: 1.1}},
   // OBSESSION "MORE! MORE!"
   {t0: 13.1, t1: 15.2, kind: 'close', focus: 'obsession', a: {x: X.obsession, y: 2.4, h: 1.5, yaw: -0.15, el: 0.32, fov: 26}, b: {x: X.obsession, y: 2.4, h: 1.38, yaw: -0.08, el: 0.32, fov: 26}},
   // EGO angry → lets go → BRUK!
@@ -316,7 +319,7 @@ const SHOTS: ShotDef[] = [
   // ... close on his shocked face on the floor
   {t0: 17.2, t1: 18.7, kind: 'close', focus: 'ego', a: {x: X.ego, y: 0.72, z: 0.35, h: 1.35, yaw: 0.2, el: 0.2, fov: 26}, b: {x: X.ego, y: 0.72, z: 0.35, h: 1.2, yaw: 0.15, el: 0.2, fov: 26}},
   // night falls, TOMORROW nods off
-  {t0: 18.7, t1: 21.8, kind: 'wide', focus: null, a: {x: 0.45, y: 1.25, h: 4.7, yaw: -0.8, el: 1.1}, b: {x: 0.4, y: 1.25, h: 4.4, yaw: -0.74, el: 1.0}},
+  {t0: 18.7, t1: 21.8, kind: 'wide', focus: null, a: {x: -0.35, y: 1.25, h: 6.4, yaw: -0.63, el: 1.1}, b: {x: -0.4, y: 1.25, h: 6.2, yaw: -0.6, el: 1.0}},
   // DISCIPLINE calm under the lamp
   {t0: 21.8, t1: 23.7, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.35, h: 1.7, yaw: 0.12, el: 0.35, fov: 26}, b: {x: X.discipline, y: 2.35, h: 1.55, yaw: 0.05, el: 0.35, fov: 26}},
   // OBSESSION panics → lets go → KRAK!
@@ -338,14 +341,14 @@ const TAU = Math.PI * 2;
 export const shot = (t: number): Shot => {
   const s = SHOTS.find((x) => t >= x.t0 && t < x.t1) ?? SHOTS[0];
   // the first shot is long in negative time (loop crossfade); its move is measured from 0
-  const t0 = s.t0 < 0 ? 0 : s.t0;
+  const t0 = (s.t0 < 0 ? 0 : s.t0) + (s.hold ?? 0);
   const k = ease('sine.inOut')(clamp01((t - t0) / (s.t1 - t0)));
   const sp = mixSpec(s.a, s.b, k);
   // handheld/drone float: never still
-  const amp = s.kind === 'close' ? 0.35 : 1;
+  const amp = s.still ? 0 : s.kind === 'close' ? 0.35 : 1;
   sp.x += amp * 0.03 * Math.sin((TAU * t) / 4.1 + 0.4);
   sp.y += amp * 0.025 * Math.sin((TAU * t) / 3.3 + 1.1);
-  sp.yaw = (sp.yaw ?? 0) + 0.012 * Math.sin((TAU * t) / 5.2);
+  sp.yaw = (sp.yaw ?? 0) + amp * 0.012 * Math.sin((TAU * t) / 5.2);
   return {cam: camOf(sp), focus: s.focus, kind: s.kind, t0: s.t0};
 };
 
