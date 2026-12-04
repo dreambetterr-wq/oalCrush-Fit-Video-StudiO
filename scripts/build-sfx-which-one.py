@@ -36,7 +36,7 @@ for coach, times in ev['reps'].items():
 L = int(SR * 0.6); tt = np.arange(L) / SR
 snap = rng.standard_normal(L) * np.exp(-tt * 38)
 thump = np.sin(2 * np.pi * (70 - 30 * tt) * tt) * np.exp(-tt * 9)
-add(ev['crack'], 0.9 * snap + 0.9 * thump, 0.9)
+add(ev['crack'], 0.9 * snap + 0.9 * thump, 0.45)
 # MOTIVATION drops off the bar: soft thud
 add(ev['motLand'], np.sin(2 * np.pi * (90 - 40 * tt) * tt) * np.exp(-tt * 14), 0.35)
 
@@ -46,7 +46,7 @@ wind = np.convolve(noise, np.ones(400) / 400, mode='same') * 6
 day = np.clip(1 - (t - 16) / 6, 0, 1)
 night = np.clip((t - 19) / 4, 0, 1)
 chirp = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 28 * t) > 0.3) * (np.sin(2 * np.pi * 0.9 * t) > 0)
-out += 0.045 * wind * day + 0.02 * chirp * night
+out += 0.1 * wind * day + 0.045 * chirp * night
 # loop edge: the last second fades to the opening level (the picture cross-fades too)
 f = int(SR * 0.8); out[-f:] *= np.linspace(1, 0.0, f); out[:int(SR * 0.3)] *= np.linspace(0.0, 1, int(SR * 0.3)) ** 0.5
 out = out / max(1e-9, np.abs(out).max()) * 0.8
