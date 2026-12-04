@@ -267,12 +267,23 @@ export const Phone: React.FC<{pos: THREE.Vector3; quat: THREE.Quaternion; t: num
     <group position={pos.toArray()} quaternion={quat.toArray() as [number, number, number, number]}>
       <mesh castShadow>
         <boxGeometry args={[0.078, 0.011, 0.156]} />
-        <meshStandardMaterial color="#ff6fa3" roughness={0.45} metalness={0.05} />
+        <meshStandardMaterial color="#1f2228" roughness={0.28} metalness={0.55} />
       </mesh>
       {/* camera bump on the back */}
       <mesh position={[0.02, 0.0065, 0.05]} castShadow>
-        <boxGeometry args={[0.026, 0.003, 0.03]} />
-        <meshStandardMaterial color="#1a1a1a" roughness={0.3} metalness={0.4} />
+        <boxGeometry args={[0.03, 0.003, 0.034]} />
+        <meshStandardMaterial color="#3a3f48" roughness={0.25} metalness={0.6} />
+      </mesh>
+      {[[0.013, 0.043], [0.013, 0.058], [0.027, 0.05]].map(([x, z]) => (
+        <mesh key={`${x},${z}`} position={[x, 0.0085, z]}>
+          <cylinderGeometry args={[0.0055, 0.0055, 0.002, 18]} />
+          <meshStandardMaterial color="#05070a" roughness={0.1} metalness={0.9} />
+        </mesh>
+      ))}
+      {/* thin lime frame edge so it reads as a phone at a distance */}
+      <mesh position={[0, 0, 0]}>
+        <boxGeometry args={[0.0805, 0.006, 0.1585]} />
+        <meshStandardMaterial color="#8BD23F" roughness={0.4} metalness={0.3} />
       </mesh>
       <mesh position={[0, -0.0058, 0]} rotation={[Math.PI / 2, 0, 0]} material={mat}>
         <planeGeometry args={[0.07, 0.146]} />
@@ -599,7 +610,7 @@ const Tag: React.FC<{x: number; y: number; id: CoachId; s: Strings; lang: Lang; 
           style={{
             fontFamily: fontFor(lang, 'title'),
             fontWeight: ar ? 700 : 800,
-            fontSize: ar ? 29 : 23,
+            fontSize: ar ? 34 : 29,
             letterSpacing: ar ? 0 : '0.05em',
             lineHeight: ar ? 1.45 : 1.1,
             color: '#0a0a0a',
@@ -781,7 +792,7 @@ const Title: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
 /** End card: logo, the question, the plan line, then "comment:" with the five names in their colours. */
 /** breathing room kept between counter tags (px) */
 const TAG_PAD = 22;
-const tagPad = (t: number) => (t >= END_CARD ? TAG_PAD : 4);
+const tagPad = (t: number) => (t >= END_CARD ? TAG_PAD : 16);
 const COMMENT_ORDER: CoachId[] = ['tomorrow', 'motivation', 'ego', 'obsession', 'discipline'];
 const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
   if (t < END_CARD) return null;
@@ -793,7 +804,7 @@ const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) =>
   const k3 = pr(t, END_CARD + 0.95, END_CARD + 1.35, 'power3.out');
   const TITLE = ar ? 104 : 116;
   // every end-card text is gone before the loop cross-fade brings back the opening title
-  const out = 1 - pr(t, SECONDS - LOOP_FADE - 0.45, SECONDS - LOOP_FADE, 'power2.in');
+  const out = 1;
   if (out <= 0) return null;
   return (
     <AbsoluteFill style={{opacity: out}}>
@@ -921,7 +932,7 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; kin
     const half = (lang === 'ary' ? 80 : 100) * tagScale;
     const crown = id === 'discipline' && won > 0 ? 70 * tagScale : 0;
     const top = 150 + 160 * tagScale + crown;
-    const lw = (s.label[id].length * (lang === 'ary' ? 16 : 18) + 26) * tagScale;
+    const lw = (s.label[id].length * (lang === 'ary' ? 19 : 22) + 26) * tagScale;
     boxes.push({id, i, x: clamp(pt.x, half + 16, W - half - 16), y: clamp(pt.y, top, H - 260), w: Math.max(lw, 130 * tagScale) + 12, h: 140 * tagScale + crown, z: heads[id].z});
   });
   for (let it = 0; it < 4; it++)
@@ -1064,18 +1075,13 @@ export const ReelWhichOne: React.FC<{lang?: Lang; sound?: boolean}> = ({lang = '
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
-  const fadeStart = SECONDS - LOOP_FADE;
-  // the fade reaches 1 on the final frame, which then shows t = −1/30 s: the very
-  // next frame in the loop is frame 0, so the motion continues seamlessly
-  const k = t >= fadeStart ? clamp01((frame - fadeStart * fps) / (LOOP_FADE * fps - 1)) : 0;
+  // loop: the end card holds, a 4-frame white flash, then a hard cut back to frame 0
+  const total = Math.round(SECONDS * fps);
+  const k = clamp01((frame - (total - 5)) / 4);
   return (
     <AbsoluteFill style={{background: '#050505', overflow: 'hidden'}} className={isAr(lang) ? 'reel-rtl' : undefined}>
       <Frame t={t} lang={lang} />
-      {k > 0 ? (
-        <AbsoluteFill style={{opacity: k, background: '#050505'}}>
-          <Frame t={t - SECONDS} lang={lang} />
-        </AbsoluteFill>
-      ) : null}
+      {k > 0 ? <AbsoluteFill style={{opacity: 0.92 * k, background: '#ffffff'}} /> : null}
       {sound ? <ReelAudio /> : null}
     </AbsoluteFill>
   );
