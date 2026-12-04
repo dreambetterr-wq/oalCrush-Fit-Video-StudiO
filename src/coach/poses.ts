@@ -35,7 +35,7 @@ export type PlankOpts = {
 };
 
 /** Pull-up tuning (metres / radians), checked numerically against the bar (CollisionLab). */
-export const PULL = {z0: -0.12, z1: -0.05, top: 0.12, lean: 0.17};
+export const PULL = {z0: -0.12, z1: -0.05, top: 0.09, lean: 0.17};
 
 export class PoseRig extends CoachRig {
   /** Rig → lane transform. */

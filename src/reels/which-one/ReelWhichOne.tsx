@@ -779,6 +779,9 @@ const Title: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
 };
 
 /** End card: logo, the question, the plan line, then "comment:" with the five names in their colours. */
+/** breathing room kept between counter tags (px) */
+const TAG_PAD = 22;
+const tagPad = (t: number) => (t >= END_CARD ? TAG_PAD : 4);
 const COMMENT_ORDER: CoachId[] = ['tomorrow', 'motivation', 'ego', 'obsession', 'discipline'];
 const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
   if (t < END_CARD) return null;
@@ -789,8 +792,11 @@ const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) =>
   const k2 = pr(t, END_CARD + 0.55, END_CARD + 0.95, 'power3.out');
   const k3 = pr(t, END_CARD + 0.95, END_CARD + 1.35, 'power3.out');
   const TITLE = ar ? 104 : 116;
+  // every end-card text is gone before the loop cross-fade brings back the opening title
+  const out = 1 - pr(t, SECONDS - LOOP_FADE - 0.45, SECONDS - LOOP_FADE, 'power2.in');
+  if (out <= 0) return null;
   return (
-    <>
+    <AbsoluteFill style={{opacity: out}}>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0.86) 0%, rgba(3,5,14,0.72) 30%, rgba(3,5,14,0.35) 44%, rgba(3,5,14,0) 54%)', opacity: shade}} />
       <div style={{position: 'absolute', left: 40, right: 40, top: 110, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', direction: ar ? 'rtl' : 'ltr'}}>
         <Img src={staticFile('reel-05/goalcrush-logo.png')} style={{width: 112, height: 112, opacity: Math.min(1, kl * 2), transform: `scale(${0.6 + 0.4 * kl})`, marginBottom: 18}} />
@@ -858,7 +864,7 @@ const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) =>
           ))}
         </div>
       </div>
-    </>
+    </AbsoluteFill>
   );
 };
 
@@ -896,7 +902,9 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; kin
   const tagPt = (id: CoachId) => {
     const h = heads[id];
     const hang = onBar(id, t);
-    const y = lerp(h.y + 0.32, 0.5 * h.y + 0.5 * (BAR_Y + 0.22) + 0.35, hang);
+    // TOMORROW's tag hugs his head in the opening wide (under the bars, clear of the others)
+    const above = id === 'tomorrow' && t < TITLE_END + 1 ? 0.17 : 0.32;
+    const y = lerp(h.y + above, 0.5 * h.y + 0.5 * (BAR_Y + 0.22) + 0.35, hang);
     const p = proj(v3(lerp(h.x, LANE[id][0], 0.5 * hang), y, h.z));
     if (kind === 'close') p.y = Math.min(p.y, 470);
     return p;
@@ -920,9 +928,10 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; kin
       for (const b of boxes) {
         if (a === b || a.z < b.z || (a.z === b.z && a.i > b.i)) continue;
         // a is nearer: b (behind) moves up out of a's box
-        const ox = (a.w + b.w) / 2 - Math.abs(a.x - b.x);
-        const oy = Math.min(a.y, b.y) - Math.max(a.y - a.h, b.y - b.h);
-        if (ox > 0 && oy > 0) b.y = a.y - a.h - 4;
+        const pad = tagPad(t);
+        const ox = (a.w + b.w) / 2 + (pad > 4 ? pad : 0) - Math.abs(a.x - b.x);
+        const oy = Math.min(a.y, b.y) + (pad > 4 ? pad : 0) - Math.max(a.y - a.h, b.y - b.h);
+        if (ox > 0 && oy > 0) b.y = a.y - a.h - pad;
       }
   const tags = boxes.map(({id, i, x, y}) => {
     const q = quitAt[id];
@@ -953,8 +962,15 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; kin
     const h = heads[l.id];
     const c = proj(h);
     const side = c.x < W / 2 ? 1 : -1;
-    const sideM = kind === 'close' ? 0.27 : l.key === 'tomorrow' ? 0.36 : 0.15;
-    const a = proj(v3(h.x + side * sideM, h.y + (kind === 'close' ? 0.2 : 0.1), h.z + 0.08));
+    // the end-card "Tomorrow!" sits beside him, lower than his counter, so it never covers it
+    const tom = l.key === 'tomorrow' && kind !== 'close';
+    const sideM = kind === 'close' ? 0.27 : 0.15;
+    const a = tom ? proj(v3(h.x, h.y - 0.05, h.z + 0.08)) : proj(v3(h.x + side * sideM, h.y + (kind === 'close' ? 0.2 : 0.1), h.z + 0.08));
+    // screen-space shift: well to the side of his counter and at mouth height, so the bubble sits below the tag
+    if (tom) {
+      a.x += side * 250;
+      a.y += 60;
+    }
     return <Bubble key={i} ax={a.x} ay={a.y} text={s[l.key]} k={k} color={ACCENT[l.id]} lang={lang} big={l.key === 'tomorrow'} />;
   });
   // impacts

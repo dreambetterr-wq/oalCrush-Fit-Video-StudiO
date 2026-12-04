@@ -132,7 +132,8 @@ const phDisCurve = curve([
   [28.0, 68.4],
   [DIS_WIN, 70.0],
 ]);
-const phDis = (t: number) => (t <= DIS_WIN ? phDisCurve(t) : Math.min(70.58, 70 + 0.75 * (t - DIS_WIN)));
+/** after the win he holds the top of rep 70 (chin over the bar) through the close-up, then lowers into the end card */
+const phDis = (t: number) => (t <= DIS_WIN ? phDisCurve(t) : t <= END_CARD ? 70 : Math.min(70.58, 70 + 0.75 * (t - END_CARD)));
 
 export const PHASE: Record<Exclude<CoachId, 'tomorrow'>, (t: number) => number> = {
   motivation: (t) => Math.min(phMot(t), 23.58),
@@ -309,7 +310,7 @@ const SHOTS: ShotDef[] = [
   // sunset wide: TOMORROW yawns, the race goes on
   {t0: 11.0, t1: 13.1, kind: 'wide', focus: null, a: {x: 0.35, y: 1.25, h: 4.6, yaw: -0.72, el: 0.95}, b: {x: 0.45, y: 1.25, h: 4.4, yaw: -0.8, el: 1.05}},
   // OBSESSION "MORE! MORE!"
-  {t0: 13.1, t1: 15.2, kind: 'close', focus: 'obsession', a: {x: X.obsession, y: 2.25, h: 1.4, yaw: -0.15, fov: 26}, b: {x: X.obsession, y: 2.3, h: 1.25, yaw: -0.08, fov: 26}},
+  {t0: 13.1, t1: 15.2, kind: 'close', focus: 'obsession', a: {x: X.obsession, y: 2.4, h: 1.5, yaw: -0.15, el: 0.32, fov: 26}, b: {x: X.obsession, y: 2.4, h: 1.38, yaw: -0.08, el: 0.32, fov: 26}},
   // EGO angry → lets go → BRUK!
   {t0: 15.2, t1: 17.2, kind: 'medium', focus: 'ego', a: {x: X.ego, y: 1.95, h: 3.0, yaw: 0.2, el: 0.1}, b: {x: X.ego, y: 1.25, h: 3.0, yaw: 0.26, el: 0.2}},
   // ... close on his shocked face on the floor
@@ -317,15 +318,17 @@ const SHOTS: ShotDef[] = [
   // night falls, TOMORROW nods off
   {t0: 18.7, t1: 21.8, kind: 'wide', focus: null, a: {x: 0.45, y: 1.25, h: 4.7, yaw: -0.8, el: 1.1}, b: {x: 0.4, y: 1.25, h: 4.4, yaw: -0.74, el: 1.0}},
   // DISCIPLINE calm under the lamp
-  {t0: 21.8, t1: 23.7, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.2, h: 1.75, yaw: 0.12, el: 0.35, fov: 26}, b: {x: X.discipline, y: 2.2, h: 1.6, yaw: 0.05, el: 0.35, fov: 26}},
+  {t0: 21.8, t1: 23.7, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.35, h: 1.7, yaw: 0.12, el: 0.35, fov: 26}, b: {x: X.discipline, y: 2.35, h: 1.55, yaw: 0.05, el: 0.35, fov: 26}},
   // OBSESSION panics → lets go → KRAK!
-  {t0: 23.7, t1: 26.9, kind: 'medium', focus: 'obsession', a: {x: X.obsession, y: 1.95, h: 3.0, yaw: -0.2, el: 0.1}, b: {x: X.obsession, y: 1.3, h: 2.9, yaw: -0.28, el: 0.2}},
+  // (two continuous moves: camera above the bar through his last reps, then down with the fall)
+  {t0: 23.7, t1: 26.0, kind: 'medium', focus: 'obsession', a: {x: X.obsession, y: 2.25, h: 3.0, yaw: -0.2, el: 0.45}, b: {x: X.obsession, y: 2.2, h: 2.95, yaw: -0.24, el: 0.45}},
+  {t0: 26.0, t1: 26.9, kind: 'medium', focus: 'obsession', a: {x: X.obsession, y: 2.2, h: 2.95, yaw: -0.24, el: 0.45}, b: {x: X.obsession, y: 1.3, h: 2.9, yaw: -0.28, el: 0.2}},
   // ... close on his spent face
   {t0: 26.9, t1: 28.4, kind: 'close', focus: 'obsession', a: {x: X.obsession, y: 0.68, z: 0.35, h: 1.35, yaw: -0.2, el: 0.12, fov: 26}, b: {x: X.obsession, y: 0.68, z: 0.35, h: 1.2, yaw: -0.15, el: 0.12, fov: 26}},
-  // DISCIPLINE alone: his last rep, 70, the win (hero angle, from a little below)
-  {t0: 28.4, t1: 29.95, kind: 'medium', focus: 'discipline', a: {x: X.discipline, y: 1.85, h: 3.1, yaw: -0.22, el: -0.35}, b: {x: X.discipline, y: 1.95, h: 2.8, yaw: -0.14, el: -0.3}},
+  // DISCIPLINE alone: his last rep, 70, the win (camera above the bar so the chin reads over it)
+  {t0: 28.4, t1: 29.95, kind: 'medium', focus: 'discipline', a: {x: X.discipline, y: 1.95, h: 3.1, yaw: -0.22, el: 0.7}, b: {x: X.discipline, y: 2.05, h: 2.8, yaw: -0.14, el: 0.65}},
   // ... close on his proud face
-  {t0: 29.95, t1: 31.0, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.25, h: 1.35, yaw: 0.1, fov: 26}, b: {x: X.discipline, y: 2.25, h: 1.22, yaw: 0.06, fov: 26}},
+  {t0: 29.95, t1: 31.0, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.42, h: 1.45, yaw: 0.1, el: 0.32, fov: 26}, b: {x: X.discipline, y: 2.42, h: 1.32, yaw: 0.06, el: 0.32, fov: 26}},
   // end card over the night diagonal; the scene sits low under the question. TOMORROW wakes up: "Tomorrow!"
   {t0: 31.0, t1: 99, kind: 'wide', focus: null, a: {x: 0.3, y: 2.75, h: 7.2, yaw: -0.72, el: 1.3}, b: {x: 0.3, y: 2.7, h: 6.9, yaw: -0.72, el: 1.25}},
 ];
