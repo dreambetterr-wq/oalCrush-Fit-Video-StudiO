@@ -1,19 +1,22 @@
 import {CameraState} from '../../engine/camera';
 import {clamp01, ease} from '../../engine/timeline';
+import {Face, face, FACE0, mixFace} from '../../coach/face';
 
 /**
- * Reel #05 "Which one are you?" — a pull-up race, as pure functions of time.
+ * Reel #05 v2 "Which one are you?" — a pull-up race, as pure functions of time.
  *
- * 35 s loop. Five coaches on five bars side by side, front view. Each one is a
- * mindset. Counters are story counters (no study, no claim). Every function
- * also works for t < 0: the last second cross-fades into t − 35, so the final
- * frame flows straight into frame 0.
+ * 35 s loop, time-lapse from morning to night. Story counters (no study, no claim):
+ * MOTIVATION 23 (quits ~0:08), EGO 41 (falls ~0:16), OBSESSION 67 (collapses ~0:26),
+ * DISCIPLINE keeps going alone under the street lamp and wins with 70. TOMORROW 0:
+ * he sits on a chair in front with his phone the whole time.
+ * Every function also works for t < 0: the last second cross-fades into t − 35.
  */
 export const SECONDS = 35;
 export const LOOP_FADE = 1;
 
 export type CoachId = 'tomorrow' | 'motivation' | 'ego' | 'discipline' | 'obsession';
 export const ORDER: CoachId[] = ['tomorrow', 'motivation', 'ego', 'discipline', 'obsession'];
+export const BAR_COACHES: CoachId[] = ['motivation', 'ego', 'discipline', 'obsession'];
 
 export const ACCENT: Record<CoachId, string> = {
   tomorrow: '#A3A9B3',
@@ -22,229 +25,314 @@ export const ACCENT: Record<CoachId, string> = {
   discipline: '#3D7BFF',
   obsession: '#B05CFF',
 };
+export const LIME = '#B5FF3A';
 
-// ── stage: five stations along x, bars at z = 0, coaches face the camera (+z) ──
+// ── stage: five bar stations along x (z = 0, coaches face +z, the camera) ──
 export const PITCH = 0.98;
 export const STATION_X: Record<CoachId, number> = Object.fromEntries(ORDER.map((id, i) => [id, (i - 2) * PITCH])) as Record<CoachId, number>;
+/** Where each coach stands: TOMORROW sits on a chair in front of his empty bar (big, front left). */
+export const LANE: Record<CoachId, [number, number, number]> = {
+  tomorrow: [-2.1, 0, 2.2],
+  motivation: [STATION_X.motivation, 0, 0],
+  ego: [STATION_X.ego, 0, 0],
+  discipline: [STATION_X.discipline, 0, 0],
+  obsession: [STATION_X.obsession, 0, 0],
+};
 
 // ── helpers ────────────────────────────────────────────────────────────
 export const pr = (t: number, a: number, b: number, e = 'power2.inOut') => ease(e)(clamp01((t - a) / Math.max(1e-4, b - a)));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+/** 1 inside [a, b] with soft edges (fade in/out over `f` s). */
+export const win = (t: number, a: number, b: number, f = 0.2) => pr(t, a - f, a, 'power1.out') * (1 - pr(t, b, b + f, 'power1.in'));
 
-/** Rep-phase table from piecewise-linear rate keys (reps/s), integrated both ways from t = 0. */
-const DT = 1 / 240;
-const T0 = -3;
-const T1 = SECONDS + 1;
-const integrate = (start: number, keys: [number, number][]) => {
-  const rate = (t: number) => {
-    if (t <= keys[0][0]) return keys[0][1];
-    for (let i = 1; i < keys.length; i++) {
-      if (t <= keys[i][0]) {
-        const [ta, ra] = keys[i - 1];
-        const [tb, rb] = keys[i];
-        return lerp(ra, rb, (t - ta) / (tb - ta));
-      }
+/**
+ * Monotone cubic (Fritsch–Carlson) through (t, phase) keys; linear outside.
+ * Phase counts reps: an integer = arriving at the top (the counter ticks), n + 0.58 = dead hang.
+ */
+const curve = (keys: [number, number][]) => {
+  const n = keys.length;
+  const d = keys.slice(0, -1).map(([t0, p0], i) => (keys[i + 1][1] - p0) / (keys[i + 1][0] - t0));
+  const m = keys.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2));
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) {
+      m[i] = m[i + 1] = 0;
+      continue;
     }
-    return keys[keys.length - 1][1];
-  };
-  const n = Math.ceil((T1 - T0) / DT) + 1;
-  const tab = new Float64Array(n);
-  const i0 = Math.round(-T0 / DT);
-  tab[i0] = start;
-  for (let i = i0 + 1; i < n; i++) tab[i] = tab[i - 1] + ((rate(T0 + (i - 1) * DT) + rate(T0 + i * DT)) / 2) * DT;
-  for (let i = i0 - 1; i >= 0; i--) tab[i] = tab[i + 1] - ((rate(T0 + (i + 1) * DT) + rate(T0 + i * DT)) / 2) * DT;
-  const f = (t: number) => {
-    const x = (Math.min(T1, Math.max(T0, t)) - T0) / DT;
-    const i = Math.min(n - 2, Math.floor(x));
-    return lerp(tab[i], tab[i + 1], x - i);
-  };
-  /** first time the phase reaches `ph` (bisection on the monotone table) */
-  const when = (ph: number) => {
-    let a = T0;
-    let b = T1;
-    for (let i = 0; i < 50; i++) {
-      const m = (a + b) / 2;
-      if (f(m) < ph) a = m;
-      else b = m;
+    const a = m[i] / d[i];
+    const b = m[i + 1] / d[i];
+    const s = a * a + b * b;
+    if (s > 9) {
+      const tau = 3 / Math.sqrt(s);
+      m[i] = tau * a * d[i];
+      m[i + 1] = tau * b * d[i];
     }
-    return b;
+  }
+  return (t: number) => {
+    if (t <= keys[0][0]) return keys[0][1] + m[0] * (t - keys[0][0]);
+    if (t >= keys[n - 1][0]) return keys[n - 1][1] + m[n - 1] * (t - keys[n - 1][0]);
+    let i = 0;
+    while (t > keys[i + 1][0]) i++;
+    const [t0, p0] = keys[i];
+    const [t1, p1] = keys[i + 1];
+    const h = t1 - t0;
+    const u = (t - t0) / h;
+    const h00 = 2 * u ** 3 - 3 * u ** 2 + 1;
+    const h10 = u ** 3 - 2 * u ** 2 + u;
+    const h01 = -2 * u ** 3 + 3 * u ** 2;
+    const h11 = u ** 3 - u ** 2;
+    return h00 * p0 + h10 * h * m[i] + h01 * p1 + h11 * h * m[i + 1];
   };
-  return Object.assign(f, {when});
 };
 
-// MOTIVATION: explodes out of the gate, fades, last rep = 23, hangs, lets go ~0:10.
-const phMotivation = integrate(1.34, [
-  [0, 3.0],
-  [3, 3.0],
-  [6, 2.0],
-  [8.5, 1.2],
-  [9.6, 0.9],
+// MOTIVATION: explodes out of the gate, burns out. Last rep 23, hangs, lets go ~0:08.
+export const MOT_RELEASE = 8.05;
+const phMot = curve([
+  [0, 0.3],
+  [2, 9.2],
+  [4, 15.6],
+  [6, 20.4],
+  [7.45, 23.0],
+  [7.95, 23.58],
 ]);
-/** phase where the last lowering ends in a dead hang (23rd rep done) */
-const MOT_HANG_PH = 23.58;
-export const MOT_HANG = phMotivation.when(MOT_HANG_PH);
-export const MOT_RELEASE = Math.max(MOT_HANG + 0.15, 10.0);
-export const MOT_STAND = 0.35; // after landing: settle on the feet
-export const MOT_SIT = [MOT_RELEASE + 0.9, MOT_RELEASE + 1.9] as const;
-
-// EGO: fast half reps the whole time; its counter jumps (it counts generously). Lets go at 0:20.
-export const EGO_RELEASE = 20.0;
-const phEgo = integrate(0.3, [
-  [0, 2.2],
-  [14, 2.3],
-  [17, 2.8],
-  [19.8, 3.0],
+// EGO: fast half reps, every half rep counts. 41 at ~0:16, then he lets go and falls (BRUK!).
+export const EGO_RELEASE = 16.1;
+export const EGO_FALL = 0.34;
+export const EGO_LAND = EGO_RELEASE + EGO_FALL;
+const phEgo = curve([
+  [0, 0.4],
+  [8, 20.8],
+  [13, 33.6],
+  [15.9, 41.2],
 ]);
-const EGO_COUNT: [number, number][] = [
-  [-99, 0],
-  [-0.6, 1],
-  [1.1, 3],
-  [2.9, 5],
-  [4.5, 6],
-  [6.0, 8],
-  [7.4, 9],
-  [8.9, 11],
-  [10.5, 12],
-  [12.0, 14],
-  [13.4, 15],
-  [15.0, 16],
-  [16.6, 17],
-  [18.3, 18],
-];
-/** k range of a half rep: never straight arms, never chin over the bar */
-export const EGO_RANGE = [0.45, 0.92] as const;
-
-// DISCIPLINE: one full rep every ~1.7 s. Never changes.
-const phDiscipline = integrate(0.3, [[0, 0.6]]);
-
-// OBSESSION: steady, faster when the night comes, a slow last rep in the medium shot; ends highest.
-const phObsession = integrate(0.25, [
-  [0, 0.65],
-  [19, 0.65],
-  [23, 1.25],
-  [27.8, 1.25],
-  [28.2, 0.7],
-  [30.4, 0.7],
-  [31, 1.1],
+export const EGO_RANGE = [0.45, 0.9] as const;
+// OBSESSION: relentless, faster and faster ("MORE! MORE!"), then panic and collapse at ~0:26 (KRAK!).
+export const OBS_RELEASE = 26.0;
+export const OBS_FALL = 0.3;
+export const OBS_LAND = OBS_RELEASE + OBS_FALL;
+const phObs = curve([
+  [0, 0.25],
+  [6, 15.2],
+  [13, 36.4],
+  [20, 55.2],
+  [24, 64.2],
+  [25.35, 67.0],
+  [25.95, 67.58],
 ]);
+// DISCIPLINE: the same rhythm all the way; rep 70 at 0:31 (the win), then a calm dead hang.
+export const DIS_WIN = 31.0;
+const DIS_RATE = 70 / DIS_WIN;
+const phDis = (t: number) => (t <= DIS_WIN ? DIS_RATE * t : Math.min(70.58, 70 + DIS_RATE * 0.8 * (t - DIS_WIN)));
 
 export const PHASE: Record<Exclude<CoachId, 'tomorrow'>, (t: number) => number> = {
-  motivation: (t) => Math.min(phMotivation(t), MOT_HANG_PH),
+  motivation: (t) => Math.min(phMot(t), 23.58),
   ego: (t) => phEgo(Math.min(t, EGO_RELEASE)),
-  discipline: phDiscipline,
-  obsession: phObsession,
+  obsession: (t) => Math.min(phObs(t), 67.58),
+  discipline: phDis,
 };
 
-const stepCount = (keys: [number, number][], t: number) => {
-  let c = 0;
-  for (const [tk, v] of keys) if (t >= tk) c = v;
-  return c;
-};
-
-/** Counter shown on the scoreboard. A rep counts when the chin reaches the bar (integer phase). */
-export const countOf = (id: CoachId, t: number) => {
-  if (id === 'tomorrow') return 0;
-  if (id === 'ego') return stepCount(EGO_COUNT, t);
-  return Math.max(0, Math.floor(PHASE[id](t)));
-};
-
-/** Time the counter last changed (for the pop animation). */
+/** Counter: a rep counts when the chin reaches the bar (EGO: every half rep). */
+export const countOf = (id: CoachId, t: number) => (id === 'tomorrow' ? 0 : Math.max(0, Math.floor(PHASE[id](t))));
+/** Time the counter last changed (for the pop). */
 export const countChangedAt = (id: CoachId, t: number) => {
   if (id === 'tomorrow') return -99;
-  if (id === 'ego') {
-    let last = -99;
-    for (const [tk] of EGO_COUNT) if (t >= tk) last = tk;
-    return last;
-  }
   const c = countOf(id, t);
-  let a = t - 2;
+  let a = t - 1.5;
   let b = t;
   if (countOf(id, a) === c) return -99;
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 22; i++) {
     const m = (a + b) / 2;
     if (countOf(id, m) === c) b = m;
     else a = m;
   }
   return b;
 };
+export const quitAt: Partial<Record<CoachId, number>> = {motivation: MOT_RELEASE, ego: EGO_RELEASE, obsession: OBS_RELEASE};
 
-/** Has this coach quit (scoreboard column greys out)? */
-export const quitAt: Partial<Record<CoachId, number>> = {tomorrow: -99, motivation: MOT_RELEASE, ego: EGO_RELEASE};
-
-// ── time of day: 0 = day, 1 = sunset, 2 = night (continuous) ───────────
-export const dayPhase = (t: number) => {
-  if (t < 0) return 0;
-  return pr(t, 10, 17, 'sine.inOut') + pr(t, 18, 22, 'sine.inOut');
+// ── TOMORROW's chair actions ───────────────────────────────────────────
+export const TOM = {
+  laugh: [[1.1, 2.5], [15.9, 17.2]] as [number, number][],
+  wave: [3.3, 5.0] as const,
+  yawn: [10.9, 12.5] as const,
+  sleep: [19.4, 32.7] as const,
+  wake: 32.75,
+  say: [33.15, 34.35] as const,
 };
-/** Clock in the corner (time-lapse 07:00 → 22:40). */
+export const tomWeights = (t: number) => ({
+  laugh: Math.max(...TOM.laugh.map(([a, b]) => win(t, a, b, 0.25))),
+  wave: win(t, TOM.wave[0], TOM.wave[1], 0.35),
+  stretch: win(t, TOM.yawn[0], TOM.yawn[1], 0.45),
+  sleep: pr(t, TOM.sleep[0], TOM.sleep[0] + 1.0) * (1 - pr(t, TOM.wake, TOM.wake + 0.25, 'power2.out')),
+  raise: win(t, TOM.say[0] - 0.1, TOM.say[1], 0.25),
+});
+
+// ── speech bubbles / sound words ───────────────────────────────────────
+export type Line = {id: CoachId; key: 'gotThis' | 'monday' | 'best' | 'more' | 'later' | 'tomorrow'; t0: number; t1: number};
+export const LINES: Line[] = [
+  {id: 'motivation', key: 'gotThis', t0: 0.35, t1: 2.2},
+  {id: 'tomorrow', key: 'later', t0: 3.55, t1: 5.0},
+  {id: 'ego', key: 'best', t0: 5.6, t1: 7.4},
+  {id: 'motivation', key: 'monday', t0: 9.4, t1: 10.9},
+  {id: 'obsession', key: 'more', t0: 13.2, t1: 15.0},
+  {id: 'tomorrow', key: 'tomorrow', t0: TOM.say[0], t1: TOM.say[1]},
+];
+export const speaking = (id: CoachId, t: number) => LINES.some((l) => l.id === id && t >= l.t0 && t <= l.t1);
+
+// ── faces ──────────────────────────────────────────────────────────────
+const blink = (t: number, seed: number) => {
+  const p = (t + seed * 1.37) % (2.7 + seed * 0.4);
+  return p > 0 && p < 0.13 ? 1 - Math.sin((p / 0.13) * Math.PI) : 1;
+};
+const talk = (t: number) => 0.25 + 0.35 * Math.abs(Math.sin(t * 11));
+const closeEyes = (f: Face, k: number) => ({...f, open: lerp(f.open, 0, k), happy: f.happy * (1 - k)});
+
+export const faceOf = (id: CoachId, t: number): Face => {
+  let f: Face;
+  switch (id) {
+    case 'tomorrow': {
+      const w = tomWeights(t);
+      const lazy = face({lid: 0.45, smile: 0.65, smirk: 0.35, lookY: -0.7, lookX: -0.1, brow: 0.1});
+      f = lazy;
+      f = mixFace(f, face({happy: 1, smile: 1, mouth: 0.8, blush: 0.8, brow: 0.5}), w.laugh);
+      f = mixFace(f, face({lid: 0.3, smile: 0.8, smirk: 0.4, mouth: 0.15, brow: 0.3, lookY: 0}), w.wave);
+      f = mixFace(f, face({open: 0, mouth: 1, wide: 0.75, smile: -0.1, brow: 0.6}), w.stretch);
+      f = mixFace(f, face({open: 0, mouth: 0.18, wide: 0.5, smile: 0.1, brow: -0.2}), w.sleep);
+      // startled awake, then the promise
+      const wake = win(t, TOM.wake, TOM.say[0], 0.12);
+      f = mixFace(f, face({open: 1.45, brow: 1, mouth: 0.5, wide: 0.6}), wake);
+      f = mixFace(f, face({lid: 0.15, smile: 0.9, brow: 0.6, mouth: talk(t), lookY: 0}), win(t, TOM.say[0], TOM.say[1], 0.12));
+      if (w.sleep < 0.5 && w.stretch < 0.5 && w.laugh < 0.5) f = {...f, open: f.open * blink(t, 0)};
+      return f;
+    }
+    case 'motivation': {
+      const excited = face({open: 1.2, brow: 0.8, smile: 1, mouth: 0.55, wide: 1.1});
+      const effort = face({open: 0.7, tilt: 0.3, teeth: 0.8, smile: 0.2, brow: 0.2, sweat: 0.4});
+      const exhausted = face({lid: 0.6, tilt: -0.8, brow: -0.2, smile: -0.45, mouth: 0.35, wide: 0.8, sweat: 1, lookY: -0.4});
+      f = mixFace(excited, effort, pr(t, 3.2, 5.2));
+      f = mixFace(f, exhausted, pr(t, 6.0, 7.6));
+      if (speaking('motivation', t)) f = {...f, mouth: Math.max(f.mouth, talk(t))};
+      return {...f, open: f.open * blink(t, 1)};
+    }
+    case 'ego': {
+      const smug = face({lid: 0.45, smirk: 0.8, smile: 0.6, brow: 0.35, tilt: -0.2, lookX: 0.6});
+      const angry = face({tilt: 1, open: 0.85, teeth: 1, smile: -0.7, brow: -0.4, sweat: 0.5});
+      const shock = face({open: 1.5, brow: 1, mouth: 0.95, wide: 0.6, smile: -0.2});
+      const dazed = face({open: 0.9, tilt: -0.7, brow: 0.2, mouth: 0.4, wide: 0.7, smile: -0.6, sweat: 0.8, lookY: -0.3});
+      f = smug;
+      // looks at the others while bragging
+      f = {...f, lookX: lerp(0.6, -0.9, win(t, 5.4, 7.4, 0.3))};
+      f = mixFace(f, angry, pr(t, 12.4, 13.4));
+      f = mixFace(f, shock, pr(t, EGO_RELEASE - 0.1, EGO_RELEASE + 0.12));
+      f = mixFace(f, dazed, pr(t, EGO_LAND + 0.9, EGO_LAND + 1.6));
+      if (speaking('ego', t)) f = {...f, mouth: Math.max(f.mouth, talk(t) * 0.8)};
+      return {...f, open: f.open * blink(t, 2)};
+    }
+    case 'discipline': {
+      const calm = face({lid: 0.2, brow: -0.15, tilt: 0.25, smile: 0.1, lookY: 0.1});
+      const proud = face({happy: 1, smile: 1, mouth: 0.45, brow: 0.4});
+      f = mixFace(calm, proud, pr(t, DIS_WIN + 0.05, DIS_WIN + 0.4));
+      return {...f, open: f.open * blink(t, 3)};
+    }
+    case 'obsession': {
+      const intense = face({open: 1.15, tilt: 0.9, brow: -0.2, teeth: 1, smile: -0.2, wide: 1.1, sweat: 0.3});
+      const shout = face({open: 1.2, tilt: 1, mouth: 0.9, wide: 1.2, smile: -0.1, sweat: 0.4});
+      const panic = face({open: 1.45, tilt: -1, brow: 0.9, mouth: 0.6, wide: 0.8, smile: -0.8, sweat: 1});
+      const spent = face({lid: 0.7, tilt: -0.6, mouth: 0.5, wide: 0.8, smile: -0.5, sweat: 1, lookY: -0.5});
+      f = intense;
+      if (speaking('obsession', t)) f = {...shout, mouth: 0.55 + 0.45 * Math.abs(Math.sin(t * 9))};
+      f = mixFace(f, panic, pr(t, 23.4, 24.4));
+      f = mixFace(f, spent, pr(t, OBS_LAND + 0.5, OBS_LAND + 1.4));
+      return {...f, open: f.open * blink(t, 4)};
+    }
+  }
+  return FACE0;
+};
+void closeEyes;
+
+// ── time of day: 0 = day, 1 = sunset, 2 = night ────────────────────────
+export const dayPhase = (t: number) => (t < 0 ? 0 : pr(t, 8, 15, 'sine.inOut') + pr(t, 16, 20, 'sine.inOut'));
 export const clockMinutes = (t: number) => {
-  const k = t < 10 ? t / 10 : t < 22 ? 1 + (t - 10) / 12 : 2 + Math.min(1, (t - 22) / 12);
-  const pts = [7 * 60, 12 * 60 + 30, 19 * 60 + 40, 22 * 60 + 40];
+  const k = t < 8 ? t / 8 : t < 20 ? 1 + (t - 8) / 12 : 2 + Math.min(1, (t - 20) / 15);
+  const pts = [7 * 60, 12 * 60 + 30, 19 * 60 + 40, 23 * 60 + 10];
   const i = Math.min(2, Math.floor(Math.max(0, k)));
   return Math.round(lerp(pts[i], pts[i + 1], Math.max(0, k) - i));
 };
-export const LAMP_ON = 20.7;
+export const LAMP_ON = 19.2;
 
-// ── camera ─────────────────────────────────────────────────────────────
-// FRONT view, long lens, close: the five bars fill the frame width. It never
-// stops moving: a slow eased push-in, a gentle orbit drift (±~4°) and an up/down
-// float, like a drone holding position. Two 3/4 medium shots (EGO's crack,
-// OBSESSION's last rep) that keep drifting too.
-const FOV = 22;
-const FOCAL = 960 / Math.tan(((FOV / 2) * Math.PI) / 180); // px
-const tanH = Math.tan(((FOV / 2) * Math.PI) / 180) * (1080 / 1920);
-/**
- * Background plate (1080×1920, assets/bg): the camera is matched to it.
- * Horizon at y = PLATE_HORIZON, the stations centred on the gate at x = PLATE_GATE_X.
- */
-export const PLATE_HORIZON = 1150;
-export const PLATE_GATE_X = 585;
-/** Camera height that puts the bars' feet on the sand at ~y 1790 (frame 5.05 m wide). */
-const CAM_H = 2.95;
+// ── camera: cuts every ~2–4 s between wide, medium and face close-ups ──
+/** A camera aimed at point (x, y, z) that shows `h` metres vertically, from `yaw` (rad) around +z, raised `el` m. */
+type Spec = {x: number; y: number; z?: number; h: number; yaw?: number; el?: number; fov?: number};
+const camOf = (s: Spec): CameraState => {
+  const fov = s.fov ?? 28;
+  const d = s.h / 2 / Math.tan(((fov / 2) * Math.PI) / 180);
+  const yaw = s.yaw ?? 0;
+  const z = s.z ?? 0;
+  return {position: [s.x + d * Math.sin(yaw), s.y + (s.el ?? 0), z + d * Math.cos(yaw)], target: [s.x, s.y, z], fov};
+};
+const mixSpec = (a: Spec, b: Spec, k: number): Spec => ({
+  x: lerp(a.x, b.x, k),
+  y: lerp(a.y, b.y, k),
+  z: lerp(a.z ?? 0, b.z ?? 0, k),
+  h: lerp(a.h, b.h, k),
+  yaw: lerp(a.yaw ?? 0, b.yaw ?? 0, k),
+  el: lerp(a.el ?? 0, b.el ?? 0, k),
+  fov: lerp(a.fov ?? 28, b.fov ?? 28, k),
+});
+export type ShotKind = 'wide' | 'medium' | 'close';
+type ShotDef = {t0: number; t1: number; kind: ShotKind; focus: CoachId | null; a: Spec; b: Spec};
+
+const X = STATION_X;
+const TX = LANE.tomorrow[0];
+const TZ = LANE.tomorrow[2];
+/** head heights: hanging ≈ 2.3, sitting on the chair ≈ 1.45, sitting on the floor ≈ 0.85 */
+const SHOTS: ShotDef[] = [
+  // morning: the whole line on a diagonal from the front left, TOMORROW big in front; push in
+  {t0: -9, t1: 3.1, kind: 'wide', focus: null, a: {x: 0.05, y: 1.25, h: 4.6, yaw: -0.8, el: 1.05}, b: {x: 0.45, y: 1.25, h: 4.4, yaw: -0.76, el: 1.0}},
+  // TOMORROW waves "Later…" at the camera
+  {t0: 3.1, t1: 5.3, kind: 'close', focus: 'tomorrow', a: {x: TX + 0.05, y: 1.22, z: TZ, h: 1.5, yaw: -0.4, el: 0.08, fov: 26}, b: {x: TX + 0.05, y: 1.25, z: TZ, h: 1.3, yaw: -0.52, el: 0.08, fov: 26}},
+  // EGO "I'm the best!", looking at the others
+  {t0: 5.3, t1: 7.6, kind: 'medium', focus: 'ego', a: {x: X.ego + 0.15, y: 1.95, h: 3.0, yaw: -0.2, el: 0.1}, b: {x: X.ego, y: 1.95, h: 2.75, yaw: -0.08, el: 0.1}},
+  // MOTIVATION lets go and sits
+  {t0: 7.6, t1: 9.3, kind: 'medium', focus: 'motivation', a: {x: X.motivation, y: 1.85, h: 3.0, yaw: 0.22, el: 0.2}, b: {x: X.motivation, y: 1.15, h: 2.7, yaw: 0.16, el: 0.3}},
+  // ... close on his exhausted face: "Monday…"
+  {t0: 9.3, t1: 11.0, kind: 'close', focus: 'motivation', a: {x: X.motivation, y: 0.68, z: 0.35, h: 1.35, yaw: 0.25, el: 0.12, fov: 26}, b: {x: X.motivation, y: 0.68, z: 0.35, h: 1.2, yaw: 0.18, el: 0.12, fov: 26}},
+  // sunset wide: TOMORROW yawns, the race goes on
+  {t0: 11.0, t1: 13.1, kind: 'wide', focus: null, a: {x: 0.35, y: 1.25, h: 4.6, yaw: -0.72, el: 0.95}, b: {x: 0.45, y: 1.25, h: 4.4, yaw: -0.8, el: 1.05}},
+  // OBSESSION "MORE! MORE!"
+  {t0: 13.1, t1: 15.2, kind: 'close', focus: 'obsession', a: {x: X.obsession, y: 2.25, h: 1.4, yaw: -0.15, fov: 26}, b: {x: X.obsession, y: 2.3, h: 1.25, yaw: -0.08, fov: 26}},
+  // EGO angry → lets go → BRUK!
+  {t0: 15.2, t1: 17.2, kind: 'medium', focus: 'ego', a: {x: X.ego, y: 1.95, h: 3.0, yaw: 0.2, el: 0.1}, b: {x: X.ego, y: 1.25, h: 3.0, yaw: 0.26, el: 0.2}},
+  // ... close on his shocked face on the floor
+  {t0: 17.2, t1: 18.7, kind: 'close', focus: 'ego', a: {x: X.ego, y: 0.72, z: 0.35, h: 1.35, yaw: 0.2, el: 0.2, fov: 26}, b: {x: X.ego, y: 0.72, z: 0.35, h: 1.2, yaw: 0.15, el: 0.2, fov: 26}},
+  // night falls, TOMORROW nods off
+  {t0: 18.7, t1: 21.8, kind: 'wide', focus: null, a: {x: 0.45, y: 1.25, h: 4.7, yaw: -0.8, el: 1.1}, b: {x: 0.4, y: 1.25, h: 4.4, yaw: -0.74, el: 1.0}},
+  // DISCIPLINE calm under the lamp
+  {t0: 21.8, t1: 23.7, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.25, h: 1.4, yaw: 0.12, fov: 26}, b: {x: X.discipline, y: 2.25, h: 1.25, yaw: 0.05, fov: 26}},
+  // OBSESSION panics → lets go → KRAK!
+  {t0: 23.7, t1: 26.9, kind: 'medium', focus: 'obsession', a: {x: X.obsession, y: 1.95, h: 3.0, yaw: -0.2, el: 0.1}, b: {x: X.obsession, y: 1.3, h: 2.9, yaw: -0.28, el: 0.2}},
+  // ... close on his spent face
+  {t0: 26.9, t1: 28.4, kind: 'close', focus: 'obsession', a: {x: X.obsession, y: 0.68, z: 0.35, h: 1.35, yaw: -0.2, el: 0.12, fov: 26}, b: {x: X.obsession, y: 0.68, z: 0.35, h: 1.2, yaw: -0.15, el: 0.12, fov: 26}},
+  // DISCIPLINE alone: his last rep, 70, the win (hero angle, from a little below)
+  {t0: 28.4, t1: 31.5, kind: 'medium', focus: 'discipline', a: {x: X.discipline, y: 1.85, h: 3.1, yaw: -0.22, el: -0.35}, b: {x: X.discipline, y: 1.95, h: 2.8, yaw: -0.14, el: -0.3}},
+  // ... close on his proud face
+  {t0: 31.5, t1: 32.6, kind: 'close', focus: 'discipline', a: {x: X.discipline, y: 2.25, h: 1.35, yaw: 0.1, fov: 26}, b: {x: X.discipline, y: 2.25, h: 1.22, yaw: 0.06, fov: 26}},
+  // end card over the night diagonal; the scene sits low under the question. TOMORROW wakes up: "Tomorrow!"
+  {t0: 32.6, t1: 99, kind: 'wide', focus: null, a: {x: 0.35, y: 1.75, h: 5.9, yaw: -0.78, el: 1.4}, b: {x: 0.35, y: 1.75, h: 5.6, yaw: -0.74, el: 1.35}},
+];
+
+export type Shot = {cam: CameraState; focus: CoachId | null; kind: ShotKind; t0: number};
 const TAU = Math.PI * 2;
-/** Slow periodic wobble (period 35 s multiples, so the loop end matches the start). */
-const wob = (t: number, a: [number, number][], ph = 0) => a.reduce((acc, [n, amp], i) => acc + amp * Math.sin((TAU * n * t) / SECONDS + ph + i * 1.7), 0);
-
-/** Wide front camera framing `width` metres, orbiting `yaw` rad around the stage, floating `lift` m. */
-const front = (width: number, yaw = 0, lift = 0): CameraState => {
-  const d = width / 2 / tanH;
-  // the stage is centred in frame (the bars fill it); the plate is shifted so its gate sits behind the middle bar
-  const x = 0;
-  return {
-    position: [x + d * Math.sin(yaw), CAM_H + lift, d * Math.cos(yaw)],
-    target: [x, CAM_H + (d * (PLATE_HORIZON - 960)) / FOCAL + lift * 0.6, 0],
-    fov: FOV,
-  };
-};
-const medium = (id: CoachId, k: number, t: number): CameraState => {
-  // 3/4 from the camera side, the whole body in frame; slow arc + push while it plays
-  const x = STATION_X[id];
-  const e = ease('sine.inOut')(k);
-  const d = 9.6 - e * 0.9;
-  const a = 0.74 - e * 0.12;
-  const lift = 0.05 * Math.sin(t * 1.3);
-  return {position: [x + d * Math.sin(a), 2.0 + lift, d * Math.cos(a)], target: [x - 0.05, 2.12 + lift * 0.5, 0], fov: 30};
-};
-
-export type Shot = {cam: CameraState; focus: CoachId | null};
-export const MED_EGO = [19.3, 22.4] as const;
-export const MED_OBS = [28.0, 30.5] as const;
-
 export const shot = (t: number): Shot => {
-  if (t >= MED_EGO[0] && t < MED_EGO[1]) return {cam: medium('ego', (t - MED_EGO[0]) / (MED_EGO[1] - MED_EGO[0]), t), focus: 'ego'};
-  if (t >= MED_OBS[0] && t < MED_OBS[1]) return {cam: medium('obsession', (t - MED_OBS[0]) / (MED_OBS[1] - MED_OBS[0]), t), focus: 'obsession'};
-  return {cam: wideCam(t), focus: null};
+  const s = SHOTS.find((x) => t >= x.t0 && t < x.t1) ?? SHOTS[0];
+  // the first shot is long in negative time (loop crossfade); its move is measured from 0
+  const t0 = s.t0 < 0 ? 0 : s.t0;
+  const k = ease('sine.inOut')(clamp01((t - t0) / (s.t1 - t0)));
+  const sp = mixSpec(s.a, s.b, k);
+  // handheld/drone float: never still
+  const amp = s.kind === 'close' ? 0.35 : 1;
+  sp.x += amp * 0.03 * Math.sin((TAU * t) / 4.1 + 0.4);
+  sp.y += amp * 0.025 * Math.sin((TAU * t) / 3.3 + 1.1);
+  sp.yaw = (sp.yaw ?? 0) + 0.012 * Math.sin((TAU * t) / 5.2);
+  return {cam: camOf(sp), focus: s.focus, kind: s.kind, t0: s.t0};
 };
 
-export const WIDE_W0 = 5.05;
-export const WIDE_W1 = 4.86;
-/** The wide front camera at time t. */
-export const wideCam = (t: number): CameraState => {
-  const push = ease('sine.inOut')(clamp01(t / SECONDS));
-  const yaw = wob(t, [[1, 0.055], [3, 0.012]], 0.4);
-  const lift = wob(t, [[4, 0.07], [7, 0.025]], 1.1);
-  return front(lerp(WIDE_W0, WIDE_W1, push), yaw, lift);
-};
-/** EGO hits the floor this long after letting go. */
-export const EGO_FALL = 0.34;
-export const EGO_CRACK = EGO_RELEASE + EGO_FALL;
+export const END_CARD = 32.6;

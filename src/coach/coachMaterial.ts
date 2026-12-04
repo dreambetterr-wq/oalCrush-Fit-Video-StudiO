@@ -81,8 +81,9 @@ float shirtMask(vec3 p) {\n\
   float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); float d;\n\
   float t = p.x >= uCx ? segT(p, uArmL0, uArmL1, d) : segT(p, uArmR0, uArmR1, d);\n\
   float hem = smoothstep(0.553, 0.557, yn);\n\
-  float neckY = uNeck.y - 0.03 - 0.035 * smoothstep(0.02, 0.08, p.z - uNeck.z);\n\
-  float nearNeck = 1.0 - smoothstep(0.075, 0.09, ax);\n\
+  float u = clamp(ax / 0.08, 0.0, 1.0);\n\
+  float neckY = uNeck.y - 0.012 - 0.04 * (1.0 - u * u) * smoothstep(0.0, 0.06, p.z - uNeck.z);\n\
+  float nearNeck = 1.0 - smoothstep(0.07, 0.085, ax);\n\
   float below = (1.0 - nearNeck * smoothstep(neckY - 0.004, neckY, p.y)) * (1.0 - smoothstep(uNeck.y + 0.08, uNeck.y + 0.09, p.y));\n\
   float tube = 1.0 - smoothstep(0.115, 0.135, d);\n\
   float beyond = tube * smoothstep(0.405, 0.415, t) * smoothstep(uShX, uShX + 0.04, ax);\n\

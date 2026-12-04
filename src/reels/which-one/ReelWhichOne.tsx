@@ -9,7 +9,7 @@ import {CameraState, projectToScreen} from '../../engine/camera';
 import {clamp01} from '../../engine/timeline';
 import {reel} from '../kit';
 import {PoseCoach} from './PoseCoach';
-import {BAR_Y, POST_X, pullK, pullSwing} from './pullup';
+import {BAR_Y, pullK, pullSwing} from './pullup';
 import {
   ACCENT,
   CoachId,
@@ -17,17 +17,22 @@ import {
   countChangedAt,
   countOf,
   dayPhase,
-  EGO_CRACK,
+  DIS_WIN,
   EGO_FALL,
+  EGO_LAND,
   EGO_RANGE,
   EGO_RELEASE,
+  END_CARD,
+  faceOf,
   LAMP_ON,
+  LANE,
+  LIME,
+  LINES,
   LOOP_FADE,
-  MED_EGO,
-  MED_OBS,
   MOT_RELEASE,
-  MOT_SIT,
-  MOT_STAND,
+  OBS_FALL,
+  OBS_LAND,
+  OBS_RELEASE,
   ORDER,
   PHASE,
   PITCH,
@@ -35,17 +40,20 @@ import {
   quitAt,
   SECONDS,
   shot,
+  ShotKind,
   STATION_X,
-  wideCam,
-  PLATE_GATE_X,
-  PLATE_HORIZON,
-  WIDE_W0,
+  TOM,
+  tomWeights,
+  win,
 } from './story';
 import {Lang, STRINGS, Strings} from './strings';
 
 export const WHICH_ONE_SECONDS = SECONDS;
 
+const W = 1080;
+const H = 1920;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const col = (a: string, b: string, k: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), clamp01(k)).getHexString();
 /** Three-stop colour over the day phase (0 day, 1 sunset, 2 night). */
 const dayCol = (p: number, day: string, sunset: string, night: string) => (p <= 1 ? col(day, sunset, p) : col(sunset, night, p - 1));
@@ -56,15 +64,20 @@ const hash = (n: number) => {
   return s - Math.floor(s);
 };
 
-// ── camera with the landing shake ───────────────────────────────────────
-const cameraAt = (t: number): {cam: CameraState; focus: CoachId | null} => {
+/** TOMORROW turns toward the wide camera (front left). */
+const ROT_Y: Record<CoachId, number> = {tomorrow: -0.5, motivation: 0, ego: 0, discipline: 0, obsession: 0};
+
+// ── camera: the shot list + a shake on each landing ─────────────────────
+const IMPACTS = [EGO_LAND, OBS_LAND];
+const cameraAt = (t: number) => {
   const s = shot(t);
-  const k = t >= EGO_CRACK ? Math.max(0, 1 - (t - EGO_CRACK) / 0.45) : 0;
+  let k = 0;
+  for (const ti of IMPACTS) if (t >= ti) k = Math.max(k, 1 - (t - ti) / 0.5);
   if (k <= 0) return s;
-  const a = 0.04 * k;
+  const a = 0.05 * k * k;
   const n1 = Math.sin(t * 91) * a;
   const n2 = Math.sin(t * 67 + 2) * a;
-  return {...s, cam: {...s.cam, position: [s.cam.position[0] + n1, s.cam.position[1] + n2, s.cam.position[2]], roll: n1 * 0.5}};
+  return {...s, cam: {...s.cam, position: [s.cam.position[0] + n1, s.cam.position[1] + n2, s.cam.position[2]] as [number, number, number], roll: n1 * 0.6}};
 };
 
 const CameraDriver: React.FC<{state: CameraState}> = ({state}) => {
@@ -116,17 +129,33 @@ const useBlobAlpha = () =>
     return new THREE.CanvasTexture(c);
   }, []);
 
+/** 0 while hanging, 1 once on the sand. */
+const downOf = (id: CoachId, t: number) =>
+  id === 'tomorrow'
+    ? 1
+    : id === 'motivation'
+      ? pr(t, MOT_RELEASE + 0.15, MOT_RELEASE + 0.45)
+      : id === 'ego'
+        ? pr(t, EGO_LAND - 0.05, EGO_LAND + 0.3)
+        : id === 'obsession'
+          ? pr(t, OBS_LAND - 0.05, OBS_LAND + 0.3)
+          : 0;
+
 /** Contact shadows under each coach (hanging = faint and wide, on the sand = tight and dark) and the post feet. */
 const Contacts: React.FC<{t: number; p: number}> = ({t, p}) => {
   const alpha = useBlobAlpha();
   const tint = dayCol(p, '#3b2610', '#3a1a08', '#05081a');
   const out: React.ReactNode[] = [];
   for (const id of ORDER) {
+    if (id === 'tomorrow') {
+      out.push(<Contact key="chair" x={LANE.tomorrow[0]} z={LANE.tomorrow[2] + 0.12} w={1.0} d={0.9} o={0.5} alpha={alpha} tint={tint} />);
+      continue;
+    }
     const x = STATION_X[id];
-    const down = id === 'tomorrow' ? 1 : id === 'motivation' ? pr(t, MOT_RELEASE + 0.2, MOT_RELEASE + 0.5) : id === 'ego' ? pr(t, EGO_CRACK - 0.05, EGO_CRACK + 0.3) : 0;
-    const zDown = id === 'tomorrow' ? 0.55 : id === 'motivation' ? lerp(0.15, 0.5, pr(t, MOT_SIT[0], MOT_SIT[1])) : 0.55;
+    const down = downOf(id, t);
+    const zDown = id === 'ego' ? 0.6 : 0.5;
     out.push(<Contact key={id + 'h'} x={x} z={-0.05} w={0.8} d={0.42} o={0.22 * (1 - down)} alpha={alpha} tint={tint} />);
-    out.push(<Contact key={id + 's'} x={x} z={zDown} w={0.95} d={0.75} o={0.5 * down} alpha={alpha} tint={tint} />);
+    out.push(<Contact key={id + 's'} x={x} z={zDown} w={0.95} d={0.8} o={0.5 * down} alpha={alpha} tint={tint} />);
   }
   for (let i = 0; i < 6; i++) out.push(<Contact key={'post' + i} x={(i - 2.5) * PITCH} z={0} w={0.42} d={0.6} o={0.45} alpha={alpha} tint={tint} />);
   return <>{out}</>;
@@ -165,7 +194,45 @@ const Rig5: React.FC = () => {
     </group>
   );
 };
-void POST_X;
+
+/** TOMORROW's lazy chair: a green plastic garden chair (lane space, seat ~0.46 m). */
+const chairMat = new THREE.MeshStandardMaterial({color: '#3f8f5a', roughness: 0.55, metalness: 0});
+const Chair: React.FC = () => {
+  const legs: [number, number][] = [
+    [-0.22, -0.16],
+    [0.22, -0.16],
+    [-0.22, 0.3],
+    [0.22, 0.3],
+  ];
+  return (
+    <group>
+      {/* seat */}
+      <mesh material={chairMat} position={[0, 0.44, 0.07]} castShadow receiveShadow>
+        <boxGeometry args={[0.52, 0.045, 0.5]} />
+      </mesh>
+      {/* back rest, leaning back */}
+      <mesh material={chairMat} position={[0, 0.74, -0.2]} rotation={[-0.16, 0, 0]} castShadow>
+        <boxGeometry args={[0.52, 0.5, 0.04]} />
+      </mesh>
+      {/* arm rests */}
+      {[-1, 1].map((s) => (
+        <group key={s}>
+          <mesh material={chairMat} position={[s * 0.27, 0.64, 0.05]} castShadow>
+            <boxGeometry args={[0.045, 0.035, 0.48]} />
+          </mesh>
+          <mesh material={chairMat} position={[s * 0.27, 0.54, 0.26]} castShadow>
+            <boxGeometry args={[0.035, 0.2, 0.035]} />
+          </mesh>
+        </group>
+      ))}
+      {legs.map(([x, z]) => (
+        <mesh key={`${x},${z}`} material={chairMat} position={[x, 0.21, z]} castShadow>
+          <cylinderGeometry args={[0.02, 0.016, 0.42, 10]} />
+        </mesh>
+      ))}
+    </group>
+  );
+};
 
 /** Phone with a scrolling feed on its screen. */
 const Phone: React.FC<{pos: THREE.Vector3; tilt: number; t: number; night: number}> = ({pos, tilt, t, night}) => {
@@ -221,10 +288,16 @@ const drop = (rig: PoseRig, k: number, tau: number, dur?: number) => {
   return rig.dropFromBar(k, BAR_Y, (tau / dur) * landT);
 };
 
+/** Sitting on the sand, exhausted, the head lifted so the face reads. */
+const slump = (rig: PoseRig, t: number, lift: number, at: THREE.Vector3, breathRate = 5.2) => {
+  rig.sitTired(Math.sin(t * breathRate), 0, at);
+  rig.look(0, -lift);
+};
+
 const poseFor = (id: CoachId, t: number, out: {phone: PhoneOut}) => (rig: PoseRig) => {
   switch (id) {
     case 'tomorrow':
-      out.phone = rig.sitPhone(t, v3(0, 0.12, 0.42));
+      out.phone = rig.sitChair(t, tomWeights(t), v3(0, 0.52, 0));
       return;
     case 'motivation': {
       if (t < MOT_RELEASE) return hang(rig, PHASE.motivation(t), t, 0, 1, 1.3);
@@ -235,12 +308,12 @@ const poseFor = (id: CoachId, t: number, out: {phone: PhoneOut}) => (rig: PoseRi
       const landed = rig.snapshot();
       rig.standIdle(t, v3(0, 0, 0.12));
       const stand = rig.snapshot();
-      rig.blend(landed, stand, pr(tau, landT, landT + MOT_STAND, 'power2.out'));
-      if (t < MOT_SIT[0]) return;
+      rig.blend(landed, stand, pr(tau, landT, landT + 0.3, 'power2.out'));
+      if (tau < landT + 0.55) return;
       const a = rig.snapshot();
-      rig.sitTired(Math.sin(t * 5.2), 0, v3(0, 0.12, 0.3));
+      slump(rig, t, 0.75, v3(0, 0.12, 0.3));
       const b = rig.snapshot();
-      rig.blend(a, b, pr(t, MOT_SIT[0], MOT_SIT[1], 'power2.inOut'));
+      rig.blend(a, b, pr(tau, landT + 0.55, landT + 1.15, 'power2.inOut'));
       return;
     }
     case 'ego': {
@@ -251,24 +324,29 @@ const poseFor = (id: CoachId, t: number, out: {phone: PhoneOut}) => (rig: PoseRi
       if (tau <= EGO_FALL) return;
       const landed = rig.snapshot();
       rig.sitBack(t, v3(0, 0.11, 0.32));
+      rig.look(0.15 * Math.sin(t * 2.1), -0.75, 0.1 * Math.sin(t * 3.3));
       const sit = rig.snapshot();
-      rig.blend(landed, sit, pr(tau, EGO_FALL, EGO_FALL + 0.42, 'power3.in'));
+      rig.blend(landed, sit, pr(tau, EGO_FALL, EGO_FALL + 0.4, 'power3.in'));
+      return;
+    }
+    case 'obsession': {
+      if (t < OBS_RELEASE) return hang(rig, PHASE.obsession(t), t, 0, 1, 0.9);
+      const k = pullK(PHASE.obsession(OBS_RELEASE));
+      const tau = t - OBS_RELEASE;
+      drop(rig, k, Math.min(tau, OBS_FALL), OBS_FALL);
+      if (tau <= OBS_FALL) return;
+      const landed = rig.snapshot();
+      slump(rig, t, 0.6, v3(0, 0.12, 0.3), 8);
+      const b = rig.snapshot();
+      rig.blend(landed, b, pr(tau, OBS_FALL, OBS_FALL + 0.5, 'power3.in'));
       return;
     }
     case 'discipline':
       return hang(rig, PHASE.discipline(t), t, 0, 1, 0.7);
-    case 'obsession':
-      return hang(rig, PHASE.obsession(t), t, 0, 1, 0.9);
   }
 };
 
-const PhoneSlot: React.FC<{out: {phone: PhoneOut}; t: number; night: number}> = ({out, t, night}) =>
-  out.phone ? <Phone pos={out.phone.pos} tilt={out.phone.tilt} t={t} night={night} /> : null;
-
 // ── light: matched to the plates ────────────────────────────────────────
-// day: high warm sun from the upper left; sunset: low sun behind the wall on the left
-// (shadows fall forward-right, as on the plate's sand); night: cool moon + the street
-// lamp above the gate on DISCIPLINE and OBSESSION. Strong sand bounce = low contrast.
 type V3 = [number, number, number];
 const mixV = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const dayV = (p: number, a: V3, b: V3, c: V3) => (p <= 1 ? mixV(a, b, p) : mixV(b, c, p - 1));
@@ -293,7 +371,7 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
   const night = clamp01(p - 1);
   const keyPos = dayV(p, [-4, 9, 3.5], [-5.5, 3.4, -6], [-4, 8, 3]);
   const keyCol = dayCol(p, '#fff0d4', '#ff9a4e', '#9fb6ff');
-  const keyI = dayNum(p, 2.5, 2.7, 0.5);
+  const keyI = dayNum(p, 2.5, 2.7, 0.55);
   const lamp = t >= LAMP_ON ? (t < LAMP_ON + 0.5 ? (hash(Math.floor(t * 30)) > 0.45 ? 1 : 0.15) : 1) : 0;
   return (
     <>
@@ -301,8 +379,7 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
       {spotTargets.map((o, i) => (
         <primitive key={i} object={o} />
       ))}
-      {/* sky above, warm sand bounce below: keeps the coaches soft like the cartoon plates */}
-      <hemisphereLight args={[dayCol(p, '#d6e9ff', '#ffb894', '#6d82c4'), dayCol(p, '#e3c99c', '#d99a66', '#3a4266'), dayNum(p, 0.8, 0.75, 0.55)]} />
+      <hemisphereLight args={[dayCol(p, '#d6e9ff', '#ffb894', '#6d82c4'), dayCol(p, '#e3c99c', '#d99a66', '#3a4266'), dayNum(p, 0.8, 0.75, 0.6)]} />
       <directionalLight
         position={keyPos}
         target={target}
@@ -321,9 +398,8 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}
       />
-      {/* front fill: at sunset the sun is behind them, the sky lights their front */}
-      <directionalLight position={[2, 3, 9]} target={target} intensity={dayNum(p, 0.35, 0.75, 0.25)} color={dayCol(p, '#fff4e4', '#ffb58a', '#8ea4e8')} />
-      {/* the street lamp above the gate: on DISCIPLINE and OBSESSION */}
+      {/* front fill: keeps the faces readable at sunset / night */}
+      <directionalLight position={[2, 3, 9]} target={target} intensity={dayNum(p, 0.4, 0.8, 0.35)} color={dayCol(p, '#fff4e4', '#ffb58a', '#8ea4e8')} />
       {spotTargets.map((o, i) => (
         <spotLight
           key={i}
@@ -345,20 +421,19 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
   );
 };
 
-/** OBSESSION's last rep in the final 3/4 shot: the working muscles glow (blue x-ray accent). */
-const heroGlow = (t: number) => {
-  const g = pr(t, 29.0, 29.5) * (1 - pr(t, 30.4, 30.9));
+/** DISCIPLINE's winning rep: the working muscles glow. */
+const winGlow = (t: number) => {
+  const g = pr(t, DIS_WIN - 0.5, DIS_WIN) * (1 - pr(t, END_CARD + 0.6, END_CARD + 1.4));
   return g > 0 ? {arms: g, back: g, core: g * 0.8} : {};
 };
 
 const Scene3D: React.FC<{t: number; cam: CameraState}> = ({t, cam}) => {
-  const {width, height} = useVideoConfig();
   const p = dayPhase(t);
   const night = clamp01(p - 1);
   return (
     <ThreeCanvas
-      width={width}
-      height={height}
+      width={W}
+      height={H}
       style={{position: 'absolute', inset: 0, filter: 'contrast(0.95) saturate(0.95)'}}
       shadows
       gl={{antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1, preserveDrawingBuffer: true}}
@@ -376,19 +451,26 @@ const Scene3D: React.FC<{t: number; cam: CameraState}> = ({t, cam}) => {
       <Rig5 />
       {ORDER.map((id) => {
         const out = {phone: null as PhoneOut};
-        const quit = quitAt[id] !== undefined && t > (quitAt[id] as number) + 1;
+        const q = quitAt[id];
+        const quit = q !== undefined && t > q + 1;
         return (
           <PoseCoach
             key={id}
             accent={ACCENT[id]}
             rim={(quit ? 0.35 : 0.55) + 0.45 * night}
-            position={[STATION_X[id], 0, 0]}
-            rotationY={0}
+            position={LANE[id]}
+            rotationY={ROT_Y[id]}
             pose={poseFor(id, t, out)}
-            shirt={id === 'obsession' ? null : ACCENT[id]}
-            act={id === 'obsession' ? heroGlow(t) : {}}
+            shirt={id === 'obsession' ? null : id === 'tomorrow' ? '#565d6b' : ACCENT[id]}
+            act={id === 'discipline' ? winGlow(t) : {}}
+            face={faceOf(id, t)}
           >
-            {id === 'tomorrow' ? <PhoneSlot out={out} t={t} night={night} /> : null}
+            {id === 'tomorrow' ? (
+              <>
+                <Chair />
+                {out.phone ? <Phone pos={out.phone.pos} tilt={out.phone.tilt} t={t} night={night} /> : null}
+              </>
+            ) : null}
           </PoseCoach>
         );
       })}
@@ -400,100 +482,220 @@ const Scene3D: React.FC<{t: number; cam: CameraState}> = ({t, cam}) => {
 const isAr = (lang: Lang) => lang === 'ary';
 const fontFor = (lang: Lang, weight: 'title' | 'body') => (isAr(lang) ? '"IBM Plex Sans Arabic","Cairo",sans-serif' : weight === 'title' ? reel.title : reel.body);
 
-const Bubble: React.FC<{x: number; y: number; text: string; k: number; color: string; lang: Lang; tail?: 'left' | 'right'}> = ({x, y, text, k, color, lang, tail = 'left'}) => {
+/**
+ * Big speech bubble. (ax, ay) = where the tail points (beside the speaker's mouth);
+ * the box sits above it, on the side with more room, always inside the frame.
+ */
+const Bubble: React.FC<{ax: number; ay: number; text: string; k: number; color: string; lang: Lang; big?: boolean}> = ({ax, ay, text, k, color, lang, big}) => {
   if (k <= 0.001) return null;
-  const s = 0.6 + 0.4 * Math.min(1, k * 1.25);
   const ar = isAr(lang);
+  const fs = (ar ? 62 : 58) * (big ? 1.15 : 1);
+  const estW = text.length * fs * (ar ? 0.5 : 0.56) + 64;
+  const boxH = fs * (ar ? 1.45 : 1.2) + 36;
+  const right = ax < W / 2;
+  let left = right ? ax - estW * 0.18 : ax - estW * 0.82;
+  left = clamp(left, 28, W - 28 - estW);
+  const tailH = 34;
+  const top = clamp(ay - boxH - tailH, 190, H - 420);
+  const tipY = top + boxH + tailH;
+  const baseX = clamp(ax, left + 40, left + estW - 40);
+  const s = 0.4 + 0.6 * k;
   return (
-    <div style={{position: 'absolute', left: x, top: y, transform: `translate(${tail === 'left' ? '-14%' : '-86%'}, -100%) scale(${s})`, transformOrigin: tail === 'left' ? '14% 100%' : '86% 100%', opacity: Math.min(1, k * 3)}}>
+    <div style={{position: 'absolute', inset: 0, opacity: Math.min(1, k * 2.5), transformOrigin: `${baseX}px ${tipY}px`, transform: `scale(${s})`}}>
+      <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={W} height={H}>
+        <path d={`M ${baseX - 22} ${top + boxH - 6} L ${clamp(ax, baseX - 60, baseX + 60)} ${tipY} L ${baseX + 22} ${top + boxH - 6} Z`} fill="#fff" stroke={color} strokeWidth={6} strokeLinejoin="round" />
+      </svg>
       <div
         style={{
+          position: 'absolute',
+          left,
+          top,
+          width: estW,
+          height: boxH,
+          boxSizing: 'border-box',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           background: '#ffffff',
           color: '#0a0a0a',
-          fontFamily: fontFor(lang, 'body'),
-          fontWeight: ar ? 700 : 600,
-          fontSize: ar ? 36 : 32,
-          lineHeight: ar ? 1.45 : 1.2,
-          padding: ar ? '10px 24px 12px' : '12px 22px',
-          borderRadius: 26,
+          fontFamily: fontFor(lang, 'title'),
+          fontWeight: 800,
+          fontSize: fs,
+          lineHeight: 1,
+          borderRadius: 40,
           whiteSpace: 'nowrap',
           direction: ar ? 'rtl' : 'ltr',
-          boxShadow: `0 0 0 4px ${color}, 0 10px 30px rgba(0,0,0,0.45)`,
+          letterSpacing: ar ? 0 : '-0.01em',
+          border: `6px solid ${color}`,
+          boxShadow: '0 12px 34px rgba(0,0,0,0.45)',
         }}
       >
         {text}
       </div>
-      <div style={{position: 'absolute', [tail]: '14%', bottom: -16, width: 0, height: 0, borderLeft: '14px solid transparent', borderRight: '14px solid transparent', borderTop: '18px solid #fff', transform: `translateX(${tail === 'left' ? -14 : 14}px)`}} />
+      {/* hide the tail's joint line inside the box */}
+      <div style={{position: 'absolute', left: baseX - 19, top: top + boxH - 12, width: 38, height: 8, background: '#fff'}} />
     </div>
   );
 };
 
-/** Name tag + counter that floats above a coach's head. Anchor = bottom centre. */
-const Tag: React.FC<{x: number; y: number; id: CoachId; s: Strings; lang: Lang; count: number; pop: number; k: number; scale: number; pulse: number}> = ({x, y, id, s, lang, count, pop, k, scale, pulse}) => {
+const Crown: React.FC<{size: number; k: number}> = ({size, k}) => (
+  <svg width={size} height={size * 0.72} viewBox="0 0 100 72" style={{transform: `scale(${k}) rotate(${(1 - k) * -25}deg)`, transformOrigin: '50% 100%', filter: `drop-shadow(0 0 12px ${LIME})`}}>
+    <path d="M6 66 L12 18 L32 40 L50 6 L68 40 L88 18 L94 66 Z" fill={LIME} stroke="#0a0a0a" strokeWidth={5} strokeLinejoin="round" />
+    {[12, 50, 88].map((x, i) => (
+      <circle key={i} cx={x} cy={[18, 6, 18][i]} r={6} fill="#fff" stroke="#0a0a0a" strokeWidth={3} />
+    ))}
+  </svg>
+);
+
+/** Spark rays bursting out of a point (the win). */
+const Sparks: React.FC<{dt: number; r: number}> = ({dt, r}) => {
+  if (dt < 0 || dt > 1.4) return null;
+  const k = pr(dt, 0, 0.5, 'power3.out');
+  const o = 1 - pr(dt, 0.6, 1.4);
+  return (
+    <svg style={{position: 'absolute', left: -r * 1.6, top: -r * 1.6, overflow: 'visible', opacity: o}} width={r * 3.2} height={r * 3.2} viewBox={`${-r * 1.6} ${-r * 1.6} ${r * 3.2} ${r * 3.2}`}>
+      {Array.from({length: 12}, (_, i) => {
+        const a = (i / 12) * Math.PI * 2 + 0.2;
+        const r0 = r * (0.45 + 0.75 * k);
+        const r1 = r0 + r * (0.35 - 0.25 * k) * (i % 2 ? 0.6 : 1);
+        return <line key={i} x1={Math.cos(a) * r0} y1={Math.sin(a) * r0} x2={Math.cos(a) * r1} y2={Math.sin(a) * r1} stroke={i % 3 ? LIME : '#fff'} strokeWidth={9} strokeLinecap="round" />;
+      })}
+    </svg>
+  );
+};
+
+/** Name tag + counter above a coach's head. Anchor = bottom centre. */
+const Tag: React.FC<{x: number; y: number; id: CoachId; s: Strings; lang: Lang; count: number; pop: number; k: number; scale: number; pulse: number; won: number; t: number}> = ({x, y, id, s, lang, count, pop, k, scale, pulse, won, t}) => {
   if (k <= 0.001) return null;
   const ar = isAr(lang);
-  const c = ACCENT[id];
+  const c = won > 0 ? col(ACCENT[id], LIME, won) : ACCENT[id];
+  const p = ease3(pop);
   return (
     <div style={{position: 'absolute', left: x, top: y, width: 0, height: 0, opacity: k, direction: 'ltr'}}>
-      <div style={{position: 'absolute', left: 0, bottom: 0, transform: `translateX(-50%) scale(${scale * (1 + 0.1 * pulse)})`, transformOrigin: '50% 100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4}}>
+      <div style={{position: 'absolute', left: 0, bottom: 0, transform: `translateX(-50%) scale(${scale * (1 + 0.1 * pulse)})`, transformOrigin: '50% 100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2}}>
+        {won > 0 ? (
+          <div style={{marginBottom: -4}}>
+            <Crown size={74} k={pr(t, DIS_WIN, DIS_WIN + 0.45, 'back.out(2.5)')} />
+          </div>
+        ) : null}
         <div
           style={{
             fontFamily: fontFor(lang, 'title'),
             fontWeight: ar ? 700 : 800,
-            fontSize: ar ? 27 : 21,
+            fontSize: ar ? 29 : 23,
             letterSpacing: ar ? 0 : '0.05em',
             lineHeight: ar ? 1.45 : 1.1,
             color: '#0a0a0a',
             background: c,
-            padding: ar ? '1px 12px 4px' : '6px 10px 5px',
+            padding: ar ? '1px 13px 4px' : '6px 11px 5px',
             borderRadius: 8,
             whiteSpace: 'nowrap',
             direction: ar ? 'rtl' : 'ltr',
-            boxShadow: `0 2px 10px rgba(0,0,0,0.35), 0 0 ${10 + 26 * pulse}px ${c}${pulse > 0.05 ? 'cc' : '00'}`,
+            boxShadow: `0 2px 10px rgba(0,0,0,0.35), 0 0 ${10 + 26 * Math.max(pulse, won)}px ${c}${pulse > 0.05 || won > 0 ? 'cc' : '00'}`,
           }}
         >
           {s.label[id]}
         </div>
-        <div
-          style={{
-            fontFamily: reel.title,
-            fontWeight: 800,
-            fontSize: 76,
-            lineHeight: 1,
-            color: c,
-            fontVariantNumeric: 'tabular-nums',
-            letterSpacing: '-0.03em',
-            WebkitTextStroke: '3px rgba(10,10,10,0.85)',
-            paintOrder: 'stroke fill',
-            textShadow: `0 3px 12px rgba(0,0,0,0.55), 0 0 ${10 + 18 * pop}px ${c}66`,
-            transform: `scale(${1 + 0.22 * pop})`,
-            transformOrigin: '50% 80%',
-          }}
-        >
-          {count}
+        <div style={{position: 'relative'}}>
+          {won > 0 ? (
+            <div style={{position: 'absolute', left: '50%', top: '50%'}}>
+              <Sparks dt={t - DIS_WIN} r={90} />
+            </div>
+          ) : null}
+          <div
+            style={{
+              fontFamily: reel.title,
+              fontWeight: 800,
+              fontSize: 96,
+              lineHeight: 1,
+              color: c,
+              fontVariantNumeric: 'tabular-nums',
+              letterSpacing: '-0.03em',
+              WebkitTextStroke: '4px rgba(10,10,10,0.9)',
+              paintOrder: 'stroke fill',
+              textShadow: `0 4px 14px rgba(0,0,0,0.55), 0 0 ${12 + 26 * Math.max(p, won)}px ${c}${won > 0 ? 'cc' : '77'}`,
+              transform: `scale(${1 + 0.3 * p + 0.12 * won})`,
+              transformOrigin: '50% 25%',
+            }}
+          >
+            {count}
+          </div>
         </div>
       </div>
     </div>
   );
 };
+const ease3 = (x: number) => x * x * (3 - 2 * x);
 
-const Crack: React.FC<{t: number; x: number; y: number; text: string}> = ({t, x, y, text}) => {
-  const dt = t - EGO_CRACK;
-  if (dt < 0 || dt > 1.8) return null;
-  const k = pr(dt, 0, 0.12, 'back.out(3)');
-  const out = 1 - pr(dt, 1.3, 1.8);
+/** Comic sound word (BRUK! / KRAK!) on impact. */
+const Burst: React.FC<{t: number; t0: number; x: number; y: number; text: string; ink: string; back: string; tilt: number}> = ({t, t0, x, y, text, ink, back, tilt}) => {
+  const dt = t - t0;
+  if (dt < 0 || dt > 1.6) return null;
+  const k = pr(dt, 0, 0.14, 'back.out(3)');
+  const out = 1 - pr(dt, 1.15, 1.6);
   const jag = 'polygon(50% 0%, 61% 22%, 86% 8%, 78% 34%, 100% 42%, 80% 56%, 94% 80%, 66% 72%, 58% 100%, 46% 76%, 20% 94%, 26% 66%, 0% 58%, 20% 42%, 6% 18%, 34% 26%)';
+  const jit = dt < 0.4 ? Math.sin(dt * 90) * 6 * (1 - dt / 0.4) : 0;
   return (
     <>
-      <AbsoluteFill style={{background: '#fff', opacity: 0.45 * Math.max(0, 1 - dt / 0.12)}} />
-      <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${k}) rotate(-8deg)`, opacity: out}}>
-        <div style={{position: 'absolute', left: -150, top: -150, width: 700, height: 420, background: '#FF3B3B', clipPath: jag, opacity: 0.95}} />
-        <div style={{position: 'absolute', left: -130, top: -130, width: 660, height: 380, background: '#ffe14a', clipPath: jag}} />
-        <div style={{position: 'relative', width: 400, textAlign: 'center', fontFamily: reel.title, fontWeight: 800, fontSize: 112, color: '#FF3B3B', letterSpacing: '-0.02em', WebkitTextStroke: '5px #0a0a0a', paintOrder: 'stroke fill', textShadow: '6px 6px 0 #0a0a0a'}}>
+      <AbsoluteFill style={{background: '#fff', opacity: 0.5 * Math.max(0, 1 - dt / 0.12)}} />
+      <div style={{position: 'absolute', left: x + jit, top: y, width: 0, height: 0, transform: `scale(${k * 1.05}) rotate(${tilt}deg)`, opacity: out}}>
+        <div style={{position: 'absolute', left: -380, top: -230, width: 760, height: 460, background: back, clipPath: jag}} />
+        <div style={{position: 'absolute', left: -350, top: -205, width: 700, height: 410, background: '#ffe14a', clipPath: jag}} />
+        <div
+          style={{
+            position: 'absolute',
+            left: -300,
+            width: 600,
+            top: -75,
+            textAlign: 'center',
+            fontFamily: reel.title,
+            fontWeight: 900,
+            fontSize: 140,
+            lineHeight: 1,
+            color: ink,
+            letterSpacing: '-0.02em',
+            WebkitTextStroke: '6px #0a0a0a',
+            paintOrder: 'stroke fill',
+            textShadow: '8px 8px 0 #0a0a0a',
+          }}
+        >
           {text}
         </div>
       </div>
     </>
+  );
+};
+
+/** Z z z rising from the sleeping head. */
+const Zzz: React.FC<{x: number; y: number; k: number; t: number; scale: number}> = ({x, y, k, t, scale}) => {
+  if (k <= 0.01) return null;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: 0, height: 0, opacity: k}}>
+      {[0, 1, 2].map((i) => {
+        const u = ((t / 1.6 + i / 3) % 1 + 1) % 1;
+        const fs = (46 + 34 * u) * scale;
+        return (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              left: (u * 120 + Math.sin(u * 6 + i) * 18) * scale,
+              top: -u * 230 * scale,
+              fontFamily: reel.title,
+              fontWeight: 900,
+              fontSize: fs,
+              color: '#dfe7ff',
+              WebkitTextStroke: `${4 * scale}px #0a0a0a`,
+              paintOrder: 'stroke fill',
+              opacity: Math.sin(u * Math.PI),
+              transform: `rotate(${-12 + 20 * u}deg)`,
+            }}
+          >
+            Z
+          </div>
+        );
+      })}
+    </div>
   );
 };
 
@@ -512,14 +714,14 @@ const MoonIcon: React.FC = () => (
   </svg>
 );
 
-/** Small clock, the sun/moon icon beside it (never on top). */
+/** Small clock, the sun/moon icon beside it. Hidden under the end card. */
 const Clock: React.FC<{t: number}> = ({t}) => {
   const m = clockMinutes(t);
   const hh = String(Math.floor(m / 60)).padStart(2, '0');
   const mm = String(m % 60).padStart(2, '0');
   const p = dayPhase(t);
   return (
-    <div style={{position: 'absolute', right: 52, top: 100, display: 'flex', alignItems: 'center', gap: 12, padding: '6px 18px 6px 12px', borderRadius: 40, background: 'rgba(8,10,20,0.45)', direction: 'ltr', opacity: 0.9 * (1 - pr(t, 30.3, 30.7))}}>
+    <div style={{position: 'absolute', right: 52, top: 100, display: 'flex', alignItems: 'center', gap: 12, padding: '6px 18px 6px 12px', borderRadius: 40, background: 'rgba(8,10,20,0.45)', direction: 'ltr', opacity: 0.9 * (1 - pr(t, END_CARD - 0.3, END_CARD))}}>
       {p < 1.5 ? <SunIcon c={col('#ffe9a8', '#ff9a4a', clamp01(p))} /> : <MoonIcon />}
       <span style={{fontFamily: '"JetBrains Mono", monospace', fontWeight: 500, fontSize: 40, color: '#fff', letterSpacing: '0.02em', fontVariantNumeric: 'tabular-nums'}}>
         {hh}:{mm}
@@ -528,37 +730,61 @@ const Clock: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Q0 = 30.6;
-const Question: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
-  if (t < Q0) return null;
+/** End card: the question at the top, the plan line at the bottom. */
+const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
+  if (t < END_CARD) return null;
   const ar = isAr(lang);
   const lines = s.question.split('\n');
+  const shade = pr(t, END_CARD, END_CARD + 0.5);
+  const kp = pr(t, END_CARD + 0.7, END_CARD + 1.2, 'power3.out');
   return (
-    <div style={{position: 'absolute', left: 40, right: 40, top: 230, textAlign: 'center', direction: ar ? 'rtl' : 'ltr'}}>
-      {lines.map((ln, i) => {
-        const kk = pr(t, Q0 + i * 0.18, Q0 + 0.55 + i * 0.18, 'power3.out');
-        return (
-          <div key={i} style={{padding: ar ? '4px 0' : 0}}>
-            <div
-              style={{
-                fontFamily: fontFor(lang, 'title'),
-                fontWeight: ar ? 700 : 800,
-                fontSize: ar ? 104 : 116,
-                lineHeight: ar ? 1.35 : 1.0,
-                letterSpacing: ar ? 0 : '-0.02em',
-                color: i === lines.length - 1 ? reel.lime : '#fff',
-                opacity: Math.min(1, kk * 2),
-                transform: `translateY(${(1 - kk) * 40}px)`,
-                textShadow: '0 6px 30px rgba(0,0,0,0.6)',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {ln}
+    <>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0.72) 0%, rgba(3,5,14,0.25) 30%, rgba(3,5,14,0) 45%, rgba(3,5,14,0) 72%, rgba(3,5,14,0.6) 100%)', opacity: shade}} />
+      <div style={{position: 'absolute', left: 40, right: 40, top: 200, textAlign: 'center', direction: ar ? 'rtl' : 'ltr'}}>
+        {lines.map((ln, i) => {
+          const kk = pr(t, END_CARD + i * 0.16, END_CARD + 0.5 + i * 0.16, 'back.out(1.6)');
+          return (
+            <div key={i} style={{padding: ar ? '4px 0' : 0}}>
+              <div
+                style={{
+                  fontFamily: fontFor(lang, 'title'),
+                  fontWeight: ar ? 700 : 800,
+                  fontSize: ar ? 108 : 124,
+                  lineHeight: ar ? 1.35 : 1.0,
+                  letterSpacing: ar ? 0 : '-0.02em',
+                  color: i === lines.length - 1 ? LIME : '#fff',
+                  opacity: Math.min(1, kk * 2),
+                  transform: `translateY(${(1 - kk) * 40}px) scale(${0.85 + 0.15 * kk})`,
+                  textShadow: '0 6px 30px rgba(0,0,0,0.6)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {ln}
+              </div>
             </div>
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1560, display: 'flex', justifyContent: 'center', opacity: kp, transform: `translateY(${(1 - kp) * 24}px)`}}>
+        <div
+          style={{
+            fontFamily: fontFor(lang, 'body'),
+            fontWeight: ar ? 700 : 600,
+            fontSize: ar ? 38 : 36,
+            lineHeight: ar ? 1.5 : 1.2,
+            color: '#fff',
+            background: 'rgba(8,10,20,0.62)',
+            border: `2px solid ${LIME}`,
+            borderRadius: 40,
+            padding: ar ? '6px 28px 10px' : '12px 28px',
+            whiteSpace: 'nowrap',
+            direction: ar ? 'rtl' : 'ltr',
+          }}
+        >
+          {s.plan}
+        </div>
+      </div>
+    </>
   );
 };
 
@@ -567,114 +793,150 @@ const useHeadRigs = () => {
   const src = useCoachSource();
   return useMemo(() => (src ? ORDER.map(() => new PoseRig(cloneCoach(src))) : null), [src]);
 };
-/** 1 while the coach hangs on the bar, 0 once on the floor. */
-const onBar = (id: CoachId, t: number) =>
-  id === 'tomorrow' ? 0 : id === 'motivation' ? 1 - pr(t, MOT_RELEASE, MOT_RELEASE + 0.6) : id === 'ego' ? 1 - pr(t, EGO_RELEASE, EGO_CRACK + 0.5) : 1;
+/** 1 while the coach hangs on the bar. */
+const onBar = (id: CoachId, t: number) => (id === 'tomorrow' ? 0 : 1 - downOf(id, t));
 
-const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; lang: Lang}> = ({t, cam, focus, lang}) => {
+const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; kind: ShotKind; lang: Lang}> = ({t, cam, focus, kind, lang}) => {
   const s = STRINGS[lang];
-  const W = 1080;
-  const H = 1920;
   const rigs = useHeadRigs();
   if (!rigs) return null;
+  const toWorld = (id: CoachId, p: THREE.Vector3) => p.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ROT_Y[id]).add(v3(...LANE[id]));
   const heads = Object.fromEntries(
     ORDER.map((id, i) => {
       poseFor(id, t, {phone: null})(rigs[i]);
-      const h = rigs[i].joint('Head');
-      return [id, new THREE.Vector3(STATION_X[id] + h.x, h.y, h.z)];
+      return [id, toWorld(id, rigs[i].joint('Head'))];
     }),
   ) as Record<CoachId, THREE.Vector3>;
+  const proj = (p: THREE.Vector3) => projectToScreen([p.x, p.y, p.z], cam, W, H);
   const popOf = (id: CoachId) => {
     const dt = t - countChangedAt(id, t);
-    return dt >= 0 && dt < 0.3 ? 1 - dt / 0.3 : 0;
+    return dt >= 0 && dt < 0.25 ? 1 - dt / 0.25 : 0;
   };
   // after the question lands, each tag pulses once, left → right
   const askPulse = (i: number) => {
-    const c = 31.6 + i * 0.42;
+    const c = END_CARD + 0.9 + i * 0.3;
     return t > c - 0.2 && t < c + 0.5 ? Math.sin(clamp01((t - c + 0.2) / 0.7) * Math.PI) : 0;
   };
-  /** Tag anchor: above the head. On the bar it follows the head at half travel (readable while the reps bounce). */
+  const tagScale = kind === 'wide' ? 0.92 : kind === 'medium' ? 1.25 : 1.4;
+  /** Tag anchor: above the head; on the bar it follows the head at half travel (readable while the reps bounce). */
   const tagPt = (id: CoachId) => {
     const h = heads[id];
     const hang = onBar(id, t);
-    const y = lerp(h.y + 0.3, 0.5 * h.y + 0.5 * (BAR_Y + 0.22) + 0.33, hang);
-    const x = lerp(h.x, STATION_X[id], 0.5);
-    return projectToScreen([x, y, h.z], cam, W, H);
+    const y = lerp(h.y + 0.32, 0.5 * h.y + 0.5 * (BAR_Y + 0.22) + 0.35, hang);
+    const p = proj(v3(lerp(h.x, LANE[id][0], 0.5 * hang), y, h.z));
+    if (kind === 'close') p.y = Math.min(p.y, 470);
+    return p;
   };
-  /** Screen point just beside the head, for speech bubbles. */
-  const sidePt = (id: CoachId, dx: number, dy: number) => {
-    const h = heads[id];
-    return projectToScreen([h.x + dx, h.y + dy, h.z], cam, W, H);
-  };
-  const bubbles: React.ReactNode[] = [];
-  if (!focus) {
-    const a = sidePt('tomorrow', 0.2, -0.1);
-    bubbles.push(<Bubble key="later" x={a.x} y={a.y} text={s.later} k={pr(t, 1.0, 1.35, 'back.out(2)') * (1 - pr(t, 3.3, 3.6))} color={ACCENT.tomorrow} lang={lang} />);
-    const e = sidePt('ego', 0.26, -0.3);
-    const best = pr(t, 6.5, 6.85, 'back.out(2)') * (1 - pr(t, 8.4, 8.65)) + pr(t, 15.5, 15.85, 'back.out(2)') * (1 - pr(t, 17.2, 17.45));
-    bubbles.push(<Bubble key="best" x={e.x} y={e.y} text={s.best} k={best} color={ACCENT.ego} lang={lang} />);
-    const m = sidePt('motivation', 0.2, -0.12);
-    bubbles.push(<Bubble key="monday" x={m.x} y={m.y} text={s.monday} k={pr(t, 11.8, 12.15, 'back.out(2)') * (1 - pr(t, 14.4, 14.7))} color={ACCENT.motivation} lang={lang} />);
-  }
-  const crackPt = projectToScreen([STATION_X.ego + 0.35, 2.45, 0.3], cam, W, H);
+  const won = pr(t, DIS_WIN, DIS_WIN + 0.25);
+  // tag boxes: anchor (bottom centre), then push overlapping tags apart (the farther one moves up)
+  type Box = {id: CoachId; i: number; x: number; y: number; w: number; h: number; z: number};
+  const boxes: Box[] = [];
+  ORDER.forEach((id, i) => {
+    if (focus && id !== focus) return;
+    const pt = tagPt(id);
+    if (!pt.visible || pt.x < -40 || pt.x > W + 40) return;
+    const half = (lang === 'ary' ? 80 : 100) * tagScale;
+    const crown = id === 'discipline' && won > 0 ? 70 * tagScale : 0;
+    const top = 150 + 160 * tagScale + crown;
+    const lw = (s.label[id].length * (lang === 'ary' ? 16 : 18) + 26) * tagScale;
+    boxes.push({id, i, x: clamp(pt.x, half + 16, W - half - 16), y: clamp(pt.y, top, H - 260), w: Math.max(lw, 130 * tagScale) + 12, h: 140 * tagScale + crown, z: heads[id].z});
+  });
+  for (let it = 0; it < 4; it++)
+    for (const a of boxes)
+      for (const b of boxes) {
+        if (a === b || a.z < b.z || (a.z === b.z && a.i > b.i)) continue;
+        // a is nearer: b (behind) moves up out of a's box
+        const ox = (a.w + b.w) / 2 - Math.abs(a.x - b.x);
+        const oy = Math.min(a.y, b.y) - Math.max(a.y - a.h, b.y - b.h);
+        if (ox > 0 && oy > 0) b.y = a.y - a.h - 4;
+      }
+  const tags = boxes.map(({id, i, x, y}) => {
+    const q = quitAt[id];
+    const quit = q === undefined ? 0 : pr(t, q + 0.8, q + 1.6);
+    return (
+      <Tag
+        key={id}
+        x={x}
+        y={y}
+        id={id}
+        s={s}
+        lang={lang}
+        count={countOf(id, t)}
+        pop={popOf(id)}
+        k={1 - 0.45 * quit}
+        scale={tagScale}
+        pulse={askPulse(i)}
+        won={id === 'discipline' ? won : 0}
+        t={t}
+      />
+    );
+  });
+  // speech bubbles: the tail points to just beside the speaker's mouth
+  const bubbles = LINES.map((l, i) => {
+    if (focus && focus !== l.id) return null;
+    const k = pr(t, l.t0, l.t0 + 0.22, 'back.out(2.2)') * (1 - pr(t, l.t1 - 0.15, l.t1));
+    if (k <= 0) return null;
+    const h = heads[l.id];
+    const c = proj(h);
+    const side = c.x < W / 2 ? 1 : -1;
+    const sideM = kind === 'close' ? 0.27 : l.key === 'tomorrow' ? 0.36 : 0.15;
+    const a = proj(v3(h.x + side * sideM, h.y + (kind === 'close' ? 0.2 : 0.1), h.z + 0.08));
+    return <Bubble key={i} ax={a.x} ay={a.y} text={s[l.key]} k={k} color={ACCENT[l.id]} lang={lang} big={l.key === 'tomorrow'} />;
+  });
+  // impacts
+  const egoPt = proj(v3(STATION_X.ego, 0, 0.5));
+  const obsPt = proj(v3(STATION_X.obsession, 0, 0.5));
+  // Zzz while TOMORROW sleeps
+  const zk = pr(t, TOM.sleep[0] + 0.8, TOM.sleep[0] + 1.3) * (1 - pr(t, TOM.wake - 0.1, TOM.wake + 0.05));
+  const th = heads.tomorrow;
+  const zp = proj(v3(th.x + 0.12, th.y + 0.18, th.z));
+  const zScale = kind === 'wide' ? 1 : 1.6;
   return (
     <AbsoluteFill style={{direction: 'ltr'}}>
-      {ORDER.map((id, i) => {
-        // medium shots: only the focused coach's tag (the 3/4 view stacks the others)
-        if (focus && id !== focus) return null;
-        const pt = tagPt(id);
-        if (!pt.visible) return null;
-        const q = quitAt[id];
-        const quit = q === undefined || id === 'tomorrow' ? 0 : pr(t, q + 0.6, q + 1.4);
-        const k = 1 - 0.5 * quit;
-        // keep the whole tag inside the frame while the camera drifts
-        const half = (lang === 'ary' ? 70 : 92) * (focus ? 1.3 : 1);
-        return <Tag key={id} x={Math.min(W - half - 10, Math.max(half + 10, pt.x))} y={pt.y} id={id} s={s} lang={lang} count={countOf(id, t)} pop={popOf(id)} k={k} scale={focus ? 1.3 : 1} pulse={askPulse(i)} />;
-      })}
+      {!focus || focus === 'tomorrow' ? <Zzz x={zp.x} y={zp.y} k={zk} t={t} scale={zScale} /> : null}
+      {tags}
       {bubbles}
-      {focus === 'ego' ? <Crack t={t} x={Math.min(760, Math.max(320, crackPt.x))} y={Math.min(1000, Math.max(560, crackPt.y))} text={s.crack} /> : null}
+      <Burst t={t} t0={EGO_LAND} x={clamp(egoPt.x + (egoPt.x < W / 2 ? 200 : -200), 330, 750)} y={clamp(egoPt.y - 260, 700, 1350)} text={s.bruk} ink="#FF3B3B" back="#0a0a0a" tilt={-8} />
+      <Burst t={t} t0={OBS_LAND} x={clamp(obsPt.x + (obsPt.x < W / 2 ? 200 : -200), 330, 750)} y={clamp(obsPt.y - 260, 700, 1350)} text={s.krak} ink={ACCENT.obsession} back="#0a0a0a" tilt={7} />
       <Clock t={t} />
-      <Question t={t} s={s} lang={lang} />
+      <EndCard t={t} s={s} lang={lang} />
     </AbsoluteFill>
   );
 };
 
 // ── backdrop plates ─────────────────────────────────────────────────────
 const PLATES = ['day', 'sunset', 'night'] as const;
-const PLATE_WALL_BASE = 1370;
+/** Plate composition (1080×1920): horizon line and the gate the bars stand in front of. */
+const PLATE_HORIZON = 1154;
+const PLATE_GATE_X = 586;
+/** Plate width in metres at the bars when the plate is shown 1:1. */
+const PLATE_W = 5.05;
 /**
  * The cartoon plate behind the 3D scene, cross-faded by the time of day.
- * Wide: plate horizon on the camera horizon, a slight push-in with the dolly (far
- * plane, less than the bars). Medium shots: a blurred, zoomed crop around the coach.
+ * The plate horizon sits on the camera horizon and the gate behind x = 0; it zooms
+ * (softly, it is far) as the camera closes in, and blurs for mediums / close-ups.
+ * It always covers the whole frame (no edge ever shows).
  */
-const Backdrop: React.FC<{t: number; cam: CameraState; focus: CoachId | null}> = ({t, cam, focus}) => {
+const Backdrop: React.FC<{t: number; cam: CameraState; kind: ShotKind}> = ({t, cam, kind}) => {
   const p = dayPhase(t);
   const op = [1, clamp01(p), clamp01(p - 1)];
-  // where the camera horizon is on screen (a far point at eye height straight ahead)
-  const fx = cam.target[0] - cam.position[0];
-  const fz = cam.target[2] - cam.position[2];
+  const [px, py, pz] = cam.position;
+  const fx = cam.target[0] - px;
+  const fy = cam.target[1] - py;
+  const fz = cam.target[2] - pz;
   const n = Math.hypot(fx, fz) || 1;
-  const hz = projectToScreen([cam.position[0] + (fx / n) * 2000, cam.position[1], cam.position[2] + (fz / n) * 2000], cam, 1080, 1920).y;
-  let s: number;
-  let cx: number;
-  let sx: number;
-  let blur = 0;
-  if (focus) {
-    s = 2.1;
-    const pxPerM = 1080 / WIDE_W0;
-    cx = PLATE_GATE_X + STATION_X[focus] * pxPerM + 120; // the 3/4 camera looks a little to the left
-    cx = Math.min(1080 - 540 / s, Math.max(540 / s, cx));
-    sx = 540;
-    blur = 10;
-  } else {
-    s = 1.12 + 0.035 * clamp01(t / SECONDS); // margin for the orbit drift
-    cx = PLATE_GATE_X;
-    sx = projectToScreen([0, 0, -30], cam, 1080, 1920).x;
-  }
-  // plate point (cx, horizon) → screen (sx, hz), scaled by s
-  const tx = sx - cx * s;
-  // medium: pin the plate's wall base to the floor a few metres behind the bar
-  const ty = focus ? projectToScreen([STATION_X[focus], 0, -5], cam, 1080, 1920).y - PLATE_WALL_BASE * s : hz - PLATE_HORIZON * s;
+  const hz = projectToScreen([px + (fx / n) * 2000, py, pz + (fz / n) * 2000], cam, W, H).y;
+  const dist = Math.hypot(fx, fy, fz);
+  const vw = 2 * dist * Math.tan(((cam.fov / 2) * Math.PI) / 180) * (W / H);
+  const s = clamp(Math.sqrt(PLATE_W / vw) * 1.18, 1.18, 2.6);
+  // the gate drifts with the camera's heading and sideways position (a far plane: little parallax)
+  const heading = Math.atan2(fx, -fz);
+  const sx = W / 2 - heading * 700 - px * 40;
+  let tx = sx - PLATE_GATE_X * s;
+  let ty = hz - PLATE_HORIZON * s;
+  tx = clamp(tx, W - W * s, 0);
+  ty = clamp(ty, H - H * s, 0);
+  const blur = kind === 'close' ? 11 : kind === 'medium' ? 5 : 0;
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
       {PLATES.map((name, i) =>
@@ -682,26 +944,27 @@ const Backdrop: React.FC<{t: number; cam: CameraState; focus: CoachId | null}> =
           <Img
             key={name}
             src={staticFile(`reel-05/bg/${name}.jpg`)}
-            style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${s})`, opacity: op[i], filter: blur ? `blur(${blur}px)` : undefined}}
+            style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${s})`, opacity: op[i], filter: blur ? `blur(${blur}px)` : undefined}}
           />
         ) : null,
       )}
-      {focus ? <AbsoluteFill style={{background: 'rgba(0,0,0,0.12)'}} /> : null}
+      {kind !== 'wide' ? <AbsoluteFill style={{background: 'rgba(0,0,0,0.1)'}} /> : null}
     </AbsoluteFill>
   );
 };
 
 /** One complete frame of the story at time t. */
 const Frame: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
-  const {cam, focus} = cameraAt(t);
+  const {cam, focus, kind} = cameraAt(t);
   return (
-    <AbsoluteFill>
-      <Backdrop t={t} cam={cam} focus={focus} />
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <Backdrop t={t} cam={cam} kind={kind} />
       <Scene3D t={t} cam={cam} />
-      <Overlay t={t} cam={cam} focus={focus} lang={lang} />
+      <Overlay t={t} cam={cam} focus={focus} kind={kind} lang={lang} />
     </AbsoluteFill>
   );
 };
+void win;
 
 const ReelAudio: React.FC = () => <Audio src={staticFile('audio/reel-05/which-one-sfx.wav')} />;
 
@@ -714,7 +977,7 @@ export const ReelWhichOne: React.FC<{lang?: Lang; sound?: boolean}> = ({lang = '
   // next frame in the loop is frame 0, so the motion continues seamlessly
   const k = t >= fadeStart ? clamp01((frame - fadeStart * fps) / (LOOP_FADE * fps - 1)) : 0;
   return (
-    <AbsoluteFill style={{background: '#050505'}} className={isAr(lang) ? 'reel-rtl' : undefined}>
+    <AbsoluteFill style={{background: '#050505', overflow: 'hidden'}} className={isAr(lang) ? 'reel-rtl' : undefined}>
       <Frame t={t} lang={lang} />
       {k > 0 ? (
         <AbsoluteFill style={{opacity: k, background: '#050505'}}>

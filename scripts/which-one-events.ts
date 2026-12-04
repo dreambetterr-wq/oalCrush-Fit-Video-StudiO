@@ -1,5 +1,5 @@
-/** Prints Reel #05 sound events (JSON): every counter increment per coach, the crack, the landings. */
-import {countOf, EGO_CRACK, MOT_RELEASE, ORDER, SECONDS} from '../src/reels/which-one/story';
+/** Prints Reel #05 sound events (JSON): every counter increment per coach, the landings, the win. */
+import {countOf, DIS_WIN, EGO_LAND, EGO_RELEASE, MOT_RELEASE, OBS_LAND, ORDER, SECONDS} from '../src/reels/which-one/story';
 
 const reps: Record<string, number[]> = {};
 for (const id of ORDER) {
@@ -13,4 +13,4 @@ for (const id of ORDER) {
   }
   reps[id] = out;
 }
-console.log(JSON.stringify({reps, crack: EGO_CRACK, motLand: MOT_RELEASE + 0.25}));
+console.log(JSON.stringify({reps, egoRelease: EGO_RELEASE, egoLand: EGO_LAND, obsLand: OBS_LAND, motLand: MOT_RELEASE + 0.25, win: DIS_WIN}));

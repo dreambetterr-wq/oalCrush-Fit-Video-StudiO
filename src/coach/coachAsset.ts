@@ -33,6 +33,11 @@ export const BODY = {
   armL1: new THREE.Vector3(),
   armR0: new THREE.Vector3(),
   armR1: new THREE.Vector3(),
+  /** head (bind space): top of the skull, front/back z and half width around the eye band */
+  headTop: 1.8,
+  headFront: 0.1,
+  headBack: -0.1,
+  headHalfW: 0.08,
 };
 let cache: Promise<CoachSource> | null = null;
 
@@ -114,8 +119,28 @@ const bakeAttributes = (mesh: THREE.SkinnedMesh) => {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geo.setAttribute('aM0', new THREE.BufferAttribute(m0, 4));
   geo.setAttribute('aM1', new THREE.BufferAttribute(m1, 4));
+  // head landmarks: the band just under the top of the skull (eyes)
+  let headTop = -Infinity;
+  for (let i = 0; i < P.count; i++) {
+    p.fromBufferAttribute(P, i);
+    if (Math.abs(p.x - cx) < 0.12 && p.y > J.Neck.y) headTop = Math.max(headTop, p.y);
+  }
+  let headFront = -Infinity;
+  let headBack = Infinity;
+  let headHalfW = 0;
+  for (let i = 0; i < P.count; i++) {
+    p.fromBufferAttribute(P, i);
+    if (Math.abs(p.x - cx) > 0.13 || p.y < headTop - 0.15 || p.y > headTop - 0.07) continue;
+    headFront = Math.max(headFront, p.z);
+    headBack = Math.min(headBack, p.z);
+    headHalfW = Math.max(headHalfW, Math.abs(p.x - cx));
+  }
   Object.assign(BODY, {
     ready: true,
+    headTop,
+    headFront,
+    headBack,
+    headHalfW,
     minY: bb.min.y,
     H,
     cx,

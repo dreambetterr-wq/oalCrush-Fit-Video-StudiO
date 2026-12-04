@@ -4,6 +4,7 @@ import {continueRender, delayRender} from 'remotion';
 import * as THREE from 'three';
 import {cloneCoach, useCoachSource} from '../../coach/coachAsset';
 import {Activation, createCoachMaterial, setActivation} from '../../coach/coachMaterial';
+import {Face, FaceDecal} from '../../coach/face';
 import {PoseRig} from '../../coach/poses';
 
 /**
@@ -21,8 +22,10 @@ export const PoseCoach: React.FC<{
   shirt?: string | null;
   /** muscle glow (blue x-ray accent) */
   act?: Activation;
+  /** cartoon face expression (none = blank mannequin head) */
+  face?: Face;
   children?: React.ReactNode;
-}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, children}) => {
+}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, children}) => {
   const src = useCoachSource();
   const advance = useThree((s) => s.advance);
   const [mountHandle] = useState(() => delayRender('PoseCoach first draw'));
@@ -39,7 +42,7 @@ export const PoseCoach: React.FC<{
         m.frustumCulled = false;
       }
     });
-    return {root, material, rig: new PoseRig(root)};
+    return {root, material, rig: new PoseRig(root), face: new FaceDecal(root)};
   }, [src]);
   useLayoutEffect(() => {
     if (!inst) return;
@@ -49,6 +52,8 @@ export const PoseCoach: React.FC<{
   }, [inst]);
   if (!inst) return null;
   pose(inst.rig);
+  inst.face.mesh.visible = Boolean(face);
+  if (face) inst.face.set(face);
   setActivation(inst.material, act, act);
   inst.material.userData.uCrisp.value = 1;
   inst.material.userData.uShirtK.value = shirt ? 1 : 0;

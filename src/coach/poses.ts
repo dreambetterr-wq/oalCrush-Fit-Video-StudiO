@@ -407,6 +407,66 @@ export class PoseRig extends CoachRig {
     return {pos: phone, tilt: 2.1};
   }
 
+  /** Turn the head: yaw (+ = toward the coach's left), pitch (+ = chin down), roll. */
+  look(yaw = 0, pitch = 0, roll = 0) {
+    if (yaw) this.rotateRig('Head', qAxis(Y, yaw * 0.6));
+    if (yaw) this.rotateRig('Neck', qAxis(Y, yaw * 0.4));
+    if (pitch) this.rotateRig('Head', qAxis(X, pitch));
+    if (roll) this.rotateRig('Head', qAxis(new THREE.Vector3(0, 0, 1), roll));
+  }
+
+  /**
+   * Sitting on a chair (seat ~0.46 m), facing +z, with a phone. Weights blend the arm/head actions:
+   * wave (one hand up, waving), stretch (yawn, both arms up), sleep (slumped, hands on the lap),
+   * laugh (shaking, head back), raise (one hand up, index up: "Tomorrow!"). Returns the phone frame.
+   */
+  sitChair(t: number, w: {wave?: number; stretch?: number; sleep?: number; laugh?: number; raise?: number} = {}, at = v(0, 0.52, 0)) {
+    this.reset();
+    const wave = w.wave ?? 0;
+    const stretch = w.stretch ?? 0;
+    const sleep = w.sleep ?? 0;
+    const laugh = w.laugh ?? 0;
+    const raise = w.raise ?? 0;
+    const H = at.clone();
+    const shake = laugh * 0.05 * Math.sin(t * 19);
+    // lean back into the chair; slump forward when asleep
+    this.setBody(qAxis(X, -0.14 + sleep * 0.1 - laugh * 0.08 + shake * 0.5), this.rest.pos.Hips, H);
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, v(H.x + sx * 0.15, 0.08, H.z + 0.5), v(sx * 0.2, 0.5, 1));
+      this.aim(`${side}Foot`, `${side}ToeBase`, this.dirToRig(v(0, -0.25, 1)));
+    }
+    this.rotateRig('Spine1', qAxis(X, 0.1 + sleep * 0.18));
+    this.rotateRig('Spine2', qAxis(X, 0.08 + sleep * 0.12 + shake));
+    // hands: phone at the chest (both hands) by default
+    const phone = v(H.x, H.y + 0.56 + 0.006 * Math.sin(t * 1.3), H.z + 0.33);
+    const lap = v(H.x, H.y + 0.13, H.z + 0.3);
+    const phonePos = phone.clone().lerp(lap, sleep);
+    const busy = Math.max(stretch, raise);
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      // the coach's right hand (screen left) is the one that waves / points
+      const free = side === 'Right' ? Math.max(wave, raise) : 0;
+      let target = phonePos.clone().add(v(sx * 0.055, -0.03, -0.02));
+      if (free > 0) {
+        const wv = side === 'Right' && wave > 0 ? Math.sin(t * 13) * 0.07 * wave : 0;
+        const up = v(H.x + sx * 0.3 + wv, H.y + 0.98, H.z + 0.12);
+        target.lerp(up, free);
+      }
+      if (stretch > 0) target.lerp(v(H.x + sx * 0.26, H.y + 1.28, H.z - 0.02), stretch);
+      const pole = v(sx, -0.6, -0.2).lerp(v(sx, -0.2, -0.6), Math.max(free, stretch));
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, target, pole);
+      if (free > 0.5 || stretch > 0.5) this.orientHand(side, v(sx * 0.1, 1, 0.1), v(0, 0, 1));
+      else this.orientHand(side, v(-sx * 0.25, 0.7, 0.5), v(-sx, 0.1, 0));
+    }
+    this.curlFingers(0.75 - 0.5 * Math.max(wave, stretch) - 0.2 * busy);
+    // head: down at the phone; up to the camera when waving / talking; back for the yawn / laugh
+    const toCam = Math.max(wave, raise);
+    this.rotateRig('Neck', qAxis(X, 0.24 * (1 - toCam) * (1 - stretch) * (1 - laugh) + sleep * 0.4 - laugh * 0.2 - stretch * 0.35));
+    if (sleep > 0) this.rotateRig('Head', qAxis(new THREE.Vector3(0, 0, 1), -0.32 * sleep));
+    return {pos: phonePos, tilt: 2.1 + sleep * 0.9};
+  }
+
   /** Slumped on the floor after a fall: legs out, leaning back on the hands, head down. */
   sitBack(t = 0, at = v(0, 0.11, 0.35)) {
     this.reset();
