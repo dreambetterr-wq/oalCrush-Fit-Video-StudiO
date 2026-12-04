@@ -1,7 +1,7 @@
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import React, {useLayoutEffect, useMemo} from 'react';
-import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import {PoseRig} from '../../coach/poses';
 import {CameraState, projectToScreen} from '../../engine/camera';
@@ -36,6 +36,9 @@ import {
   shot,
   STATION_X,
   wideCam,
+  PLATE_GATE_X,
+  PLATE_HORIZON,
+  WIDE_W0,
 } from './story';
 import {Lang, STRINGS, Strings} from './strings';
 
@@ -81,29 +84,51 @@ const CameraDriver: React.FC<{state: CameraState}> = ({state}) => {
 };
 
 // ── stage ───────────────────────────────────────────────────────────────
-const useRadialAlpha = () =>
+/** Invisible sand: only catches the shadows (the plate shows the ground). */
+const ShadowCatcher: React.FC<{p: number}> = ({p}) => (
+  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+    <planeGeometry args={[40, 40]} />
+    <shadowMaterial transparent opacity={dayNum(p, 0.22, 0.3, 0.26)} color={dayCol(p, '#5a3d1e', '#4a2410', '#0c1230')} />
+  </mesh>
+);
+
+/** Soft contact shadow: a dark radial blob on the sand. */
+const Contact: React.FC<{x: number; z: number; w: number; d: number; o: number; alpha: THREE.Texture; tint: string}> = ({x, z, w, d, o, alpha, tint}) =>
+  o <= 0.001 ? null : (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.004, z]} renderOrder={1}>
+      <planeGeometry args={[w, d]} />
+      <meshBasicMaterial color={tint} transparent opacity={o} alphaMap={alpha} depthWrite={false} />
+    </mesh>
+  );
+
+const useBlobAlpha = () =>
   useMemo(() => {
     const c = document.createElement('canvas');
-    c.width = c.height = 256;
+    c.width = c.height = 128;
     const g = c.getContext('2d')!;
-    const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     grd.addColorStop(0, '#fff');
-    grd.addColorStop(0.45, '#fff');
+    grd.addColorStop(0.35, '#aaa');
     grd.addColorStop(1, '#000');
     g.fillStyle = grd;
-    g.fillRect(0, 0, 256, 256);
+    g.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c);
   }, []);
 
-/** Black stage: a floor disc that fades out radially, so no horizon line ever shows. */
-const Floor: React.FC<{p: number}> = ({p}) => {
-  const alpha = useRadialAlpha();
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0.4]} receiveShadow>
-      <circleGeometry args={[5.2, 96]} />
-      <meshStandardMaterial color={dayCol(p, '#1a1a1a', '#1c1410', '#0b0d12')} roughness={0.95} metalness={0} transparent alphaMap={alpha} depthWrite={false} />
-    </mesh>
-  );
+/** Contact shadows under each coach (hanging = faint and wide, on the sand = tight and dark) and the post feet. */
+const Contacts: React.FC<{t: number; p: number}> = ({t, p}) => {
+  const alpha = useBlobAlpha();
+  const tint = dayCol(p, '#3b2610', '#3a1a08', '#05081a');
+  const out: React.ReactNode[] = [];
+  for (const id of ORDER) {
+    const x = STATION_X[id];
+    const down = id === 'tomorrow' ? 1 : id === 'motivation' ? pr(t, MOT_RELEASE + 0.2, MOT_RELEASE + 0.5) : id === 'ego' ? pr(t, EGO_CRACK - 0.05, EGO_CRACK + 0.3) : 0;
+    const zDown = id === 'tomorrow' ? 0.55 : id === 'motivation' ? lerp(0.15, 0.5, pr(t, MOT_SIT[0], MOT_SIT[1])) : 0.55;
+    out.push(<Contact key={id + 'h'} x={x} z={-0.05} w={0.8} d={0.42} o={0.22 * (1 - down)} alpha={alpha} tint={tint} />);
+    out.push(<Contact key={id + 's'} x={x} z={zDown} w={0.95} d={0.75} o={0.5 * down} alpha={alpha} tint={tint} />);
+  }
+  for (let i = 0; i < 6; i++) out.push(<Contact key={'post' + i} x={(i - 2.5) * PITCH} z={0} w={0.42} d={0.6} o={0.45} alpha={alpha} tint={tint} />);
+  return <>{out}</>;
 };
 
 const metal = new THREE.MeshStandardMaterial({color: '#2a2a2a', roughness: 0.4, metalness: 0.6});
@@ -239,25 +264,35 @@ const poseFor = (id: CoachId, t: number, out: {phone: PhoneOut}) => (rig: PoseRi
 const PhoneSlot: React.FC<{out: {phone: PhoneOut}; t: number; night: number}> = ({out, t, night}) =>
   out.phone ? <Phone pos={out.phone.pos} tilt={out.phone.tilt} t={t} night={night} /> : null;
 
-// ── light: time of day only through light colour ───────────────────────
+// ── light: matched to the plates ────────────────────────────────────────
+// day: high warm sun from the upper left; sunset: low sun behind the wall on the left
+// (shadows fall forward-right, as on the plate's sand); night: cool moon + the street
+// lamp above the gate on DISCIPLINE and OBSESSION. Strong sand bounce = low contrast.
+type V3 = [number, number, number];
+const mixV = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const dayV = (p: number, a: V3, b: V3, c: V3) => (p <= 1 ? mixV(a, b, p) : mixV(b, c, p - 1));
+/** The plate's lamp (on the gate pillar), above and a little in front of the bars. */
+const LAMP: V3 = [0.4, 4.3, 1.3];
+
 const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
   const target = useMemo(() => {
     const o = new THREE.Object3D();
-    o.position.set(0, 1.3, 0);
+    o.position.set(0, 1.2, 0);
     return o;
   }, []);
-  const spotTargets = useMemo(() => (['discipline', 'obsession'] as CoachId[]).map((id) => {
-    const o = new THREE.Object3D();
-    o.position.set(STATION_X[id], 1.2, 0.1);
-    return o;
-  }), []);
-  const sunK = clamp01(p);
+  const spotTargets = useMemo(
+    () =>
+      (['discipline', 'obsession'] as CoachId[]).map((id) => {
+        const o = new THREE.Object3D();
+        o.position.set(STATION_X[id], 1.5, 0);
+        return o;
+      }),
+    [],
+  );
   const night = clamp01(p - 1);
-  // the key stays high (a low frontal key flattens the chest at the top of the rep);
-  // at sunset it swings to the side and drops a little
-  const keyPos: [number, number, number] = [lerp(1.6, 6.5, sunK) * (1 - night) + -2.5 * night, lerp(7.5, 4.6, sunK) + 3.5 * night, lerp(5.5, 3.5, sunK) + 1.5 * night];
-  const keyCol = p <= 1 ? col('#ffd49a', '#ff7a2a', p) : col('#ff8a3c', '#8fb0ff', pr(p, 1, 1.6, 'sine.inOut'));
-  const keyI = p <= 1 ? lerp(2.5, 2.3, p) : lerp(2.3, 0.85, pr(p, 1, 1.7, 'sine.inOut'));
+  const keyPos = dayV(p, [-4, 9, 3.5], [-5.5, 3.4, -6], [-4, 8, 3]);
+  const keyCol = dayCol(p, '#fff0d4', '#ff9a4e', '#9fb6ff');
+  const keyI = dayNum(p, 2.5, 2.7, 0.5);
   const lamp = t >= LAMP_ON ? (t < LAMP_ON + 0.5 ? (hash(Math.floor(t * 30)) > 0.45 ? 1 : 0.15) : 1) : 0;
   return (
     <>
@@ -265,7 +300,8 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
       {spotTargets.map((o, i) => (
         <primitive key={i} object={o} />
       ))}
-      <hemisphereLight args={[dayCol(p, '#ffe6c4', '#ff9d5c', '#4f6699'), '#141414', dayNum(p, 0.7, 0.5, 0.32)]} />
+      {/* sky above, warm sand bounce below: keeps the coaches soft like the cartoon plates */}
+      <hemisphereLight args={[dayCol(p, '#d6e9ff', '#ffb894', '#6d82c4'), dayCol(p, '#e3c99c', '#d99a66', '#3a4266'), dayNum(p, 0.8, 0.75, 0.55)]} />
       <directionalLight
         position={keyPos}
         target={target}
@@ -274,29 +310,34 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
-        shadow-camera-left={-5}
-        shadow-camera-right={5}
-        shadow-camera-top={5}
-        shadow-camera-bottom={-3}
-        shadow-camera-near={1}
+        shadow-camera-left={-6}
+        shadow-camera-right={6}
+        shadow-camera-top={6}
+        shadow-camera-bottom={-4}
+        shadow-camera-near={0.5}
         shadow-camera-far={30}
+        shadow-radius={6}
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}
       />
-      {/* back light: separates the black bars and bodies from the black stage */}
-      <directionalLight position={[-3, 3.5, -4]} target={target} intensity={dayNum(p, 0.8, 0.9, 0.7)} color={dayCol(p, '#dfe6ff', '#ffb27a', '#7f9dff')} />
-      {/* night: one overhead light on each of the two still pulling */}
+      {/* front fill: at sunset the sun is behind them, the sky lights their front */}
+      <directionalLight position={[2, 3, 9]} target={target} intensity={dayNum(p, 0.35, 0.75, 0.25)} color={dayCol(p, '#fff4e4', '#ffb58a', '#8ea4e8')} />
+      {/* the street lamp above the gate: on DISCIPLINE and OBSESSION */}
       {spotTargets.map((o, i) => (
         <spotLight
           key={i}
-          position={[o.position.x, 5.6, 1.6]}
+          position={LAMP}
           target={o}
-          angle={0.42}
-          penumbra={0.6}
-          intensity={38 * lamp * night}
-          distance={10}
-          decay={1.4}
-          color="#ffd9a6"
+          angle={0.36}
+          penumbra={0.75}
+          intensity={26 * lamp * night}
+          distance={12}
+          decay={1.3}
+          color="#ffd59a"
+          castShadow={i === 1}
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+          shadow-bias={-0.0005}
         />
       ))}
     </>
@@ -311,7 +352,7 @@ const Scene3D: React.FC<{t: number; cam: CameraState}> = ({t, cam}) => {
     <ThreeCanvas
       width={width}
       height={height}
-      style={{position: 'absolute', inset: 0}}
+      style={{position: 'absolute', inset: 0, filter: 'contrast(0.95) saturate(0.95)'}}
       shadows
       gl={{antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1, preserveDrawingBuffer: true}}
       camera={{fov: 22, position: [0, 2, 30], near: 0.05, far: 120}}
@@ -323,7 +364,8 @@ const Scene3D: React.FC<{t: number; cam: CameraState}> = ({t, cam}) => {
     >
       <CameraDriver state={cam} />
       <Lights p={p} t={t} />
-      <Floor p={p} />
+      <ShadowCatcher p={p} />
+      <Contacts t={t} p={p} />
       <Rig5 />
       {ORDER.map((id) => {
         const out = {phone: null as PhoneOut};
@@ -459,7 +501,7 @@ const Clock: React.FC<{t: number}> = ({t}) => {
   const mm = String(m % 60).padStart(2, '0');
   const p = dayPhase(t);
   return (
-    <div style={{position: 'absolute', right: 60, top: 110, display: 'flex', alignItems: 'center', gap: 12, direction: 'ltr', opacity: 0.9 * (1 - pr(t, 30.3, 30.7))}}>
+    <div style={{position: 'absolute', right: 52, top: 100, display: 'flex', alignItems: 'center', gap: 12, padding: '6px 18px 6px 12px', borderRadius: 40, background: 'rgba(8,10,20,0.45)', direction: 'ltr', opacity: 0.9 * (1 - pr(t, 30.3, 30.7))}}>
       {p < 1.5 ? <SunIcon c={col('#ffe9a8', '#ff9a4a', clamp01(p))} /> : <MoonIcon />}
       <span style={{fontFamily: '"JetBrains Mono", monospace', fontWeight: 500, fontSize: 40, color: '#fff', letterSpacing: '0.02em', fontVariantNumeric: 'tabular-nums'}}>
         {hh}:{mm}
@@ -518,6 +560,7 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; lan
     return t > c - 0.2 && t < c + 0.5 ? Math.sin(clamp01((t - c + 0.2) / 0.7) * Math.PI) : 0;
   };
   const wide = focus === null;
+  const band = dayNum(dayPhase(t), 0.5, 0.42, 0.3);
   // the scoreboard slides down a little when the question arrives
   const boardShift = pr(t, Q0 - 0.2, Q0 + 0.4) * 0;
   const medK = (a: number, b: number) => pr(t, a, a + 0.3) * (1 - pr(t, b - 0.3, b));
@@ -539,7 +582,7 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; lan
   return (
     <AbsoluteFill style={{direction: 'ltr'}}>
       {/* soft dark band behind the scoreboard */}
-      <div style={{position: 'absolute', left: 0, right: 0, top: BOARD_Y - 40, height: 230, background: 'linear-gradient(180deg, transparent, rgba(0,0,0,0.35) 30%, rgba(0,0,0,0.35) 70%, transparent)'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: BOARD_Y - 40, height: 230, background: `linear-gradient(180deg, transparent, rgba(8,10,20,${band}) 28%, rgba(8,10,20,${band}) 72%, transparent)`}} />
       {ORDER.map((id, i) => {
         const x = projectToScreen([STATION_X[id], BAR_Y, 0], board, W, H).x;
         const q = quitAt[id];
@@ -556,11 +599,64 @@ const Overlay: React.FC<{t: number; cam: CameraState; focus: CoachId | null; lan
   );
 };
 
+// ── backdrop plates ─────────────────────────────────────────────────────
+const PLATES = ['day', 'sunset', 'night'] as const;
+const PLATE_WALL_BASE = 1370;
+/**
+ * The cartoon plate behind the 3D scene, cross-faded by the time of day.
+ * Wide: plate horizon on the camera horizon, a slight push-in with the dolly (far
+ * plane, less than the bars). Medium shots: a blurred, zoomed crop around the coach.
+ */
+const Backdrop: React.FC<{t: number; cam: CameraState; focus: CoachId | null}> = ({t, cam, focus}) => {
+  const p = dayPhase(t);
+  const op = [1, clamp01(p), clamp01(p - 1)];
+  // where the camera horizon is on screen (a far point at eye height straight ahead)
+  const fx = cam.target[0] - cam.position[0];
+  const fz = cam.target[2] - cam.position[2];
+  const n = Math.hypot(fx, fz) || 1;
+  const hz = projectToScreen([cam.position[0] + (fx / n) * 2000, cam.position[1], cam.position[2] + (fz / n) * 2000], cam, 1080, 1920).y;
+  let s: number;
+  let cx: number;
+  let sx: number;
+  let blur = 0;
+  if (focus) {
+    s = 2.1;
+    const pxPerM = 1080 / WIDE_W0;
+    cx = PLATE_GATE_X + STATION_X[focus] * pxPerM + 120; // the 3/4 camera looks a little to the left
+    cx = Math.min(1080 - 540 / s, Math.max(540 / s, cx));
+    sx = 540;
+    blur = 10;
+  } else {
+    s = 1 + 0.035 * clamp01(t / SECONDS);
+    cx = PLATE_GATE_X;
+    sx = projectToScreen([0, 0, -30], cam, 1080, 1920).x;
+  }
+  // plate point (cx, horizon) → screen (sx, hz), scaled by s
+  const tx = sx - cx * s;
+  // medium: pin the plate's wall base to the floor a few metres behind the bar
+  const ty = focus ? projectToScreen([STATION_X[focus], 0, -5], cam, 1080, 1920).y - PLATE_WALL_BASE * s : hz - PLATE_HORIZON * s;
+  return (
+    <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+      {PLATES.map((name, i) =>
+        op[i] > 0.001 ? (
+          <Img
+            key={name}
+            src={staticFile(`reel-05/bg/${name}.jpg`)}
+            style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${s})`, opacity: op[i], filter: blur ? `blur(${blur}px)` : undefined}}
+          />
+        ) : null,
+      )}
+      {focus ? <AbsoluteFill style={{background: 'rgba(0,0,0,0.12)'}} /> : null}
+    </AbsoluteFill>
+  );
+};
+
 /** One complete frame of the story at time t. */
 const Frame: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   const {cam, focus} = cameraAt(t);
   return (
     <AbsoluteFill>
+      <Backdrop t={t} cam={cam} focus={focus} />
       <Scene3D t={t} cam={cam} />
       <Overlay t={t} cam={cam} focus={focus} lang={lang} />
     </AbsoluteFill>

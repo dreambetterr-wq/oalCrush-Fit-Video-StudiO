@@ -189,12 +189,22 @@ export const LAMP_ON = 20.7;
 // FRONT view at chest height, long lens (all five the same size), slow dolly in.
 // Two medium shots in 3/4 view: EGO letting go, OBSESSION's last rep.
 const FOV = 22;
-export const CAM_TARGET_Y = 2.95;
+const FOCAL = 960 / Math.tan(((FOV / 2) * Math.PI) / 180); // px
 const tanH = Math.tan(((FOV / 2) * Math.PI) / 180) * (1080 / 1920);
-/** Wide front camera that frames `width` metres across. */
+/**
+ * Background plate (1080×1920, assets/bg): the camera is matched to it.
+ * Horizon at y = PLATE_HORIZON, the stations centred on the gate at x = PLATE_GATE_X.
+ */
+export const PLATE_HORIZON = 1150;
+export const PLATE_GATE_X = 585;
+/** Camera height that puts the bars' feet on the sand at ~y 1640 (wide 6.9 m) at the start. */
+const CAM_H = 3.05;
+/** Wide front camera that frames `width` metres across, horizon on the plate's horizon. */
 const front = (width: number): CameraState => {
   const d = width / 2 / tanH;
-  return {position: [0, 2.0, d], target: [0, CAM_TARGET_Y, 0], fov: FOV};
+  const pxPerM = 540 / (width / 2);
+  const x = -(PLATE_GATE_X - 540) / pxPerM; // shift so world x = 0 lands on the gate
+  return {position: [x, CAM_H, d], target: [x, CAM_H + (d * (PLATE_HORIZON - 960)) / FOCAL, 0], fov: FOV};
 };
 const medium = (id: CoachId, dolly: number): CameraState => {
   // 3/4 from the camera side, far enough that the whole body sits under the scoreboard
@@ -216,7 +226,9 @@ export const shot = (t: number): Shot => {
 };
 
 /** The wide front camera at time t (also used to place the fixed scoreboard columns). */
-export const wideCam = (t: number): CameraState => front(lerp(6.1, 5.6, clamp01(t / SECONDS)));
+export const WIDE_W0 = 6.9;
+export const WIDE_W1 = 6.5;
+export const wideCam = (t: number): CameraState => front(lerp(WIDE_W0, WIDE_W1, clamp01(t / SECONDS)));
 /** EGO hits the floor this long after letting go. */
 export const EGO_FALL = 0.34;
 export const EGO_CRACK = EGO_RELEASE + EGO_FALL;
