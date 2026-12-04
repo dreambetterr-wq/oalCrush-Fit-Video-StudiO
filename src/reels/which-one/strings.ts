@@ -35,7 +35,7 @@ export const STRINGS: Record<Lang, Strings> = {
     comment: 'COMMENT:',
   },
   ary: {
-    label: {tomorrow: 'غدا نبدا', motivation: 'الحماس', ego: 'الإيگو', discipline: 'الانضباط', obsession: 'الهوس'},
+    label: {tomorrow: 'غدا نبدا', motivation: 'الحماس', ego: 'الأنا', discipline: 'الانضباط', obsession: 'الهوس'},
     gotThis: 'نتا قدها!!',
     monday: 'نبدا الاثنين…',
     best: 'أنا الأحسن!',

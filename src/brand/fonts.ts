@@ -27,7 +27,7 @@ export const ensureFonts = () => {
   ];
   // Cairo carries the Arabic glyphs (Darija cuts); load it with Arabic sample text
   const arabic = ['600 40px "Cairo"', '800 40px "Cairo"', '600 40px "IBM Plex Sans Arabic"', '700 40px "IBM Plex Sans Arabic"'];
-  Promise.all([...faces.map((f) => document.fonts.load(f)), ...arabic.map((f) => document.fonts.load(f, 'المشي الجري الإيگو واش نتا شكون فيهم؟'))])
+  Promise.all([...faces.map((f) => document.fonts.load(f)), ...arabic.map((f) => document.fonts.load(f, 'المشي الجري الأنا واش نتا شكون فيهم؟'))])
     .then(() => document.fonts.ready)
     .then(() => continueRender(handle))
     .catch(() => continueRender(handle));
