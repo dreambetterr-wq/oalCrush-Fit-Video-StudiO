@@ -75,9 +75,11 @@ export type TreadmillProps = {
   beltTravel: number; // metres the belt surface has moved (speed × time)
   drawConsole?: ConsoleDraw;
   consoleKey?: string; // changes → redraw
+  /** hide the console box on top of the uprights (keeps a coach behind it visible from the front) */
+  noConsole?: boolean;
 };
 
-export const Treadmill: React.FC<TreadmillProps> = ({incline, beltTravel, drawConsole, consoleKey}) => {
+export const Treadmill: React.FC<TreadmillProps> = ({incline, beltTravel, drawConsole, consoleKey, noConsole = false}) => {
   const parts = useMemo(() => {
     const body = new THREE.MeshStandardMaterial({color: '#141414', roughness: 0.72, metalness: 0.15});
     const dark = new THREE.MeshStandardMaterial({color: '#0b0b0b', roughness: 0.85, metalness: 0.05});
@@ -165,10 +167,12 @@ export const Treadmill: React.FC<TreadmillProps> = ({incline, beltTravel, drawCo
         <group position={[0, TM.deckTop + 0.08, TM.deckLen - 0.14]} rotation={[-0.2, 0, 0]}>
           <Solid geometry={parts.upright} material={parts.body} position={[TM.railX, 0.58, 0]} />
           <Solid geometry={parts.upright} material={parts.body} position={[-TM.railX, 0.58, 0]} />
-          <group position={[0, 1.18, -0.02]} rotation={[0.75, 0, 0]}>
-            <Solid geometry={parts.consoleBody} material={parts.body} />
-            <mesh geometry={parts.consoleScreen} material={parts.display} position={[0, 0.0, -0.037]} rotation={[0, Math.PI, 0]} />
-          </group>
+          {noConsole ? null : (
+            <group position={[0, 1.18, -0.02]} rotation={[0.75, 0, 0]}>
+              <Solid geometry={parts.consoleBody} material={parts.body} />
+              <mesh geometry={parts.consoleScreen} material={parts.display} position={[0, 0.0, -0.037]} rotation={[0, Math.PI, 0]} />
+            </group>
+          )}
         </group>
         {/* side handrails (the walker does not hold them) */}
         {[TM.railX, -TM.railX].map((x) => (

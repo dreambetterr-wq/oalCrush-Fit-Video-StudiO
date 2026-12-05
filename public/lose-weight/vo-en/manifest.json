@@ -1,0 +1,30 @@
+{
+ "cardio": {
+  "dur": 1.13,
+  "raw": 1.13,
+  "tempo": 1.0,
+  "slot": 1.6,
+  "fits": true
+ },
+ "monday": {
+  "dur": 1.11,
+  "raw": 1.11,
+  "tempo": 1.0,
+  "slot": 1.4,
+  "fits": true
+ },
+ "later": {
+  "dur": 1.267,
+  "raw": 1.32,
+  "tempo": 1.056,
+  "slot": 1.4,
+  "fits": true
+ },
+ "scale": {
+  "dur": 1.4,
+  "raw": 1.4,
+  "tempo": 1.0,
+  "slot": 1.6,
+  "fits": true
+ }
+}
