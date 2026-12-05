@@ -4,6 +4,7 @@
  */
 import {clamp01, ease} from '../../engine/timeline';
 import {face, Face, mixFace} from '../../coach/face';
+import type {Fat} from '../../coach/coachAsset';
 
 export const SECONDS = 30;
 export type CoachId = 'tomorrow' | 'bunny' | 'monday' | 'protein' | 'scale';
@@ -39,39 +40,84 @@ export const MON_LAND = 12.45;
 export const SCA_RELEASE = 19.9;
 export const SCA_LAND = 20.2; // KRAK!
 
-// ── PROTEIN: fat → the plan (three beats) → fit ─────────────────────────
+// ── PROTEIN: fat → the plan (meal on the scale, eats) → medium → fit, all at the bar ──
 export const PRO_OFF1 = [8.05, 10.55] as const; // down for beat A (plate on the kitchen scale)
-export const PRO_OFF2 = [13.35, 17.65] as const; // down for beat B (eats) and C (walks)
+export const PRO_OFF2 = [13.35, 15.75] as const; // down for beat B (eats)
 export const BEAT_A = [8.35, 10.15] as const;
 export const BEAT_B = [13.65, 15.45] as const;
-export const BEAT_C = [15.65, 17.45] as const;
-export const SLIM = [8.4, 17.4] as const; // the belly shrinks smoothly across the plan
+/** medium reps (chin reaches the bar) until FIT_AT, then fast clean reps to the win */
+export const FIT_AT = 19.6;
 export const PRO_WIN = 26.0;
 /**
  * PROTEIN's body, stage by stage (trunk = belly/waist/chest/face fat, limbs = arm/leg fat;
- * 0 = the athletic coach). 1 start · 2 after the meal · 3 after the treadmill ·
- * 4 after the pull-ups (arms, shoulders, chest come through) · 5 final winner.
+ * 0 = the athletic coach). Every change is tied to what he does at that moment.
  */
 export const PRO_STAGES = [
   {name: '1 START', trunk: 1, limbs: 1},
   {name: '2 MEAL', trunk: 0.86, limbs: 0.93},
-  {name: '3 TREADMILL', trunk: 0.6, limbs: 0.78},
+  {name: '3 MEDIUM', trunk: 0.6, limbs: 0.78},
   {name: '4 PULL-UPS', trunk: 0.3, limbs: 0.35},
   {name: '5 WINNER', trunk: 0, limbs: 0},
 ] as const;
-export const fatOf = (id: CoachId, t: number) => (id === 'protein' ? 1 - pr(t, SLIM[0], SLIM[1], 'sine.inOut') : 1);
-
-/** rep phases (frame 0: everyone mid-rep, counters 2–6) */
-export const PHASE: Record<Exclude<CoachId, 'tomorrow'>, (t: number) => number> = {
-  bunny: curve([[0, 5.35], [6.75, 18], [6.95, 18.5]]),
-  monday: curve([[0, 4.3], [11.9, 25], [12.15, 25.5]]),
-  scale: curve([[0, 2.6], [19.6, 39], [19.9, 39.5]]),
-  // fat: slow · back on the bar between the beats · fit: fast, short reps to 70
-  protein: curve([[0, 6.4], [7.8, 18], [8.05, 18.5], [10.8, 18.5], [13.1, 25], [13.35, 25.5], [17.9, 25.5], [PRO_WIN, 70], [30, 70]]),
+/** [stage reached, from, to]: planned meal + one more rep → 2 · eats → 3 · easier reps → 4 · fast reps → 5 */
+const STAGE_AT: [number, number, number][] = [
+  [1, 8.35, 13.35],
+  [2, BEAT_B[0] + 0.3, BEAT_B[1]],
+  [3, PRO_OFF2[1], FIT_AT],
+  [4, FIT_AT, PRO_WIN - 0.4],
+];
+export const proteinFat = (t: number) => {
+  let trunk: number = PRO_STAGES[0].trunk;
+  let limbs: number = PRO_STAGES[0].limbs;
+  for (const [i, a, b] of STAGE_AT) {
+    const k = pr(t, a, b, 'sine.inOut');
+    trunk = lerp(trunk, PRO_STAGES[i].trunk, k);
+    limbs = lerp(limbs, PRO_STAGES[i].limbs, k);
+  }
+  return {trunk, limbs};
 };
-export const FINAL: Record<CoachId, number> = {tomorrow: 0, bunny: 18, monday: 25, scale: 39, protein: 70};
+export const fatOf = (id: CoachId, t: number): Fat => (id === 'protein' ? proteinFat(t) : 1);
+export const trunkOf = (id: CoachId, t: number) => (id === 'protein' ? proteinFat(t).trunk : 1);
+
+/**
+ * Rep phases: an integer n = the top of rep n (the counter ticks there), n + 0.5 = dead hang.
+ * Fat bodies: slow (~2.5 s) shaky half-reps. Frame 0: everyone mid-rep.
+ */
+export const PHASE: Record<Exclude<CoachId, 'tomorrow'>, (t: number) => number> = {
+  bunny: curve([[0, 3.35], [6.75, 6], [6.95, 6.5]]),
+  monday: curve([[0, 4.3], [11.9, 9], [12.15, 9.5]]),
+  scale: curve([[0, 6.4], [19.6, 14], [19.9, 14.5]]),
+  // fat half-reps · one more after the plan · medium (~1.5 s, chin to the bar) · fit (~0.9 s)
+  protein: curve([[0, 2.4], [7.8, 5], [8.05, 5.5], [10.55, 5.5], [13.1, 6], [13.35, 6.5], [PRO_OFF2[1], 6.5], [FIT_AT, 9], [PRO_WIN, 16], [30, 16]]),
+};
+/** how hard each rep is for this body: 1 = fat (half-reps, trembling, kicking), 0 = clean */
+export const struggleOf = (id: CoachId, t: number) => {
+  if (id !== 'protein') return 1;
+  if (t < PRO_OFF1[1]) return 1;
+  if (t < PRO_OFF2[0]) return 0.8;
+  return lerp(0.35, 0, pr(t, PRO_OFF2[1], FIT_AT));
+};
+/** top of the rep range (0 = dead hang, 1 = chin over the bar): fat bodies barely bend the arms */
+export const reachOf = (id: CoachId, t: number) => {
+  if (id !== 'protein') return id === 'scale' ? 0.4 : 0.36;
+  if (t < PRO_OFF1[1]) return 0.38;
+  if (t < PRO_OFF2[0]) return 0.5;
+  return 1;
+};
+export const FINAL: Record<CoachId, number> = {tomorrow: 0, bunny: 6, monday: 9, scale: 14, protein: 40};
 export const quitAt: Partial<Record<CoachId, number>> = {bunny: BUN_RELEASE, monday: MON_RELEASE, scale: SCA_RELEASE};
-export const countOf = (id: CoachId, t: number) => (id === 'tomorrow' ? 0 : Math.min(FINAL[id], Math.max(0, Math.floor(PHASE[id](t)))));
+/** PROTEIN's score per rep: +1 while fat, +2 medium reps, +4 fast clean reps (competition points) */
+const proPoints = (rep: number) => (rep <= 2 ? 0 : rep <= 6 ? 1 : rep <= 9 ? 2 : 4);
+const proScore = (reps: number) => {
+  let s = 2;
+  for (let r = 3; r <= reps; r++) s += proPoints(r);
+  return s;
+};
+export const countOf = (id: CoachId, t: number) => {
+  if (id === 'tomorrow') return 0;
+  const reps = Math.max(0, Math.floor(PHASE[id](t)));
+  return Math.min(FINAL[id], id === 'protein' ? proScore(reps) : reps);
+};
 /** time of the last counter change (for the pop) */
 export const countChangedAt = (id: CoachId, t: number) => {
   const c = countOf(id, t);
@@ -86,6 +132,12 @@ export const countChangedAt = (id: CoachId, t: number) => {
   return hi;
 };
 
+/** points added by the last tick (for the "+N" pop) */
+export const lastGain = (id: CoachId, t: number) => {
+  const at = countChangedAt(id, t);
+  return at < 0 ? 0 : countOf(id, t) - countOf(id, at - 0.02);
+};
+
 // ── camera: one locked wide front shot + straight zoom-ins ──────────────
 export type Cam = {x: number; y: number; z: number; /** screen row of the camera's eye level */ hz: number};
 /** wide: everything inside x 15–945 (right 12% kept clear for the app UI) and above y 1540 */
@@ -96,17 +148,18 @@ const OUT = 0.3;
 /** key moments: in ~0.3 s, hold, out ~0.3 s (straight, no rotation) */
 /**
  * Close-ups (straight dolly, no rotation). x/z solved against the real posed meshes
- * (QC dump: every coach fully in or fully out of frame, the focus left of x 945);
+ * (QC dump: every coach fully in or fully out of frame, the focus left of x 945, every visible
+ * face below the scoreboard, the winner's crown clear of it);
  * y/hz: everyone in frame top to bottom, the focus face below the scoreboard.
  */
 export const ZOOMS: Zoom[] = [
-  {id: 'bunny', t0: 6.55, t1: 8.15, to: {x: -0.55, y: 1.0, z: 3.65, hz: 1116}},
-  {id: 'beatA', t0: 8.3, t1: 10.15, to: {x: 1.31, y: 0.95, z: 3.5, hz: 1110}},
-  {id: 'monday', t0: 11.85, t1: 13.4, to: {x: 0.33, y: 1.0, z: 3.75, hz: 1139}},
-  {id: 'beatB', t0: 13.6, t1: 15.45, to: {x: 1.29, y: 1.2, z: 3.55, hz: 939}},
-  {id: 'beatC', t0: 15.6, t1: 17.45, to: {x: 1.24, y: 1.2, z: 3.9, hz: 910}},
-  {id: 'scale', t0: 19.65, t1: 21.4, to: {x: 1.53, y: 1.0, z: 3.95, hz: 1069}},
-  {id: 'win', t0: 25.7, t1: 27.3, to: {x: 1.46, y: 1.4, z: 4.75, hz: 1147}},
+  {id: 'bunny', t0: 6.55, t1: 8.15, to: {x: -0.9, y: 1.0, z: 5.1, hz: 1085}},
+  {id: 'beatA', t0: 8.3, t1: 10.15, to: {x: 1.48, y: 1.0, z: 4.2, hz: 1114}},
+  {id: 'monday', t0: 11.85, t1: 13.4, to: {x: -0.06, y: 1.0, z: 5.4, hz: 1101}},
+  {id: 'beatB', t0: 13.6, t1: 15.45, to: {x: 1.32, y: 1.0, z: 4.2, hz: 1113}},
+  {id: 'medium', t0: 15.85, t1: 17.4, to: {x: 1.34, y: 1.0, z: 3.45, hz: 1416}},
+  {id: 'scale', t0: 19.65, t1: 21.4, to: {x: 1.74, y: 1.0, z: 4.8, hz: 1145}},
+  {id: 'win', t0: 25.7, t1: 27.3, to: {x: 1.46, y: 1.0, z: 4.75, hz: 1354}},
 ];
 export const camAt = (t: number): Cam & {zoom: number; focus: string | null} => {
   for (const z of ZOOMS) {
@@ -156,6 +209,13 @@ const HAPPY_EAT = face({chub: 0.6, happy: 1, smile: 0.9, mouth: 0.3, blush: 0.5}
 const FOCUS = face({lid: 0.15, brow: -0.2, tilt: 0.35, smile: 0.3, mouth: 0.05});
 const PROUD = face({lid: 0.25, brow: 0.35, smile: 1, smirk: 0.35, mouth: 0.12, wide: 1.15});
 
+/** a fat body fighting the bar: red face, sweat, clenched teeth (breathes with the rep) */
+const struggling = (t: number, ph: number, base: Face = STRAIN) => {
+  const effort = 0.5 + 0.5 * Math.sin((ph + 0.1) * Math.PI * 2);
+  return face({...base, flush: 0.75 + 0.25 * effort, sweat: 1, teeth: 0.55 + 0.35 * effort, mouth: 0.18 + 0.12 * effort, open: 0.8 - 0.25 * effort, lid: 0.25 + 0.15 * effort});
+};
+const RESTED = face({chub: 1, lid: 0.25, brow: 0.3, tilt: -0.2, smile: 0.1, sweat: 0.6, flush: 0.3});
+
 export const faceOf = (id: CoachId, t: number): Face => {
   const talk = (a: number, b: number) => win(t, a, b, 0.15) * (0.55 + 0.45 * Math.abs(Math.sin(t * 17)));
   switch (id) {
@@ -164,24 +224,29 @@ export const faceOf = (id: CoachId, t: number): Face => {
       return mixFace(LAZY, {...LAZY_TALK, mouth: 0.15 + 0.4 * talk(l.t0, l.t1)}, win(t, l.t0, l.t1, 0.2));
     }
     case 'bunny': {
-      let f = mixFace(STRAIN, {...HYPED, mouth: 0.2 + 0.6 * talk(LINES[0].t0, LINES[0].t1)}, win(t, LINES[0].t0, LINES[0].t1, 0.2));
-      return mixFace(f, WRECKED, pr(t, BUN_RELEASE - 0.3, BUN_RELEASE));
+      const f = mixFace(struggling(t, PHASE.bunny(t)), {...HYPED, flush: 0.6, mouth: 0.2 + 0.6 * talk(LINES[0].t0, LINES[0].t1)}, win(t, LINES[0].t0, LINES[0].t1, 0.2));
+      return mixFace(f, {...WRECKED, flush: 0.6}, pr(t, BUN_RELEASE - 0.3, BUN_RELEASE));
     }
     case 'monday': {
-      let f = mixFace(TIRED, {...SHEEPISH, mouth: 0.1 + 0.45 * talk(LINES[1].t0, LINES[1].t1)}, win(t, LINES[1].t0, LINES[1].t1, 0.2));
-      f = mixFace(f, STRAIN, pr(t, 10.5, 11.6) * (1 - pr(t, MON_RELEASE, MON_RELEASE + 0.2)));
-      return mixFace(f, SHEEPISH, pr(t, MON_LAND, MON_LAND + 0.4));
+      const f = mixFace(struggling(t, PHASE.monday(t), TIRED), {...SHEEPISH, flush: 0.5, mouth: 0.1 + 0.45 * talk(LINES[1].t0, LINES[1].t1)}, win(t, LINES[1].t0, LINES[1].t1, 0.2));
+      return mixFace(f, {...SHEEPISH, flush: 0.5, sweat: 1}, pr(t, MON_LAND, MON_LAND + 0.4));
     }
     case 'scale': {
-      let f = mixFace(STRAIN, {...PANIC, mouth: 0.4 + 0.5 * talk(LINES[3].t0, LINES[3].t1)}, win(t, LINES[3].t0, LINES[3].t1, 0.2));
-      return mixFace(f, WRECKED, pr(t, SCA_RELEASE - 0.1, SCA_LAND));
+      const f = mixFace(struggling(t, PHASE.scale(t)), {...PANIC, flush: 0.7, mouth: 0.4 + 0.5 * talk(LINES[3].t0, LINES[3].t1)}, win(t, LINES[3].t0, LINES[3].t1, 0.2));
+      return mixFace(f, {...WRECKED, flush: 0.6}, pr(t, SCA_RELEASE - 0.1, SCA_LAND));
     }
     case 'protein': {
-      let f = TIRED;
-      f = mixFace(f, face({...TIRED, smile: 0.1, brow: 0.3, tilt: -0.2, lid: 0.25}), pr(t, BEAT_A[0], BEAT_A[0] + 0.6));
+      const chub = proteinFat(t).trunk;
+      const ph = PHASE.protein(t);
+      let f = struggling(t, ph);
+      // beat A: catches his breath, looks at the planned meal
+      f = mixFace(f, RESTED, win(t, PRO_OFF1[0] + 0.2, PRO_OFF1[1] - 0.1, 0.3));
       f = mixFace(f, HAPPY_EAT, win(t, BEAT_B[0] + 0.3, BEAT_B[1], 0.25));
-      f = mixFace(f, {...FOCUS, chub: 1 - pr(t, SLIM[0], SLIM[1])}, pr(t, BEAT_C[0], BEAT_C[0] + 0.5));
-      return mixFace(f, PROUD, pr(t, PRO_WIN - 0.05, PRO_WIN + 0.35));
+      // medium: it gets easier (still a bit red) → fit: focused, clean
+      const medium = face({...FOCUS, flush: 0.35, sweat: 0.6, teeth: 0.3});
+      f = mixFace(f, mixFace(medium, FOCUS, pr(t, FIT_AT - 0.5, FIT_AT + 1.5)), pr(t, PRO_OFF2[1] - 0.2, PRO_OFF2[1] + 0.3));
+      f = mixFace(f, PROUD, pr(t, PRO_WIN - 0.05, PRO_WIN + 0.35));
+      return {...f, chub};
     }
   }
 };

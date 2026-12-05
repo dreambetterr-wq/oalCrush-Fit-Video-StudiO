@@ -1,5 +1,5 @@
 /** Prints the Reel #06 SFX cue sheet (JSON) from the story timing. Bundled with esbuild, run with node. */
-import {BEAT_A, BEAT_B, BEAT_C, BUN_LAND, BUN_RELEASE, countOf, END_AT, MON_LAND, MON_RELEASE, ORDER, PRO_OFF1, PRO_OFF2, PRO_WIN, SCA_LAND, SCA_RELEASE, SECONDS, ZOOMS} from '../src/reels/reel06/story';
+import {BEAT_A, BEAT_B, BUN_LAND, BUN_RELEASE, countOf, END_AT, MON_LAND, MON_RELEASE, ORDER, PRO_OFF1, PRO_OFF2, PRO_WIN, SCA_LAND, SCA_RELEASE, SECONDS, ZOOMS} from '../src/reels/reel06/story';
 
 const reps: Record<string, number[]> = {};
 for (const id of ORDER) {
@@ -25,8 +25,7 @@ console.log(
     krak: SCA_LAND,
     proOff: [PRO_OFF1, PRO_OFF2],
     beep: BEAT_A[0] + 0.55,
-    bites: [BEAT_B[0] + 0.6, BEAT_B[0] + 1.2],
-    steps: BEAT_C,
+    bites: [BEAT_B[0] + 0.55, BEAT_B[0] + 1.3],
     win: PRO_WIN,
     endCard: END_AT,
     zooms: ZOOMS.map((z) => [z.t0, z.t1]),

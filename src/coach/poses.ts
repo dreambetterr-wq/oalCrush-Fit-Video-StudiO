@@ -394,7 +394,11 @@ export class PoseRig extends CoachRig {
    * Hands stay locked on the bar; the body is placed so the shoulders sit where the arm
    * geometry puts them, elbows/shoulders follow by IK, legs hang slightly bent and swing.
    */
-  pullUp({k, bar, swing = 0, time = 0}: {k: number; bar: number; swing?: number; kick?: number; time?: number}) {
+  /**
+   * `struggle` 0..1 (opt-in, default 0 = unchanged): a heavy body fighting the bar — the body
+   * trembles, legs kick (alternating, driven by `kick`), the head strains back a little.
+   */
+  pullUp({k, bar, swing = 0, kick = 0, time = 0, struggle = 0}: {k: number; bar: number; swing?: number; kick?: number; time?: number; struggle?: number}) {
     // pass 1: the dead hang defines each upper arm's reference orientation (its roll)
     const refs = k > 0 ? this.pullUpArmRefs(bar) : null;
     this.reset();
@@ -416,7 +420,10 @@ export class PoseRig extends CoachRig {
     const bodyZ = PULL.z0 + PULL.z1 * k;
     const hangS = wristY - Math.sqrt(Math.max(0, hangD * hangD - dx * dx - (wristZ - bodyZ) ** 2));
     const topS = bar - PULL.top;
-    const S = hangS + (topS - hangS) * k;
+    const st = Math.max(0, Math.min(1, struggle));
+    const shiver = st > 0 ? 0.6 * Math.sin(time * 31) + 0.4 * Math.sin(time * 47.3 + 1) : 0;
+    const S = hangS + (topS - hangS) * k + st * 0.005 * shiver * (0.3 + k);
+    swing += st * 0.014 * shiver;
     // Body orientation: ONLY a small pitch (pendulum swing about the bar axis).
     // No yaw or roll is ever applied to the hips/spine: the chest always faces +z.
     const kl = Math.min(1, k / 0.55);
@@ -435,7 +442,7 @@ export class PoseRig extends CoachRig {
       this.gripBar(side, f, handN, v(sx * grip, bar, 0));
     }
     // head stays neutral (eyes forward); the chin clears the bar by height alone
-    this.rotateRig('Neck', qAxis(X, 0.04 - 0.06 * k));
+    this.rotateRig('Neck', qAxis(X, 0.04 - 0.06 * k - st * (0.08 + 0.03 * shiver)));
     // legs: relaxed, knees bent ~25°, ankles together; they swing opposite to the body (±5°)
     const legSwing = -swing * 1.9;
     const bend = (25 * Math.PI) / 180;
@@ -446,9 +453,13 @@ export class PoseRig extends CoachRig {
       const sx = this.sideX(s);
       const hip = this.joint(`${side}UpLeg`);
       // ankle just under the pelvis centre, slightly behind (knees forward)
-      const dir = v(sx * 0.06 - hip.x, -1, -0.12).normalize();
+      // struggle: the knees come up in alternating kicks while he pulls
+      const ks = st * (0.2 + 0.8 * Math.max(0, Math.min(1, kick))) * (0.5 + 0.5 * Math.sin(time * 7.5 + (s > 0 ? 0 : Math.PI)));
+      const dir = v(sx * 0.06 - hip.x, -1, -0.12 + 0.75 * ks).normalize();
       dir.applyAxisAngle(X, legSwing);
-      const foot = hip.clone().addScaledVector(dir, d);
+      const bk = bend + 0.9 * ks;
+      const dk = st > 0 ? Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(Math.PI - bk)) : d;
+      const foot = hip.clone().addScaledVector(dir, dk);
       this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, foot, v(0, 0.15, 1));
       this.aim(`${side}Foot`, `${side}ToeBase`, this.dirToRig(v(0, -0.8, 0.55).applyAxisAngle(X, legSwing)));
     }
@@ -521,6 +532,17 @@ export class PoseRig extends CoachRig {
   }
 
   /** Turn the head: yaw (+ = toward the coach's left), pitch (+ = chin down), roll. */
+  /**
+   * Pitch the head so the face looks straight ahead in lane space (k = how much of the current
+   * chin-down/up to undo, `pitch` = remaining chin-down, rad). Opt-in; call after the pose.
+   */
+  levelHead(k = 1, pitch = 0) {
+    const dq = this.rigQ(this.bones.Head).multiply(this.rest.rootQ.get('Head')!.clone().invert());
+    const f = v(0, 0, 1).applyQuaternion(dq).applyQuaternion(this.bodyQ);
+    const cur = Math.atan2(-f.y, Math.hypot(f.x, f.z)); // + = chin down
+    this.rotateRig('Head', qAxis(X, (pitch - cur) * k));
+  }
+
   look(yaw = 0, pitch = 0, roll = 0) {
     if (yaw) this.rotateRig('Head', qAxis(Y, yaw * 0.6));
     if (yaw) this.rotateRig('Neck', qAxis(Y, yaw * 0.4));

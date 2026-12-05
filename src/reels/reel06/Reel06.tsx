@@ -4,7 +4,6 @@ import React, {useLayoutEffect, useMemo} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import {BODY, cloneCoach, setFat, useCoachSource} from '../../coach/coachAsset';
-import {WALK_3MPH} from '../../coach/gait';
 import {PoseRig} from '../../coach/poses';
 import {clamp01} from '../../engine/timeline';
 import {reel} from '../kit';
@@ -16,7 +15,6 @@ import {
   ACCENT,
   BEAT_A,
   BEAT_B,
-  BEAT_C,
   BUN_LAND,
   BUN_RELEASE,
   camAt,
@@ -27,6 +25,11 @@ import {
   END_AT,
   faceOf,
   fatOf,
+  FIT_AT,
+  lastGain,
+  reachOf,
+  struggleOf,
+  trunkOf,
   FLASH_FRAMES,
   GOLD,
   IMPACTS,
@@ -242,8 +245,8 @@ const KitchenScale: React.FC<{f: Frame; t: number}> = ({f, t}) => {
     </group>
   );
 };
-/** steps on the wrist: tick up only while he walks (beat C) */
-export const stepsAt = (t: number) => 4180 + Math.floor(Math.max(0, Math.min(t, BEAT_C[1]) - BEAT_C[0] + 0.1) * 3.4);
+/** steps on the wrist (no walking in this reel: fixed) */
+export const stepsAt = (_t: number) => 4180;
 const Watch: React.FC<{f: Frame; t: number}> = ({f, t}) => {
   const n = stepsAt(t);
   const tex = useCanvasTex(
@@ -283,9 +286,42 @@ const Watch: React.FC<{f: Frame; t: number}> = ({f, t}) => {
 
 // ── poses ───────────────────────────────────────────────────────────────
 const barOf = (_id: CoachId) => BAR_Y;
-const hang = (rig: PoseRig, ph: number, t: number, bar: number, lo = 0, hi = 1, amp = 1) => {
-  const {swing, kick} = pullSwing(ph, amp);
-  rig.pullUp({k: pullK(ph, lo, hi), bar, swing, kick, time: t});
+const fract = (x: number) => x - Math.floor(x);
+const sm = (x: number) => {
+  const u = clamp01(x);
+  return u * u * (3 - 2 * u);
+};
+/**
+ * A heavy half-rep (~2.5 s): slow grind up with a stall half way, a shaky hold at the top of the
+ * (short) range, then he sinks back to a dead hang. ph integer = the hold (the counter ticks).
+ */
+const grindK = (ph: number, hi: number) => {
+  const u = fract(ph + 0.6);
+  let k: number;
+  if (u < 0.08) k = 0;
+  else if (u < 0.55) {
+    const x = (u - 0.08) / 0.47;
+    k = sm(x) - 0.1 * Math.sin(Math.PI * x) * Math.max(0, Math.sin(x * Math.PI * 3));
+  } else if (u < 0.66) k = 1;
+  else k = 1 - sm((u - 0.66) / 0.3);
+  return hi * Math.max(0, k);
+};
+/** legs kick while he fights his way up */
+const grindKick = (ph: number) => {
+  const u = fract(ph + 0.6);
+  return u > 0.06 && u < 0.64 ? Math.sin(((u - 0.06) / 0.58) * Math.PI) : 0.15;
+};
+const hang = (rig: PoseRig, id: Exclude<CoachId, 'tomorrow'>, t: number, bar: number) => {
+  const ph = PHASE[id](t);
+  const st = struggleOf(id, t);
+  const hi = reachOf(id, t);
+  if (st >= 0.5) {
+    rig.pullUp({k: grindK(ph, hi), bar, swing: pullSwing(ph, 0.5).swing, kick: grindKick(ph), time: t, struggle: st});
+    return;
+  }
+  // medium: full reps (chin reaches the bar), still a little effort · fit: fast, clean, chin over
+  const {swing, kick} = pullSwing(ph, lerp(0.6, 0.35, pr(t, PRO_OFF2[1], FIT_AT)));
+  rig.pullUp({k: pullK(ph, t > FIT_AT ? 0.06 : 0, hi), bar, swing, kick, time: t, struggle: st});
 };
 const drop = (rig: PoseRig, k: number, tau: number, bar: number, dur?: number) => {
   if (dur === undefined) return rig.dropFromBar(k, bar, tau);
@@ -348,28 +384,9 @@ const reach = (rig: PoseRig, side: 'Left' | 'Right', tgt: THREE.Vector3, f: THRE
 };
 const UP = v3(0, 1, 0);
 
-/** PROTEIN between reps: beat A (plate on the kitchen scale), beat B (eats), beat C (walks) */
+/** PROTEIN between reps: beat A (plate on the kitchen scale), beat B (eats) */
 const proteinGround = (rig: PoseRig, t: number, out: Out) => {
-  const fat = fatOf('protein', t);
-  const belly = 0.2 * fat; // hands must clear the belly
   rig.standIdle(t, v3(0, 0, STAND_Z));
-  if (t >= BEAT_C[0] - 0.2) {
-    // beat C: a few steps toward the camera, then a step back to the bar
-    const w = pr(t, BEAT_C[0] - 0.2, BEAT_C[0] + 0.1);
-    const back = pr(t, BEAT_C[1] - 0.05, PRO_OFF2[1] - 0.05);
-    const a = rig.snapshot();
-    rig.poseGait(t, WALK_3MPH, 0, 0);
-    rig.bodyPos.set(0, 0, STAND_Z + 0.42 * pr(t, BEAT_C[0], BEAT_C[1] - 0.1, 'sine.inOut') * (1 - back));
-    rig.bodyQ.identity();
-    rig.root.updateMatrixWorld(true);
-    const b = rig.snapshot();
-    rig.blend(a, b, w);
-    rig.look(0, -0.05);
-    const pl = palm(rig, 'Left');
-    out.watch = {pos: rig.joint('LeftHand').lerp(rig.joint('LeftForeArm'), 0.12), quat: new THREE.Quaternion(), o: 1 - pr(t, PRO_OFF2[1] - 0.2, PRO_OFF2[1])};
-    void pl;
-    return;
-  }
   const inA = t < PRO_OFF1[1];
   const S = STAND_Z;
   if (inA) {
@@ -449,24 +466,25 @@ const mouthPoint = (rig: PoseRig) => {
   return rig.toLane(pRig);
 };
 /** bites taken (the plate empties during beat B) */
-const eatenAt = (t: number) => pr(t, BEAT_B[0] + 0.5, BEAT_B[0] + 1.4);
+const eatenAt = (t: number) => pr(t, BEAT_B[0] + 0.5, BEAT_B[0] + 1.5);
 /** bite windows (fork at the lips from a to b) */
 const BITES: [number, number][] = [
-  [BEAT_B[0] + 0.45, BEAT_B[0] + 0.72],
-  [BEAT_B[0] + 1.05, BEAT_B[0] + 1.32],
+  [BEAT_B[0] + 0.5, BEAT_B[0] + 0.7],
+  [BEAT_B[0] + 1.25, BEAT_B[0] + 1.45],
 ];
 /** a piece of food rides on the fork on the way up, and is gone once it reached the mouth */
-export const forkLoaded = (t: number) => BITES.some(([a]) => t > a - 0.6 && t < a + 0.08);
+export const forkLoaded = (t: number) => BITES.some(([a]) => t > a - 0.32 && t < a + 0.08);
 
 /** Reel 06 rig setup: smaller hands, narrower grip, elbows forward (shared with the QC lab) */
-export const setupRig = (rig: PoseRig) => {
+export const setupRig = (rig: PoseRig, trunk = 0) => {
   for (const side of ['Left', 'Right']) rig.bones[`${side}Hand`]?.scale.setScalar(HAND_S);
+  // fat bodies: head ~8% bigger so it fits the body
+  rig.bones.Head?.scale.setScalar(1 + 0.08 * trunk);
   rig.handS = HAND_S;
   rig.gripW = GRIP_W;
   rig.elbowFwd = 0.8;
 };
-export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
-  setupRig(rig);
+const poseInner = (id: CoachId, t: number, out: Out, rig: PoseRig) => {
   const bar = barOf(id);
   switch (id) {
     case 'tomorrow': {
@@ -475,27 +493,36 @@ export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
       return;
     }
     case 'bunny':
-      if (t < BUN_RELEASE) return hang(rig, PHASE.bunny(t), t, bar, 0.25, 1, 1.3);
+      if (t < BUN_RELEASE) return hang(rig, 'bunny', t, bar);
       return fallAndSit(rig, t, BUN_RELEASE, BUN_LAND, bar, v3(0, 0.12, 0.32), 7);
     case 'monday':
-      if (t < MON_RELEASE) return hang(rig, PHASE.monday(t), t, bar, 0.1, 1, 1);
+      if (t < MON_RELEASE) return hang(rig, 'monday', t, bar);
       return fallAndSit(rig, t, MON_RELEASE, MON_LAND, bar, v3(0, 0.12, 0.3), 5);
     case 'scale':
-      if (t < SCA_RELEASE) return hang(rig, PHASE.scale(t), t, bar, 0.1, 1, 1.1);
+      if (t < SCA_RELEASE) return hang(rig, 'scale', t, bar);
       return fallAndSit(rig, t, SCA_RELEASE, SCA_LAND, bar, v3(0, 0.12, 0.32), 7.5);
     case 'protein': {
-      const ph = PHASE.protein(t);
-      const fit = 1 - fatOf('protein', t);
-      // fat: slow, full reps · fit: quick, crisp reps (shorter range at top speed)
-      const lo = t > PRO_OFF2[1] && t < PRO_WIN ? 0.35 : 0;
       const ground = () => proteinGround(rig, t, out);
       for (const [a, b] of [PRO_OFF1, PRO_OFF2]) {
         if (t >= a && t < b - 0.3) return hopDown(rig, t, a, bar, ground);
         if (t >= b - 0.3 && t < b) return hopUp(rig, t, b - 0.3, b, bar, ground);
       }
-      return hang(rig, ph, t, bar, lo, 1, lerp(0.6, 0.35, fit));
+      return hang(rig, 'protein', t, bar);
     }
   }
+};
+/** heads look straight ahead (no hanging chin), except where a pose looks somewhere on purpose */
+const headFree = (id: CoachId, t: number) => {
+  if (id === 'tomorrow') return false; // looks at his phone
+  const q = quitAt[id];
+  if (q !== undefined && t > q) return true; // fallen: slumped
+  if (id === 'protein' && ((t >= PRO_OFF1[0] && t < PRO_OFF1[1]) || (t >= PRO_OFF2[0] && t < PRO_OFF2[1]))) return true; // looks at the meal
+  return false;
+};
+export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
+  setupRig(rig, trunkOf(id, t));
+  poseInner(id, t, out, rig);
+  if (!headFree(id, t)) rig.levelHead(1, 0.02);
 };
 // ── light: matched to the plates ────────────────────────────────────────
 type V3 = [number, number, number];
@@ -647,13 +674,11 @@ const Scene3D: React.FC<{t: number; cam: CamS}> = ({t, cam}) => {
       <Rig5 />
       {ORDER.map((id) => {
         const out = newOut();
-        const q = quitAt[id];
-        const quit = q !== undefined && t > q + 0.6;
         return (
           <PoseCoach
             key={id}
             accent={ACCENT[id]}
-            rim={(quit ? 0.15 : 0.25) + 0.08 * night}
+            rim={0}
             rimClothes={false}
             position={LANE[id]}
             rotationY={0}
@@ -893,6 +918,7 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
         const q = quitAt[id];
         const grey = q === undefined ? 0 : pr(t, q, q + 0.35);
         const w = id === 'protein' ? won : 0;
+        const gain = id === 'protein' ? lastGain(id, t) : 0;
         return (
           <div key={id} style={{position: 'absolute', left: SLOT_X[i], top: BOARD_TOP, width: 0, height: 0}}>
             <div style={{position: 'absolute', left: 0, top: 0, transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, filter: `grayscale(${grey})`, opacity: 1 - 0.38 * grey}}>
@@ -931,6 +957,26 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
               >
                 {countOf(id, t)}
               </div>
+              {gain > 1 && dt >= 0 && dt < 0.7 ? (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: '50%',
+                    top: BOARD_H + 4 - 10 * ease3(Math.min(1, dt / 0.7)),
+                    transform: 'translateX(-50%)',
+                    fontFamily: reel.title,
+                    fontWeight: 800,
+                    fontSize: 40,
+                    color: c,
+                    WebkitTextStroke: '3px rgba(10,10,10,0.9)',
+                    paintOrder: 'stroke fill',
+                    opacity: Math.min(1, (0.7 - dt) / 0.2),
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  +{gain}
+                </div>
+              ) : null}
             </div>
           </div>
         );

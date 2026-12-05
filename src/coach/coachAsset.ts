@@ -177,7 +177,7 @@ export const faceFat = (p: THREE.Vector3, out: THREE.Vector3) => {
   const cheek = gauss(p.y, chin + 0.065, 0.045) * gauss(a, 0.8, 0.4) * smooth(-0.02, 0.03, fz);
   // jowls: the lower face gets wider toward the jaw
   const jowl = gauss(p.y, chin + 0.04, 0.04) * smooth(0.6, 1.2, a) * (1 - smooth(1.9, 2.4, a));
-  const puff = 0.032 * cheek + 0.008 * jowl;
+  const puff = 0.048 * cheek + 0.016 * jowl;
   out.x += rx * puff * 0.75;
   out.z += rz * puff;
   // a slightly wider skull so the head stays round above the cheeks (no bell shape)
@@ -188,8 +188,8 @@ export const faceFat = (p: THREE.Vector3, out: THREE.Vector3) => {
   // double chin: a soft roll under the jaw, in front of the neck (kept under the face shell)
   if (p.y < chin + 0.01) {
     const dc = gauss(p.y, chin - 0.02, 0.022) * smooth(B.neck.z - 0.01, B.neck.z + 0.05, p.z) * (1 - smooth(0.035, 0.075, ax));
-    out.z += 0.028 * dc;
-    out.y -= 0.01 * dc;
+    out.z += 0.04 * dc;
+    out.y -= 0.014 * dc;
     out.x += sx * 0.012 * dc * smooth(0.01, 0.05, ax);
   }
   return out;
@@ -223,6 +223,8 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
   const wS = new Float32Array(P.count);
   /** 1 = limb fat (arms, legs), 0 = trunk fat (belly, waist, chest, neck, face): two morph targets */
   const wL = new Float32Array(P.count);
+  /** arms (upper arm + forearm, not the hand): extra plain smoothing → soft round tubes, no elbow crease */
+  const wA = new Float32Array(P.count);
   const p = new THREE.Vector3();
   const off = new THREE.Vector3();
   const ff = new THREE.Vector3();
@@ -241,8 +243,9 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     const isArm = Math.max((1 - smooth(0.08, 0.11, arm.dist)) * smooth(-0.1, 0.1, arm.t), (1 - smooth(0.06, 0.09, fore.dist)) * smooth(0.0, 0.1, fore.t));
     const isLeg = (1 - smooth(hip.y - 0.12, hip.y - 0.02, p.y)) * (1 - smooth(0.16, 0.2, ax));
     const crotch = 1 - (1 - smooth(0.03, 0.09, ax)) * (1 - smooth(hip.y - 0.06, hip.y + 0.03, p.y));
-    const trunk = crotch * (1 - isArm) * smooth(hip.y - 0.14, hip.y - 0.04, p.y) * (1 - smooth(neck.y - 0.03, neck.y + 0.02, p.y)) * (1 - smooth(shX + 0.02, shX + 0.08, ax));
-    if (trunk > 0) {
+    const trunkU = crotch * (1 - isArm) * (1 - smooth(neck.y - 0.03, neck.y + 0.02, p.y)) * (1 - smooth(shX + 0.02, shX + 0.08, ax));
+    const trunk = trunkU * smooth(hip.y - 0.14, hip.y - 0.04, p.y);
+    if (trunkU > 0) {
       const above = smooth(hemY - 0.07, hemY + 0.04, p.y); // 0 on the shorts, 1 on the shirt
       const front = smooth(-0.06, 0.05, fz);
       // THE BELLY: one big round ball on the LOWER torso, pushed forward, centred just above
@@ -256,8 +259,9 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
       rv.x *= 0.65;
       const rd = rv.normalize();
       const facing = smooth(-0.35, 0.45, rd.z);
-      const prof = p.y >= bc ? g(p.y, bc, 0.2) : g(p.y, bc, 0.11);
-      const belly = trunk * facing * prof * (0.35 + 0.65 * above);
+      const prof = p.y >= bc ? g(p.y, bc, 0.2) : g(p.y, bc, 0.14);
+      // continuous across the waistband: the shorts follow the belly down and tuck in smoothly
+      const belly = trunkU * smooth(hip.y - 0.3, hip.y - 0.02, p.y) * facing * prof * (0.75 + 0.25 * above);
       const amt = 0.14 * belly;
       off.x += rd.x * amt * 0.25;
       // wide soft waist / love handles around the navel (not under the arms)
@@ -268,8 +272,8 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
       off.z += rd.z * amt + 0.03 * belly * front;
       // overhang: the bottom of the ball droops down and forward over the waistband
       const lower = trunk * front * above * g(p.y, hemY + 0.03, 0.05) * (0.4 + 0.6 * g(ax, 0, 0.15));
-      off.y -= 0.022 * lower;
-      off.z += 0.02 * lower;
+      off.y -= 0.006 * lower;
+      off.z += 0.006 * lower;
       // chest: only slightly soft (a little forward and drooping), no inflation
       const chest = trunk * g(p.y, sp2.y - 0.06, 0.06) * smooth(0.0, 0.06, p.z - sp2.z) * smooth(0.02, 0.06, ax) * (1 - smooth(0.11, 0.16, ax));
       off.z += 0.026 * chest;
@@ -281,14 +285,15 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     }
     // hips and bottom: wide and round (the shorts fill out, still narrower than the belly)
     const hips = crotch * (1 - isArm) * g(p.y, hip.y - 0.13, 0.08) * (1 - smooth(0.19, 0.24, ax));
-    off.x += sx * 0.045 * hips * smooth(0.04, 0.14, ax);
-    off.z -= 0.015 * hips * smooth(0.0, -0.06, fz);
-    off.z += 0.02 * hips * smooth(0.0, 0.06, fz);
+    off.x += sx * 0.022 * hips * smooth(0.04, 0.14, ax);
+    off.z -= 0.01 * hips * smooth(0.0, -0.06, fz);
+    off.z += 0.01 * hips * smooth(0.0, 0.06, fz);
     // thighs and calves: thick soft tubes, thickest at the top, tapering to the knee
     if (isLeg > 0) {
       const ti = (1 - smooth(0.13, 0.18, thigh.dist)) * smooth(-0.15, 0.05, thigh.t) * (1 - smooth(1.0, 1.15, thigh.t));
       const tt = Math.max(0, Math.min(1, thigh.t));
-      const amt = 0.09 * (1 - 0.4 * tt);
+      // thinner at the very top (under the shorts: no balloon), thickest mid-thigh
+      const amt = 0.085 * (0.55 + 0.45 * smooth(0.0, 0.4, tt)) * (1 - 0.4 * tt);
       const td = thigh.dir.clone();
       if (td.x * sx < 0) td.x *= 0.35;
       if (td.z < 0) td.z *= 0.5; // not much on the back of the thighs (no big bottom) // inner thighs a bit fuller (they nearly touch)
@@ -297,15 +302,16 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
       off.addScaledVector(shank.dir, 0.048 * sh * isLeg * g(shank.t, 0.3, 0.45));
     }
     // arms: thick soft round tubes (even all round → no biceps bump), nothing on top of the shoulder
-    const ua = (1 - smooth(0.09, 0.12, arm.dist)) * smooth(0.05, 0.25, arm.t) * (1 - smooth(0.95, 1.1, arm.t));
-    const upish = Math.max(0, arm.dir.y) * (1 - smooth(0.2, 0.45, arm.t));
+    // a long gradual ramp through the sleeve (no step at the sleeve end, no lump at the armpit when the arms go up)
+    const ua = (1 - smooth(0.09, 0.12, arm.dist)) * smooth(0.0, 0.38, arm.t) * (1 - smooth(0.95, 1.1, arm.t));
+    const upish = Math.max(0, arm.dir.y) * (1 - smooth(-0.05, 0.12, arm.t)); // only the top of the shoulder cap
     // fill the arm toward a soft round tube (valleys filled more than the muscle bumps → no biceps)
     const Rt = 0.1 - 0.012 * Math.max(0, Math.min(1, arm.t));
     const uaR = Math.min(0.065, Math.max(0, Rt - arm.dist)) * 0.85 + 0.012;
-    off.addScaledVector(arm.dir, uaR * ua * (1 - 0.9 * upish) * smooth(0.12, 0.35, arm.t + 0.1 * (1 - upish)));
+    off.addScaledVector(arm.dir, uaR * ua * (1 - 0.6 * upish));
     const fa = (1 - smooth(0.07, 0.1, fore.dist)) * smooth(-0.1, 0.05, fore.t) * (1 - smooth(0.7, 0.9, fore.t));
-    const Rf = 0.072 - 0.022 * Math.max(0, Math.min(1, fore.t));
-    off.addScaledVector(fore.dir, (Math.min(0.04, Math.max(0, Rf - fore.dist)) * 0.8 + 0.01) * fa);
+    const Rf = 0.078 - 0.026 * Math.max(0, Math.min(1, fore.t));
+    off.addScaledVector(fore.dir, (Math.min(0.045, Math.max(0, Rf - fore.dist)) * 0.9 + 0.01) * fa);
     // neck: a little thicker, kept under the chin
     const neckBand = smooth(neck.y - 0.05, neck.y - 0.01, p.y) * (1 - smooth(chin - 0.03, chin, p.y)) * (1 - smooth(0.07, 0.1, ax)) * (1 - isArm);
     if (neckBand > 0) {
@@ -321,6 +327,7 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
       const armW = Math.max((1 - smooth(0.1, 0.15, arm.dist)) * smooth(0.0, 0.25, arm.t), (1 - smooth(0.08, 0.12, fore.dist)) * smooth(-0.1, 0.1, fore.t));
       const legW = 1 - smooth(hip.y - 0.2, hip.y - 0.1, p.y);
       wL[i] = Math.max(armW, legW);
+      wA[i] = Math.max((1 - smooth(0.09, 0.12, arm.dist)) * smooth(0.1, 0.3, arm.t), (1 - smooth(0.07, 0.1, fore.dist)) * (1 - smooth(0.75, 0.9, fore.t)));
     }
     // smoothing weight: body only (not the hands, the feet, the head above the jaw)
     const hand = Math.min(p.distanceTo(J.LeftHand), p.distanceTo(J.RightHand));
@@ -347,12 +354,14 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
   // Taubin smoothing of the fat shape on the welded mesh (removes muscle definition, keeps volume)
   const X = new Float64Array(U * 3);
   const Wt = new Float64Array(U);
+  const WA = new Float64Array(U);
   for (let u = 0; u < U; u++) {
     const i = uniq[u];
     X[u * 3] = P.getX(i) + d[i * 3];
     X[u * 3 + 1] = P.getY(i) + d[i * 3 + 1];
     X[u * 3 + 2] = P.getZ(i) + d[i * 3 + 2];
     Wt[u] = wS[i];
+    WA[u] = wA[i] * wS[i];
   }
   // per-vertex normals of the (unsmoothed) fat shape, welded
   const NU = new Float64Array(U * 3);
@@ -387,7 +396,7 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     }
   const acc = new Float64Array(U * 3);
   const cnt = new Float64Array(U);
-  const step = (lam: number) => {
+  const step = (lam: number, Wv: Float64Array = Wt) => {
     acc.fill(0);
     cnt.fill(0);
     for (let e = 0; e < ea.length; e += 2) {
@@ -401,8 +410,8 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
       cnt[b]++;
     }
     for (let u = 0; u < U; u++) {
-      if (!cnt[u] || Wt[u] <= 0) continue;
-      const k = lam * Wt[u];
+      if (!cnt[u] || Wv[u] <= 0) continue;
+      const k = lam * Wv[u];
       // only along the normal: vertices never slide over the surface, so the
       // shirt / shorts / logo edges (drawn from the bind position) stay clean
       let dot = 0;
@@ -414,6 +423,8 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     step(0.5);
     step(-0.53);
   }
+  // arms: plain (shrinking) smoothing on top — fills the elbow crease and the muscle grooves
+  for (let it = 0; it < 30; it++) step(0.5, WA);
   for (let i = 0; i < P.count; i++) {
     const u = rep[i];
     d[i * 3] = X[u * 3] - P.getX(i);

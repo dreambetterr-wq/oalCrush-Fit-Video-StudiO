@@ -6,7 +6,7 @@ events.json comes from scripts/reel06-events.ts (esbuild-bundled, run with node)
 - a tick on every rep, each coach with its own pitch
 - BRUK! (BUNNY hits the deck), a soft thud when MONDAY sits, KRAK! (SCALE)
 - kitchen-scale beep, two bites, step-counter blips, a light whoosh on each zoom
-- crowd "ooh" + chime when PROTEIN hits 70
+- crowd "ooh" + chime when PROTEIN hits 40
 """
 import json, sys, wave
 import numpy as np
@@ -96,14 +96,7 @@ for k, f in enumerate([2093.0, 2637.0]):
 # bites: a soft crunch each
 for at in ev['bites']:
     add(at, norm(bandpass(rng.standard_normal(int(0.12 * SR)), [1800, 4200], [600, 1200], [1, 0.5])) * np.exp(-ts(0.12) * 30), 0.18)
-# step counter: a tiny blip per step
-a, b = ev['steps']
-at = a + 0.15
-while at < b - 0.1:
-    add(at, beep(3520, 0.025), 0.06)
-    at += 0.42
-
-# 70: crowd "ooh" + bright chime
+# 40 (the win): crowd "ooh" + bright chime
 L = 2.4; tt = ts(L); crowd = np.zeros(len(tt))
 for k in range(40):
     f0 = rng.uniform(105, 270)

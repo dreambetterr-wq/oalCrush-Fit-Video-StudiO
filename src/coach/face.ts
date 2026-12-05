@@ -32,6 +32,8 @@ export type Face = {
   blush: number;
   /** 0..1 chubby: puffy cheeks and eye bags (drawn, the head shape stays) */
   chub: number;
+  /** 0..1 red, effortful face (straining) */
+  flush?: number;
 };
 
 export const FACE0: Face = {open: 1, happy: 0, lid: 0, lookX: 0, lookY: 0, brow: 0, tilt: 0, smile: 0.2, mouth: 0, wide: 1, smirk: 0, teeth: 0, sweat: 0, blush: 0, chub: 0};
@@ -39,7 +41,7 @@ export const face = (f: Partial<Face>): Face => ({...FACE0, ...f});
 export const mixFace = (a: Face, b: Face, k: number): Face => {
   const kk = Math.max(0, Math.min(1, k));
   const out = {...a};
-  for (const key of Object.keys(a) as (keyof Face)[]) out[key] = a[key] + (b[key] - a[key]) * kk;
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof Face>) out[key] = (a[key] ?? 0) + ((b[key] ?? 0) - (a[key] ?? 0)) * kk;
   return out;
 };
 
@@ -54,6 +56,22 @@ export const drawFace = (g: CanvasRenderingContext2D, f: Face) => {
   g.lineCap = 'round';
   g.lineJoin = 'round';
   const ey = H * 0.43;
+  // flush: a soft red wash over the face, strongest on the cheeks (fades out before the shell edge)
+  const fl = f.flush ?? 0;
+  if (fl > 0.01) {
+    const gr = g.createRadialGradient(W / 2, H * 0.55, H * 0.05, W / 2, H * 0.52, H * 0.5);
+    gr.addColorStop(0, `rgba(235, 70, 60, ${0.34 * fl})`);
+    gr.addColorStop(0.6, `rgba(235, 70, 60, ${0.24 * fl})`);
+    gr.addColorStop(1, 'rgba(235, 70, 60, 0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = `rgba(225, 45, 50, ${0.3 * fl})`;
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.ellipse(W / 2 + s * W * 0.25, ey + H * 0.2, W * 0.1, H * 0.075, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
   // blush
   if (f.blush > 0.01) {
     g.fillStyle = `rgba(255, 110, 130, ${0.45 * f.blush})`;
@@ -153,9 +171,9 @@ export const drawFace = (g: CanvasRenderingContext2D, f: Face) => {
     g.quadraticCurveTo(cx, by - H * 0.025, inner, by + f.tilt * H * 0.06);
     g.stroke();
     // sweat drop at the temple
-    if (s === 1 && f.sweat > 0.01) {
-      const sx = cx + rx * 1.9;
-      const sy = ey - H * 0.12 + f.sweat * H * 0.08;
+    if ((s === 1 && f.sweat > 0.01) || (s === -1 && f.sweat > 0.5 && (f.flush ?? 0) > 0.3)) {
+      const sx = cx + s * rx * 1.9;
+      const sy = ey - H * 0.12 + f.sweat * H * 0.08 + (s === -1 ? H * 0.06 : 0);
       g.fillStyle = `rgba(120, 200, 255, ${Math.min(1, f.sweat * 1.5)})`;
       g.strokeStyle = 'rgba(30, 90, 160, 0.9)';
       g.lineWidth = 3;
