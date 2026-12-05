@@ -591,8 +591,8 @@ export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
       }
       if (t < SCA_OUT) {
         // back on the bar for the final: one failed attempt (k never reaches the top: no count)
-        const tryK = 0.5 * pr(t, SCA_TRY[0], SCA_TRY[0] + 0.55, 'power2.out') * (1 - pr(t, SCA_TRY[1] - 0.55, SCA_TRY[1], 'power2.inOut'));
-        const shake = win(t, SCA_TRY[0] + 0.5, SCA_TRY[1] - 0.5, 0.1) * 0.025 * Math.sin(t * 43);
+        const tryK = 0.3 * pr(t, SCA_TRY[0], SCA_TRY[0] + 0.55, 'power2.out') * (1 - pr(t, SCA_TRY[1] - 0.55, SCA_TRY[1], 'power2.inOut'));
+        const shake = win(t, SCA_TRY[0] + 0.5, SCA_TRY[1] - 0.5, 0.1) * 0.04 * Math.sin(t * 43);
         rig.pullUp({k: Math.max(0, tryK + shake), bar, swing: 0.01 * Math.sin(t * 2.3), time: t});
         if (t < SCA_REGRAB[1]) {
           const b = rig.snapshot();
@@ -610,7 +610,7 @@ export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
       rig.root.updateMatrixWorld(true);
       if (tau <= landT) return;
       const landed = rig.snapshot();
-      slump(rig, t, 0.5, v3(0, 0.12, 0.42), 6, 0.5);
+      slump(rig, t, 0.5, v3(-0.4, 0.12, 0.5), 6, 0.5);
       const sat = rig.snapshot();
       rig.blend(landed, sat, pr(tau, landT, landT + 0.7, 'power2.inOut'));
       return;
@@ -960,7 +960,6 @@ const Burst: React.FC<{t: number; t0: number; x: number; y: number; text: string
   const jit = dt < 0.4 ? Math.sin(dt * 90) * 6 * (1 - dt / 0.4) : 0;
   return (
     <>
-      <AbsoluteFill style={{background: '#fff', opacity: 0.5 * Math.max(0, 1 - dt / 0.12)}} />
       <div style={{position: 'absolute', left: x + jit, top: y, width: 0, height: 0, transform: `scale(${k * 1.05}) rotate(${tilt}deg)`, opacity: out}}>
         <div style={{position: 'absolute', left: -380, top: -230, width: 760, height: 460, background: back, clipPath: jag}} />
         <div style={{position: 'absolute', left: -350, top: -205, width: 700, height: 410, background: '#ffe14a', clipPath: jag}} />
@@ -1163,7 +1162,7 @@ const Caption: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) =>
 const TAG_PAD = 22;
 const tagPad = (t: number) => (t >= END_CARD ? TAG_PAD : 16);
 /** End screen over the winner's night shot: lines build from 32.8, all readable from 34.0 to the last frame. */
-const END_BOTTOM = 880;
+const END_BOTTOM = 940;
 const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) => {
   if (t < END_CARD) return null;
   const ar = isAr(lang);
@@ -1176,13 +1175,13 @@ const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) =>
   const kc = step(2);
   const kp = step(3);
   const kf = pr(t, END_FULL - 0.32, END_FULL - 0.02, 'back.out(1.6)');
-  const TITLE = ar ? 100 : 112;
+  const TITLE = ar ? 96 : 104;
   const appear = (k: number, dy = 26): React.CSSProperties => ({opacity: Math.min(1, k * 2), transform: `translateY(${(1 - k) * dy}px)`});
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0.9) 0%, rgba(3,5,14,0.8) 34%, rgba(3,5,14,0.45) 46%, rgba(3,5,14,0) 56%)', opacity: shade}} />
-      <div style={{position: 'absolute', left: 40, right: 40, top: 70, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', direction: ar ? 'rtl' : 'ltr', unicodeBidi: 'isolate'}}>
-        <Img src={staticFile('reel-05/goalcrush-logo.png')} style={{width: 96, height: 96, opacity: Math.min(1, kl * 2), transform: `scale(${0.6 + 0.4 * kl})`, marginBottom: 10}} />
+      <div style={{position: 'absolute', left: 40, right: 40, top: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', direction: ar ? 'rtl' : 'ltr', unicodeBidi: 'isolate'}}>
+        <Img src={staticFile('reel-05/goalcrush-logo.png')} style={{width: 84, height: 84, opacity: Math.min(1, kl * 2), transform: `scale(${0.6 + 0.4 * kl})`, marginBottom: 10}} />
         {lines.map((ln, i) => (
           <div
             key={i}
@@ -1201,29 +1200,34 @@ const EndCard: React.FC<{t: number; s: Strings; lang: Lang}> = ({t, s, lang}) =>
             {ln}
           </div>
         ))}
-        <div
-          style={{
-            marginTop: 22,
-            maxWidth: 1000,
-            fontFamily: fontFor(lang, 'title'),
-            fontWeight: ar ? 700 : 800,
-            fontSize: ar ? 40 : 38,
-            lineHeight: ar ? 1.5 : 1.28,
-            letterSpacing: ar ? 0 : '0.02em',
-            color: '#fff',
-            textShadow: '0 3px 14px rgba(0,0,0,0.8)',
-            ...appear(kc),
-          }}
-        >
-          <span>{e.comment} </span>
-          {e.names.map((id, i) => (
-            <React.Fragment key={id}>
-              <span style={{color: ACCENT[id], whiteSpace: 'nowrap'}}>{s.label[id]}</span>
-              {i < e.names.length - 1 ? <span style={{color: 'rgba(255,255,255,0.7)'}}> / </span> : null}
-            </React.Fragment>
-          ))}
+        <div style={{marginTop: 20, fontFamily: fontFor(lang, 'title'), fontWeight: ar ? 700 : 800, fontSize: ar ? 44 : 42, lineHeight: ar ? 1.4 : 1.1, color: '#fff', textShadow: '0 3px 14px rgba(0,0,0,0.8)', ...appear(kc)}}>
+          {e.comment}
         </div>
-        <div style={{marginTop: 18, fontFamily: fontFor(lang, 'title'), fontWeight: ar ? 700 : 800, fontSize: ar ? 52 : 50, lineHeight: ar ? 1.35 : 1.1, color: '#fff', textShadow: '0 4px 20px rgba(0,0,0,0.7)', whiteSpace: 'nowrap', ...appear(kp)}}>
+        {[e.names.slice(0, 3), e.names.slice(3)].map((row, r) => (
+          <div key={r} style={{marginTop: r ? 12 : 14, display: 'flex', gap: 14, justifyContent: 'center', direction: ar ? 'rtl' : 'ltr', ...appear(kc)}}>
+            {row.map((id) => (
+              <div
+                key={id}
+                style={{
+                  padding: ar ? '0px 20px 6px' : '6px 20px 4px',
+                  borderRadius: 12,
+                  background: 'rgba(8,10,20,0.72)',
+                  border: `3px solid ${ACCENT[id]}`,
+                  color: ACCENT[id],
+                  fontFamily: fontFor(lang, 'title'),
+                  fontWeight: ar ? 700 : 800,
+                  fontSize: ar ? 46 : 44,
+                  lineHeight: ar ? 1.4 : 1.1,
+                  letterSpacing: ar ? 0 : '0.02em',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {s.label[id]}
+              </div>
+            ))}
+          </div>
+        ))}
+        <div style={{marginTop: 24, fontFamily: fontFor(lang, 'title'), fontWeight: ar ? 700 : 800, fontSize: ar ? 50 : 48, lineHeight: ar ? 1.35 : 1.1, color: '#fff', textShadow: '0 4px 20px rgba(0,0,0,0.7)', whiteSpace: 'nowrap', ...appear(kp)}}>
           {e.plan}
         </div>
         <div

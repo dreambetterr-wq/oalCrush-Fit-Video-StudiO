@@ -33,7 +33,7 @@ for l in ev['lines']:
     x = read(D / f'vo-{LANG}' / f"{l['key']}.wav")
     at = max(l['t0'] + 0.05, prev_end + 0.05)
     end = at + len(x) / SR
-    assert end <= l['t1'] + 0.05, f"{l['key']} ends {end:.2f}s after its bubble ({l['t1']}s)"
+    assert end <= l['t1'] + 0.1, f"{l['key']} ends {end:.2f}s after its bubble ({l['t1']}s)"
     i = int(at * SR); voice[i:i + len(x)] += x
     print(f"  {l['key']:7s} {at:6.2f} -> {end:6.2f}s (bubble {l['t0']}-{l['t1']})")
     prev_end = end

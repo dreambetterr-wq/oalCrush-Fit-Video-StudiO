@@ -139,7 +139,7 @@ const phProCurve = curve([
   [28, 60.0],
   [PRO_WIN, 70.0],
 ]);
-const phPro = (t: number) => (t <= PRO_WIN ? phProCurve(t) : t <= 33.9 ? 70 : Math.min(70.45, 70 + 0.4 * (t - 33.9)));
+const phPro = (t: number) => (t <= PRO_WIN ? phProCurve(t) : 70);
 
 export const PHASE: Record<Exclude<CoachId, 'tomorrow'>, (t: number) => number> = {
   bunny: (t) => Math.min(phBun(t), 18.58),
@@ -190,14 +190,14 @@ export type LineKey = 'cardio' | 'monday' | 'later' | 'scale';
 export type Line = {id: CoachId; key: LineKey; t0: number; t1: number};
 export const LINES: Line[] = [
   {id: 'bunny', key: 'cardio', t0: 2.0, t1: 3.6},
-  {id: 'monday', key: 'monday', t0: 11.4, t1: 12.8},
+  {id: 'monday', key: 'monday', t0: 11.4, t1: 12.62},
   {id: 'tomorrow', key: 'later', t0: 12.6, t1: 14.0},
   {id: 'scale', key: 'scale', t0: 19.0, t1: 20.6},
 ];
 export const speaking = (id: CoachId, t: number) => LINES.some((l) => l.id === id && t >= l.t0 && t <= l.t1);
 export type CaptionKey = 'smarter' | 'normal';
 export const CAPTIONS: {key: CaptionKey; t0: number; t1: number}[] = [
-  {key: 'smarter', t0: 6.9, t1: 8.6},
+  {key: 'smarter', t0: 6.9, t1: 8.0},
   {key: 'normal', t0: 20.9, t1: 22.6},
 ];
 /** sound words */
@@ -320,9 +320,9 @@ export const SHOTS: ShotDef[] = [
   // 6 · MONDAY "I start Monday…", sits; TOMORROW answers (both in frame, BUNNY on his deck between them)
   {t0: 11.0, t1: 14.0, kind: 'medium', focus: ['monday', 'tomorrow', 'bunny'], a: {x: -0.95, y: 1.25, z: 0.2, h: 4.7, yaw: 0.14, el: 0.5}, b: {x: -0.95, y: 1.15, z: 0.2, h: 4.5, yaw: 0.18, el: 0.5}},
   // 7 · SCALE grinding
-  {t0: 14.0, t1: 18.0, kind: 'medium', focus: ['scale'], a: {x: X.scale, y: 1.95, h: 3.0, yaw: -0.2, el: 0.15}, b: {x: X.scale, y: 1.95, h: 2.75, yaw: -0.1, el: 0.15}},
+  {t0: 14.0, t1: 18.55, kind: 'medium', focus: ['scale'], a: {x: X.scale, y: 1.95, h: 3.0, yaw: -0.2, el: 0.15}, b: {x: X.scale, y: 1.95, h: 2.75, yaw: -0.1, el: 0.15}},
   // 8 · onto the scale: the display (72.4 → 72.6), a fast tilt up to his panic, hold on the face
-  {t0: 18.0, t1: 19.15, kind: 'close', focus: ['scale'], a: {x: X.scale, y: 0.1, z: 0.14, h: 0.95, yaw: -0.1, el: 0.85, fov: 26}, b: {x: X.scale, y: 0.1, z: 0.14, h: 0.88, yaw: -0.1, el: 0.85, fov: 26}},
+  {t0: 18.55, t1: 19.15, kind: 'close', focus: ['scale'], a: {x: X.scale, y: 0.1, z: 0.14, h: 0.95, yaw: -0.1, el: 0.85, fov: 26}, b: {x: X.scale, y: 0.1, z: 0.14, h: 0.88, yaw: -0.1, el: 0.85, fov: 26}},
   {t0: 19.15, t1: 19.7, kind: 'close', focus: ['scale'], a: {x: X.scale, y: 0.1, z: 0.14, h: 0.88, yaw: -0.1, el: 0.85, fov: 26}, b: {x: X.scale, y: 1.62, z: 0.05, h: 1.45, yaw: -0.12, el: 0.18, fov: 26}},
   {t0: 19.7, t1: 20.8, kind: 'close', focus: ['scale'], a: {x: X.scale, y: 1.62, z: 0.05, h: 1.45, yaw: -0.12, el: 0.18, fov: 26}, b: {x: X.scale, y: 1.55, z: 0.05, h: 1.6, yaw: -0.15, el: 0.2, fov: 26}},
   // 9 · wide: KRAK!, the caption
@@ -332,7 +332,7 @@ export const SHOTS: ShotDef[] = [
   // 11 · SCALE's failed attempt, he lets go
   {t0: 24.0, t1: 26.8, kind: 'close', focus: ['scale'], a: {x: X.scale, y: 2.3, h: 2.0, yaw: -0.2, el: 0.35, fov: 26}, b: {x: X.scale, y: 1.9, h: 2.4, yaw: -0.24, el: 0.3, fov: 26}},
   // 12 · PROTEIN, controlled reps
-  {t0: 26.8, t1: 30.0, kind: 'medium', focus: ['protein'], a: {x: X.protein, y: 1.95, h: 3.1, yaw: 0.2, el: 0.7}, b: {x: X.protein, y: 2.05, h: 2.8, yaw: 0.12, el: 0.65}},
+  {t0: 26.8, t1: 30.0, kind: 'medium', focus: ['protein', 'scale'], a: {x: X.protein + 0.28, y: 1.8, h: 3.5, yaw: 0.16, el: 0.7}, b: {x: X.protein + 0.22, y: 1.9, h: 3.25, yaw: 0.1, el: 0.65}},
   // 13 · night wide: TOMORROW asleep in front, PROTEIN under the lamp
   {t0: 30.0, t1: 32.6, kind: 'wide', focus: null, a: {x: 0.1, y: 1.75, h: 6.0, yaw: -0.62, el: 1.0}, b: {x: 0.15, y: 1.75, h: 5.7, yaw: -0.6, el: 0.95}},
   // 14 · the win (70, crown, smile); the end screen builds over the top of this shot
