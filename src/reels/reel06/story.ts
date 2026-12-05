@@ -8,14 +8,21 @@ import type {Fat} from '../../coach/coachAsset';
 
 export const SECONDS = 30;
 export type CoachId = 'tomorrow' | 'bunny' | 'monday' | 'protein' | 'scale';
-export const ORDER: CoachId[] = ['tomorrow', 'bunny', 'monday', 'protein', 'scale'];
+/** left → right on screen (and on the scoreboard): PROTEIN near the middle */
+export const ORDER: CoachId[] = ['tomorrow', 'bunny', 'protein', 'monday', 'scale'];
 export const ACCENT: Record<CoachId, string> = {tomorrow: '#A3A9B3', bunny: '#FFD23F', monday: '#FF3B3B', protein: '#3FA9FF', scale: '#B05CFF'};
 export const LABEL: Record<CoachId, string> = {tomorrow: 'TOMORROW', bunny: 'BUNNY', monday: 'MONDAY', protein: 'PROTEIN', scale: 'SCALE'};
 export const GOLD = '#FFC83D';
 
-/** stations along one long bar (m) */
-export const PITCH = 0.9;
-export const STATION_X: Record<CoachId, number> = Object.fromEntries(ORDER.map((id, i) => [id, (i - 2) * PITCH])) as Record<CoachId, number>;
+/** four pull-up bars (one per trier, posts between them); TOMORROW's chair stands in front, lower left */
+export const PITCH = 0.76;
+export const BARS: CoachId[] = ['bunny', 'protein', 'monday', 'scale'];
+export const STATION_X: Record<CoachId, number> = {
+  ...(Object.fromEntries(BARS.map((id, i) => [id, (i - 1.5) * PITCH])) as Record<CoachId, number>),
+  tomorrow: -1.5 * PITCH - 0.5,
+};
+/** TOMORROW's chair: in front of the bars (toward the camera) */
+export const TOMORROW_Z = 0.75;
 
 export const pr = (t: number, a: number, b: number, e = 'power2.inOut') => ease(e)(clamp01((t - a) / Math.max(1e-4, b - a)));
 export const win = (t: number, a: number, b: number, f = 0.2) => pr(t, a - f, a, 'power1.out') * (1 - pr(t, b, b + f, 'power1.in'));
@@ -140,8 +147,9 @@ export const lastGain = (id: CoachId, t: number) => {
 
 // ── camera: one locked wide front shot + straight zoom-ins ──────────────
 export type Cam = {x: number; y: number; z: number; /** screen row of the camera's eye level */ hz: number};
-/** wide: everything inside x 15–945 (right 12% kept clear for the app UI) and above y 1540 */
-export const WIDE: Cam = {x: 0.29, y: 1.6, z: 10.2, hz: 1205};
+/** wide (~20% closer than before): everyone inside x 8–950 (right 12% clear for the app UI), above y 1536,
+ * below the scoreboard band, and below the title + hook pill during the opening */
+export const WIDE: Cam = {x: -0.04, y: 0.9, z: 8.55, hz: 1230};
 export type Zoom = {id: string; t0: number; t1: number; to: Cam};
 const IN = 0.3;
 const OUT = 0.3;
@@ -153,15 +161,17 @@ const OUT = 0.3;
  * y/hz: everyone in frame top to bottom, the focus face below the scoreboard.
  */
 export const ZOOMS: Zoom[] = [
-  {id: 'bunny', t0: 6.55, t1: 8.15, to: {x: -0.9, y: 1.0, z: 5.1, hz: 1085}},
-  {id: 'beatA', t0: 8.3, t1: 10.15, to: {x: 1.48, y: 1.0, z: 4.2, hz: 1114}},
-  {id: 'monday', t0: 11.85, t1: 13.4, to: {x: -0.06, y: 1.0, z: 5.4, hz: 1101}},
-  {id: 'beatB', t0: 13.6, t1: 15.45, to: {x: 1.32, y: 1.0, z: 4.2, hz: 1113}},
-  {id: 'medium', t0: 15.85, t1: 17.4, to: {x: 1.34, y: 1.0, z: 3.45, hz: 1416}},
-  {id: 'scale', t0: 19.65, t1: 21.4, to: {x: 1.74, y: 1.0, z: 4.8, hz: 1145}},
-  {id: 'win', t0: 25.7, t1: 27.3, to: {x: 1.46, y: 1.0, z: 4.75, hz: 1354}},
+  {id: 'bunny', t0: 6.55, t1: 8.15, to: {x: -1.18, y: 0.9, z: 4.65, hz: 1175}},
+  {id: 'beatA', t0: 8.3, t1: 10.15, to: {x: 0.34, y: 0.9, z: 4.55, hz: 1205}},
+  {id: 'monday', t0: 11.85, t1: 13.4, to: {x: 0.46, y: 0.9, z: 4.65, hz: 1177}},
+  {id: 'beatB', t0: 13.6, t1: 15.45, to: {x: 0.3, y: 0.9, z: 4.65, hz: 1203}},
+  {id: 'medium', t0: 15.85, t1: 17.4, to: {x: 0.38, y: 0.9, z: 4.4, hz: 1341}},
+  {id: 'scale', t0: 19.65, t1: 21.4, to: {x: 0.62, y: 0.9, z: 5.25, hz: 1200}},
+  {id: 'win', t0: 25.7, t1: 27.6, to: {x: 0.48, y: 0.9, z: 4.7, hz: 1406}},
 ];
-export const camAt = (t: number): Cam & {zoom: number; focus: string | null} => {
+/** end card: PROTEIN centred with the crown, everyone else sitting around him */
+export const END_CAM: Cam = {x: -0.04, y: 0.9, z: 8.55, hz: 1247};
+const zoomCam = (t: number): Cam & {zoom: number; focus: string | null} => {
   for (const z of ZOOMS) {
     if (t < z.t0 || t > z.t1) continue;
     const k = Math.min(pr(t, z.t0, z.t0 + IN, 'power2.inOut'), 1 - pr(t, z.t1 - OUT, z.t1, 'power2.inOut'));
@@ -171,6 +181,13 @@ export const camAt = (t: number): Cam & {zoom: number; focus: string | null} => 
     return {x: lerp(WIDE.x, z.to.x, kk), y: lerp(WIDE.y, z.to.y, kk), z: zz, hz: lerp(WIDE.hz, z.to.hz, kk), zoom: k, focus: z.id};
   }
   return {...WIDE, zoom: 0, focus: null};
+};
+export const camAt = (t: number): Cam & {zoom: number; focus: string | null} => {
+  if (t < END_AT) return zoomCam(t);
+  const a = zoomCam(END_AT);
+  const k = pr(t, END_AT, END_AT + 0.45, 'power2.inOut');
+  const zz = 1 / lerp(1 / a.z, 1 / END_CAM.z, k);
+  return {x: lerp(a.x, END_CAM.x, k), y: lerp(a.y, END_CAM.y, k), z: zz, hz: lerp(a.hz, END_CAM.hz, k), zoom: a.zoom * (1 - k), focus: k < 0.5 ? a.focus : 'end'};
 };
 /** camera shake on the two impacts */
 export const IMPACTS: [number, number][] = [

@@ -4,6 +4,7 @@ import React, {useLayoutEffect, useMemo} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import {BODY, cloneCoach, setFat, useCoachSource} from '../../coach/coachAsset';
+import {WALK_3MPH} from '../../coach/gait';
 import {PoseRig} from '../../coach/poses';
 import {clamp01} from '../../engine/timeline';
 import {reel} from '../kit';
@@ -26,7 +27,6 @@ import {
   faceOf,
   fatOf,
   FIT_AT,
-  lastGain,
   reachOf,
   struggleOf,
   trunkOf,
@@ -50,6 +50,7 @@ import {
   SCA_RELEASE,
   SECONDS,
   STATION_X,
+  TOMORROW_Z,
   TITLE_END,
   WIDE,
   win,
@@ -77,7 +78,7 @@ const hash = (n: number) => {
 };
 const LAMP_ON = 18.6;
 const LANE: Record<CoachId, [number, number, number]> = {
-  tomorrow: [STATION_X.tomorrow, 0, 0.1],
+  tomorrow: [STATION_X.tomorrow, 0, TOMORROW_Z],
   bunny: [STATION_X.bunny, 0, 0],
   monday: [STATION_X.monday, 0, 0],
   protein: [STATION_X.protein, 0, 0],
@@ -148,7 +149,7 @@ const useBlobAlpha = () =>
 const metal = new THREE.MeshStandardMaterial({color: '#2a2a2a', roughness: 0.4, metalness: 0.6});
 const postMat = new THREE.MeshStandardMaterial({color: '#141414', roughness: 0.72, metalness: 0.15});
 const edgeMat = new THREE.LineBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.45});
-const SPAN = PITCH * 5;
+const SPAN = PITCH * 4;
 
 /** Five stations: six shared posts and one continuous bar. */
 /** posts reach well above the bar so the top beam never hides a head at the top of a rep */
@@ -160,7 +161,7 @@ const Rig5: React.FC = () => {
   const footEdges = useMemo(() => new THREE.EdgesGeometry(foot), [foot]);
   const beam = useMemo(() => new THREE.BoxGeometry(SPAN + 0.07, 0.07, 0.07), []);
   const beamEdges = useMemo(() => new THREE.EdgesGeometry(beam), [beam]);
-  const posts = Array.from({length: 6}, (_, i) => (i - 2.5) * PITCH);
+  const posts = Array.from({length: 5}, (_, i) => (i - 2) * PITCH);
   return (
     <group>
       {posts.map((x) => (
@@ -353,7 +354,7 @@ const hopUp = (rig: PoseRig, t: number, a: number, b: number, bar: number, groun
 /** hands a little smaller than the mannequin's (they read as mittens on the fat body) */
 const HAND_S = 0.86;
 /** narrower grip than #05: hanging neighbours keep a clear gap (clean close-up edges) */
-const GRIP_W = 0.27;
+const GRIP_W = 0.23;
 const STAND_Z = 0.5;
 const hopDown = (rig: PoseRig, t: number, a: number, bar: number, stand: () => void) => {
   const dur = 0.3;
@@ -502,6 +503,7 @@ const poseInner = (id: CoachId, t: number, out: Out, rig: PoseRig) => {
       if (t < SCA_RELEASE) return hang(rig, 'scale', t, bar);
       return fallAndSit(rig, t, SCA_RELEASE, SCA_LAND, bar, v3(0, 0.12, 0.32), 7.5);
     case 'protein': {
+      if (t >= END_AT) return proteinEnd(rig, t, bar);
       const ground = () => proteinGround(rig, t, out);
       for (const [a, b] of [PRO_OFF1, PRO_OFF2]) {
         if (t >= a && t < b - 0.3) return hopDown(rig, t, a, bar, ground);
@@ -510,6 +512,37 @@ const poseInner = (id: CoachId, t: number, out: Out, rig: PoseRig) => {
       return hang(rig, 'protein', t, bar);
     }
   }
+};
+/** end card: the winner lets go of the bar, walks to the front, centre, and stands there with his crown */
+const END_WALK: [number, number] = [END_AT + 0.55, END_AT + 1.65];
+const END_SPOT = v3(0.2, 0, 1.55); // lane offset from his bar: front, centre of the frame
+const proteinEnd = (rig: PoseRig, t: number, bar: number) => {
+  const dur = 0.4;
+  const tau = t - END_AT;
+  const stand = (p: THREE.Vector3) => rig.standIdle(t, p);
+  if (tau < dur) {
+    drop(rig, 1, tau, bar, dur);
+    return;
+  }
+  const start = v3(0, 0, 0.12);
+  if (t < END_WALK[0]) {
+    drop(rig, 1, dur, bar, dur);
+    const landed = rig.snapshot();
+    stand(start);
+    const s = rig.snapshot();
+    rig.blend(landed, s, pr(tau, dur, END_WALK[0] - END_AT, 'power2.out'));
+    return;
+  }
+  const k = pr(t, END_WALK[0], END_WALK[1], 'sine.inOut');
+  const at = start.clone().lerp(END_SPOT, k);
+  stand(at);
+  const a = rig.snapshot();
+  rig.poseGait(t, WALK_3MPH, 0, 0);
+  rig.bodyPos.copy(at);
+  rig.bodyQ.setFromAxisAngle(v3(0, 1, 0), Math.atan2(END_SPOT.x - start.x, END_SPOT.z - start.z) * (1 - pr(t, END_WALK[1] - 0.3, END_WALK[1])));
+  rig.root.updateMatrixWorld(true);
+  const b = rig.snapshot();
+  rig.blend(a, b, win(t, END_WALK[0] + 0.12, END_WALK[1] - 0.12, 0.12));
 };
 /** heads look straight ahead (no hanging chin), except where a pose looks somewhere on purpose */
 const headFree = (id: CoachId, t: number) => {
@@ -578,6 +611,9 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
       />
       {/* front fill: keeps the faces readable at sunset / night */}
       <directionalLight position={[2, 3, 9]} target={target} intensity={dayNum(p, 0.4, 0.8, 0.35)} color={dayCol(p, '#fff4e4', '#fff0e6', '#a8b8ec')} />
+      {/* night: warm street-lamp wash from the front on the fallen row (shirt colours stay readable) */}
+      <directionalLight position={[0.8, 3.2, 7]} target={target} intensity={2.1 * night} color="#ffc98c" />
+      <pointLight position={[0.2, 2.6, 2.4]} intensity={9 * night * Math.max(lamp, 0.4)} distance={7} decay={1.4} color="#ffcf91" />
       {spotTargets.map((o, i) => (
         <spotLight
           key={i}
@@ -621,7 +657,7 @@ const Contacts: React.FC<{t: number; p: number}> = ({t, p}) => {
     out.push(<Contact key={id + 'h'} x={x} z={-0.05} w={0.85} d={0.45} o={0.22 * (1 - down)} alpha={alpha} tint={tint} />);
     out.push(<Contact key={id + 's'} x={x} z={0.3} w={0.95} d={0.8} o={0.45 * down} alpha={alpha} tint={tint} />);
   }
-  for (let i = 0; i < 6; i++) out.push(<Contact key={'post' + i} x={(i - 2.5) * PITCH} z={0} w={0.42} d={0.6} o={0.45} alpha={alpha} tint={tint} />);
+  for (let i = 0; i < 5; i++) out.push(<Contact key={'post' + i} x={(i - 2) * PITCH} z={0} w={0.42} d={0.6} o={0.45} alpha={alpha} tint={tint} />);
   return <>{out}</>;
 };
 const ShadowCatcher: React.FC<{p: number}> = ({p}) => (
@@ -911,6 +947,8 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
   const won = pr(t, PRO_WIN, PRO_WIN + 0.25);
   return (
     <>
+      {/* its own solid band: nothing from the scene shows behind the names and numbers */}
+      <div style={{position: 'absolute', left: PANEL.l, top: PANEL.t, width: PANEL.r - PANEL.l, height: PANEL.b - PANEL.t, borderRadius: 28, background: 'rgba(16,23,19,0.85)', boxShadow: '0 6px 24px rgba(0,0,0,0.35)'}} />
       {ORDER.map((id, i) => {
         const c = ACCENT[id];
         const dt = t - countChangedAt(id, t);
@@ -918,7 +956,6 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
         const q = quitAt[id];
         const grey = q === undefined ? 0 : pr(t, q, q + 0.35);
         const w = id === 'protein' ? won : 0;
-        const gain = id === 'protein' ? lastGain(id, t) : 0;
         return (
           <div key={id} style={{position: 'absolute', left: SLOT_X[i], top: BOARD_TOP, width: 0, height: 0}}>
             <div style={{position: 'absolute', left: 0, top: 0, transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, filter: `grayscale(${grey})`, opacity: 1 - 0.38 * grey}}>
@@ -957,26 +994,6 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
               >
                 {countOf(id, t)}
               </div>
-              {gain > 1 && dt >= 0 && dt < 0.7 ? (
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: '50%',
-                    top: BOARD_H + 4 - 10 * ease3(Math.min(1, dt / 0.7)),
-                    transform: 'translateX(-50%)',
-                    fontFamily: reel.title,
-                    fontWeight: 800,
-                    fontSize: 40,
-                    color: c,
-                    WebkitTextStroke: '3px rgba(10,10,10,0.9)',
-                    paintOrder: 'stroke fill',
-                    opacity: Math.min(1, (0.7 - dt) / 0.2),
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  +{gain}
-                </div>
-              ) : null}
             </div>
           </div>
         );
@@ -984,7 +1001,9 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
     </>
   );
 };
-const BOARD_RECT: Rect = {l: 0, t: BOARD_TOP - 10, r: W, b: BOARD_TOP + BOARD_H + 10};
+/** the scoreboard band; every character, bar and hand stays below PANEL.b in every shot */
+export const PANEL = {l: 16, t: BOARD_TOP - 22, r: W - 16, b: BOARD_TOP + BOARD_H + 22};
+const BOARD_RECT: Rect = {l: 0, t: PANEL.t, r: W, b: PANEL.b};
 
 /** Opening title (top, under the scoreboard) + the lower-third hook pill, 0–2.5 s. */
 const TITLE_TOP = BOARD_TOP + BOARD_H + 40;
@@ -1000,7 +1019,7 @@ const Title: React.FC<{t: number}> = ({t}) => {
             style={{
               fontFamily: reel.title,
               fontWeight: 800,
-              fontSize: 86,
+              fontSize: 72,
               lineHeight: 1.02,
               letterSpacing: '-0.02em',
               color: i === 0 ? '#fff' : BRAND_LIME,
@@ -1018,7 +1037,7 @@ const Title: React.FC<{t: number}> = ({t}) => {
     </>
   );
 };
-const HOOK_TOP = 868;
+const HOOK_TOP = 606;
 const Pill: React.FC<{text: string; top: number; k: number; fs: number}> = ({text, top, k, fs}) => (
   <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', opacity: k}}>
     <div
@@ -1048,15 +1067,15 @@ const EndCard: React.FC<{t: number}> = ({t}) => {
   const k2 = pr(t, END_AT + 0.3, END_AT + 0.6, 'back.out(1.7)');
   return (
     <>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0) 22%, rgba(3,5,14,0.55) 34%, rgba(3,5,14,0.55) 52%, rgba(3,5,14,0) 62%)', opacity: pr(t, END_AT, END_AT + 0.3)}} />
-      <div style={{position: 'absolute', left: 30, right: W - SAFE_R + 10, top: 640, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0) 20%, rgba(3,5,14,0.5) 25%, rgba(3,5,14,0.5) 38%, rgba(3,5,14,0) 45%)', opacity: pr(t, END_AT, END_AT + 0.3)}} />
+      <div style={{position: 'absolute', left: 30, right: W - SAFE_R + 10, top: PANEL.b + 22, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
         {['WHICH ONE', 'ARE YOU? 👇'].map((ln, i) => (
           <div
             key={i}
             style={{
               fontFamily: `${reel.title}, ${EMOJI}`,
               fontWeight: 800,
-              fontSize: 112,
+              fontSize: 100,
               lineHeight: 1.02,
               letterSpacing: '-0.02em',
               color: i === 0 ? '#fff' : BRAND_LIME,

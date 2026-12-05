@@ -306,12 +306,12 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     const ua = (1 - smooth(0.09, 0.12, arm.dist)) * smooth(0.0, 0.38, arm.t) * (1 - smooth(0.95, 1.1, arm.t));
     const upish = Math.max(0, arm.dir.y) * (1 - smooth(-0.05, 0.12, arm.t)); // only the top of the shoulder cap
     // fill the arm toward a soft round tube (valleys filled more than the muscle bumps → no biceps)
-    const Rt = 0.1 - 0.012 * Math.max(0, Math.min(1, arm.t));
-    const uaR = Math.min(0.065, Math.max(0, Rt - arm.dist)) * 0.85 + 0.012;
+    const Rt = 0.086 - 0.012 * Math.max(0, Math.min(1, arm.t));
+    const uaR = Math.min(0.045, Math.max(0, Rt - arm.dist)) * 0.85 + 0.006;
     off.addScaledVector(arm.dir, uaR * ua * (1 - 0.6 * upish));
     const fa = (1 - smooth(0.07, 0.1, fore.dist)) * smooth(-0.1, 0.05, fore.t) * (1 - smooth(0.7, 0.9, fore.t));
-    const Rf = 0.078 - 0.026 * Math.max(0, Math.min(1, fore.t));
-    off.addScaledVector(fore.dir, (Math.min(0.045, Math.max(0, Rf - fore.dist)) * 0.9 + 0.01) * fa);
+    const Rf = 0.064 - 0.02 * Math.max(0, Math.min(1, fore.t));
+    off.addScaledVector(fore.dir, (Math.min(0.03, Math.max(0, Rf - fore.dist)) * 0.9 + 0.004) * fa);
     // neck: a little thicker, kept under the chin
     const neckBand = smooth(neck.y - 0.05, neck.y - 0.01, p.y) * (1 - smooth(chin - 0.03, chin, p.y)) * (1 - smooth(0.07, 0.1, ax)) * (1 - isArm);
     if (neckBand > 0) {
@@ -424,7 +424,7 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     step(-0.53);
   }
   // arms: plain (shrinking) smoothing on top — fills the elbow crease and the muscle grooves
-  for (let it = 0; it < 30; it++) step(0.5, WA);
+  for (let it = 0; it < 40; it++) step(0.5, WA);
   for (let i = 0; i < P.count; i++) {
     const u = rep[i];
     d[i * 3] = X[u * 3] - P.getX(i);
