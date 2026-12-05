@@ -8,7 +8,7 @@ import {WALK_3MPH} from '../coach/gait';
 import {PoseRig} from '../coach/poses';
 import {treadmillAnchor, Treadmill} from '../coach/Treadmill';
 import {newOutFor, poseFor, PropSlot, setupRig, SHIRT} from '../reels/reel06/Reel06';
-import {ACCENT, BEAT_A, BEAT_B, CoachId, faceOf, LABEL, ORDER, PRO_STAGES} from '../reels/reel06/story';
+import {ACCENT, BEAT_EAT, CoachId, faceOf, LABEL, ORDER, PRO_STAGES} from '../reels/reel06/story';
 import {PoseCoach} from '../reels/which-one/PoseCoach';
 import {BAR_Y, pullK} from '../reels/which-one/pullup';
 import {Chair} from '../reels/which-one/ReelWhichOne';
@@ -170,7 +170,7 @@ export const Reel06QC: React.FC<{mode: QCMode}> = ({mode}) => {
     );
   } else if (mode === 'eat') {
     // 0: plate on the kitchen scale · 1: scooping (fork loaded) · 2: bite at the lips · 3: the bite from the side
-    const T = [BEAT_A[0] + 0.9, BEAT_B[0] + 0.18, BEAT_B[0] + 0.55, BEAT_B[0] + 0.55][f] ?? 0;
+    const T = [BEAT_EAT[0] + 0.9, BEAT_EAT[0] + 0.18, BEAT_EAT[0] + 0.55, BEAT_EAT[0] + 0.55][f] ?? 0;
     const out = newOutFor();
     const s2 = PRO_STAGES[1];
     cam = f === 3 ? {pos: [2.2, 1.45, 0.75], look: [0, 1.35, 0.75], fov: 30} : f === 1 ? {pos: [0.55, 1.05, 1.9], look: [0.3, 1.15, 0.85], fov: 22} : {pos: [0.12, 1.42, 2.6], look: [0.08, 1.3, 0.5], fov: 30};

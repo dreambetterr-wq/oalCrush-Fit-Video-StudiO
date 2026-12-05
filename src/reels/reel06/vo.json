@@ -1,0 +1,46 @@
+{
+ "voice": "am_michael",
+ "speed": 0.95,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "reel06/vo/vo-01.wav",
+   "text": "Five people want to lose weight.",
+   "duration": 1.93,
+   "words": [
+    {
+     "text": "Five people want to lose weight.",
+     "start": 0.03,
+     "end": 1.87
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "reel06/vo/vo-02.wav",
+   "text": "Four tried the wrong way.",
+   "duration": 1.54,
+   "words": [
+    {
+     "text": "Four tried the wrong way.",
+     "start": 0.03,
+     "end": 1.48
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "reel06/vo/vo-03.wav",
+   "text": "One tried smart. Protein wins.",
+   "duration": 2.45,
+   "words": [
+    {
+     "text": "One tried smart. Protein wins.",
+     "start": 0.03,
+     "end": 2.39
+    }
+   ]
+  }
+ ]
+}

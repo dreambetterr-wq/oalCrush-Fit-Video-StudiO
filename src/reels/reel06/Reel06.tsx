@@ -11,13 +11,15 @@ import {reel} from '../kit';
 import {PoseCoach} from '../which-one/PoseCoach';
 import {BAR_Y, pullK, pullSwing} from '../which-one/pullup';
 import {Chair, Phone} from '../which-one/ReelWhichOne';
-import {Fork, FORK_LEN, MEAL_GRAMS, MealPlate, NUTRITION_LABEL, PLATE_R} from './food';
+import {Fork, FORK_LEN, MealPlate, NUTRITION_LABEL, PLATE_R} from './food';
 import {
   ACCENT,
-  BEAT_A,
-  BEAT_B,
+  BEAT_EAT,
+  BEAT_WALK,
   BUN_LAND,
-  BUN_RELEASE,
+  BUN_FALL,
+  BUN_JOG,
+  BUN_OFF,
   camAt,
   CoachId,
   countChangedAt,
@@ -42,8 +44,9 @@ import {
   PHASE,
   PITCH,
   pr,
-  PRO_OFF1,
-  PRO_OFF2,
+  CLEAN_AT,
+  PRO_OFF,
+  SCA_LOOK,
   PRO_WIN,
   quitAt,
   SCA_LAND,
@@ -210,81 +213,6 @@ const useCanvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) 
   }, [tex, key]);
   return tex;
 };
-/** grams shown on the (tared) kitchen scale while the food goes on: the recipe's real weight */
-export const gramsAt = (t: number) => Math.round(MEAL_GRAMS * pr(t, BEAT_A[0] + 0.15, BEAT_A[0] + 0.55, 'power1.out'));
-const KitchenScale: React.FC<{f: Frame; t: number}> = ({f, t}) => {
-  const g = gramsAt(t);
-  const tex = useCanvasTex(
-    256,
-    96,
-    (c) => {
-      c.fillStyle = '#0d1a14';
-      c.fillRect(0, 0, 256, 96);
-      c.fillStyle = '#7dffb0';
-      c.font = '800 70px "JetBrains Mono", monospace';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(`${g} g`, 128, 52);
-    },
-    String(g),
-  );
-  const mats = useMemo(() => [new THREE.MeshStandardMaterial({color: '#e9edf2', roughness: 0.35, metalness: 0.2}), new THREE.MeshStandardMaterial({color: '#b9c2cc', roughness: 0.25, metalness: 0.6})], []);
-  const scr = useMemo(() => new THREE.MeshBasicMaterial({map: tex, toneMapped: false}), [tex]);
-  if (!f || f.o <= 0.01) return null;
-  fade([...mats, scr], f.o);
-  return (
-    <group position={f.pos} quaternion={f.quat}>
-      <mesh material={mats[0]} position={[0, -0.016, 0]} castShadow>
-        <boxGeometry args={[0.15, 0.036, 0.12]} />
-      </mesh>
-      <mesh material={mats[1]} position={[0, 0.004, -0.005]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.006, 32]} />
-      </mesh>
-      <mesh material={scr} position={[0, -0.016, 0.0606]}>
-        <planeGeometry args={[0.125, 0.03]} />
-      </mesh>
-    </group>
-  );
-};
-/** steps on the wrist (no walking in this reel: fixed) */
-export const stepsAt = (_t: number) => 4180;
-const Watch: React.FC<{f: Frame; t: number}> = ({f, t}) => {
-  const n = stepsAt(t);
-  const tex = useCanvasTex(
-    256,
-    160,
-    (c) => {
-      c.fillStyle = '#05070a';
-      c.beginPath();
-      c.roundRect(0, 0, 256, 160, 34);
-      c.fill();
-      c.fillStyle = '#7dd3ff';
-      c.font = '800 34px "Inter", sans-serif';
-      c.textAlign = 'center';
-      c.fillText('STEPS', 128, 50);
-      c.fillStyle = '#ffffff';
-      c.font = '800 70px "JetBrains Mono", monospace';
-      c.fillText(n.toLocaleString('en-US'), 128, 125);
-    },
-    String(n),
-  );
-  const band = useMemo(() => new THREE.MeshStandardMaterial({color: '#1a1d22', roughness: 0.5}), []);
-  const face = useMemo(() => new THREE.MeshBasicMaterial({map: tex, toneMapped: false, transparent: true}), [tex]);
-  if (!f || f.o <= 0.01) return null;
-  fade([band, face], f.o);
-  return (
-    <group position={f.pos}>
-      <mesh material={band} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.04, 0.012, 10, 24]} />
-      </mesh>
-      {/* the screen faces the camera (readable in the zoom) */}
-      <mesh material={face} position={[0, 0.0, 0.055]}>
-        <planeGeometry args={[0.085, 0.053]} />
-      </mesh>
-    </group>
-  );
-};
-
 // ── poses ───────────────────────────────────────────────────────────────
 const barOf = (_id: CoachId) => BAR_Y;
 const fract = (x: number) => x - Math.floor(x);
@@ -321,7 +249,7 @@ const hang = (rig: PoseRig, id: Exclude<CoachId, 'tomorrow'>, t: number, bar: nu
     return;
   }
   // medium: full reps (chin reaches the bar), still a little effort · fit: fast, clean, chin over
-  const {swing, kick} = pullSwing(ph, lerp(0.6, 0.35, pr(t, PRO_OFF2[1], FIT_AT)));
+  const {swing, kick} = pullSwing(ph, lerp(0.6, 0.35, pr(t, PRO_OFF[1], CLEAN_AT)));
   rig.pullUp({k: pullK(ph, t > FIT_AT ? 0.06 : 0, hi), bar, swing, kick, time: t, struggle: st});
 };
 const drop = (rig: PoseRig, k: number, tau: number, bar: number, dur?: number) => {
@@ -337,7 +265,7 @@ const fallAndSit = (rig: PoseRig, t: number, release: number, land: number, bar:
   if (tau <= dur) return;
   const landed = rig.snapshot();
   rig.sitTired(Math.sin(t * breath), 0, at);
-  rig.look(0, -0.35);
+  rig.look(0, 0.3);
   const sat = rig.snapshot();
   rig.blend(landed, sat, pr(tau, dur, dur + 0.35, 'power3.in'));
 };
@@ -385,35 +313,30 @@ const reach = (rig: PoseRig, side: 'Left' | 'Right', tgt: THREE.Vector3, f: THRE
 };
 const UP = v3(0, 1, 0);
 
-/** PROTEIN between reps: beat A (plate on the kitchen scale), beat B (eats) */
+/** PROTEIN off the bar: eats (plate + fork), then walks a few steps toward the camera and back */
+const SLOW_WALK = {...WALK_3MPH, speed: 0.95, period: 1.2};
 const proteinGround = (rig: PoseRig, t: number, out: Out) => {
   rig.standIdle(t, v3(0, 0, STAND_Z));
-  const inA = t < PRO_OFF1[1];
   const S = STAND_Z;
-  if (inA) {
-    // beat A: kitchen scale + plate on the LEFT palm, held out in front of the belly; right hand free
-    const k = pr(t, BEAT_A[0] - 0.2, BEAT_A[0] + 0.15) * (1 - pr(t, PRO_OFF1[1] - 0.35, PRO_OFF1[1] - 0.1));
-    const tilt = new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), 0.2); // top toward the camera
-    const upT = UP.clone().applyQuaternion(tilt);
-    const fwdT = v3(0, 0, 1).applyQuaternion(tilt);
+  if (t >= BEAT_WALK[0] - 0.05) {
+    // two steps forward, two steps back (time reversed → the feet stay planted walking backwards)
+    const [w0, w1] = BEAT_WALK;
+    const mid = (w0 + w1) / 2;
+    const fwd = t < mid;
+    const k = fwd ? pr(t, w0, mid - 0.06, 'sine.inOut') : 1 - pr(t, mid + 0.06, w1, 'sine.inOut');
+    const z = S + 0.75 * k;
+    rig.standIdle(t, v3(0, 0, z));
     const a = rig.snapshot();
-    reach(rig, 'Left', v3(0.28, 1.27, S + 0.36), fwdT.clone().add(v3(-0.1, 0, 0)), upT, 0.12);
-    rig.handShape('Left', {curl: [0.22, 0.25, 0.28, 0.32], spread: 0.2, thumb: 0.15, thumbAcross: 0});
+    rig.poseGait(fwd ? t : 2 * mid - t, SLOW_WALK, 0, 0);
+    rig.bodyPos.set(0, 0, z);
+    rig.bodyQ.identity();
+    rig.root.updateMatrixWorld(true);
     const b = rig.snapshot();
-    rig.blend(a, b, k);
-    rig.look(0.12, 0.25 * k);
-    const pl = palm(rig, 'Left');
-    const o = Math.min(pr(t, PRO_OFF1[0] + 0.1, BEAT_A[0]), 1 - pr(t, BEAT_A[1] - 0.15, BEAT_A[1] + 0.1));
-    const q = qBasis(new THREE.Vector3().crossVectors(upT, fwdT), upT, fwdT);
-    // the scale sits on the palm a little behind the fingertips, which show in front of it
-    const sPos = pl.c.clone().addScaledVector(pl.n, 0.036).addScaledVector(fwdT, -0.045);
-    out.scale = {pos: sPos, quat: q, o};
-    out.plate = {pos: sPos.clone().addScaledVector(upT, 0.012), quat: q, o};
-    out.watch = {pos: rig.joint('LeftHand').lerp(rig.joint('LeftForeArm'), 0.12), quat: new THREE.Quaternion(), o: pr(t, PRO_OFF1[0], PRO_OFF1[0] + 0.3)};
+    rig.blend(a, b, win(t, w0 + 0.08, w1 - 0.08, 0.15));
     return;
   }
-  // beat B: big plate level on the left palm, fork in the right fist, two bites INTO THE MOUTH
-  const k = pr(t, BEAT_B[0] - 0.15, BEAT_B[0] + 0.2) * (1 - pr(t, BEAT_B[1] - 0.15, BEAT_B[1] + 0.05));
+  // the meal: big plate level on the left palm, fork in the right fist, two bites INTO THE MOUTH
+  const k = pr(t, BEAT_EAT[0] - 0.15, BEAT_EAT[0] + 0.2) * (1 - pr(t, BEAT_EAT[1] - 0.15, BEAT_EAT[1] + 0.05));
   const tiltB = new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), 0.16);
   const upB = UP.clone().applyQuaternion(tiltB);
   const fwdB = v3(0, 0, 1).applyQuaternion(tiltB);
@@ -445,11 +368,10 @@ const proteinGround = (rig: PoseRig, t: number, out: Out) => {
   rig.blend(a, b, k);
   const pl = palm(rig, 'Left');
   const pr_ = palm(rig, 'Right');
-  const o = Math.min(pr(t, BEAT_B[0] - 0.15, BEAT_B[0] + 0.05), 1 - pr(t, BEAT_B[1] - 0.15, BEAT_B[1] + 0.05));
+  const o = Math.min(pr(t, BEAT_EAT[0] - 0.15, BEAT_EAT[0] + 0.05), 1 - pr(t, BEAT_EAT[1] - 0.15, BEAT_EAT[1] + 0.05));
   const q = qBasis(new THREE.Vector3().crossVectors(upB, fwdB), upB, fwdB);
   out.plate = {pos: pl.c.clone().addScaledVector(pl.n, 0.024), quat: q, o};
   out.fork = {pos: pr_.c.clone(), quat: new THREE.Quaternion().setFromUnitVectors(UP, fdir), o};
-  out.watch = {pos: rig.joint('LeftHand').lerp(rig.joint('LeftForeArm'), 0.12), quat: new THREE.Quaternion(), o: 1};
 };
 /** the lips (lane space): a bind-space point on the face, carried by the Head bone */
 const mouthPoint = (rig: PoseRig) => {
@@ -467,11 +389,11 @@ const mouthPoint = (rig: PoseRig) => {
   return rig.toLane(pRig);
 };
 /** bites taken (the plate empties during beat B) */
-const eatenAt = (t: number) => pr(t, BEAT_B[0] + 0.5, BEAT_B[0] + 1.5);
+const eatenAt = (t: number) => pr(t, BEAT_EAT[0] + 0.5, BEAT_EAT[0] + 1.5);
 /** bite windows (fork at the lips from a to b) */
 const BITES: [number, number][] = [
-  [BEAT_B[0] + 0.5, BEAT_B[0] + 0.7],
-  [BEAT_B[0] + 1.25, BEAT_B[0] + 1.45],
+  [BEAT_EAT[0] + 0.5, BEAT_EAT[0] + 0.7],
+  [BEAT_EAT[0] + 1.25, BEAT_EAT[0] + 1.45],
 ];
 /** a piece of food rides on the fork on the way up, and is gone once it reached the mouth */
 export const forkLoaded = (t: number) => BITES.some(([a]) => t > a - 0.32 && t < a + 0.08);
@@ -485,6 +407,34 @@ export const setupRig = (rig: PoseRig, trunk = 0) => {
   rig.gripW = GRIP_W;
   rig.elbowFwd = 0.8;
 };
+/** BUNNY jogs in place under her bar: knees up in turn, arms pumping, heavy bounce, no travel */
+const JOG_HZ = 1.3;
+const jogInPlace = (rig: PoseRig, t: number, at: THREE.Vector3, k: number) => {
+  rig.standIdle(t, at);
+  if (k <= 0) return;
+  const ph = 2 * Math.PI * JOG_HZ * t;
+  const feet = {Left: rig.joint('LeftFoot'), Right: rig.joint('RightFoot')};
+  const lx = Math.sign(rig.joint('LeftArm').x - rig.joint('RightArm').x) || 1;
+  rig.bodyPos.y += k * (-0.045 + 0.04 * Math.abs(Math.sin(ph)));
+  rig.root.updateMatrixWorld(true);
+  for (const [side, off] of [['Left', 0], ['Right', Math.PI]] as const) {
+    const lift = k * 0.13 * Math.max(0, Math.sin(ph + off)) ** 1.5;
+    rig.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, feet[side].clone().add(v3(0, lift, 0.45 * lift)), v3(0, 0.2, 1));
+    const sx = side === 'Left' ? lx : -lx;
+    const swing = Math.sin(ph + off + Math.PI) * k;
+    rig.aim(`${side}Arm`, `${side}ForeArm`, rig.dirToRig(v3(sx * 0.35, -1, 0.15 + 0.4 * swing)));
+    rig.aim(`${side}ForeArm`, `${side}Hand`, rig.dirToRig(v3(sx * 0.12, lerp(-1, 0.35, k), lerp(0.1, 1, k))));
+  }
+};
+/** exhausted: the legs give way and she drops onto her bottom (BRUK at BUN_LAND), then stays sitting */
+const collapseAndSit = (rig: PoseRig, t: number, at: THREE.Vector3, breath: number) => {
+  jogInPlace(rig, BUN_FALL, v3(0, 0, 0.12), 1);
+  const a = rig.snapshot();
+  rig.sitTired(Math.sin(t * breath), 0, at);
+  rig.look(0, 0.3);
+  const b = rig.snapshot();
+  rig.blend(a, b, pr(t, BUN_FALL, BUN_LAND, 'power3.in'));
+};
 const poseInner = (id: CoachId, t: number, out: Out, rig: PoseRig) => {
   const bar = barOf(id);
   switch (id) {
@@ -494,21 +444,25 @@ const poseInner = (id: CoachId, t: number, out: Out, rig: PoseRig) => {
       return;
     }
     case 'bunny':
-      if (t < BUN_RELEASE) return hang(rig, 'bunny', t, bar);
-      return fallAndSit(rig, t, BUN_RELEASE, BUN_LAND, bar, v3(0, 0.12, 0.32), 7);
+      if (t < BUN_OFF) return hang(rig, 'bunny', t, bar);
+      if (t < BUN_FALL) return hopDown(rig, t, BUN_OFF, bar, () => jogInPlace(rig, t, v3(0, 0, 0.12), pr(t, BUN_JOG[0] - 0.15, BUN_JOG[0] + 0.25)));
+      return collapseAndSit(rig, t, v3(0, 0.12, 0.3), 7);
     case 'monday':
       if (t < MON_RELEASE) return hang(rig, 'monday', t, bar);
       return fallAndSit(rig, t, MON_RELEASE, MON_LAND, bar, v3(0, 0.12, 0.3), 5);
     case 'scale':
-      if (t < SCA_RELEASE) return hang(rig, 'scale', t, bar);
+      if (t < SCA_RELEASE) {
+        hang(rig, 'scale', t, bar);
+        rig.look(0, 0.95 * win(t, SCA_LOOK[0], SCA_LOOK[1], 0.3)); // looks down at her belly
+        return;
+      }
       return fallAndSit(rig, t, SCA_RELEASE, SCA_LAND, bar, v3(0, 0.12, 0.32), 7.5);
     case 'protein': {
       if (t >= END_AT) return proteinEnd(rig, t, bar);
       const ground = () => proteinGround(rig, t, out);
-      for (const [a, b] of [PRO_OFF1, PRO_OFF2]) {
-        if (t >= a && t < b - 0.3) return hopDown(rig, t, a, bar, ground);
-        if (t >= b - 0.3 && t < b) return hopUp(rig, t, b - 0.3, b, bar, ground);
-      }
+      const [a, b] = PRO_OFF;
+      if (t >= a && t < b - 0.3) return hopDown(rig, t, a, bar, ground);
+      if (t >= b - 0.3 && t < b) return hopUp(rig, t, b - 0.3, b, bar, ground);
       return hang(rig, 'protein', t, bar);
     }
   }
@@ -549,7 +503,8 @@ const headFree = (id: CoachId, t: number) => {
   if (id === 'tomorrow') return false; // looks at his phone
   const q = quitAt[id];
   if (q !== undefined && t > q) return true; // fallen: slumped
-  if (id === 'protein' && ((t >= PRO_OFF1[0] && t < PRO_OFF1[1]) || (t >= PRO_OFF2[0] && t < PRO_OFF2[1]))) return true; // looks at the meal
+  if (id === 'protein' && t >= PRO_OFF[0] && t < BEAT_WALK[0]) return true; // looks at the meal
+  if (id === 'scale' && t >= SCA_LOOK[0] - 0.3 && t < SCA_LOOK[1] + 0.3) return true; // looks down at herself
   return false;
 };
 export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
@@ -639,7 +594,8 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
 /** 0 hanging · 1 down on the floor (sitting / standing) */
 const downOf = (id: CoachId, t: number) => {
   if (id === 'tomorrow') return 1;
-  if (id === 'protein') return Math.max(win(t, PRO_OFF1[0] + 0.3, PRO_OFF1[1] - 0.3, 0.1), win(t, PRO_OFF2[0] + 0.3, PRO_OFF2[1] - 0.3, 0.1));
+  if (id === 'protein') return win(t, PRO_OFF[0] + 0.3, PRO_OFF[1] - 0.3, 0.1);
+  if (id === 'bunny') return pr(t, BUN_OFF + 0.2, BUN_OFF + 0.45);
   const q = quitAt[id]!;
   return pr(t, q + 0.2, q + 0.45);
 };
@@ -678,10 +634,8 @@ const PropSlot: React.FC<Slot & {t: number}> = ({get, t}) => {
   const o = get();
   return (
     <>
-      <KitchenScale f={o.scale} t={t} />
       <MealPlate f={o.plate ?? undefined} eaten={eatenAt(t)} />
       <Fork f={o.fork ?? undefined} loaded={forkLoaded(t)} />
-      <Watch f={o.watch} t={t} />
     </>
   );
 };
@@ -1013,13 +967,13 @@ const Title: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       <div style={{position: 'absolute', left: 40, right: 40, top: TITLE_TOP, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', opacity: k}}>
-        {['5 TYPES OF PEOPLE', 'TRYING TO LOSE WEIGHT'].map((ln, i) => (
+        {['5 PEOPLE TRYING', 'TO LOSE WEIGHT'].map((ln, i) => (
           <div
             key={i}
             style={{
               fontFamily: reel.title,
               fontWeight: 800,
-              fontSize: 72,
+              fontSize: 84,
               lineHeight: 1.02,
               letterSpacing: '-0.02em',
               color: i === 0 ? '#fff' : BRAND_LIME,
@@ -1033,7 +987,7 @@ const Title: React.FC<{t: number}> = ({t}) => {
           </div>
         ))}
       </div>
-      <Pill text="WHICH ONE ARE YOU? 👇" top={HOOK_TOP} k={k} fs={54} />
+      <Pill text="WHO WILL WIN? 👇" top={HOOK_TOP} k={k} fs={56} />
     </>
   );
 };
@@ -1060,56 +1014,55 @@ const Pill: React.FC<{text: string; top: number; k: number; fs: number}> = ({tex
   </div>
 );
 
-/** End: big question + small follow line in the sky; TOMORROW is still on his phone below. */
+/** End card: the question, who to comment, follow, and PROTEIN's DAY 1 → TODAY */
 const EndCard: React.FC<{t: number}> = ({t}) => {
   if (t < END_AT) return null;
   // the text comes in once the camera has left the win close-up (never over the crown)
   const T0 = END_AT + 0.5;
   const k = pr(t, T0, T0 + 0.35, 'back.out(1.7)');
-  const k2 = pr(t, T0 + 0.3, T0 + 0.6, 'back.out(1.7)');
+  const k2 = pr(t, T0 + 0.25, T0 + 0.55, 'back.out(1.7)');
+  const k3 = pr(t, T0 + 0.5, T0 + 0.8, 'back.out(1.7)');
+  const stroke = {WebkitTextStroke: '3px rgba(5,8,20,0.85)', paintOrder: 'stroke fill', textShadow: '0 6px 24px rgba(0,0,0,0.65)'} as const;
+  const names: CoachId[] = ['bunny', 'monday', 'scale', 'protein', 'tomorrow'];
+  const thumb = (src: string, label: string, color: string) => (
+    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
+      <div style={{width: 92, height: 198, borderRadius: 12, overflow: 'hidden', border: `4px solid ${color}`, background: '#ddd'}}>
+        <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      </div>
+      <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 28, color, ...stroke}}>{label}</div>
+    </div>
+  );
   return (
     <>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0) 20%, rgba(3,5,14,0.5) 25%, rgba(3,5,14,0.5) 38%, rgba(3,5,14,0) 45%)', opacity: pr(t, T0 - 0.1, T0 + 0.25)}} />
-      <div style={{position: 'absolute', left: 30, right: W - SAFE_R + 10, top: PANEL.b + 22, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
-        {['WHICH ONE', 'ARE YOU? 👇'].map((ln, i) => (
-          <div
-            key={i}
-            style={{
-              fontFamily: `${reel.title}, ${EMOJI}`,
-              fontWeight: 800,
-              fontSize: 100,
-              lineHeight: 1.02,
-              letterSpacing: '-0.02em',
-              color: i === 0 ? '#fff' : BRAND_LIME,
-              WebkitTextStroke: '4px rgba(5,8,20,0.85)',
-              paintOrder: 'stroke fill',
-              textShadow: '0 8px 30px rgba(0,0,0,0.6)',
-              whiteSpace: 'nowrap',
-              opacity: Math.min(1, k * 2),
-              transform: `scale(${0.7 + 0.3 * k})`,
-            }}
-          >
-            {ln}
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0) 18%, rgba(3,5,14,0.55) 23%, rgba(3,5,14,0.55) 44%, rgba(3,5,14,0) 50%)', opacity: pr(t, T0 - 0.1, T0 + 0.25)}} />
+      <div style={{position: 'absolute', left: 20, width: SAFE_R - 20, top: PANEL.b + 18, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
+        <div style={{fontFamily: `${reel.title}, ${EMOJI}`, fontWeight: 800, fontSize: 72, lineHeight: 1.02, letterSpacing: '-0.02em', color: '#fff', whiteSpace: 'nowrap', opacity: Math.min(1, k * 2), transform: `scale(${0.7 + 0.3 * k})`, ...stroke}}>
+          WHICH TYPE ARE YOU? 👇
+        </div>
+        <div style={{marginTop: 10, fontFamily: reel.title, fontWeight: 800, fontSize: 46, lineHeight: 1.18, color: '#fff', opacity: Math.min(1, k2 * 2), transform: `translateY(${(1 - k2) * 20}px)`, ...stroke}}>
+          {[['Comment', 0, 3], [null, 3, 5]].map(([lead, i0, i1], r) => (
+            <div key={r} style={{whiteSpace: 'nowrap'}}>
+              {lead && <span>{lead} </span>}
+              {names.slice(i0 as number, i1 as number).map((id, j) => (
+                <span key={id}>
+                  <span style={{color: ACCENT[id]}}>{LABEL[id]}</span>
+                  {(i0 as number) + j < names.length - 1 && <span style={{color: '#cfd3cf'}}> / </span>}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div style={{marginTop: 14, display: 'flex', alignItems: 'center', gap: 26, opacity: Math.min(1, k3 * 2), transform: `translateY(${(1 - k3) * 24}px)`}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+            {thumb('reel06/day1.jpg', 'DAY 1', '#ffffff')}
+            <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 44, color: BRAND_LIME, marginBottom: 34, ...stroke}}>→</div>
+            {thumb('reel06/today.jpg', 'TODAY', BRAND_LIME)}
           </div>
-        ))}
-        <div
-          style={{
-            marginTop: 26,
-            padding: '8px 24px 6px',
-            borderRadius: 14,
-            background: BRAND_LIME,
-            color: '#0a0a0a',
-            fontFamily: reel.title,
-            fontWeight: 800,
-            fontSize: 44,
-            lineHeight: 1.05,
-            letterSpacing: '0.03em',
-            whiteSpace: 'nowrap',
-            opacity: Math.min(1, k2 * 2),
-            transform: `translateY(${(1 - k2) * 24}px)`,
-          }}
-        >
-          FOLLOW FOR PART 3
+          <div style={{padding: '8px 20px 6px', borderRadius: 14, background: BRAND_LIME, color: '#0a0a0a', fontFamily: reel.title, fontWeight: 800, fontSize: 36, lineHeight: 1.1, letterSpacing: '0.03em', textAlign: 'center'}}>
+            FOLLOW
+            <br />
+            FOR PART 3
+          </div>
         </div>
       </div>
     </>

@@ -5,7 +5,8 @@
 events.json comes from scripts/reel06-events.ts (esbuild-bundled, run with node).
 - a tick on every rep, each coach with its own pitch
 - BRUK! (BUNNY hits the deck), a soft thud when MONDAY sits, KRAK! (SCALE)
-- kitchen-scale beep, two bites, step-counter blips, a light whoosh on each zoom
+- two bites, a light whoosh on each zoom
+- the narrator lines (public/<path> WAVs at their story times), mixed over the SFX
 - crowd "ooh" + chime when PROTEIN hits 40
 """
 import json, sys, wave
@@ -71,7 +72,7 @@ for coach, times in ev['reps'].items():
     f, g = VOICE[coach]
     for at in times:
         gain = g
-        if coach == 'protein' and at > ev['proOff'][1][1]: gain *= 0.75
+        if coach == 'protein' and at > ev['cleanAt']: gain *= 0.75
         if coach == 'protein' and at >= ev['win'] - 0.01: gain = g * 1.8
         add(at, tick(f), gain)
 
@@ -90,9 +91,6 @@ tt = ts(0.8); crack = bandpass(rng.standard_normal(len(tt)), [3500], [1800], [1]
 glass = sum(np.sin(2 * np.pi * rng.uniform(3000, 7500) * tt + rng.uniform(0, 6)) * np.exp(-tt * rng.uniform(8, 18)) * (tt > rng.uniform(0.01, 0.12)) for _ in range(14))
 add(ev['krak'], norm(krak + 0.8 * norm(crack) + 0.35 * norm(glass)), 0.9)
 
-# kitchen scale: beep-beep when the reading settles
-for k, f in enumerate([2093.0, 2637.0]):
-    add(ev['beep'] + k * 0.14, beep(f, 0.1), 0.2)
 # bites: a soft crunch each
 for at in ev['bites']:
     add(at, norm(bandpass(rng.standard_normal(int(0.12 * SR)), [1800, 4200], [600, 1200], [1, 0.5])) * np.exp(-ts(0.12) * 30), 0.18)
@@ -117,7 +115,19 @@ add(ev['win'] + 0.02, norm(chime), 0.28)
 # end card whoosh
 add(ev['endCard'] + 0.05, whoosh(0.6, 400, 3000), 0.12)
 
-out = out / max(1e-9, np.abs(out).max()) * 0.8
+out = out / max(1e-9, np.abs(out).max()) * 0.55
+# narrator on top (calm, clearly louder than the SFX)
+import os
+for at, rel in ev.get('narration', []):
+    with wave.open(os.path.join('public', rel)) as w:
+        sr, ch, n = w.getframerate(), w.getnchannels(), w.getnframes()
+        v = np.frombuffer(w.readframes(n), '<i2').astype(float).reshape(-1, ch).mean(1) / 32768
+    if sr != SR:
+        v = np.interp(np.arange(int(len(v) * SR / sr)) * sr / SR, np.arange(len(v)), v)
+    v = v / (np.abs(v).max() + 1e-9) * 0.85
+    i = int(at * SR); j = min(len(out), i + len(v))
+    out[i:j] = out[i:j] * 0.6 + v[: j - i]
+out = np.clip(out, -0.98, 0.98)
 pcm = (np.stack([out, out], 1) * 32767).astype('<i2')
 with wave.open(sys.argv[2], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())

@@ -1,0 +1,12 @@
+{
+  "voice": "am_michael",
+  "speed": 0.95,
+  "lang": "en-us",
+  "audioDir": "reel06/vo",
+  "manifest": "src/reels/reel06/vo.json",
+  "lines": [
+    ["Five people want to lose weight."],
+    ["Four tried the wrong way."],
+    ["One tried smart. Protein wins."]
+  ]
+}
