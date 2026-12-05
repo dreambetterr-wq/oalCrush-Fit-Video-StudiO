@@ -133,7 +133,6 @@ export const LINES: Line[] = [
   {id: 'tomorrow', text: 'Later… Tomorrow!', t0: 10.2, t1: 11.75},
   {id: 'scale', text: 'Why +200g?!', t0: 17.6, t1: 19.5},
 ];
-export const NUTRITION = '34g protein · 405 kcal';
 export const NUTRI_AT = [8.75, 10.3] as const;
 
 // ── title, end, loop flash ──────────────────────────────────────────────

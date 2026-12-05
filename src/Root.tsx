@@ -52,8 +52,8 @@ export const Root: React.FC = () => (
       <Composition id="GCF-06-LoseWeight" component={Reel06} durationInFrames={REEL06_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
     </Folder>
     <Folder name="Dev">
-      <Composition id="R6QC-Wide" component={Reel06QC} durationInFrames={3} fps={30} width={1920} height={1080} defaultProps={{mode: 'cast' as 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands'}} />
-      <Composition id="R6QC-Clip" component={Reel06QC} durationInFrames={180} fps={30} width={1080} height={1080} defaultProps={{mode: 'pull' as 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands'}} />
+      <Composition id="R6QC-Wide" component={Reel06QC} durationInFrames={3} fps={30} width={1920} height={1080} defaultProps={{mode: 'cast' as 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands' | 'eat'}} />
+      <Composition id="R6QC-Clip" component={Reel06QC} durationInFrames={180} fps={30} width={1080} height={1080} defaultProps={{mode: 'pull' as 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands' | 'eat'}} />
       <Composition id="FatLab" component={FatLab} durationInFrames={5} fps={30} width={1080} height={1920} defaultProps={{fat: 1}} />
       <Composition id="CollisionLab" component={CollisionLab} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{mode: 'pull' as const, ks: [0, 0.5, 0.8, 0.9, 1], id: 'tomorrow' as const, times: [] as number[]}} />
       <Composition id="HandLab" component={HandLab} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{zoom: 1}} />

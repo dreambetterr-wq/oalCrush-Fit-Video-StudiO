@@ -152,7 +152,8 @@ export class PoseRig extends CoachRig {
       const names = [1, 2, 3].map((j) => `${side}Hand${F}${j}`);
       if (!names.every((nm) => this.bones[nm])) continue;
       const R = this.rest.pos;
-      const lens = [R[names[0]].distanceTo(R[names[1]]), R[names[1]].distanceTo(R[names[2]]), 0.022];
+      // the hand bone may be scaled (handS): the phalanges are that much shorter
+      const lens = [R[names[0]].distanceTo(R[names[1]]) * this.handS, R[names[1]].distanceTo(R[names[2]]) * this.handS, 0.022 * this.handS];
       const K = this.joint(names[0]);
       const rel = (p: THREE.Vector3) => ({r: Math.hypot(p.y - barCentre.y, p.z - barCentre.z), phi: Math.atan2(p.y - barCentre.y, p.z - barCentre.z)});
       let {r, phi} = rel(K);

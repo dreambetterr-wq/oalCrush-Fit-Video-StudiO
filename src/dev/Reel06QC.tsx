@@ -7,8 +7,8 @@ import {Fat} from '../coach/coachAsset';
 import {WALK_3MPH} from '../coach/gait';
 import {PoseRig} from '../coach/poses';
 import {treadmillAnchor, Treadmill} from '../coach/Treadmill';
-import {SHIRT} from '../reels/reel06/Reel06';
-import {ACCENT, CoachId, faceOf, LABEL, ORDER, PRO_STAGES} from '../reels/reel06/story';
+import {newOutFor, poseFor, PropSlot, setupRig, SHIRT} from '../reels/reel06/Reel06';
+import {ACCENT, BEAT_A, BEAT_B, CoachId, faceOf, LABEL, ORDER, PRO_STAGES} from '../reels/reel06/story';
 import {PoseCoach} from '../reels/which-one/PoseCoach';
 import {BAR_Y, pullK} from '../reels/which-one/pullup';
 import {Chair} from '../reels/which-one/ReelWhichOne';
@@ -22,7 +22,7 @@ import {Chair} from '../reels/which-one/ReelWhichOne';
  *  tread   — PROTEIN (stage 3) walking on the treadmill
  *  hands   — hands on the bar, close
  */
-export type QCMode = 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands';
+export type QCMode = 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands' | 'eat';
 
 const Cam: React.FC<{pos: [number, number, number]; look: [number, number, number]; fov: number}> = ({pos, look, fov}) => {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -62,14 +62,17 @@ const Bar: React.FC<{w: number; x?: number}> = ({w, x = 0}) => (
   </group>
 );
 
-const Who: React.FC<{id: CoachId; x: number; fat: Fat; pose: (rig: PoseRig) => void; t?: number; rotY?: number; z?: number; chub?: number; children?: React.ReactNode}> = ({id, x, fat, pose, t = 0, rotY = 0, z = 0, chub, children}) => (
+const Who: React.FC<{id: CoachId; x: number; fat: Fat; pose: (rig: PoseRig) => void; t?: number; rotY?: number; z?: number; y?: number; chub?: number; children?: React.ReactNode}> = ({id, x, fat, pose, t = 0, rotY = 0, z = 0, y = 0, chub, children}) => (
   <PoseCoach
     accent={ACCENT[id]}
     rim={0.25}
     rimClothes={false}
-    position={[x, 0, z]}
+    position={[x, y, z]}
     rotationY={rotY}
-    pose={pose}
+    pose={(rig) => {
+      setupRig(rig);
+      pose(rig);
+    }}
     shirt={SHIRT[id]}
     logo={id === 'protein' ? 'reel-05/goalcrush-logo.png' : undefined}
     logoW={0.155}
@@ -162,10 +165,21 @@ export const Reel06QC: React.FC<{mode: QCMode}> = ({mode}) => {
     scene = (
       <group>
         <Treadmill incline={0} beltTravel={WALK_3MPH.speed * t} noConsole />
-        <Who id="protein" x={a.x} z={a.z} fat={{trunk: s3.trunk, limbs: s3.limbs}} t={16} pose={(rig) => rig.poseGait(t, WALK_3MPH, 0, 0)} />
+        <Who id="protein" x={a.x} y={a.y} z={a.z} fat={{trunk: s3.trunk, limbs: s3.limbs}} t={16} pose={(rig) => rig.poseGait(t, WALK_3MPH, 0, 0)} />
       </group>
     );
-    scene = <group position={[0, a.y * 0, 0]}>{scene}</group>;
+  } else if (mode === 'eat') {
+    // 0: plate on the kitchen scale · 1: scooping (fork loaded) · 2: bite at the lips · 3: the bite from the side
+    const T = [BEAT_A[0] + 0.9, BEAT_B[0] + 0.18, BEAT_B[0] + 0.55, BEAT_B[0] + 0.55][f] ?? 0;
+    const out = newOutFor();
+    const s2 = PRO_STAGES[1];
+    cam = f === 3 ? {pos: [2.2, 1.45, 0.75], look: [0, 1.35, 0.75], fov: 30} : f === 1 ? {pos: [0.55, 1.05, 1.9], look: [0.3, 1.15, 0.85], fov: 22} : {pos: [0.12, 1.42, 2.6], look: [0.08, 1.3, 0.5], fov: 30};
+    scene = (
+      <Who id="protein" x={0} fat={{trunk: s2.trunk, limbs: s2.limbs}} t={T} chub={s2.trunk} pose={poseFor('protein', T, out)}>
+        <PropSlot get={() => out} t={T} />
+      </Who>
+    );
+    labels = <Labels items={[['plate on the scale', 'scooping', 'bite (front)', 'bite (side)'][f] ?? '']} xs={[W / 2]} size={30} />;
   } else if (mode === 'hands') {
     // 0/1: fat hand on the bar (hang / top) · 2/3: fit hand on the bar (hang / top)
     const fit = f >= 2;

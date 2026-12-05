@@ -11,6 +11,7 @@ import {reel} from '../kit';
 import {PoseCoach} from '../which-one/PoseCoach';
 import {BAR_Y, pullK, pullSwing} from '../which-one/pullup';
 import {Chair, Phone} from '../which-one/ReelWhichOne';
+import {Fork, FORK_LEN, MEAL_GRAMS, MealPlate, NUTRITION_LABEL, PLATE_R} from './food';
 import {
   ACCENT,
   BEAT_A,
@@ -34,7 +35,6 @@ import {
   MON_LAND,
   MON_RELEASE,
   NUTRI_AT,
-  NUTRITION,
   ORDER,
   PHASE,
   PITCH,
@@ -206,8 +206,8 @@ const useCanvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) 
   }, [tex, key]);
   return tex;
 };
-/** grams shown on the kitchen scale while the plate goes on */
-export const gramsAt = (t: number) => Math.round(350 * pr(t, BEAT_A[0] + 0.15, BEAT_A[0] + 0.55, 'power1.out') / 5) * 5;
+/** grams shown on the (tared) kitchen scale while the food goes on: the recipe's real weight */
+export const gramsAt = (t: number) => Math.round(MEAL_GRAMS * pr(t, BEAT_A[0] + 0.15, BEAT_A[0] + 0.55, 'power1.out'));
 const KitchenScale: React.FC<{f: Frame; t: number}> = ({f, t}) => {
   const g = gramsAt(t);
   const tex = useCanvasTex(
@@ -239,78 +239,6 @@ const KitchenScale: React.FC<{f: Frame; t: number}> = ({f, t}) => {
       <mesh material={scr} position={[0, -0.016, 0.0606]}>
         <planeGeometry args={[0.125, 0.03]} />
       </mesh>
-    </group>
-  );
-};
-/** "Sweet Potato Turkey Hash With Egg" on a white plate (2x: readable in the close-ups) */
-const PLATE_SCALE = 2;
-const Plate: React.FC<{f: Frame; eaten: number}> = ({f, eaten}) => {
-  const mats = useMemo(
-    () => ({
-      plate: new THREE.MeshStandardMaterial({color: '#fbfbf8', roughness: 0.3}),
-      potato: new THREE.MeshStandardMaterial({color: '#f08a2c', roughness: 0.6}),
-      turkey: new THREE.MeshStandardMaterial({color: '#9a6a43', roughness: 0.8}),
-      green: new THREE.MeshStandardMaterial({color: '#4f9a3a', roughness: 0.7}),
-      white: new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.4}),
-      yolk: new THREE.MeshStandardMaterial({color: '#ffc21a', roughness: 0.3}),
-    }),
-    [],
-  );
-  const bits = useMemo(() => {
-    const out: {p: [number, number, number]; s: number; m: 'potato' | 'turkey' | 'green'; r: number}[] = [];
-    for (let i = 0; i < 26; i++) {
-      const a = hash(i + 1) * Math.PI * 2;
-      const r = 0.075 * Math.sqrt(hash(i + 7));
-      const m = i % 3 === 0 ? 'turkey' : i % 7 === 0 ? 'green' : 'potato';
-      out.push({p: [Math.cos(a) * r, 0.012 + 0.022 * (1 - r / 0.075) * hash(i + 5), Math.sin(a) * r], s: m === 'green' ? 0.009 : 0.018 + 0.007 * hash(i + 3), m, r: hash(i + 11) * 3});
-    }
-    return out;
-  }, []);
-  if (!f || f.o <= 0.01) return null;
-  fade(Object.values(mats), f.o);
-  const left = 1 - eaten;
-  return (
-    <group position={f.pos} quaternion={f.quat} scale={PLATE_SCALE}>
-      <mesh material={mats.plate} castShadow>
-        <cylinderGeometry args={[0.115, 0.09, 0.014, 40]} />
-      </mesh>
-      {bits.slice(0, Math.round(bits.length * (0.25 + 0.75 * left))).map((b, i) => (
-        <mesh key={i} material={mats[b.m]} position={b.p} rotation={[b.r, b.r * 1.7, 0]}>
-          <boxGeometry args={[b.s, b.s, b.s]} />
-        </mesh>
-      ))}
-      {left > 0.4 ? (
-        <group position={[0.01, 0.04, 0.0]}>
-          <mesh material={mats.white} scale={[1, 0.18, 0.85]}>
-            <sphereGeometry args={[0.045, 24, 12]} />
-          </mesh>
-          <mesh material={mats.yolk} position={[0.006, 0.006, 0.004]} scale={[1, 0.6, 1]}>
-            <sphereGeometry args={[0.016, 20, 12]} />
-          </mesh>
-        </group>
-      ) : null}
-    </group>
-  );
-};
-const FORK_LEN = 0.19;
-/** fork: handle along +y from the palm, tines at the tip (y = FORK_LEN) */
-const Fork: React.FC<{f: Frame}> = ({f}) => {
-  const m = useMemo(() => new THREE.MeshStandardMaterial({color: '#eef1f4', roughness: 0.3, metalness: 0.25}), []);
-  if (!f || f.o <= 0.01) return null;
-  fade(m, f.o);
-  return (
-    <group position={f.pos} quaternion={f.quat}>
-      <mesh material={m} position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[0.0055, 0.0065, 0.15, 10]} />
-      </mesh>
-      <mesh material={m} position={[0, 0.142, 0]}>
-        <boxGeometry args={[0.026, 0.016, 0.005]} />
-      </mesh>
-      {[-0.0095, -0.0032, 0.0032, 0.0095].map((x) => (
-        <mesh key={x} material={m} position={[x, 0.168, 0]}>
-          <boxGeometry args={[0.0035, 0.036, 0.0035]} />
-        </mesh>
-      ))}
     </group>
   );
 };
@@ -471,18 +399,22 @@ const proteinGround = (rig: PoseRig, t: number, out: Out) => {
   const tiltB = new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), 0.16);
   const upB = UP.clone().applyQuaternion(tiltB);
   const fwdB = v3(0, 0, 1).applyQuaternion(tiltB);
-  const bites = Math.max(win(t, BEAT_B[0] + 0.45, BEAT_B[0] + 0.72, 0.22), win(t, BEAT_B[0] + 1.05, BEAT_B[0] + 1.32, 0.22));
+  const bites = Math.max(...BITES.map(([a, b]) => win(t, a, b, 0.22)));
   const a = rig.snapshot();
   reach(rig, 'Left', v3(0.3, 1.16, S + 0.36), fwdB.clone().add(v3(-0.15, 0, 0)), upB, 0.12);
-  rig.handShape('Left', {curl: [0.08, 0.1, 0.12, 0.15], spread: 0.16, thumb: 0.15, thumbAcross: 0});
+  rig.handShape('Left', {curl: [-0.04, -0.03, -0.02, -0.02], spread: 0.16, thumb: 0.05, thumbAcross: 0});
   rig.look(0, lerp(0.3, 0.0, bites) * k);
   const mouth = mouthPoint(rig);
   // the fork comes up from the front-right and below; its tip stops at the lips
   const dir = v3(0.25, 0.55, -0.8).normalize();
-  const rest = v3(-0.12, 1.2, S + 0.4);
   const forkLen = FORK_LEN - 0.005;
-  const palmWant = rest.clone().lerp(mouth.clone().addScaledVector(dir, -forkLen), bites);
-  const fdir = v3(0.35, 0.3, 0.4).normalize().lerp(dir, bites).normalize();
+  // between bites the fork is down IN the food (scooping on the plate held in the left hand)
+  const plL = palm(rig, 'Left');
+  const food = plL.c.clone().addScaledVector(plL.n, 0.024 + 0.03).addScaledVector(v3(1, 0, 0), 0.02);
+  const sdir = v3(0.45, -0.8, 0.25).normalize();
+  const scoop = food.clone().addScaledVector(sdir, -forkLen);
+  const palmWant = scoop.clone().lerp(mouth.clone().addScaledVector(dir, -forkLen), bites);
+  const fdir = sdir.clone().lerp(dir, bites).normalize();
   // two passes: aim the wrist so the PALM lands where the fork must be held
   let tgt = palmWant.clone().add(v3(0.03, -0.05, -0.04));
   for (let it = 0; it < 2; it++) {
@@ -497,7 +429,7 @@ const proteinGround = (rig: PoseRig, t: number, out: Out) => {
   const pr_ = palm(rig, 'Right');
   const o = Math.min(pr(t, BEAT_B[0] - 0.15, BEAT_B[0] + 0.05), 1 - pr(t, BEAT_B[1] - 0.15, BEAT_B[1] + 0.05));
   const q = qBasis(new THREE.Vector3().crossVectors(upB, fwdB), upB, fwdB);
-  out.plate = {pos: pl.c.clone().addScaledVector(pl.n, 0.014), quat: q, o};
+  out.plate = {pos: pl.c.clone().addScaledVector(pl.n, 0.024), quat: q, o};
   out.fork = {pos: pr_.c.clone(), quat: new THREE.Quaternion().setFromUnitVectors(UP, fdir), o};
   out.watch = {pos: rig.joint('LeftHand').lerp(rig.joint('LeftForeArm'), 0.12), quat: new THREE.Quaternion(), o: 1};
 };
@@ -518,12 +450,23 @@ const mouthPoint = (rig: PoseRig) => {
 };
 /** bites taken (the plate empties during beat B) */
 const eatenAt = (t: number) => pr(t, BEAT_B[0] + 0.5, BEAT_B[0] + 1.4);
+/** bite windows (fork at the lips from a to b) */
+const BITES: [number, number][] = [
+  [BEAT_B[0] + 0.45, BEAT_B[0] + 0.72],
+  [BEAT_B[0] + 1.05, BEAT_B[0] + 1.32],
+];
+/** a piece of food rides on the fork on the way up, and is gone once it reached the mouth */
+export const forkLoaded = (t: number) => BITES.some(([a]) => t > a - 0.6 && t < a + 0.08);
 
-export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
+/** Reel 06 rig setup: smaller hands, narrower grip, elbows forward (shared with the QC lab) */
+export const setupRig = (rig: PoseRig) => {
   for (const side of ['Left', 'Right']) rig.bones[`${side}Hand`]?.scale.setScalar(HAND_S);
   rig.handS = HAND_S;
   rig.gripW = GRIP_W;
   rig.elbowFwd = 0.8;
+};
+export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
+  setupRig(rig);
   const bar = barOf(id);
   switch (id) {
     case 'tomorrow': {
@@ -660,6 +603,8 @@ const ShadowCatcher: React.FC<{p: number}> = ({p}) => (
     <shadowMaterial transparent opacity={dayNum(p, 0.22, 0.3, 0.26)} color={dayCol(p, '#5a3d1e', '#4a2410', '#0c1230')} />
   </mesh>
 );
+export {PropSlot};
+export const newOutFor = () => newOut();
 export const SHIRT: Record<CoachId, string> = {tomorrow: '#5b6b84', bunny: ACCENT.bunny, monday: ACCENT.monday, protein: BRAND_SHIRT, scale: '#8f45e0'};
 type Slot = {get: () => Out};
 const PhoneSlot: React.FC<Slot & {t: number; night: number}> = ({get, t, night}) => {
@@ -671,8 +616,8 @@ const PropSlot: React.FC<Slot & {t: number}> = ({get, t}) => {
   return (
     <>
       <KitchenScale f={o.scale} t={t} />
-      <Plate f={o.plate} eaten={eatenAt(t)} />
-      <Fork f={o.fork} />
+      <MealPlate f={o.plate ?? undefined} eaten={eatenAt(t)} />
+      <Fork f={o.fork ?? undefined} loaded={forkLoaded(t)} />
       <Watch f={o.watch} t={t} />
     </>
   );
@@ -1135,7 +1080,7 @@ const dumpBounds = (rigs: PoseRig[], t: number) => {
     if (out.plate) {
       const c = out.plate.pos.clone().add(v3(...LANE[id]));
       for (let a = 0; a < 16; a++) {
-        const r = 0.115 * PLATE_SCALE;
+        const r = PLATE_R;
         pts.push(Math.round((c.x + r * Math.cos(a / 2.546)) * 1000), Math.round(c.y * 1000), Math.round((c.z + r * Math.sin(a / 2.546)) * 1000));
       }
     }
@@ -1178,7 +1123,7 @@ const Overlay: React.FC<{t: number; cam: CamS; zoom: number; dump?: boolean}> = 
   if (nk > 0) {
     const pp = proOut.plate ? toWorld('protein', proOut.plate.pos) : heads.protein.clone().add(v3(0.3, -0.45, 0.4));
     const s = proj(pp);
-    const rPx = (F * 0.115 * PLATE_SCALE) / Math.max(0.5, cam.z - pp.z);
+    const rPx = (F * PLATE_R) / Math.max(0.5, cam.z - pp.z);
     // under the plate (the shirt logo is above it), inside the safe area
     const below = proj(pp.clone().add(v3(0, -0.1, 0)));
     void rPx;
@@ -1207,7 +1152,7 @@ const Overlay: React.FC<{t: number; cam: CamS; zoom: number; dump?: boolean}> = 
             boxShadow: '0 10px 28px rgba(0,0,0,0.45)',
           }}
         >
-          {NUTRITION}
+          {NUTRITION_LABEL}
         </div>
       </div>
     );
