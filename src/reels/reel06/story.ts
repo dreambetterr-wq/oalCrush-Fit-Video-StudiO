@@ -19,10 +19,10 @@ export const PITCH = 0.72;
 export const BARS: CoachId[] = ['bunny', 'protein', 'monday', 'scale'];
 export const STATION_X: Record<CoachId, number> = {
   ...(Object.fromEntries(BARS.map((id, i) => [id, (i - 1.5) * PITCH])) as Record<CoachId, number>),
-  tomorrow: -1.5 * PITCH - 0.5,
+  tomorrow: -1.5 * PITCH - 0.3,
 };
 /** TOMORROW's chair: in front of the bars (toward the camera) */
-export const TOMORROW_Z = -1.2;
+export const TOMORROW_Z = 0.75;
 
 export const pr = (t: number, a: number, b: number, e = 'power2.inOut') => ease(e)(clamp01((t - a) / Math.max(1e-4, b - a)));
 export const win = (t: number, a: number, b: number, f = 0.2) => pr(t, a - f, a, 'power1.out') * (1 - pr(t, b, b + f, 'power1.in'));
@@ -41,8 +41,8 @@ const curve = (pts: [number, number][]) => (t: number) => {
 
 // ── ACT 2: four try the wrong way ───────────────────────────────────────
 /** BUNNY (only cardio, no food): lets go of the bar, jogs in place under it, collapses at 6 → BRUK! */
-export const BUN_OFF = 3.8;
-export const BUN_JOG = [4.15, 7.0] as const;
+export const BUN_OFF = 2.75;
+export const BUN_JOG = [3.1, 7.0] as const;
 export const BUN_FALL = 7.0;
 export const BUN_LAND = 7.3; // BRUK!
 /** MONDAY (waiting): lets go of the bar at 9 and sits down */
@@ -57,7 +57,7 @@ export const SCA_LAND = 16.25; // KRAK!
 export const PRO_OFF = [8.0, 12.45] as const; // off the bar: eats, walks a few steps, back up
 export const BEAT_EAT = [8.3, 10.3] as const;
 export const BEAT_WALK = [10.5, 12.05] as const;
-/** reps get easier (chin reaches the bar) → cleaner from CLEAN_AT → ACT 3: fast clean reps 14 → 40 */
+/** reps get easier (chin reaches the bar) → cleaner from CLEAN_AT → ACT 3: fast clean reps 14 → 70 */
 export const CLEAN_AT = 17.0;
 export const FIT_AT = 22.0;
 export const PRO_WIN = 26.0;
@@ -98,7 +98,7 @@ export const trunkOf = (id: CoachId, t: number) => (id === 'protein' ? proteinFa
  * counters 1–3. BUNNY's last two points come from jogging in place.
  */
 export const PHASE: Record<Exclude<CoachId, 'tomorrow'>, (t: number) => number> = {
-  bunny: curve([[0, 2.3], [3.55, 4], [BUN_OFF, 4.5], [BUN_JOG[0], 4.5], [6.6, 6], [BUN_FALL, 6.3]]),
+  bunny: curve([[0, 3.3], [2.5, 6], [BUN_OFF, 6.5], [BUN_FALL, 6.5]]),
   monday: curve([[0, 1.4], [12.3, 9], [MON_RELEASE, 9.5]]),
   scale: curve([[0, 3.3], [15.7, 14], [SCA_RELEASE, 14.5]]),
   // fat half-reps (~2.1 s) · off the bar · easier full reps (~1.2 s) to 14 · fit (0.8 s) to the win
@@ -115,10 +115,10 @@ export const reachOf = (id: CoachId, t: number) => {
   if (id !== 'protein') return id === 'scale' ? 0.4 : 0.36;
   return t < PRO_OFF[1] ? 0.38 : 1;
 };
-export const FINAL: Record<CoachId, number> = {tomorrow: 0, bunny: 6, monday: 9, scale: 14, protein: 40};
+export const FINAL: Record<CoachId, number> = {tomorrow: 0, bunny: 6, monday: 9, scale: 14, protein: 70};
 export const quitAt: Partial<Record<CoachId, number>> = {bunny: BUN_FALL, monday: MON_RELEASE, scale: SCA_RELEASE};
-/** PROTEIN: one point per rep up to 14, then the fast fit reps roll the counter 14 → 40 */
-const proScore = (ph: number) => (ph <= FINAL_SPLIT ? Math.floor(ph) : 14 + Math.floor(((ph - FINAL_SPLIT) * 26) / 5));
+/** PROTEIN: one point per rep up to 14, then the fast fit reps roll the counter 14 → 70 */
+const proScore = (ph: number) => (ph <= FINAL_SPLIT ? Math.floor(ph) : 14 + Math.floor(((ph - FINAL_SPLIT) * 56) / 5));
 const FINAL_SPLIT = 14;
 export const countOf = (id: CoachId, t: number) => {
   if (id === 'tomorrow') return 0;
@@ -143,7 +143,7 @@ export const countChangedAt = (id: CoachId, t: number) => {
 export type Cam = {x: number; y: number; z: number; /** screen row of the camera's eye level */ hz: number};
 /** wide (~20% closer than before): everyone inside x 8–950 (right 12% clear for the app UI), above y 1536,
  * below the scoreboard band, and below the title + hook pill during the opening */
-export const WIDE: Cam = {x: -0.04, y: 0.9, z: 8.55, hz: 1258};
+export const WIDE: Cam = {x: -0.12, y: 0.9, z: 7.25, hz: 1200};
 export type Zoom = {id: string; t0: number; t1: number; to: Cam};
 const IN = 0.3;
 const OUT = 0.3;
@@ -155,14 +155,14 @@ const OUT = 0.3;
  * y/hz: everyone in frame top to bottom, the focus face below the scoreboard.
  */
 export const ZOOMS: Zoom[] = [
-  {id: 'bunny', t0: 6.55, t1: 8.1, to: {x: -1.18, y: 0.9, z: 4.65, hz: 1175}},
-  {id: 'eat', t0: 8.3, t1: 10.3, to: {x: 0.3, y: 0.9, z: 4.65, hz: 1203}},
-  {id: 'monday', t0: 12.2, t1: 13.75, to: {x: 0.52, y: 0.9, z: 4.95, hz: 1221}},
-  {id: 'scale', t0: 15.6, t1: 17.25, to: {x: 0.62, y: 0.9, z: 5.25, hz: 1200}},
-  {id: 'win', t0: 25.7, t1: 27.45, to: {x: 0.48, y: 0.9, z: 4.7, hz: 1406}},
+  {id: 'bunny', t0: 6.55, t1: 8.1, to: {x: -1.22, y: 0.9, z: 4.75, hz: 1176}},
+  {id: 'eat', t0: 8.3, t1: 10.3, to: {x: -0.62, y: 0.9, z: 5.2, hz: 1193}},
+  {id: 'monday', t0: 12.2, t1: 13.75, to: {x: 0.5, y: 0.9, z: 4.95, hz: 1221}},
+  {id: 'scale', t0: 15.6, t1: 17.25, to: {x: 0.58, y: 0.9, z: 5.0, hz: 1203}},
+  {id: 'win', t0: 25.7, t1: 27.45, to: {x: 0.42, y: 0.9, z: 4.7, hz: 1406}},
 ];
 /** end card: PROTEIN centred with the crown, everyone else sitting around him */
-export const END_CAM: Cam = {x: -0.04, y: 0.9, z: 8.55, hz: 1300};
+export const END_CAM: Cam = {x: 0.06, y: 0.9, z: 8.55, hz: 1330};
 const zoomCam = (t: number): Cam & {zoom: number; focus: string | null} => {
   for (const z of ZOOMS) {
     if (t < z.t0 || t > z.t1) continue;
@@ -190,7 +190,7 @@ export const IMPACTS: [number, number][] = [
 // ── speech bubbles (≤ 4 words, ≥ 1.5 s, only in the wide shot) ─────────
 export type Line = {id: CoachId; text: string; t0: number; t1: number};
 export const LINES: Line[] = [
-  {id: 'bunny', text: 'Cardio is everything!', t0: 4.4, t1: 6.1},
+  {id: 'bunny', text: 'Cardio is everything!', t0: 3.2, t1: 5.2},
   {id: 'monday', text: 'I start Monday…', t0: 10.6, t1: 12.25},
   {id: 'scale', text: 'Why +200g?!', t0: 13.7, t1: 15.5},
   {id: 'tomorrow', text: 'Later… Tomorrow!', t0: 19.4, t1: 21.2},
@@ -204,7 +204,7 @@ export const NARRATION: [number, string][] = [
 export const NUTRI_AT = [8.75, 10.2] as const;
 
 // ── title, end, loop flash ──────────────────────────────────────────────
-export const TITLE_END = 3.8;
+export const TITLE_END = 2.5;
 export const END_AT = 27.0;
 export const FLASH_FRAMES = 4;
 
