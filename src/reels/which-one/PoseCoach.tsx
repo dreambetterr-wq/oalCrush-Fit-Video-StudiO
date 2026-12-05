@@ -2,7 +2,7 @@ import {useThree} from '@react-three/fiber';
 import React, {useLayoutEffect, useMemo, useState} from 'react';
 import {continueRender, delayRender, staticFile} from 'remotion';
 import * as THREE from 'three';
-import {BODY, cloneCoach, useCoachSource} from '../../coach/coachAsset';
+import {BODY, cloneCoach, setFat, useCoachSource} from '../../coach/coachAsset';
 import {Activation, createCoachMaterial, setActivation} from '../../coach/coachMaterial';
 import {Face, FaceDecal} from '../../coach/face';
 import {PoseRig} from '../../coach/poses';
@@ -27,8 +27,10 @@ export const PoseCoach: React.FC<{
   logoW?: number;
   /** cartoon face expression (none = blank mannequin head) */
   face?: Face;
+  /** body shape: 0 = standard coach, 1 = fat */
+  fat?: number;
   children?: React.ReactNode;
-}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, logo, logoW = 0.15, children}) => {
+}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, logo, logoW = 0.15, fat = 0, children}) => {
   const src = useCoachSource();
   const advance = useThree((s) => s.advance);
   const [mountHandle] = useState(() => delayRender('PoseCoach first draw'));
@@ -69,6 +71,7 @@ export const PoseCoach: React.FC<{
     return tex;
   }, [logo]);
   if (!inst) return null;
+  setFat(inst.root, fat);
   pose(inst.rig);
   if (logoTex) {
     inst.material.userData.uLogo.value = logoTex;

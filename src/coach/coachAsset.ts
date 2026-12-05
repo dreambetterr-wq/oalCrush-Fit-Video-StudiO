@@ -154,6 +154,154 @@ const bakeAttributes = (mesh: THREE.SkinnedMesh) => {
   return H;
 };
 
+
+/**
+ * "Fat" body shape as a morph target on OUR mesh (influence 0 = the standard coach,
+ * 1 = big belly, soft chest, love handles, thick arms/legs, neck and jowls).
+ * Displacements are computed in bind space from the skeleton; the shirt, shorts,
+ * logo and face keep using the original bind coordinates, so they follow the shape.
+ */
+const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
+  const geo = mesh.geometry;
+  const P = geo.getAttribute('position') as THREE.BufferAttribute;
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  const cx = (bb.max.x + bb.min.x) / 2;
+  const J = bindPositions(mesh);
+  const hip = J.Hips;
+  const sp2 = J.Spine2;
+  const neck = J.Neck;
+  const chin = headTop - 0.235;
+  const shX = Math.abs(J.LeftArm.x - cx);
+  const g = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
+  const d = new Float32Array(P.count * 3);
+  const p = new THREE.Vector3();
+  const off = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) {
+    p.fromBufferAttribute(P, i);
+    off.set(0, 0, 0);
+    const left = p.x >= cx;
+    const S = (n: string) => J[`${left ? 'Left' : 'Right'}${n}`];
+    const ax = Math.abs(p.x - cx);
+    const sx = Math.sign(p.x - cx) || 1;
+    const fz = p.z - hip.z; // + front
+    const arm = segment(p, S('Arm'), S('ForeArm'));
+    const fore = segment(p, S('ForeArm'), S('Hand'));
+    const thigh = segment(p, S('UpLeg'), S('Leg'));
+    const shank = segment(p, S('Leg'), S('Foot'));
+    // which part the vertex belongs to (soft)
+    const isArm = Math.max((1 - smooth(0.08, 0.11, arm.dist)) * smooth(-0.1, 0.1, arm.t), (1 - smooth(0.06, 0.09, fore.dist)) * smooth(0.0, 0.1, fore.t));
+    const isLeg = (1 - smooth(hip.y - 0.12, hip.y - 0.02, p.y)) * (1 - smooth(0.16, 0.2, ax));
+    const crotch = 1 - (1 - smooth(0.03, 0.09, ax)) * (1 - smooth(hip.y - 0.06, hip.y + 0.03, p.y));
+    const trunk = crotch * (1 - isArm) * smooth(hip.y - 0.14, hip.y - 0.04, p.y) * (1 - smooth(neck.y - 0.03, neck.y + 0.02, p.y)) * (1 - smooth(shX + 0.02, shX + 0.08, ax));
+    if (trunk > 0) {
+      // overall inflate around the spine axis
+      const r0 = new THREE.Vector2(p.x - cx, (p.z - hip.z) * 1.1);
+      const r = r0.clone().normalize();
+      const inflate = smooth(0.01, 0.06, r0.length()) * 0.05 * trunk * (0.55 + 0.45 * g(p.y, hip.y + 0.08, 0.2));
+      off.x += r.x * inflate;
+      off.z += r.y * inflate;
+      // the belly: big, round, low, sagging a little
+      const belly = trunk * g(p.y, hip.y + 0.07, 0.16) * smooth(-0.05, 0.07, fz) * (1 - smooth(0.1, 0.22, ax));
+      off.z += 0.22 * belly;
+      off.x += sx * 0.03 * belly * smooth(0.02, 0.12, ax);
+      off.y -= 0.055 * belly * smooth(hip.y - 0.02, hip.y + 0.1, p.y);
+      // love handles
+      const handles = trunk * g(p.y, hip.y + 0.06, 0.1) * smooth(0.06, 0.13, ax) * (1 - smooth(-0.02, 0.06, Math.abs(fz)) * 0.3);
+      off.x += sx * 0.035 * handles;
+      // soft chest
+      const chest = trunk * g(p.y, sp2.y - 0.03, 0.07) * smooth(0.0, 0.06, p.z - sp2.z) * smooth(0.02, 0.06, ax) * (1 - smooth(0.12, 0.17, ax));
+      off.z += 0.05 * chest;
+      off.y -= 0.025 * chest;
+      // wider back
+      const back = trunk * smooth(0.0, -0.06, fz) * g(p.y, sp2.y - 0.05, 0.15);
+      off.z -= 0.025 * back;
+    }
+    // hips and bottom
+    const hips = crotch * (1 - isArm) * g(p.y, hip.y - 0.07, 0.09) * (1 - smooth(0.17, 0.22, ax));
+    off.x += sx * 0.045 * hips * smooth(0.04, 0.14, ax);
+    off.z -= 0.06 * hips * smooth(0.0, -0.06, fz);
+    off.z += 0.03 * hips * smooth(0.0, 0.06, fz);
+    // thighs and calves: thicker tubes, thickest at the top
+    if (isLeg > 0) {
+      const ti = (1 - smooth(0.12, 0.17, thigh.dist)) * smooth(-0.15, 0.05, thigh.t) * (1 - smooth(0.95, 1.05, thigh.t));
+      const amt = 0.065 * (1 - 0.55 * Math.max(0, Math.min(1, thigh.t)));
+      // inner thighs: barely inward, so the two legs never cross at the crotch
+      const td = thigh.dir.clone();
+      if (td.x * sx < 0) td.x *= 0.15;
+      off.addScaledVector(td, amt * ti * isLeg * (1 - 0.6 * (1 - smooth(0.03, 0.08, ax)) * (1 - smooth(0.0, 0.25, thigh.t))));
+      const sh = (1 - smooth(0.09, 0.12, shank.dist)) * smooth(0.0, 0.1, shank.t) * (1 - smooth(0.75, 0.9, shank.t));
+      off.addScaledVector(shank.dir, 0.028 * sh * isLeg * g(shank.t, 0.35, 0.35));
+    }
+    // arms: thick upper arm, softer forearm (hands untouched)
+    const ua = (1 - smooth(0.08, 0.11, arm.dist)) * smooth(-0.05, 0.12, arm.t) * (1 - smooth(0.9, 1.05, arm.t));
+    off.addScaledVector(arm.dir, 0.042 * ua * (1 - 0.3 * Math.max(0, Math.min(1, arm.t))) * (0.7 + 0.3 * Math.max(0, -arm.dir.y)));
+    const fa = (1 - smooth(0.06, 0.09, fore.dist)) * smooth(-0.05, 0.1, fore.t) * (1 - smooth(0.75, 0.92, fore.t));
+    off.addScaledVector(fore.dir, 0.022 * fa);
+    // neck: a little thicker, kept under the chin (the face shell starts just above it)
+    const neckBand = smooth(neck.y - 0.05, neck.y - 0.01, p.y) * (1 - smooth(chin - 0.03, chin, p.y)) * (1 - smooth(0.07, 0.1, ax)) * (1 - isArm);
+    if (neckBand > 0) {
+      const r0 = new THREE.Vector2(p.x - cx, p.z - neck.z);
+      const r = r0.clone().normalize().multiplyScalar(smooth(0.01, 0.04, r0.length()));
+      off.x += r.x * 0.022 * neckBand;
+      off.z += r.y * 0.018 * neckBand;
+    }
+    // jowls: only on the sides of the jaw, outside the face shell (|angle| > ~65 deg from the front)
+    const hz = (BODY.headFront + BODY.headBack) / 2;
+    const side = smooth(1.1, 1.35, Math.atan2(ax, p.z - hz));
+    const jowl = g(p.y, chin + 0.04, 0.035) * side * smooth(0.03, 0.06, ax) * smooth(neck.y + 0.02, neck.y + 0.06, p.y);
+    off.x += sx * 0.02 * jowl;
+    d.set([off.x, off.y, off.z], i * 3);
+  }
+  // normals of the fat shape: welded by position so split seams stay smooth
+  const fat = geo.clone();
+  const fp = fat.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < fp.count; i++) fp.setXYZ(i, fp.getX(i) + d[i * 3], fp.getY(i) + d[i * 3 + 1], fp.getZ(i) + d[i * 3 + 2]);
+  const key = (i: number) => `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`;
+  const weld = new Map<string, number>();
+  const rep = new Int32Array(P.count);
+  for (let i = 0; i < P.count; i++) {
+    const k = key(i);
+    if (!weld.has(k)) weld.set(k, i);
+    rep[i] = weld.get(k)!;
+  }
+  const acc = new Float32Array(P.count * 3);
+  const idx = geo.getIndex();
+  const tri = idx ? idx.count / 3 : P.count / 3;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let t = 0; t < tri; t++) {
+    const i0 = idx ? idx.getX(t * 3) : t * 3, i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+    a.fromBufferAttribute(fp, i0); b.fromBufferAttribute(fp, i1); c.fromBufferAttribute(fp, i2);
+    n.subVectors(c, b).cross(a.clone().sub(b));
+    for (const v of [i0, i1, i2]) { const r = rep[v]; acc[r * 3] += n.x; acc[r * 3 + 1] += n.y; acc[r * 3 + 2] += n.z; }
+  }
+  const N0 = geo.getAttribute('normal') as THREE.BufferAttribute;
+  const dn = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) {
+    const r = rep[i];
+    n.set(acc[r * 3], acc[r * 3 + 1], acc[r * 3 + 2]).normalize();
+    // only where the shape actually moved: elsewhere keep the authored normals
+    const moved = Math.min(1, Math.hypot(d[i * 3], d[i * 3 + 1], d[i * 3 + 2]) / 0.006);
+    const o = new THREE.Vector3().fromBufferAttribute(N0, i);
+    const m = o.clone().lerp(n, moved).normalize();
+    dn.set([m.x - o.x, m.y - o.y, m.z - o.z], i * 3);
+  }
+  fat.dispose();
+  geo.morphAttributes.position = [new THREE.BufferAttribute(d, 3)];
+  geo.morphAttributes.normal = [new THREE.BufferAttribute(dn, 3)];
+  geo.morphTargetsRelative = true;
+  mesh.updateMorphTargets();
+  mesh.morphTargetInfluences![0] = 0;
+};
+
+/** Body shape of one coach instance: 0 = standard, 1 = fat (see bakeFat). */
+export const setFat = (root: THREE.Object3D, k: number) => {
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (m.isSkinnedMesh && m.morphTargetInfluences) m.morphTargetInfluences[0] = k;
+  });
+};
+
 export const loadCoach = () => {
   if (!cache) {
     cache = (async () => {
@@ -161,7 +309,10 @@ export const loadCoach = () => {
       const gltf = await new GLTFLoader().parseAsync(buf, '');
       let height = 1.9;
       gltf.scene.traverse((o) => {
-        if ((o as THREE.SkinnedMesh).isSkinnedMesh) height = bakeAttributes(o as THREE.SkinnedMesh);
+        if ((o as THREE.SkinnedMesh).isSkinnedMesh) {
+          height = bakeAttributes(o as THREE.SkinnedMesh);
+          bakeFat(o as THREE.SkinnedMesh, BODY.headTop);
+        }
       });
       return {gltf, height};
     })();

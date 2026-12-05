@@ -30,9 +30,11 @@ export type Face = {
   /** extras */
   sweat: number;
   blush: number;
+  /** 0..1 chubby: puffy cheeks and eye bags (drawn, the head shape stays) */
+  chub: number;
 };
 
-export const FACE0: Face = {open: 1, happy: 0, lid: 0, lookX: 0, lookY: 0, brow: 0, tilt: 0, smile: 0.2, mouth: 0, wide: 1, smirk: 0, teeth: 0, sweat: 0, blush: 0};
+export const FACE0: Face = {open: 1, happy: 0, lid: 0, lookX: 0, lookY: 0, brow: 0, tilt: 0, smile: 0.2, mouth: 0, wide: 1, smirk: 0, teeth: 0, sweat: 0, blush: 0, chub: 0};
 export const face = (f: Partial<Face>): Face => ({...FACE0, ...f});
 export const mixFace = (a: Face, b: Face, k: number): Face => {
   const kk = Math.max(0, Math.min(1, k));
@@ -59,6 +61,26 @@ export const drawFace = (g: CanvasRenderingContext2D, f: Face) => {
       g.beginPath();
       g.ellipse(W / 2 + s * W * 0.25, H * 0.6, W * 0.06, H * 0.04, 0, 0, Math.PI * 2);
       g.fill();
+    }
+  }
+  // chubby: soft cheek bulges and bags under the eyes
+  if (f.chub > 0.01) {
+    for (const s of [-1, 1]) {
+      const cx = W / 2 + s * W * 0.17;
+      g.fillStyle = `rgba(150, 150, 160, ${0.09 * f.chub})`;
+      g.beginPath();
+      g.ellipse(W / 2 + s * W * 0.31, H * 0.7, W * 0.1, H * 0.15, s * 0.3, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = `rgba(20, 20, 20, ${0.55 * f.chub})`;
+      g.lineWidth = 8;
+      g.beginPath();
+      g.arc(W / 2 + s * W * 0.27, H * 0.66, W * 0.1, s > 0 ? -0.2 * Math.PI : 0.75 * Math.PI, s > 0 ? 0.25 * Math.PI : 1.2 * Math.PI);
+      g.stroke();
+      g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(cx - W * 0.06, H * 0.43 + H * 0.15);
+      g.quadraticCurveTo(cx, H * 0.43 + H * 0.2 * f.chub, cx + W * 0.06, H * 0.43 + H * 0.15);
+      g.stroke();
     }
   }
   for (const s of [-1, 1]) {
