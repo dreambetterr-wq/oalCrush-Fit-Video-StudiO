@@ -29,8 +29,10 @@ export const PoseCoach: React.FC<{
   face?: Face;
   /** body shape: 0 = standard coach, 1 = fat */
   fat?: number;
+  /** false: the outline glow stays off the shorts and only a thin line on the shirt */
+  rimClothes?: boolean;
   children?: React.ReactNode;
-}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, logo, logoW = 0.15, fat = 0, children}) => {
+}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, logo, logoW = 0.15, fat = 0, rimClothes = true, children}) => {
   const src = useCoachSource();
   const advance = useThree((s) => s.advance);
   const [mountHandle] = useState(() => delayRender('PoseCoach first draw'));
@@ -87,6 +89,7 @@ export const PoseCoach: React.FC<{
   if (shirt) inst.material.userData.uShirt.value.set(shirt);
   inst.material.userData.uRim.value.set(accent);
   inst.material.userData.uRimK.value = rim;
+  inst.material.userData.uRimCloth.value = rimClothes ? 1 : 0;
   const {bodyPos, bodyQ} = inst.rig;
   return (
     <group position={position} rotation={[0, rotationY, 0]}>

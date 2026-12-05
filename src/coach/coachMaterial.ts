@@ -21,6 +21,7 @@ export type CoachMaterial = THREE.MeshStandardMaterial & {
     uBlue: {value: THREE.Color};
     uRim: {value: THREE.Color};
     uRimK: {value: number};
+    uRimCloth: {value: number};
     uShirt: {value: THREE.Color};
     uShirtK: {value: number};
     uCrisp: {value: number};
@@ -45,6 +46,8 @@ export const createCoachMaterial = (): CoachMaterial => {
     // optional accent outline glow (fresnel rim), off by default
     uRim: {value: new THREE.Color('#ffffff')},
     uRimK: {value: 0},
+    // 1: the rim glows over the clothes too (Reel #05) · 0: clothes keep their colour, thin line on the shirt only
+    uRimCloth: {value: 1},
     // optional plain T-shirt (mask baked in aShirt), off by default
     uShirt: {value: new THREE.Color('#ffffff')},
     uShirtK: {value: 0},
@@ -86,7 +89,7 @@ export const createCoachMaterial = (): CoachMaterial => {
         vAct = clamp(dot(aM0, leftSide ? uAL0 : uAR0) + dot(aM1, leftSide ? uAL1 : uAR1), 0.0, 1.0);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1;\nvarying float vAct; varying vec3 vBind;\n\
+      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform float uRimCloth; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1;\nvarying float vAct; varying vec3 vBind;\n\
 float segT(vec3 p, vec3 a, vec3 b, out float d) { vec3 ab = b - a; float t = dot(p - a, ab) / dot(ab, ab); d = length(p - (a + ab * t)); return t; }\n\
 float shortsMask(vec3 p) { float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); return smoothstep(0.383, 0.387, yn) * (1.0 - smoothstep(0.583, 0.587, yn)) * (1.0 - smoothstep(0.158 * uBodyH, 0.162 * uBodyH, ax)); }\n\
 float shirtMask(vec3 p) {\n\
@@ -126,7 +129,14 @@ float shirtMask(vec3 p) {\n\
         totalEmissiveRadiance += uBlue * act * 0.22;
         if (uRimK > 0.0) {
           float rf = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
-          totalEmissiveRadiance += uRim * uRimK * (smoothstep(0.55, 0.95, rf) * 1.6 + pow(rf, 3.0) * 0.5);
+          vec3 rimE = uRim * uRimK * (smoothstep(0.55, 0.95, rf) * 1.6 + pow(rf, 3.0) * 0.5);
+          if (uRimCloth < 0.5) {
+            float shorts = shortsMask(vBind) * (1.0 - shirtK);
+            vec3 thin = uRim * uRimK * smoothstep(0.86, 0.98, rf) * 0.55;
+            rimE = mix(rimE, thin, shirtK);
+            rimE *= 1.0 - shorts;
+          }
+          totalEmissiveRadiance += rimE;
         }`)
       .replace(
         '#include <opaque_fragment>',

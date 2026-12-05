@@ -674,6 +674,7 @@ const Scene3D: React.FC<{t: number; cam: CamS}> = ({t, cam}) => {
             key={id}
             accent={ACCENT[id]}
             rim={(quit ? 0.35 : 0.55) + 0.35 * night}
+            rimClothes={false}
             position={LANE[id]}
             rotationY={0}
             pose={poseFor(id, t, out)}

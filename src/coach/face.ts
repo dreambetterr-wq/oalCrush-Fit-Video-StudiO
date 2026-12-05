@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {BODY} from './coachAsset';
+import {BODY, faceFat} from './coachAsset';
 
 /**
  * Cartoon face for the mannequin coach: eyes, eyebrows and mouth drawn into a
@@ -256,6 +256,23 @@ export class FaceDecal {
     // face transform in mesh bind space: centred on the eye band, the cylinder scaled to the head's depth
     const chin = B.headTop - 0.235;
     const faceM = new THREE.Matrix4().compose(new THREE.Vector3(B.cx, chin + 0.098, cz), new THREE.Quaternion(), new THREE.Vector3(1, 1, depth / r));
+    // the shell rides on the fat cheeks: same displacement as the head mesh (morph target 0)
+    {
+      const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+      const off = new Float32Array(pos.count * 3);
+      const q = new THREE.Vector3();
+      const o = new THREE.Vector3();
+      const sz = depth / r;
+      for (let k = 0; k < pos.count; k++) {
+        q.fromBufferAttribute(pos, k).applyMatrix4(faceM);
+        faceFat(q, o);
+        off.set([o.x, o.y, o.z / sz], k * 3);
+      }
+      geo.morphAttributes.position = [new THREE.BufferAttribute(off, 3)];
+      geo.morphTargetsRelative = true;
+      this.mesh.updateMorphTargets();
+      this.mesh.morphTargetInfluences![0] = 0;
+    }
     let skinned: THREE.SkinnedMesh | null = null;
     root.traverse((o) => {
       if ((o as THREE.SkinnedMesh).isSkinnedMesh && !skinned) skinned = o as THREE.SkinnedMesh;
