@@ -221,6 +221,8 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
   const d = new Float32Array(P.count * 3);
   /** how much each vertex may be smoothed (0 = hands, feet, head) */
   const wS = new Float32Array(P.count);
+  /** 1 = limb fat (arms, legs), 0 = trunk fat (belly, waist, chest, neck, face): two morph targets */
+  const wL = new Float32Array(P.count);
   const p = new THREE.Vector3();
   const off = new THREE.Vector3();
   const ff = new THREE.Vector3();
@@ -297,10 +299,13 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     // arms: thick soft round tubes (even all round → no biceps bump), nothing on top of the shoulder
     const ua = (1 - smooth(0.09, 0.12, arm.dist)) * smooth(0.05, 0.25, arm.t) * (1 - smooth(0.95, 1.1, arm.t));
     const upish = Math.max(0, arm.dir.y) * (1 - smooth(0.2, 0.45, arm.t));
-    const uaR = 0.045 * (0.7 + 0.3 * g(arm.t, 0.6, 0.3)) - Math.max(0, arm.dist - 0.05) * 0.2;
-    off.addScaledVector(arm.dir, Math.max(0, uaR) * ua * (1 - 0.9 * upish) * smooth(0.12, 0.35, arm.t + 0.1 * (1 - upish)));
-    const fa = (1 - smooth(0.06, 0.09, fore.dist)) * smooth(-0.1, 0.05, fore.t) * (1 - smooth(0.7, 0.9, fore.t));
-    off.addScaledVector(fore.dir, (0.032 - Math.max(0, fore.dist - 0.035) * 0.3) * fa * (1 - 0.35 * smooth(0.2, 0.7, fore.t)));
+    // fill the arm toward a soft round tube (valleys filled more than the muscle bumps → no biceps)
+    const Rt = 0.1 - 0.012 * Math.max(0, Math.min(1, arm.t));
+    const uaR = Math.min(0.065, Math.max(0, Rt - arm.dist)) * 0.85 + 0.012;
+    off.addScaledVector(arm.dir, uaR * ua * (1 - 0.9 * upish) * smooth(0.12, 0.35, arm.t + 0.1 * (1 - upish)));
+    const fa = (1 - smooth(0.07, 0.1, fore.dist)) * smooth(-0.1, 0.05, fore.t) * (1 - smooth(0.7, 0.9, fore.t));
+    const Rf = 0.072 - 0.022 * Math.max(0, Math.min(1, fore.t));
+    off.addScaledVector(fore.dir, (Math.min(0.04, Math.max(0, Rf - fore.dist)) * 0.8 + 0.01) * fa);
     // neck: a little thicker, kept under the chin
     const neckBand = smooth(neck.y - 0.05, neck.y - 0.01, p.y) * (1 - smooth(chin - 0.03, chin, p.y)) * (1 - smooth(0.07, 0.1, ax)) * (1 - isArm);
     if (neckBand > 0) {
@@ -312,6 +317,11 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     // face: cheeks, jowls, double chin
     if (p.y > neck.y - 0.02) off.add(faceFat(p, ff));
     d.set([off.x, off.y, off.z], i * 3);
+    {
+      const armW = Math.max((1 - smooth(0.1, 0.15, arm.dist)) * smooth(0.0, 0.25, arm.t), (1 - smooth(0.08, 0.12, fore.dist)) * smooth(-0.1, 0.1, fore.t));
+      const legW = 1 - smooth(hip.y - 0.2, hip.y - 0.1, p.y);
+      wL[i] = Math.max(armW, legW);
+    }
     // smoothing weight: body only (not the hands, the feet, the head above the jaw)
     const hand = Math.min(p.distanceTo(J.LeftHand), p.distanceTo(J.RightHand));
     const foot = Math.min(p.distanceTo(J.LeftFoot), p.distanceTo(J.RightFoot));
@@ -431,18 +441,37 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     const m = o.clone().lerp(n, moved).normalize();
     dn.set([m.x - o.x, m.y - o.y, m.z - o.z], i * 3);
   }
-  geo.morphAttributes.position = [new THREE.BufferAttribute(d, 3)];
-  geo.morphAttributes.normal = [new THREE.BufferAttribute(dn, 3)];
+  // split into trunk (target 0) and limb (target 1) fat; equal influences = the full fat body
+  const dT = new Float32Array(d.length), dL = new Float32Array(d.length);
+  const nT = new Float32Array(d.length), nL = new Float32Array(d.length);
+  for (let i = 0; i < P.count; i++) {
+    const w = wL[i];
+    for (let c = 0; c < 3; c++) {
+      dL[i * 3 + c] = d[i * 3 + c] * w;
+      dT[i * 3 + c] = d[i * 3 + c] * (1 - w);
+      nL[i * 3 + c] = dn[i * 3 + c] * w;
+      nT[i * 3 + c] = dn[i * 3 + c] * (1 - w);
+    }
+  }
+  geo.morphAttributes.position = [new THREE.BufferAttribute(dT, 3), new THREE.BufferAttribute(dL, 3)];
+  geo.morphAttributes.normal = [new THREE.BufferAttribute(nT, 3), new THREE.BufferAttribute(nL, 3)];
   geo.morphTargetsRelative = true;
   mesh.updateMorphTargets();
   mesh.morphTargetInfluences![0] = 0;
+  mesh.morphTargetInfluences![1] = 0;
 };
 
-/** Body shape of one coach instance: 0 = standard, 1 = fat (see bakeFat). Also the face shell. */
-export const setFat = (root: THREE.Object3D, k: number) => {
+/** Fat amount: one number (whole body) or {trunk, limbs} (belly/waist/chest/face · arms/legs), 0 = athletic coach, 1 = fat. */
+export type Fat = number | {trunk: number; limbs: number};
+export const fatParts = (f: Fat) => (typeof f === 'number' ? {trunk: f, limbs: f} : f);
+/** Body shape of one coach instance (see bakeFat). Also the face shell (follows the trunk). */
+export const setFat = (root: THREE.Object3D, f: Fat) => {
+  const {trunk, limbs} = fatParts(f);
   root.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (m.isMesh && m.morphTargetInfluences && m.morphTargetInfluences.length) m.morphTargetInfluences[0] = k;
+    if (!m.isMesh || !m.morphTargetInfluences || !m.morphTargetInfluences.length) return;
+    m.morphTargetInfluences[0] = trunk;
+    if (m.morphTargetInfluences.length > 1) m.morphTargetInfluences[1] = limbs;
   });
 };
 

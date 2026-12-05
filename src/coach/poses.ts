@@ -534,8 +534,9 @@ export class PoseRig extends CoachRig {
    * the lap), laugh (head back, right hand patting the knee), raise (right index up: "Tomorrow!").
    * The two hands never meet. Returns the phone frame (lane space).
    */
-  sitChair(t: number, w: {wave?: number; stretch?: number; sleep?: number; laugh?: number; raise?: number} = {}, at = v(0, 0.52, 0)) {
+  sitChair(t: number, w: {wave?: number; stretch?: number; sleep?: number; laugh?: number; raise?: number; /** 0..1 knees apart, leaning back (a big belly shows) */ open?: number} = {}, at = v(0, 0.52, 0)) {
     this.reset();
+    const open = w.open ?? 0;
     const wave = w.wave ?? 0;
     const stretch = w.stretch ?? 0;
     const sleep = w.sleep ?? 0;
@@ -544,10 +545,10 @@ export class PoseRig extends CoachRig {
     const H = at.clone();
     const shake = laugh * 0.05 * Math.sin(t * 19);
     // lean back into the chair; slump forward when asleep
-    this.setBody(qAxis(X, -0.14 + sleep * 0.1 - laugh * 0.08 + shake * 0.5), this.rest.pos.Hips, H);
+    this.setBody(qAxis(X, -0.14 - 0.12 * open + sleep * 0.1 - laugh * 0.08 + shake * 0.5), this.rest.pos.Hips, H);
     for (const [side, s] of SIDES) {
       const sx = this.sideX(s);
-      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, v(H.x + sx * 0.15, 0.08, H.z + 0.5), v(sx * 0.2, 0.5, 1));
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, v(H.x + sx * (0.15 + 0.12 * open), 0.08, H.z + 0.5 + 0.08 * open), v(sx * (0.2 + 0.5 * open), 0.5, 1));
       this.aim(`${side}Foot`, `${side}ToeBase`, this.dirToRig(v(0, -0.25, 1)));
     }
     this.rotateRig('Spine1', qAxis(X, 0.1 + sleep * 0.18));
@@ -594,11 +595,11 @@ export class PoseRig extends CoachRig {
     this.limbIK(`${Q}Arm`, `${Q}ForeArm`, `${Q}Hand`, target, poleQ);
     this.orientPalm(Q, fQ, nQ);
     this.clampWrist(Q, 30);
-    const open = Math.max(wave, stretch);
-    const relaxed = 0.45 - 0.33 * open;
+    const openH = Math.max(wave, stretch);
+    const relaxed = 0.45 - 0.33 * openH;
     this.handShape(Q, {
       curl: [relaxed * (1 - raise) + 0.05 * raise, relaxed + 0.8 * raise, relaxed + 0.85 * raise, relaxed + 0.9 * raise],
-      spread: 0.1 + 0.1 * open,
+      spread: 0.1 + 0.1 * openH,
       thumb: 0.3 + 0.5 * raise,
       thumbAcross: 0.15 + 0.35 * raise,
     });
@@ -770,13 +771,13 @@ export class PoseRig extends CoachRig {
   }
 
   /** Slumped on the floor after a fall: legs out, leaning back on the hands, head down. */
-  sitBack(t = 0, at = v(0, 0.11, 0.35)) {
+  sitBack(t = 0, at = v(0, 0.11, 0.35), reach = 0.82, lean = 0.38) {
     this.reset();
     const H = at.clone();
-    this.setBody(qAxis(X, -0.38), this.rest.pos.Hips, H);
+    this.setBody(qAxis(X, -lean), this.rest.pos.Hips, H);
     for (const [side, s] of SIDES) {
       const sx = this.sideX(s);
-      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, v(H.x + sx * 0.16, 0.09, H.z + 0.82), v(0, 1, 0.3));
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, v(H.x + sx * 0.16, 0.09, H.z + reach), v(0, 1, 0.3));
       this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, v(H.x + sx * 0.26, 0.05, H.z - 0.32), v(sx * 0.5, 0, -1));
     }
     this.rotateRig('Neck', qAxis(X, 0.55 + 0.03 * Math.sin(t * 1.7)));

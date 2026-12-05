@@ -2,7 +2,7 @@ import {useThree} from '@react-three/fiber';
 import React, {useLayoutEffect, useMemo, useState} from 'react';
 import {continueRender, delayRender, staticFile} from 'remotion';
 import * as THREE from 'three';
-import {BODY, cloneCoach, setFat, useCoachSource} from '../../coach/coachAsset';
+import {BODY, cloneCoach, Fat, setFat, useCoachSource} from '../../coach/coachAsset';
 import {Activation, createCoachMaterial, setActivation} from '../../coach/coachMaterial';
 import {Face, FaceDecal} from '../../coach/face';
 import {PoseRig} from '../../coach/poses';
@@ -27,8 +27,8 @@ export const PoseCoach: React.FC<{
   logoW?: number;
   /** cartoon face expression (none = blank mannequin head) */
   face?: Face;
-  /** body shape: 0 = standard coach, 1 = fat */
-  fat?: number;
+  /** body shape: 0 = standard (athletic) coach, 1 = fat; or {trunk, limbs} */
+  fat?: Fat;
   /** false: the outline glow stays off the shorts and only a thin line on the shirt */
   rimClothes?: boolean;
   children?: React.ReactNode;

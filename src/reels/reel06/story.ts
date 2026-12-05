@@ -47,6 +47,18 @@ export const BEAT_B = [13.65, 15.45] as const;
 export const BEAT_C = [15.65, 17.45] as const;
 export const SLIM = [8.4, 17.4] as const; // the belly shrinks smoothly across the plan
 export const PRO_WIN = 26.0;
+/**
+ * PROTEIN's body, stage by stage (trunk = belly/waist/chest/face fat, limbs = arm/leg fat;
+ * 0 = the athletic coach). 1 start · 2 after the meal · 3 after the treadmill ·
+ * 4 after the pull-ups (arms, shoulders, chest come through) · 5 final winner.
+ */
+export const PRO_STAGES = [
+  {name: '1 START', trunk: 1, limbs: 1},
+  {name: '2 MEAL', trunk: 0.86, limbs: 0.93},
+  {name: '3 TREADMILL', trunk: 0.6, limbs: 0.78},
+  {name: '4 PULL-UPS', trunk: 0.3, limbs: 0.35},
+  {name: '5 WINNER', trunk: 0, limbs: 0},
+] as const;
 export const fatOf = (id: CoachId, t: number) => (id === 'protein' ? 1 - pr(t, SLIM[0], SLIM[1], 'sine.inOut') : 1);
 
 /** rep phases (frame 0: everyone mid-rep, counters 2–6) */

@@ -660,7 +660,7 @@ const ShadowCatcher: React.FC<{p: number}> = ({p}) => (
     <shadowMaterial transparent opacity={dayNum(p, 0.22, 0.3, 0.26)} color={dayCol(p, '#5a3d1e', '#4a2410', '#0c1230')} />
   </mesh>
 );
-const SHIRT: Record<CoachId, string> = {tomorrow: '#85888c', bunny: ACCENT.bunny, monday: ACCENT.monday, protein: BRAND_SHIRT, scale: '#8f45e0'};
+export const SHIRT: Record<CoachId, string> = {tomorrow: '#5b6b84', bunny: ACCENT.bunny, monday: ACCENT.monday, protein: BRAND_SHIRT, scale: '#8f45e0'};
 type Slot = {get: () => Out};
 const PhoneSlot: React.FC<Slot & {t: number; night: number}> = ({get, t, night}) => {
   const p = get().phone;
