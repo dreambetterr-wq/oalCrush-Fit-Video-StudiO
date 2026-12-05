@@ -3,7 +3,7 @@ import {ThreeCanvas} from '@remotion/three';
 import React, {useLayoutEffect, useMemo} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
-import {cloneCoach, useCoachSource} from '../../coach/coachAsset';
+import {BODY, cloneCoach, setFat, useCoachSource} from '../../coach/coachAsset';
 import {WALK_3MPH} from '../../coach/gait';
 import {PoseRig} from '../../coach/poses';
 import {clamp01} from '../../engine/timeline';
@@ -74,7 +74,7 @@ const hash = (n: number) => {
 };
 const LAMP_ON = 18.6;
 const LANE: Record<CoachId, [number, number, number]> = {
-  tomorrow: [STATION_X.tomorrow + 0.13, 0, 0.42],
+  tomorrow: [STATION_X.tomorrow, 0, 0.1],
   bunny: [STATION_X.bunny, 0, 0],
   monday: [STATION_X.monday, 0, 0],
   protein: [STATION_X.protein, 0, 0],
@@ -207,7 +207,7 @@ const useCanvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) 
   return tex;
 };
 /** grams shown on the kitchen scale while the plate goes on */
-export const gramsAt = (t: number) => Math.round(350 * pr(t, BEAT_A[0] + 0.75, BEAT_A[0] + 1.05, 'power1.out') / 5) * 5;
+export const gramsAt = (t: number) => Math.round(350 * pr(t, BEAT_A[0] + 0.15, BEAT_A[0] + 0.55, 'power1.out') / 5) * 5;
 const KitchenScale: React.FC<{f: Frame; t: number}> = ({f, t}) => {
   const g = gramsAt(t);
   const tex = useCanvasTex(
@@ -230,19 +230,20 @@ const KitchenScale: React.FC<{f: Frame; t: number}> = ({f, t}) => {
   fade([...mats, scr], f.o);
   return (
     <group position={f.pos} quaternion={f.quat}>
-      <mesh material={mats[0]} position={[0, -0.012, 0]} castShadow>
-        <boxGeometry args={[0.17, 0.024, 0.17]} />
+      <mesh material={mats[0]} position={[0, -0.016, 0]} castShadow>
+        <boxGeometry args={[0.15, 0.036, 0.12]} />
       </mesh>
-      <mesh material={mats[1]} position={[0, 0.004, -0.01]}>
-        <cylinderGeometry args={[0.07, 0.07, 0.008, 32]} />
+      <mesh material={mats[1]} position={[0, 0.004, -0.005]}>
+        <cylinderGeometry args={[0.055, 0.055, 0.006, 32]} />
       </mesh>
-      <mesh material={scr} position={[0, -0.012, 0.0851]}>
-        <planeGeometry args={[0.1, 0.0375]} />
+      <mesh material={scr} position={[0, -0.016, 0.0606]}>
+        <planeGeometry args={[0.125, 0.03]} />
       </mesh>
     </group>
   );
 };
-/** "Sweet Potato Turkey Hash With Egg" on a white plate */
+/** "Sweet Potato Turkey Hash With Egg" on a white plate (2x: readable in the close-ups) */
+const PLATE_SCALE = 2;
 const Plate: React.FC<{f: Frame; eaten: number}> = ({f, eaten}) => {
   const mats = useMemo(
     () => ({
@@ -261,7 +262,7 @@ const Plate: React.FC<{f: Frame; eaten: number}> = ({f, eaten}) => {
       const a = hash(i + 1) * Math.PI * 2;
       const r = 0.075 * Math.sqrt(hash(i + 7));
       const m = i % 3 === 0 ? 'turkey' : i % 7 === 0 ? 'green' : 'potato';
-      out.push({p: [Math.cos(a) * r, 0.012, Math.sin(a) * r], s: m === 'green' ? 0.008 : 0.016 + 0.006 * hash(i + 3), m, r: hash(i + 11) * 3});
+      out.push({p: [Math.cos(a) * r, 0.012 + 0.022 * (1 - r / 0.075) * hash(i + 5), Math.sin(a) * r], s: m === 'green' ? 0.009 : 0.018 + 0.007 * hash(i + 3), m, r: hash(i + 11) * 3});
     }
     return out;
   }, []);
@@ -269,7 +270,7 @@ const Plate: React.FC<{f: Frame; eaten: number}> = ({f, eaten}) => {
   fade(Object.values(mats), f.o);
   const left = 1 - eaten;
   return (
-    <group position={f.pos} quaternion={f.quat}>
+    <group position={f.pos} quaternion={f.quat} scale={PLATE_SCALE}>
       <mesh material={mats.plate} castShadow>
         <cylinderGeometry args={[0.115, 0.09, 0.014, 40]} />
       </mesh>
@@ -279,7 +280,7 @@ const Plate: React.FC<{f: Frame; eaten: number}> = ({f, eaten}) => {
         </mesh>
       ))}
       {left > 0.4 ? (
-        <group position={[0.01, 0.024, 0.0]}>
+        <group position={[0.01, 0.04, 0.0]}>
           <mesh material={mats.white} scale={[1, 0.18, 0.85]}>
             <sphereGeometry args={[0.045, 24, 12]} />
           </mesh>
@@ -291,18 +292,25 @@ const Plate: React.FC<{f: Frame; eaten: number}> = ({f, eaten}) => {
     </group>
   );
 };
+const FORK_LEN = 0.19;
+/** fork: handle along +y from the palm, tines at the tip (y = FORK_LEN) */
 const Fork: React.FC<{f: Frame}> = ({f}) => {
-  const m = useMemo(() => new THREE.MeshStandardMaterial({color: '#cfd5dc', roughness: 0.2, metalness: 0.85}), []);
+  const m = useMemo(() => new THREE.MeshStandardMaterial({color: '#eef1f4', roughness: 0.3, metalness: 0.25}), []);
   if (!f || f.o <= 0.01) return null;
   fade(m, f.o);
   return (
     <group position={f.pos} quaternion={f.quat}>
-      <mesh material={m} position={[0, 0.07, 0]}>
-        <cylinderGeometry args={[0.004, 0.005, 0.15, 10]} />
+      <mesh material={m} position={[0, 0.06, 0]}>
+        <cylinderGeometry args={[0.0055, 0.0065, 0.15, 10]} />
       </mesh>
-      <mesh material={m} position={[0, 0.155, 0]} scale={[1, 1, 0.3]}>
-        <boxGeometry args={[0.022, 0.03, 0.01]} />
+      <mesh material={m} position={[0, 0.142, 0]}>
+        <boxGeometry args={[0.026, 0.016, 0.005]} />
       </mesh>
+      {[-0.0095, -0.0032, 0.0032, 0.0095].map((x) => (
+        <mesh key={x} material={m} position={[x, 0.168, 0]}>
+          <boxGeometry args={[0.0035, 0.036, 0.0035]} />
+        </mesh>
+      ))}
     </group>
   );
 };
@@ -377,7 +385,12 @@ const hopUp = (rig: PoseRig, t: number, a: number, b: number, bar: number, groun
   rig.blend(g, h, pr(t, a, b, 'power2.out'));
 };
 /** dead hang → standing in front of the bar over [a, a + dur] */
-const STAND_Z = 0.16;
+/** PROTEIN steps well in front of the bar for the plan beats (no posts across him in the close-ups) */
+/** hands a little smaller than the mannequin's (they read as mittens on the fat body) */
+const HAND_S = 0.86;
+/** narrower grip than #05: hanging neighbours keep a clear gap (clean close-up edges) */
+const GRIP_W = 0.27;
+const STAND_Z = 0.5;
 const hopDown = (rig: PoseRig, t: number, a: number, bar: number, stand: () => void) => {
   const dur = 0.3;
   const tau = t - a;
@@ -430,61 +443,87 @@ const proteinGround = (rig: PoseRig, t: number, out: Out) => {
     return;
   }
   const inA = t < PRO_OFF1[1];
-  const chestY = 1.12;
+  const S = STAND_Z;
   if (inA) {
-    // left hand: the kitchen scale, palm up · right hand: the plate, then onto the scale
-    const k = pr(t, BEAT_A[0] - 0.15, BEAT_A[0] + 0.2);
-    const scaleAt = v3(0.13, chestY - 0.06, 0.34 + belly);
-    const plateStart = v3(-0.22, chestY - 0.08, 0.3 + belly);
-    const place = pr(t, BEAT_A[0] + 0.45, BEAT_A[0] + 0.8, 'power2.inOut');
-    const let_ = pr(t, BEAT_A[0] + 0.85, BEAT_A[0] + 1.1);
+    // beat A: kitchen scale + plate on the LEFT palm, held out in front of the belly; right hand free
+    const k = pr(t, BEAT_A[0] - 0.2, BEAT_A[0] + 0.15) * (1 - pr(t, PRO_OFF1[1] - 0.35, PRO_OFF1[1] - 0.1));
+    const tilt = new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), 0.2); // top toward the camera
+    const upT = UP.clone().applyQuaternion(tilt);
+    const fwdT = v3(0, 0, 1).applyQuaternion(tilt);
     const a = rig.snapshot();
-    reach(rig, 'Left', scaleAt, v3(0.2, 0, 1), UP, 0.15);
-    const platePt = plateStart.clone().lerp(scaleAt.clone().add(v3(-0.01, 0.07, 0.0)), place).add(v3(-0.1 * let_, -0.12 * let_, -0.05 * let_));
-    reach(rig, 'Right', platePt, v3(-0.1, 0, 1), UP, 0.15);
+    reach(rig, 'Left', v3(0.28, 1.27, S + 0.36), fwdT.clone().add(v3(-0.1, 0, 0)), upT, 0.12);
+    rig.handShape('Left', {curl: [0.22, 0.25, 0.28, 0.32], spread: 0.2, thumb: 0.15, thumbAcross: 0});
     const b = rig.snapshot();
-    rig.blend(a, b, k * (1 - pr(t, PRO_OFF1[1] - 0.35, PRO_OFF1[1] - 0.1)));
-    rig.look(0.08, 0.3 * k);
+    rig.blend(a, b, k);
+    rig.look(0.12, 0.25 * k);
     const pl = palm(rig, 'Left');
-    const pr_ = palm(rig, 'Right');
-    const o = Math.min(pr(t, PRO_OFF1[0] + 0.05, BEAT_A[0] + 0.05), 1 - pr(t, BEAT_A[1] - 0.2, BEAT_A[1] + 0.05));
-    const across = new THREE.Vector3().crossVectors(UP, v3(0, 0, 1)).negate();
-    const sPos = pl.c.clone().addScaledVector(pl.n, 0.03);
-    out.scale = {pos: sPos, quat: qBasis(across, UP, v3(0, 0, 1)), o};
-    const onScale = sPos.clone().add(v3(0, 0.03, 0));
-    const inHand = pr_.c.clone().addScaledVector(pr_.n, 0.012);
-    out.plate = {pos: inHand.lerp(onScale, place >= 1 ? 1 : pr(t, BEAT_A[0] + 0.7, BEAT_A[0] + 0.8)), quat: new THREE.Quaternion(), o};
+    const o = Math.min(pr(t, PRO_OFF1[0] + 0.1, BEAT_A[0]), 1 - pr(t, BEAT_A[1] - 0.15, BEAT_A[1] + 0.1));
+    const q = qBasis(new THREE.Vector3().crossVectors(upT, fwdT), upT, fwdT);
+    // the scale sits on the palm a little behind the fingertips, which show in front of it
+    const sPos = pl.c.clone().addScaledVector(pl.n, 0.036).addScaledVector(fwdT, -0.045);
+    out.scale = {pos: sPos, quat: q, o};
+    out.plate = {pos: sPos.clone().addScaledVector(upT, 0.012), quat: q, o};
     out.watch = {pos: rig.joint('LeftHand').lerp(rig.joint('LeftForeArm'), 0.12), quat: new THREE.Quaternion(), o: pr(t, PRO_OFF1[0], PRO_OFF1[0] + 0.3)};
     return;
   }
-  // beat B: plate on the left palm, fork in the right hand, two bites
-  const k = pr(t, BEAT_B[0] - 0.1, BEAT_B[0] + 0.25) * (1 - pr(t, BEAT_B[1] - 0.15, BEAT_B[1] + 0.05));
-  const plateAt = v3(0.1, chestY + 0.02, 0.36 + belly);
-  const head = rig.joint('Head');
-  // the hand stops under the chin, the fork tip reaches the mouth (face stays visible)
-  const mouth = v3(head.x - 0.01, head.y + 0.01, head.z + 0.13);
-  const underChin = v3(head.x - 0.07, head.y - 0.17, head.z + 0.21);
-  const bites = Math.max(win(t, BEAT_B[0] + 0.45, BEAT_B[0] + 0.7, 0.2), win(t, BEAT_B[0] + 1.05, BEAT_B[0] + 1.3, 0.2));
-  const forkAt = plateAt.clone().add(v3(-0.08, 0.06, 0.02)).lerp(underChin, bites);
+  // beat B: big plate level on the left palm, fork in the right fist, two bites INTO THE MOUTH
+  const k = pr(t, BEAT_B[0] - 0.15, BEAT_B[0] + 0.2) * (1 - pr(t, BEAT_B[1] - 0.15, BEAT_B[1] + 0.05));
+  const tiltB = new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), 0.16);
+  const upB = UP.clone().applyQuaternion(tiltB);
+  const fwdB = v3(0, 0, 1).applyQuaternion(tiltB);
+  const bites = Math.max(win(t, BEAT_B[0] + 0.45, BEAT_B[0] + 0.72, 0.22), win(t, BEAT_B[0] + 1.05, BEAT_B[0] + 1.32, 0.22));
   const a = rig.snapshot();
-  reach(rig, 'Left', plateAt, v3(0.2, 0, 1), UP, 0.15);
-  reach(rig, 'Right', forkAt, v3(0.1, 0.6, 0.6), v3(0.8, 0, -0.3), 0.85);
+  reach(rig, 'Left', v3(0.3, 1.16, S + 0.36), fwdB.clone().add(v3(-0.15, 0, 0)), upB, 0.12);
+  rig.handShape('Left', {curl: [0.08, 0.1, 0.12, 0.15], spread: 0.16, thumb: 0.15, thumbAcross: 0});
+  rig.look(0, lerp(0.3, 0.0, bites) * k);
+  const mouth = mouthPoint(rig);
+  // the fork comes up from the front-right and below; its tip stops at the lips
+  const dir = v3(0.25, 0.55, -0.8).normalize();
+  const rest = v3(-0.12, 1.2, S + 0.4);
+  const forkLen = FORK_LEN - 0.005;
+  const palmWant = rest.clone().lerp(mouth.clone().addScaledVector(dir, -forkLen), bites);
+  const fdir = v3(0.35, 0.3, 0.4).normalize().lerp(dir, bites).normalize();
+  // two passes: aim the wrist so the PALM lands where the fork must be held
+  let tgt = palmWant.clone().add(v3(0.03, -0.05, -0.04));
+  for (let it = 0; it < 2; it++) {
+    reach(rig, 'Right', tgt, fdir.clone().add(v3(0, 0, 0.3)), v3(-0.9, 0.1, -0.2), 0.8);
+    const c = palm(rig, 'Right').c;
+    tgt = tgt.add(palmWant.clone().sub(c));
+  }
+  rig.handShape('Right', {curl: [0.78, 0.84, 0.9, 0.95], spread: 0.1, thumb: 0.55, thumbAcross: 0.45});
   const b = rig.snapshot();
   rig.blend(a, b, k);
-  rig.look(0, lerp(0.35, -0.05, bites) * k);
   const pl = palm(rig, 'Left');
   const pr_ = palm(rig, 'Right');
   const o = Math.min(pr(t, BEAT_B[0] - 0.15, BEAT_B[0] + 0.05), 1 - pr(t, BEAT_B[1] - 0.15, BEAT_B[1] + 0.05));
-  out.plate = {pos: pl.c.clone().addScaledVector(pl.n, 0.014), quat: new THREE.Quaternion(), o};
-  const restDir = pr_.f.clone().add(v3(0, 0.3, 0)).normalize();
-  const biteDir = mouth.clone().sub(pr_.c).normalize();
-  out.fork = {pos: pr_.c.clone(), quat: new THREE.Quaternion().setFromUnitVectors(UP, restDir.lerp(biteDir, bites).normalize()), o};
+  const q = qBasis(new THREE.Vector3().crossVectors(upB, fwdB), upB, fwdB);
+  out.plate = {pos: pl.c.clone().addScaledVector(pl.n, 0.014), quat: q, o};
+  out.fork = {pos: pr_.c.clone(), quat: new THREE.Quaternion().setFromUnitVectors(UP, fdir), o};
   out.watch = {pos: rig.joint('LeftHand').lerp(rig.joint('LeftForeArm'), 0.12), quat: new THREE.Quaternion(), o: 1};
+};
+/** the lips (lane space): a bind-space point on the face, carried by the Head bone */
+const mouthPoint = (rig: PoseRig) => {
+  let sk: THREE.SkinnedMesh | null = null;
+  rig.root.traverse((o) => {
+    if ((o as THREE.SkinnedMesh).isSkinnedMesh && !sk) sk = o as THREE.SkinnedMesh;
+  });
+  const m = sk as unknown as THREE.SkinnedMesh;
+  const i = m.skeleton.bones.findIndex((b) => b.name.replace('mixamorig', '').replace(':', '') === 'Head');
+  rig.root.updateMatrixWorld(true);
+  const chin = BODY.headTop - 0.235;
+  const bind = v3(BODY.cx, chin + 0.06, BODY.headFront + 0.006);
+  const M = m.skeleton.bones[i].matrixWorld.clone().multiply(m.skeleton.boneInverses[i]).multiply(m.bindMatrix);
+  const pRig = bind.applyMatrix4(M).applyMatrix4(rig.root.matrixWorld.clone().invert());
+  return rig.toLane(pRig);
 };
 /** bites taken (the plate empties during beat B) */
 const eatenAt = (t: number) => pr(t, BEAT_B[0] + 0.5, BEAT_B[0] + 1.4);
 
 export const poseFor = (id: CoachId, t: number, out: Out) => (rig: PoseRig) => {
+  for (const side of ['Left', 'Right']) rig.bones[`${side}Hand`]?.scale.setScalar(HAND_S);
+  rig.handS = HAND_S;
+  rig.gripW = GRIP_W;
+  rig.elbowFwd = 0.8;
   const bar = barOf(id);
   switch (id) {
     case 'tomorrow': {
@@ -539,7 +578,7 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
   );
   const night = clamp01(p - 1);
   const keyPos = dayV(p, [-4, 9, 3.5], [-5.5, 3.4, -6], [-4, 8, 3]);
-  const keyCol = dayCol(p, '#fff0d4', '#ff9a4e', '#9fb6ff');
+  const keyCol = dayCol(p, '#fff0d4', '#ffe7d8', '#c4d2ff');
   const keyI = dayNum(p, 2.5, 2.7, 0.55);
   const lamp = t >= LAMP_ON ? (t < LAMP_ON + 0.5 ? (hash(Math.floor(t * 30)) > 0.45 ? 1 : 0.15) : 1) : 0;
   return (
@@ -548,7 +587,7 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
       {spotTargets.map((o, i) => (
         <primitive key={i} object={o} />
       ))}
-      <hemisphereLight args={[dayCol(p, '#d6e9ff', '#ffb894', '#6d82c4'), dayCol(p, '#e3c99c', '#d99a66', '#3a4266'), dayNum(p, 0.8, 0.75, 0.6)]} />
+      <hemisphereLight args={[dayCol(p, '#d6e9ff', '#fff0ea', '#9aaadc'), dayCol(p, '#e3c99c', '#d99a66', '#3a4266'), dayNum(p, 0.8, 0.75, 0.6)]} />
       <directionalLight
         position={keyPos}
         target={target}
@@ -568,7 +607,7 @@ const Lights: React.FC<{p: number; t: number}> = ({p, t}) => {
         shadow-normalBias={0.03}
       />
       {/* front fill: keeps the faces readable at sunset / night */}
-      <directionalLight position={[2, 3, 9]} target={target} intensity={dayNum(p, 0.4, 0.8, 0.35)} color={dayCol(p, '#fff4e4', '#ffb58a', '#8ea4e8')} />
+      <directionalLight position={[2, 3, 9]} target={target} intensity={dayNum(p, 0.4, 0.8, 0.35)} color={dayCol(p, '#fff4e4', '#fff0e6', '#a8b8ec')} />
       {spotTargets.map((o, i) => (
         <spotLight
           key={i}
@@ -622,10 +661,6 @@ const ShadowCatcher: React.FC<{p: number}> = ({p}) => (
   </mesh>
 );
 const SHIRT: Record<CoachId, string> = {tomorrow: '#85888c', bunny: ACCENT.bunny, monday: ACCENT.monday, protein: BRAND_SHIRT, scale: '#8f45e0'};
-const winGlow = (t: number) => {
-  const g = pr(t, PRO_WIN - 0.4, PRO_WIN) * (1 - pr(t, PRO_WIN + 0.9, PRO_WIN + 1.8));
-  return g > 0 ? {arms: g, back: g, core: g * 0.8} : {};
-};
 type Slot = {get: () => Out};
 const PhoneSlot: React.FC<Slot & {t: number; night: number}> = ({get, t, night}) => {
   const p = get().phone;
@@ -673,7 +708,7 @@ const Scene3D: React.FC<{t: number; cam: CamS}> = ({t, cam}) => {
           <PoseCoach
             key={id}
             accent={ACCENT[id]}
-            rim={(quit ? 0.35 : 0.55) + 0.35 * night}
+            rim={(quit ? 0.15 : 0.25) + 0.08 * night}
             rimClothes={false}
             position={LANE[id]}
             rotationY={0}
@@ -681,7 +716,7 @@ const Scene3D: React.FC<{t: number; cam: CamS}> = ({t, cam}) => {
             shirt={SHIRT[id]}
             logo={id === 'protein' ? 'reel-05/goalcrush-logo.png' : undefined}
             logoW={0.155}
-            act={id === 'protein' ? winGlow(t) : {}}
+            act={{}}
             face={faceOf(id, t)}
             fat={fatOf(id, t)}
           >
@@ -847,7 +882,7 @@ const Burst: React.FC<{t: number; t0: number; x: number; y: number; text: string
   const jit = dt < 0.4 ? Math.sin(dt * 90) * 6 * (1 - dt / 0.4) : 0;
   return (
     <>
-      <div style={{position: 'absolute', left: x + jit, top: y, width: 0, height: 0, transform: `scale(${k * 1.05}) rotate(${tilt}deg)`, opacity: out}}>
+      <div style={{position: 'absolute', left: x + jit, top: y, width: 0, height: 0, transform: `scale(${k * 0.78}) rotate(${tilt}deg)`, opacity: out}}>
         <div style={{position: 'absolute', left: -380, top: -230, width: 760, height: 460, background: back, clipPath: jag}} />
         <div style={{position: 'absolute', left: -350, top: -205, width: 700, height: 410, background: '#ffe14a', clipPath: jag}} />
         <div
@@ -878,7 +913,12 @@ const Burst: React.FC<{t: number; t0: number; x: number; y: number; text: string
 /** Z z z rising from the sleeping head. */
 
 // ── fixed scoreboard row (top): one counter per coach, always visible ──
-const BOARD_TOP = 236;
+const BOARD_TOP = 260;
+/** TikTok / Reels UI: keep everything important out of the bottom 20 % and the right 12 % (y 700–1500) */
+const SAFE_B = 1540;
+const SAFE_R = 945;
+const UI_RIGHT: Rect = {l: SAFE_R + 5, t: 700, r: W, b: 1500};
+const UI_BOTTOM: Rect = {l: 0, t: SAFE_B, r: W, b: H};
 const LABEL_FS = 32;
 const COUNT_FS = 96;
 const BOARD_H = LABEL_FS * 1.1 + 11 + 4 + COUNT_FS;
@@ -987,7 +1027,7 @@ const Title: React.FC<{t: number}> = ({t}) => {
     </>
   );
 };
-const HOOK_TOP = 862;
+const HOOK_TOP = 868;
 const Pill: React.FC<{text: string; top: number; k: number; fs: number}> = ({text, top, k, fs}) => (
   <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', opacity: k}}>
     <div
@@ -1018,14 +1058,14 @@ const EndCard: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0) 22%, rgba(3,5,14,0.55) 34%, rgba(3,5,14,0.55) 52%, rgba(3,5,14,0) 62%)', opacity: pr(t, END_AT, END_AT + 0.3)}} />
-      <div style={{position: 'absolute', left: 30, right: 30, top: 700, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
+      <div style={{position: 'absolute', left: 30, right: W - SAFE_R + 10, top: 640, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
         {['WHICH ONE', 'ARE YOU? 👇'].map((ln, i) => (
           <div
             key={i}
             style={{
               fontFamily: `${reel.title}, ${EMOJI}`,
               fontWeight: 800,
-              fontSize: 124,
+              fontSize: 112,
               lineHeight: 1.02,
               letterSpacing: '-0.02em',
               color: i === 0 ? '#fff' : BRAND_LIME,
@@ -1070,7 +1110,42 @@ const useHeadRigs = () => {
   return useMemo(() => (src ? ORDER.map(() => new PoseRig(cloneCoach(src))) : null), [src]);
 };
 
-const Overlay: React.FC<{t: number; cam: CamS; zoom: number}> = ({t, cam, zoom}) => {
+/** QC: log lane-space surface points of every coach (posed + fat) and the plate, for framing checks */
+const dumpBounds = (rigs: PoseRig[], t: number) => {
+  const res: Record<string, number[]> = {};
+  const v = new THREE.Vector3();
+  ORDER.forEach((id, i) => {
+    const out = newOut();
+    poseFor(id, t, out)(rigs[i]);
+    setFat(rigs[i].root, fatOf(id, t));
+    rigs[i].root.updateMatrixWorld(true);
+    const inv = rigs[i].root.matrixWorld.clone().invert();
+    const pts: number[] = [];
+    rigs[i].root.traverse((o) => {
+      const m = o as THREE.SkinnedMesh;
+      if (!m.isSkinnedMesh) return;
+      const n = m.geometry.getAttribute('position').count;
+      for (let k = 0; k < n; k += 7) {
+        m.getVertexPosition(k, v);
+        v.applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+        const w = rigs[i].toLane(v).add(v3(...LANE[id]));
+        pts.push(Math.round(w.x * 1000), Math.round(w.y * 1000), Math.round(w.z * 1000));
+      }
+    });
+    if (out.plate) {
+      const c = out.plate.pos.clone().add(v3(...LANE[id]));
+      for (let a = 0; a < 16; a++) {
+        const r = 0.115 * PLATE_SCALE;
+        pts.push(Math.round((c.x + r * Math.cos(a / 2.546)) * 1000), Math.round(c.y * 1000), Math.round((c.z + r * Math.sin(a / 2.546)) * 1000));
+      }
+    }
+    if (id === 'tomorrow') for (const [cx, cz] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.3], [0.25, 0.3]]) pts.push(Math.round((LANE.tomorrow[0] + cx) * 1000), 500, Math.round((LANE.tomorrow[2] + cz) * 1000));
+    res[id] = pts;
+  });
+  console.log('R6BOUNDS ' + JSON.stringify({t, res}));
+};
+
+const Overlay: React.FC<{t: number; cam: CamS; zoom: number; dump?: boolean}> = ({t, cam, zoom, dump}) => {
   const rigs = useHeadRigs();
   if (!rigs) return null;
   const toWorld = (id: CoachId, p: THREE.Vector3) => p.clone().add(v3(...LANE[id]));
@@ -1083,8 +1158,9 @@ const Overlay: React.FC<{t: number; cam: CamS; zoom: number}> = ({t, cam, zoom})
       return [id, toWorld(id, rigs[i].joint('Head'))];
     }),
   ) as Record<CoachId, THREE.Vector3>;
+  if (dump) dumpBounds(rigs, t);
   const proj = (p: THREE.Vector3) => project(cam, p);
-  const avoid: Rect[] = [BOARD_RECT];
+  const avoid: Rect[] = [BOARD_RECT, UI_RIGHT, UI_BOTTOM];
   // speech bubbles: wide shot only, the tail beside the speaker's mouth
   const bubbles = LINES.map((l, i) => {
     const k = pr(t, l.t0, l.t0 + 0.22, 'back.out(2.2)') * (1 - pr(t, l.t1 - 0.15, l.t1)) * (1 - zoom);
@@ -1100,18 +1176,23 @@ const Overlay: React.FC<{t: number; cam: CamS; zoom: number}> = ({t, cam, zoom})
   let nutri: React.ReactNode = null;
   const nk = pr(t, NUTRI_AT[0], NUTRI_AT[0] + 0.25, 'back.out(2)') * (1 - pr(t, NUTRI_AT[1] - 0.2, NUTRI_AT[1]));
   if (nk > 0) {
-    const pp = proOut.plate ? toWorld('protein', proOut.plate.pos) : heads.protein.clone().add(v3(0, -0.45, 0.3));
-    const s = proj(v3(pp.x, pp.y + 0.13, pp.z));
-    const top = clamp(s.y - 100, BOARD_RECT.b + 20, H - 200);
+    const pp = proOut.plate ? toWorld('protein', proOut.plate.pos) : heads.protein.clone().add(v3(0.3, -0.45, 0.4));
+    const s = proj(pp);
+    const rPx = (F * 0.115 * PLATE_SCALE) / Math.max(0.5, cam.z - pp.z);
+    // under the plate (the shirt logo is above it), inside the safe area
+    const below = proj(pp.clone().add(v3(0, -0.1, 0)));
+    void rPx;
+    const top = clamp(below.y + 18, BOARD_RECT.b + 20, SAFE_B - 90);
+    const sx = clamp(s.x, 310, SAFE_R - 300);
     nutri = (
-      <div style={{position: 'absolute', left: clamp(s.x, 330, W - 330), top, width: 0, height: 0}}>
+      <div style={{position: 'absolute', left: sx, top, width: 0, height: 0}}>
         <div
           style={{
             position: 'absolute',
             left: 0,
             top: 0,
             transform: `translateX(-50%) scale(${0.6 + 0.4 * nk})`,
-            transformOrigin: '50% 100%',
+            transformOrigin: '50% 0%',
             opacity: Math.min(1, nk * 2),
             padding: '10px 26px 9px',
             borderRadius: 999,
@@ -1142,8 +1223,8 @@ const Overlay: React.FC<{t: number; cam: CamS; zoom: number}> = ({t, cam, zoom})
     <AbsoluteFill>
       {bubbles}
       {nutri}
-      <Burst t={t} t0={BUN_LAND} x={clamp(bunPt.x, 330, W - 330)} y={clamp(bunPt.y - 260, BOARD_RECT.b + 230, H - 260)} text="BRUK!" ink="#FF3B3B" back="#0a0a0a" tilt={-8} />
-      <Burst t={t} t0={SCA_LAND} x={clamp(scaPt.x, 330, W - 330)} y={clamp(scaPt.y - 260, BOARD_RECT.b + 230, H - 260)} text="KRAK!" ink="#B05CFF" back="#0a0a0a" tilt={7} />
+      <Burst t={t} t0={BUN_LAND} x={clamp(bunPt.x, 310, SAFE_R - 300)} y={clamp(bunPt.y - 300, BOARD_RECT.b + 200, SAFE_B - 190)} text="BRUK!" ink="#FF3B3B" back="#0a0a0a" tilt={-8} />
+      <Burst t={t} t0={SCA_LAND} x={clamp(scaPt.x, 310, SAFE_R - 300)} y={clamp(scaPt.y - 300, BOARD_RECT.b + 200, SAFE_B - 190)} text="KRAK!" ink="#B05CFF" back="#0a0a0a" tilt={7} />
       {ck > 0 ? (
         <div style={{position: 'absolute', left: ch.x, top: ch.y, width: 0, height: 0}}>
           <div style={{position: 'absolute', left: -cs / 2, top: -cs * 0.72}}>
@@ -1158,7 +1239,7 @@ const Overlay: React.FC<{t: number; cam: CamS; zoom: number}> = ({t, cam, zoom})
   );
 };
 
-export const Reel06: React.FC = () => {
+export const Reel06: React.FC<{dump?: boolean}> = ({dump}) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const t = frame / fps;
@@ -1169,7 +1250,7 @@ export const Reel06: React.FC = () => {
     <AbsoluteFill style={{background: '#000'}}>
       <Backdrop t={t} cam={cam} />
       <Scene3D t={t} cam={cam} />
-      <Overlay t={t} cam={cam} zoom={c.zoom} />
+      <Overlay t={t} cam={cam} zoom={c.zoom} dump={dump} />
       {flash ? <AbsoluteFill style={{background: '#fff'}} /> : null}
     </AbsoluteFill>
   );

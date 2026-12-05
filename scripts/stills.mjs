@@ -28,6 +28,6 @@ const tag = args.tag ?? '';
 for (const frame of frames) {
   const output = path.join(outDir, `${comp}${tag}-${String(frame).padStart(4, '0')}.jpg`);
   const t = Date.now();
-  await renderStill({serveUrl, composition, inputProps, frame, output, browserExecutable, chromiumOptions, imageFormat: 'jpeg', jpegQuality: 88, onBrowserLog: (l) => { if (args.log || l.type === 'error') console.log('[browser]', l.type, l.text.slice(0, 600)); }, scale: Number(args.scale ?? 0.5), timeoutInMilliseconds: 120000});
+  await renderStill({serveUrl, composition, inputProps, frame, output, browserExecutable, chromiumOptions, imageFormat: 'jpeg', jpegQuality: 88, onBrowserLog: (l) => { if (args.log || l.type === 'error') console.log('[browser]', l.type, args.log === 'full' ? l.text : l.text.slice(0, 600)); }, scale: Number(args.scale ?? 0.5), timeoutInMilliseconds: 120000});
   console.log(output, `${Date.now() - t}ms`);
 }

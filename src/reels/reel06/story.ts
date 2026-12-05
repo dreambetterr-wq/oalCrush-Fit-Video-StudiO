@@ -13,7 +13,7 @@ export const LABEL: Record<CoachId, string> = {tomorrow: 'TOMORROW', bunny: 'BUN
 export const GOLD = '#FFC83D';
 
 /** stations along one long bar (m) */
-export const PITCH = 0.8;
+export const PITCH = 0.9;
 export const STATION_X: Record<CoachId, number> = Object.fromEntries(ORDER.map((id, i) => [id, (i - 2) * PITCH])) as Record<CoachId, number>;
 
 export const pr = (t: number, a: number, b: number, e = 'power2.inOut') => ease(e)(clamp01((t - a) / Math.max(1e-4, b - a)));
@@ -76,19 +76,25 @@ export const countChangedAt = (id: CoachId, t: number) => {
 
 // ── camera: one locked wide front shot + straight zoom-ins ──────────────
 export type Cam = {x: number; y: number; z: number; /** screen row of the camera's eye level */ hz: number};
-export const WIDE: Cam = {x: 0, y: 1.6, z: 8.1, hz: 1385};
+/** wide: everything inside x 15–945 (right 12% kept clear for the app UI) and above y 1540 */
+export const WIDE: Cam = {x: 0.29, y: 1.6, z: 10.2, hz: 1205};
 export type Zoom = {id: string; t0: number; t1: number; to: Cam};
 const IN = 0.3;
 const OUT = 0.3;
 /** key moments: in ~0.3 s, hold, out ~0.3 s (straight, no rotation) */
+/**
+ * Close-ups (straight dolly, no rotation). x/z solved against the real posed meshes
+ * (QC dump: every coach fully in or fully out of frame, the focus left of x 945);
+ * y/hz: everyone in frame top to bottom, the focus face below the scoreboard.
+ */
 export const ZOOMS: Zoom[] = [
-  {id: 'bunny', t0: 6.55, t1: 8.15, to: {x: STATION_X.bunny + 0.1, y: 0.9, z: 4.1, hz: 1300}},
-  {id: 'beatA', t0: 8.3, t1: 10.15, to: {x: STATION_X.protein, y: 1.25, z: 2.55, hz: 1020}},
-  {id: 'monday', t0: 11.85, t1: 13.4, to: {x: STATION_X.monday, y: 1.05, z: 4.1, hz: 1250}},
-  {id: 'beatB', t0: 13.6, t1: 15.45, to: {x: STATION_X.protein, y: 1.4, z: 2.4, hz: 980}},
-  {id: 'beatC', t0: 15.6, t1: 17.45, to: {x: STATION_X.protein + 0.05, y: 1.15, z: 3.4, hz: 1060}},
-  {id: 'scale', t0: 19.65, t1: 21.4, to: {x: STATION_X.scale - 0.15, y: 0.95, z: 4.1, hz: 1280}},
-  {id: 'win', t0: 25.7, t1: 27.3, to: {x: STATION_X.protein, y: 2.1, z: 3.6, hz: 1200}},
+  {id: 'bunny', t0: 6.55, t1: 8.15, to: {x: -0.55, y: 1.0, z: 3.65, hz: 1116}},
+  {id: 'beatA', t0: 8.3, t1: 10.15, to: {x: 1.31, y: 0.95, z: 3.5, hz: 1110}},
+  {id: 'monday', t0: 11.85, t1: 13.4, to: {x: 0.33, y: 1.0, z: 3.75, hz: 1139}},
+  {id: 'beatB', t0: 13.6, t1: 15.45, to: {x: 1.29, y: 1.2, z: 3.55, hz: 939}},
+  {id: 'beatC', t0: 15.6, t1: 17.45, to: {x: 1.24, y: 1.2, z: 3.9, hz: 910}},
+  {id: 'scale', t0: 19.65, t1: 21.4, to: {x: 1.53, y: 1.0, z: 3.95, hz: 1069}},
+  {id: 'win', t0: 25.7, t1: 27.3, to: {x: 1.46, y: 1.4, z: 4.75, hz: 1147}},
 ];
 export const camAt = (t: number): Cam & {zoom: number; focus: string | null} => {
   for (const z of ZOOMS) {

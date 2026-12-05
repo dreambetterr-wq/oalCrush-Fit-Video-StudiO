@@ -41,6 +41,12 @@ export class PoseRig extends CoachRig {
   /** Rig → lane transform. */
   readonly bodyPos = new THREE.Vector3();
   readonly bodyQ = new THREE.Quaternion();
+  /** half the distance between the hands on a pull-up bar (m) */
+  gripW = 0.36;
+  /** hand bone scale the caller applies (the bar grip offset follows it) */
+  handS = 1;
+  /** 0: elbows flare out (default) · 1: elbows forward, close to the body (narrower silhouette) */
+  elbowFwd = 0;
   private boneList: THREE.Bone[];
 
   constructor(root: THREE.Object3D) {
@@ -392,12 +398,12 @@ export class PoseRig extends CoachRig {
     const refs = k > 0 ? this.pullUpArmRefs(bar) : null;
     this.reset();
     const R = this.rest.pos;
-    const grip = 0.36;
+    const grip = this.gripW;
     // hand frame on the bar: metacarpals nearly vertical, palm facing forward (away from the coach);
     // the bar sits in the palm just under the base of the fingers
     const handF = v(0, 1, 0.05).normalize();
     const handN = v(0, 0, 1).sub(handF.clone().multiplyScalar(handF.z)).normalize();
-    const wristOff = handF.clone().multiplyScalar(-0.105).addScaledVector(handN, -0.047);
+    const wristOff = handF.clone().multiplyScalar(-0.105 * this.handS).addScaledVector(handN, -0.047 * this.handS);
     const wristY = bar + wristOff.y;
     const wristZ = wristOff.z;
     // shoulder-joint height: dead hang (arms ~straight) → top (chin just over the bar)
@@ -422,7 +428,7 @@ export class PoseRig extends CoachRig {
       const sx = this.sideX(s);
       const target = v(sx * grip, wristY, wristZ);
       // stable pole: elbows out and down, a little forward (never behind the body → no flip)
-      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, target, v(sx * 1, -0.6, 0.25), undefined, refs?.[side]);
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, target, v(sx * (1 - 0.75 * this.elbowFwd), -0.6, 0.25 + 1.1 * this.elbowFwd), undefined, refs?.[side]);
       // overhand grip: palm forward, knuckles on top of the bar, fingers wrapped
       const f = handF.clone().add(v(sx * 0.04, 0, 0)).normalize();
       this.gripBar(side, f, handN, v(sx * grip, bar, 0));
