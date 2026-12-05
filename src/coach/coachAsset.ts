@@ -259,11 +259,11 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
       rv.x *= 0.65;
       const rd = rv.normalize();
       const facing = smooth(-0.35, 0.45, rd.z);
-      const prof = p.y >= bc ? g(p.y, bc, 0.2) : g(p.y, bc, 0.14);
+      const prof = p.y >= bc ? g(p.y, bc, 0.22) : g(p.y, bc, 0.16);
       // continuous across the waistband: the shorts follow the belly down and tuck in smoothly
       const belly = trunkU * smooth(hip.y - 0.3, hip.y - 0.02, p.y) * facing * prof * (0.75 + 0.25 * above);
-      const amt = 0.14 * belly;
-      off.x += rd.x * amt * 0.25;
+      const amt = 0.2 * belly;
+      off.x += rd.x * amt * 0.32;
       // wide soft waist / love handles around the navel (not under the arms)
       const hc = bc + 0.0;
       const handles = trunk * (p.y >= hc ? g(p.y, hc, 0.12) : g(p.y, hc, 0.065)) * smooth(0.05, 0.15, ax);
@@ -272,8 +272,8 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
       off.z += rd.z * amt + 0.03 * belly * front;
       // overhang: the bottom of the ball droops down and forward over the waistband
       const lower = trunk * front * above * g(p.y, hemY + 0.03, 0.05) * (0.4 + 0.6 * g(ax, 0, 0.15));
-      off.y -= 0.006 * lower;
-      off.z += 0.006 * lower;
+      off.y -= 0.022 * lower;
+      off.z += 0.02 * lower;
       // chest: only slightly soft (a little forward and drooping), no inflation
       const chest = trunk * g(p.y, sp2.y - 0.06, 0.06) * smooth(0.0, 0.06, p.z - sp2.z) * smooth(0.02, 0.06, ax) * (1 - smooth(0.11, 0.16, ax));
       off.z += 0.026 * chest;

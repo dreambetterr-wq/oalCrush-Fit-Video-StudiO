@@ -15,14 +15,14 @@ export const LABEL: Record<CoachId, string> = {tomorrow: 'TOMORROW', bunny: 'BUN
 export const GOLD = '#FFC83D';
 
 /** four pull-up bars (one per trier, posts between them); TOMORROW's chair stands in front, lower left */
-export const PITCH = 0.76;
+export const PITCH = 0.72;
 export const BARS: CoachId[] = ['bunny', 'protein', 'monday', 'scale'];
 export const STATION_X: Record<CoachId, number> = {
   ...(Object.fromEntries(BARS.map((id, i) => [id, (i - 1.5) * PITCH])) as Record<CoachId, number>),
   tomorrow: -1.5 * PITCH - 0.5,
 };
 /** TOMORROW's chair: in front of the bars (toward the camera) */
-export const TOMORROW_Z = 0.75;
+export const TOMORROW_Z = -1.2;
 
 export const pr = (t: number, a: number, b: number, e = 'power2.inOut') => ease(e)(clamp01((t - a) / Math.max(1e-4, b - a)));
 export const win = (t: number, a: number, b: number, f = 0.2) => pr(t, a - f, a, 'power1.out') * (1 - pr(t, b, b + f, 'power1.in'));

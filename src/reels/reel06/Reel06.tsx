@@ -409,6 +409,8 @@ export const setupRig = (rig: PoseRig, trunk = 0) => {
 };
 /** BUNNY jogs in place under her bar: knees up in turn, arms pumping, heavy bounce, no travel */
 const JOG_HZ = 1.3;
+/** her spot, a little toward the middle (still under her own bar): keeps the wide shot tight */
+const BUN_SPOT = v3(0.1, 0, 0.12);
 const jogInPlace = (rig: PoseRig, t: number, at: THREE.Vector3, k: number) => {
   rig.standIdle(t, at);
   if (k <= 0) return;
@@ -428,7 +430,7 @@ const jogInPlace = (rig: PoseRig, t: number, at: THREE.Vector3, k: number) => {
 };
 /** exhausted: the legs give way and she drops onto her bottom (BRUK at BUN_LAND), then stays sitting */
 const collapseAndSit = (rig: PoseRig, t: number, at: THREE.Vector3, breath: number) => {
-  jogInPlace(rig, BUN_FALL, v3(0, 0, 0.12), 1);
+  jogInPlace(rig, BUN_FALL, BUN_SPOT, 1);
   const a = rig.snapshot();
   rig.sitTired(Math.sin(t * breath), 0, at);
   rig.look(0, 0.3);
@@ -445,8 +447,8 @@ const poseInner = (id: CoachId, t: number, out: Out, rig: PoseRig) => {
     }
     case 'bunny':
       if (t < BUN_OFF) return hang(rig, 'bunny', t, bar);
-      if (t < BUN_FALL) return hopDown(rig, t, BUN_OFF, bar, () => jogInPlace(rig, t, v3(0, 0, 0.12), pr(t, BUN_JOG[0] - 0.15, BUN_JOG[0] + 0.25)));
-      return collapseAndSit(rig, t, v3(0, 0.12, 0.3), 7);
+      if (t < BUN_FALL) return hopDown(rig, t, BUN_OFF, bar, () => jogInPlace(rig, t, BUN_SPOT, pr(t, BUN_JOG[0] - 0.15, BUN_JOG[0] + 0.25)));
+      return collapseAndSit(rig, t, v3(BUN_SPOT.x, 0.12, 0.3), 7);
     case 'monday':
       if (t < MON_RELEASE) return hang(rig, 'monday', t, bar);
       return fallAndSit(rig, t, MON_RELEASE, MON_LAND, bar, v3(0, 0.12, 0.3), 5);
@@ -456,7 +458,7 @@ const poseInner = (id: CoachId, t: number, out: Out, rig: PoseRig) => {
         rig.look(0, 0.95 * win(t, SCA_LOOK[0], SCA_LOOK[1], 0.3)); // looks down at her belly
         return;
       }
-      return fallAndSit(rig, t, SCA_RELEASE, SCA_LAND, bar, v3(0, 0.12, 0.32), 7.5);
+      return fallAndSit(rig, t, SCA_RELEASE, SCA_LAND, bar, v3(-0.12, 0.12, 0.32), 7.5);
     case 'protein': {
       if (t >= END_AT) return proteinEnd(rig, t, bar);
       const ground = () => proteinGround(rig, t, out);
@@ -873,27 +875,19 @@ const Burst: React.FC<{t: number; t0: number; x: number; y: number; text: string
 /** Z z z rising from the sleeping head. */
 
 // ── fixed scoreboard row (top): one counter per coach, always visible ──
-const BOARD_TOP = 260;
+const BOARD_TOP = 206;
 /** TikTok / Reels UI: keep everything important out of the bottom 20 % and the right 12 % (y 700–1500) */
 const SAFE_B = 1540;
 const SAFE_R = 945;
 const UI_RIGHT: Rect = {l: SAFE_R + 5, t: 700, r: W, b: 1500};
 const UI_BOTTOM: Rect = {l: 0, t: SAFE_B, r: W, b: H};
-const LABEL_FS = 32;
-const COUNT_FS = 96;
-const BOARD_H = LABEL_FS * 1.1 + 11 + 4 + COUNT_FS;
-const SLOT_W = () => ORDER.map((id) => textW(LABEL[id], `800 ${LABEL_FS}px ${reel.title}`, 0.03 * LABEL_FS) + 22);
-/** slot centres: label widths + equal gaps, 24 px margin to the frame */
-const slotX = () => {
-  const ws = SLOT_W();
-  const gap = (W - 48 - ws.reduce((a, b) => a + b, 0)) / (ORDER.length - 1);
-  let x = 24;
-  return ws.map((w) => {
-    const c = x + w / 2;
-    x += w + gap;
-    return c;
-  });
-};
+const LABEL_FS = 26;
+const COUNT_FS = 176;
+const COUNT_LH = 0.86;
+const BOARD_H = LABEL_FS * 1.1 + 11 + 4 + COUNT_FS * COUNT_LH;
+/** five equal columns inside the frame, 40 px side margins */
+const BOARD_M = 40;
+const slotX = () => ORDER.map((_, i) => BOARD_M + ((W - 2 * BOARD_M) / ORDER.length) * (i + 0.5));
 const EMOJI = '"Noto Color Emoji"';
 
 const Scoreboard: React.FC<{t: number}> = ({t}) => {
@@ -922,8 +916,8 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
                   lineHeight: 1.1,
                   color: '#0a0a0a',
                   background: c,
-                  padding: '6px 11px 5px',
-                  borderRadius: 9,
+                  padding: '6px 10px 5px',
+                  borderRadius: 8,
                   whiteSpace: 'nowrap',
                   boxShadow: `0 2px 10px rgba(0,0,0,0.4), 0 0 ${10 + 26 * w}px ${c}${w > 0 ? 'cc' : '00'}`,
                 }}
@@ -935,11 +929,12 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
                   fontFamily: reel.title,
                   fontWeight: 800,
                   fontSize: COUNT_FS,
-                  lineHeight: 1,
+                  lineHeight: COUNT_LH,
+                  marginTop: 4,
                   color: c,
                   fontVariantNumeric: 'tabular-nums',
-                  letterSpacing: '-0.03em',
-                  WebkitTextStroke: '4px rgba(10,10,10,0.9)',
+                  letterSpacing: '-0.04em',
+                  WebkitTextStroke: '6px rgba(10,10,10,0.9)',
                   paintOrder: 'stroke fill',
                   textShadow: `0 4px 14px rgba(0,0,0,0.55), 0 0 ${12 + 26 * Math.max(pop, w)}px ${c}${w > 0 ? 'cc' : '77'}`,
                   transform: `scale(${1 + 0.22 * pop * (1 - grey) + 0.1 * w})`,
