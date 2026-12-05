@@ -174,12 +174,16 @@ export const faceFat = (p: THREE.Vector3, out: THREE.Vector3) => {
   const rx = Math.sin(a) * sx;
   const rz = Math.cos(a);
   // round cheeks: low on the face, to the sides of the mouth
-  const cheek = gauss(p.y, chin + 0.062, 0.042) * gauss(a, 1.05, 0.45) * smooth(-0.02, 0.03, fz);
+  const cheek = gauss(p.y, chin + 0.065, 0.045) * gauss(a, 0.8, 0.4) * smooth(-0.02, 0.03, fz);
   // jowls: the lower face gets wider toward the jaw
   const jowl = gauss(p.y, chin + 0.04, 0.04) * smooth(0.6, 1.2, a) * (1 - smooth(1.9, 2.4, a));
-  const puff = 0.04 * cheek + 0.022 * jowl;
-  out.x += rx * puff;
-  out.z += rz * puff * 0.8;
+  const puff = 0.032 * cheek + 0.008 * jowl;
+  out.x += rx * puff * 0.75;
+  out.z += rz * puff;
+  // a slightly wider skull so the head stays round above the cheeks (no bell shape)
+  const temple = gauss(p.y, chin + 0.15, 0.07) * smooth(0.5, 1.3, a);
+  out.x += rx * 0.014 * temple;
+  out.z += rz * 0.006 * temple;
   out.y -= 0.008 * cheek;
   // double chin: a soft roll under the jaw, in front of the neck (kept under the face shell)
   if (p.y < chin + 0.01) {
@@ -237,64 +241,73 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
     const crotch = 1 - (1 - smooth(0.03, 0.09, ax)) * (1 - smooth(hip.y - 0.06, hip.y + 0.03, p.y));
     const trunk = crotch * (1 - isArm) * smooth(hip.y - 0.14, hip.y - 0.04, p.y) * (1 - smooth(neck.y - 0.03, neck.y + 0.02, p.y)) * (1 - smooth(shX + 0.02, shX + 0.08, ax));
     if (trunk > 0) {
-      // a little overall softness, strongest at the waist (not a barrel)
-      const r0 = new THREE.Vector2(p.x - cx, (p.z - hip.z) * 1.1);
-      const r = r0.clone().normalize();
-      const inflate = smooth(0.01, 0.06, r0.length()) * 0.026 * trunk * g(p.y, hip.y + 0.14, 0.17);
-      off.x += r.x * inflate;
-      off.z += r.y * inflate;
-      // the belly: a round ball pushed FORWARD, widest just above the waistband,
-      // its lower half sagging DOWN so the shirt hangs over the shorts
-      const above = smooth(hemY - 0.09, hemY + 0.05, p.y); // 0 on the shorts, 1 on the shirt
-      const ballY = g(p.y, hemY + 0.12, 0.15);
-      const front = smooth(-0.07, 0.06, fz) * (1 - smooth(0.13, 0.23, ax) * 0.8);
-      const belly = trunk * front * ballY * (0.25 + 0.75 * above);
-      const roundX = g(ax, 0.0, 0.13); // most forward in the middle → round, not a box
-      off.z += 0.2 * belly * (0.55 + 0.45 * roundX);
-      off.x += sx * 0.085 * belly * smooth(0.02, 0.16, ax) * smooth(hemY - 0.02, hemY + 0.12, p.y);
-      const lower = trunk * front * above * g(p.y, hemY + 0.04, 0.07);
-      off.y -= 0.035 * lower;
-      off.z += 0.03 * lower;
-      // soft sides (no flared skirt at the waist)
-      const handles = trunk * g(p.y, hemY + 0.15, 0.1) * smooth(0.07, 0.14, ax) * above;
-      off.x += sx * 0.05 * handles;
-      // soft chest, slightly drooping
-      const chest = trunk * g(p.y, sp2.y - 0.04, 0.07) * smooth(0.0, 0.06, p.z - sp2.z) * smooth(0.02, 0.06, ax) * (1 - smooth(0.12, 0.17, ax));
-      off.z += 0.04 * chest;
-      off.y -= 0.025 * chest;
-      // wider back
-      const back = trunk * smooth(0.0, -0.06, fz) * g(p.y, sp2.y - 0.05, 0.15);
-      off.z -= 0.022 * back;
+      const above = smooth(hemY - 0.07, hemY + 0.04, p.y); // 0 on the shorts, 1 on the shirt
+      const front = smooth(-0.06, 0.05, fz);
+      // THE BELLY: one big round ball on the LOWER torso, pushed forward, centred just above
+      // the waistband. Upper flank fades out well below the chest (chest stays almost normal);
+      // lower flank is short and sags down over the shorts.
+      const bc = hemY + 0.11;
+      // radial push from a point inside the belly → a round dome (no flat shelf), whose
+      // underside goes down-and-forward over the waistband
+      const C = new THREE.Vector3(cx, bc + 0.02, hip.z - 0.01);
+      const rv = p.clone().sub(C);
+      rv.x *= 0.65;
+      const rd = rv.normalize();
+      const facing = smooth(-0.35, 0.45, rd.z);
+      const prof = p.y >= bc ? g(p.y, bc, 0.2) : g(p.y, bc, 0.11);
+      const belly = trunk * facing * prof * (0.35 + 0.65 * above);
+      const amt = 0.14 * belly;
+      off.x += rd.x * amt * 0.25;
+      // wide soft waist / love handles around the navel (not under the arms)
+      const hc = bc + 0.0;
+      const handles = trunk * (p.y >= hc ? g(p.y, hc, 0.12) : g(p.y, hc, 0.065)) * smooth(0.05, 0.15, ax);
+      off.x += sx * 0.035 * handles;
+      off.y += rd.y * amt * (rd.y < 0 ? 1.1 : 0.4);
+      off.z += rd.z * amt + 0.03 * belly * front;
+      // overhang: the bottom of the ball droops down and forward over the waistband
+      const lower = trunk * front * above * g(p.y, hemY + 0.03, 0.05) * (0.4 + 0.6 * g(ax, 0, 0.15));
+      off.y -= 0.022 * lower;
+      off.z += 0.02 * lower;
+      // chest: only slightly soft (a little forward and drooping), no inflation
+      const chest = trunk * g(p.y, sp2.y - 0.06, 0.06) * smooth(0.0, 0.06, p.z - sp2.z) * smooth(0.02, 0.06, ax) * (1 - smooth(0.11, 0.16, ax));
+      off.z += 0.026 * chest;
+      off.y -= 0.016 * chest;
+      off.x += sx * 0.01 * chest;
+      // a soft lower back
+      const back = trunk * smooth(0.0, -0.06, fz) * g(p.y, hemY + 0.12, 0.12);
+      off.z -= 0.025 * back;
     }
-    // hips and bottom (moderate: the shorts stay narrower than the belly)
-    const hips = crotch * (1 - isArm) * g(p.y, hip.y - 0.07, 0.09) * (1 - smooth(0.17, 0.22, ax));
-    off.x += sx * 0.04 * hips * smooth(0.04, 0.14, ax);
-    off.z -= 0.05 * hips * smooth(0.0, -0.06, fz);
+    // hips and bottom: wide and round (the shorts fill out, still narrower than the belly)
+    const hips = crotch * (1 - isArm) * g(p.y, hip.y - 0.13, 0.08) * (1 - smooth(0.19, 0.24, ax));
+    off.x += sx * 0.045 * hips * smooth(0.04, 0.14, ax);
+    off.z -= 0.015 * hips * smooth(0.0, -0.06, fz);
     off.z += 0.02 * hips * smooth(0.0, 0.06, fz);
-    // thighs and calves: thicker tubes, thickest at the top
+    // thighs and calves: thick soft tubes, thickest at the top, tapering to the knee
     if (isLeg > 0) {
-      const ti = (1 - smooth(0.12, 0.17, thigh.dist)) * smooth(-0.15, 0.05, thigh.t) * (1 - smooth(0.95, 1.05, thigh.t));
-      const amt = 0.065 * (1 - 0.25 * Math.max(0, Math.min(1, thigh.t)));
+      const ti = (1 - smooth(0.13, 0.18, thigh.dist)) * smooth(-0.15, 0.05, thigh.t) * (1 - smooth(1.0, 1.15, thigh.t));
+      const tt = Math.max(0, Math.min(1, thigh.t));
+      const amt = 0.09 * (1 - 0.4 * tt);
       const td = thigh.dir.clone();
-      if (td.x * sx < 0) td.x *= 0.15;
-      off.addScaledVector(td, amt * ti * isLeg * (1 - 0.6 * (1 - smooth(0.03, 0.08, ax)) * (1 - smooth(0.0, 0.25, thigh.t))));
+      if (td.x * sx < 0) td.x *= 0.35;
+      if (td.z < 0) td.z *= 0.5; // not much on the back of the thighs (no big bottom) // inner thighs a bit fuller (they nearly touch)
+      off.addScaledVector(td, amt * ti * isLeg * (1 - 0.5 * (1 - smooth(0.03, 0.08, ax)) * (1 - smooth(0.0, 0.25, thigh.t))));
       const sh = (1 - smooth(0.09, 0.12, shank.dist)) * smooth(0.0, 0.1, shank.t) * (1 - smooth(0.75, 0.9, shank.t));
-      off.addScaledVector(shank.dir, 0.04 * sh * isLeg * g(shank.t, 0.33, 0.4));
+      off.addScaledVector(shank.dir, 0.048 * sh * isLeg * g(shank.t, 0.3, 0.45));
     }
-    // arms: soft round tubes (even all round → no biceps bump), nothing on top of the shoulder
-    const ua = (1 - smooth(0.08, 0.11, arm.dist)) * smooth(0.08, 0.3, arm.t) * (1 - smooth(0.92, 1.08, arm.t));
-    const upish = Math.max(0, arm.dir.y) * (1 - smooth(0.25, 0.5, arm.t));
-    const uaR = 0.06 * (0.6 + 0.4 * g(arm.t, 0.6, 0.3)) - Math.max(0, arm.dist - 0.045) * 0.25;
-    off.addScaledVector(arm.dir, Math.max(0, uaR) * ua * (1 - 0.8 * upish));
-    const fa = (1 - smooth(0.06, 0.09, fore.dist)) * smooth(-0.05, 0.1, fore.t) * (1 - smooth(0.72, 0.9, fore.t));
-    off.addScaledVector(fore.dir, (0.03 - Math.max(0, fore.dist - 0.035) * 0.3) * fa);
+    // arms: thick soft round tubes (even all round → no biceps bump), nothing on top of the shoulder
+    const ua = (1 - smooth(0.09, 0.12, arm.dist)) * smooth(0.05, 0.25, arm.t) * (1 - smooth(0.95, 1.1, arm.t));
+    const upish = Math.max(0, arm.dir.y) * (1 - smooth(0.2, 0.45, arm.t));
+    const uaR = 0.045 * (0.7 + 0.3 * g(arm.t, 0.6, 0.3)) - Math.max(0, arm.dist - 0.05) * 0.2;
+    off.addScaledVector(arm.dir, Math.max(0, uaR) * ua * (1 - 0.9 * upish) * smooth(0.12, 0.35, arm.t + 0.1 * (1 - upish)));
+    const fa = (1 - smooth(0.06, 0.09, fore.dist)) * smooth(-0.1, 0.05, fore.t) * (1 - smooth(0.7, 0.9, fore.t));
+    off.addScaledVector(fore.dir, (0.032 - Math.max(0, fore.dist - 0.035) * 0.3) * fa * (1 - 0.35 * smooth(0.2, 0.7, fore.t)));
     // neck: a little thicker, kept under the chin
     const neckBand = smooth(neck.y - 0.05, neck.y - 0.01, p.y) * (1 - smooth(chin - 0.03, chin, p.y)) * (1 - smooth(0.07, 0.1, ax)) * (1 - isArm);
     if (neckBand > 0) {
       const r0 = new THREE.Vector2(p.x - cx, p.z - neck.z);
       const r = r0.clone().normalize().multiplyScalar(smooth(0.01, 0.04, r0.length()));
-      off.x += r.x * 0.02 * neckBand;
-      off.z += r.y * 0.016 * neckBand;
+      off.x += r.x * 0.034 * neckBand;
+      off.z += r.y * 0.024 * neckBand;
     }
     // face: cheeks, jowls, double chin
     if (p.y > neck.y - 0.02) off.add(faceFat(p, ff));
@@ -387,7 +400,7 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
       for (let c = 0; c < 3; c++) X[u * 3 + c] += k * dot * NU[u * 3 + c];
     }
   };
-  for (let it = 0; it < 45; it++) {
+  for (let it = 0; it < 90; it++) {
     step(0.5);
     step(-0.53);
   }
@@ -413,7 +426,7 @@ const bakeFat = (mesh: THREE.SkinnedMesh, headTop: number) => {
   for (let i = 0; i < P.count; i++) {
     const r = rep[i];
     n.set(nacc[r * 3], nacc[r * 3 + 1], nacc[r * 3 + 2]).normalize();
-    const moved = Math.min(1, Math.hypot(d[i * 3], d[i * 3 + 1], d[i * 3 + 2]) / 0.006);
+    const moved = Math.max(wS[i], Math.min(1, Math.hypot(d[i * 3], d[i * 3 + 1], d[i * 3 + 2]) / 0.006));
     const o = new THREE.Vector3().fromBufferAttribute(N0, i);
     const m = o.clone().lerp(n, moved).normalize();
     dn.set([m.x - o.x, m.y - o.y, m.z - o.z], i * 3);

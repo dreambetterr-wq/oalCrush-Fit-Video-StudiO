@@ -51,7 +51,7 @@ export const Root: React.FC = () => (
       <Composition id="GCF-06-LoseWeight" component={Reel06} durationInFrames={REEL06_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
     </Folder>
     <Folder name="Dev">
-      <Composition id="FatLab" component={FatLab} durationInFrames={4} fps={30} width={1080} height={1920} defaultProps={{fat: 1}} />
+      <Composition id="FatLab" component={FatLab} durationInFrames={5} fps={30} width={1080} height={1920} defaultProps={{fat: 1}} />
       <Composition id="CollisionLab" component={CollisionLab} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{mode: 'pull' as const, ks: [0, 0.5, 0.8, 0.9, 1], id: 'tomorrow' as const, times: [] as number[]}} />
       <Composition id="HandLab" component={HandLab} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{zoom: 1}} />
       <Composition id="FaceLab" component={FaceLab} durationInFrames={30} fps={30} width={format.width} height={format.height} />
