@@ -1063,11 +1063,13 @@ const Pill: React.FC<{text: string; top: number; k: number; fs: number}> = ({tex
 /** End: big question + small follow line in the sky; TOMORROW is still on his phone below. */
 const EndCard: React.FC<{t: number}> = ({t}) => {
   if (t < END_AT) return null;
-  const k = pr(t, END_AT, END_AT + 0.35, 'back.out(1.7)');
-  const k2 = pr(t, END_AT + 0.3, END_AT + 0.6, 'back.out(1.7)');
+  // the text comes in once the camera has left the win close-up (never over the crown)
+  const T0 = END_AT + 0.5;
+  const k = pr(t, T0, T0 + 0.35, 'back.out(1.7)');
+  const k2 = pr(t, T0 + 0.3, T0 + 0.6, 'back.out(1.7)');
   return (
     <>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0) 20%, rgba(3,5,14,0.5) 25%, rgba(3,5,14,0.5) 38%, rgba(3,5,14,0) 45%)', opacity: pr(t, END_AT, END_AT + 0.3)}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(3,5,14,0) 20%, rgba(3,5,14,0.5) 25%, rgba(3,5,14,0.5) 38%, rgba(3,5,14,0) 45%)', opacity: pr(t, T0 - 0.1, T0 + 0.25)}} />
       <div style={{position: 'absolute', left: 30, right: W - SAFE_R + 10, top: PANEL.b + 22, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
         {['WHICH ONE', 'ARE YOU? 👇'].map((ln, i) => (
           <div
