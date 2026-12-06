@@ -20,13 +20,10 @@ import {
   CHICKEN,
   CLIMB1,
   CLIMB2,
-  COUNT,
-  CTA_AT,
   CURLS,
   DB_DOWN,
   DB_SPOTS,
   DB_UP,
-  GRAMS,
   LEFT_X,
   LEFT_Z,
   leftFat,
@@ -47,6 +44,34 @@ import {
 } from './story';
 
 export const REEL07_SECONDS = SECONDS;
+export type Lang = 'en' | 'dar';
+const AR_FONT = '"IBM Plex Sans Arabic", "Cairo", sans-serif';
+const TEXT = {
+  en: {
+    left: ['WAITING FOR', 'THE PERFECT PLAN'],
+    right: ['STARTS', 'TODAY'],
+    steps: ['DAY 1', 'WEEK 4', 'WEEK 12'],
+    bubbles: ['Monday...', 'Next Monday...'],
+    loop1: ['Wait for WEEK 12 ', '👀'],
+    loop2: ["He's not done yet...", ''],
+    cta: [['Send this to your friend', ''], ["who's still 'planning' ", '😂']],
+  },
+  dar: {
+    left: ['كيتسنى', 'البرنامج المثالي'],
+    right: ['بدا', 'اليوم'],
+    steps: ['النهار 1', 'السيمانة 4', 'السيمانة 12'],
+    bubbles: ['الاثنين...', 'الاثنين الجاي...'],
+    loop1: ['تسنى السيمانة 12 ', '👀'],
+    loop2: ['باقي ما سالاش...', ''],
+    cta: [['صيفطها لصاحبك', ''], ['اللي باقي كيخطط ', '😂']],
+  },
+} as const;
+/** open loops + CTA: dark pills under the labels */
+const PILLS = [
+  {key: 'loop1', at: [4.0, 5.6]},
+  {key: 'loop2', at: [8.0, 9.6]},
+  {key: 'cta', at: [13.5, 15.5]},
+] as const;
 const W = 1080;
 const H = 1920;
 const LIME = '#8BD23F';
@@ -452,20 +477,21 @@ const rightFace = (t: number): Face => {
 // ── props ──────────────────────────────────────────────────────────────
 const stepMat = new THREE.MeshStandardMaterial({color: '#f4f2ec', roughness: 0.55});
 const stepEdge = new THREE.MeshStandardMaterial({color: '#e1ddd2', roughness: 0.7});
-const labelTex = (txt: string) =>
-  canvasTex(`step:${txt}`, 512, 160, (g) => {
+const labelTex = (txt: string, ar: boolean) =>
+  canvasTex(`step:${txt}:${ar && typeof document !== 'undefined' && document.fonts.check(`700 40px ${AR_FONT}`, 'ا') ? 1 : 0}`, 512, 160, (g) => {
     g.clearRect(0, 0, 512, 160);
     rrect(g, 6, 10, 500, 140, 44);
     g.fillStyle = LIME;
     g.fill();
     g.fillStyle = '#0a0a0a';
-    g.font = `800 92px ${FONT}`;
+    g.font = ar ? `700 94px ${AR_FONT}` : `800 92px ${FONT}`;
+    g.direction = ar ? 'rtl' : 'ltr';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(txt, 256, 86);
   });
 /** 3 solid white steps; the label sits on the front face of each, just below its top */
-const Stairs: React.FC = () => (
+const Stairs: React.FC<{lang: Lang}> = ({lang}) => (
   <group>
     {STEPS.map((s, i) => {
       const k = i + 1;
@@ -478,7 +504,7 @@ const Stairs: React.FC = () => (
           </mesh>
           <mesh position={[s.x + 0.13, h - 0.14, s.z + STEP_D / 2 + 0.002]}>
             <planeGeometry args={[lw, lw * (160 / 512)]} />
-            <meshBasicMaterial map={labelTex(s.label)} transparent toneMapped={false} />
+            <meshBasicMaterial map={labelTex(TEXT[lang].steps[i], lang === 'dar')} transparent toneMapped={false} />
           </mesh>
         </group>
       );
@@ -595,22 +621,8 @@ const Chip: React.FC<{f: Frame}> = ({f}) =>
     </mesh>
   ) : null;
 
-const lcdTex = (g: number) =>
-  canvasTex(`lcd:${g}`, 320, 128, (c) => {
-    c.fillStyle = '#c9e3a6';
-    c.fillRect(0, 0, 320, 128);
-    c.fillStyle = '#10180a';
-    c.font = `800 92px ${FONT}`;
-    c.textAlign = 'right';
-    c.textBaseline = 'middle';
-    c.fillText(`${g}`, 232, 68);
-    c.font = `800 54px ${FONT}`;
-    c.textAlign = 'left';
-    c.fillText('g', 246, 76);
-  });
-const gramsAt = (t: number) => Math.round(lerp(GRAMS[0], GRAMS[1], pr(t, COUNT[0], COUNT[1], 'power2.out')) / 5) * 5;
 /** kitchen scale with a plate of rice; the LCD faces forward (+z) */
-const KitchenScale: React.FC<{f: Frame; t: number}> = ({f, t}) => {
+const KitchenScale: React.FC<{f: Frame}> = ({f}) => {
   if (!f) return null;
   const {w, h, d} = SCALE;
   return (
@@ -626,7 +638,7 @@ const KitchenScale: React.FC<{f: Frame; t: number}> = ({f, t}) => {
       {/* LCD on the front edge */}
       <mesh position={[0, 0.002, d / 2 + 0.0015]}>
         <planeGeometry args={[0.16, 0.04]} />
-        <meshBasicMaterial map={lcdTex(gramsAt(t))} toneMapped={false} />
+        <meshBasicMaterial color="#c9e3a6" toneMapped={false} />
       </mesh>
       {/* plate + rice */}
       <mesh position={[0, h / 2 + 0.014, -0.01]} castShadow>
@@ -769,7 +781,7 @@ const Backdrop: React.FC = () => {
   );
 };
 
-const Scene3D: React.FC<{t: number}> = ({t}) => {
+const Scene3D: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   const outL: Out = {};
   const outR: Out = {};
   return (
@@ -789,7 +801,7 @@ const Scene3D: React.FC<{t: number}> = ({t}) => {
       <CameraDriver c={CAM} />
       <Lights />
       <ShadowCatcher />
-      <Stairs />
+      <Stairs lang={lang} />
       <ChipsBag />
       <PoseCoach key="left" accent={LEFT_SHIRT} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} pose={(rig) => poseLeft(rig, t, outL)} shirt={LEFT_SHIRT} act={{}} face={leftFace(t)} fat={leftFat(t)}>
         <Slot get={() => outL} t={t} />
@@ -800,7 +812,7 @@ const Scene3D: React.FC<{t: number}> = ({t}) => {
       {/* props that stay where they were put */}
       {t >= SCALE_DOWN[0] + 0.56 * (SCALE_DOWN[1] - SCALE_DOWN[0]) ? (
         <>
-          <KitchenScale f={{pos: scaleSpot().add(v3(0, SCALE.h / 2, 0)), quat: qY(0.35), o: 1}} t={t} />
+          <KitchenScale f={{pos: scaleSpot().add(v3(0, SCALE.h / 2, 0)), quat: qY(0.35), o: 1}} />
           <Chicken f={{pos: scaleSpot().add(v3(-0.035 * Math.cos(0.35), SCALE.h + 0.03, 0.035 * Math.sin(0.35))), quat: qY(0.75), o: 1}} />
         </>
       ) : null}
@@ -820,7 +832,7 @@ const Slot: React.FC<{get: () => Out; t: number}> = ({get, t}) => {
       <Book f={o.book} />
       {o.phone ? <Phone pos={o.phone.pos} quat={o.phone.quat} t={t} night={0} light={false} /> : null}
       <Chip f={o.chip} />
-      {o.scale && t < SCALE_DOWN[0] + 0.56 * (SCALE_DOWN[1] - SCALE_DOWN[0]) ? <KitchenScale f={o.scale} t={t} /> : null}
+      {o.scale && t < SCALE_DOWN[0] + 0.56 * (SCALE_DOWN[1] - SCALE_DOWN[0]) ? <KitchenScale f={o.scale} /> : null}
       {o.chicken && t < SCALE_DOWN[0] + 0.56 * (SCALE_DOWN[1] - SCALE_DOWN[0]) ? <Chicken f={o.chicken} /> : null}
       {o.db && t >= DB_UP[0] + 0.5 * (DB_UP[1] - DB_UP[0]) && t < DB_DOWN[0] + 0.5 * (DB_DOWN[1] - DB_DOWN[0]) ? (
         <>
@@ -836,17 +848,17 @@ const Slot: React.FC<{get: () => Out; t: number}> = ({get, t}) => {
 // ── 2D: the two labels, the bubble, the 150 g tag, the plan callout, the CTA ──
 const SAFE_R = 945;
 const LABEL_TOP = 232;
-const Label: React.FC<{text: string[]; cx: number; bg: string; fg: string}> = ({text, cx, bg, fg}) => (
-  <div style={{position: 'absolute', top: LABEL_TOP, left: cx, transform: 'translateX(-50%)', padding: '14px 26px 12px', borderRadius: 22, background: bg, color: fg, fontFamily: reel.title, fontWeight: 800, fontSize: 46, lineHeight: 1.06, letterSpacing: '0.01em', textAlign: 'center', whiteSpace: 'nowrap', boxShadow: '0 6px 22px rgba(0,0,0,0.35)'}}>
+const Label: React.FC<{text: readonly string[]; cx: number; bg: string; fg: string; ar?: boolean}> = ({text, cx, bg, fg, ar = false}) => (
+  <div style={{position: 'absolute', top: LABEL_TOP, left: cx, transform: 'translateX(-50%)', padding: ar ? '10px 26px 10px' : '14px 26px 12px', borderRadius: 22, background: bg, color: fg, fontFamily: ar ? AR_FONT : reel.title, fontWeight: ar ? 700 : 800, fontSize: 46, lineHeight: ar ? 1.2 : 1.06, direction: ar ? 'rtl' : 'ltr', letterSpacing: '0.01em', textAlign: 'center', whiteSpace: 'nowrap', boxShadow: '0 6px 22px rgba(0,0,0,0.35)'}}>
     {text.map((ln) => (
       <div key={ln}>{ln}</div>
     ))}
   </div>
 );
-const Labels: React.FC = () => (
+const Labels: React.FC<{lang: Lang}> = ({lang}) => (
   <>
-    <Label text={['WAITING FOR', 'THE PERFECT PLAN']} cx={262} bg="#5d636b" fg="#ffffff" />
-    <Label text={['STARTS', 'TODAY']} cx={(540 + SAFE_R) / 2 + 20} bg={LIME} fg="#0a0a0a" />
+    <Label text={TEXT[lang].left} cx={262} bg="#5d636b" fg="#ffffff" ar={lang === 'dar'} />
+    <Label text={TEXT[lang].right} cx={(540 + SAFE_R) / 2 + 20} bg={LIME} fg="#0a0a0a" ar={lang === 'dar'} />
   </>
 );
 const popIn = (t: number, a: number, b: number) => {
@@ -854,27 +866,17 @@ const popIn = (t: number, a: number, b: number) => {
   const o = 1 - pr(t, b - 0.18, b, 'power1.in');
   return {s: i * (0.85 + 0.15 * o), o: Math.min(i, o)};
 };
-const Bubble: React.FC<{t: number}> = ({t}) => {
+const Bubble: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   const b = BUBBLES.find((x) => t >= x.at[0] && t < x.at[1]);
   if (!b) return null;
   const {s, o} = popIn(t, b.at[0], b.at[1]);
   const head = toScreen(v3(LEFT_X + 0.05, 1.2, LEFT_Z));
   return (
     <div style={{position: 'absolute', left: head.x - 20, top: head.y - 150, transform: `translate(-50%, 0) scale(${s})`, transformOrigin: '50% 100%', opacity: o}}>
-      <div style={{position: 'relative', background: '#ffffff', color: '#14161a', fontFamily: reel.title, fontWeight: 800, fontSize: 44, padding: '14px 30px 12px', borderRadius: 40, whiteSpace: 'nowrap', boxShadow: '0 6px 20px rgba(0,0,0,0.25)'}}>
-        {b.text}
+      <div style={{position: 'relative', background: '#ffffff', color: '#14161a', fontFamily: lang === 'dar' ? AR_FONT : reel.title, fontWeight: lang === 'dar' ? 700 : 800, direction: lang === 'dar' ? 'rtl' : 'ltr', fontSize: 44, padding: '14px 30px 12px', borderRadius: 40, whiteSpace: 'nowrap', boxShadow: '0 6px 20px rgba(0,0,0,0.25)'}}>
+        {TEXT[lang].bubbles[b.text.startsWith('Next') ? 1 : 0]}
         <div style={{position: 'absolute', left: '58%', bottom: -20, width: 0, height: 0, borderLeft: '16px solid transparent', borderRight: '16px solid transparent', borderTop: '24px solid #ffffff'}} />
       </div>
-    </div>
-  );
-};
-const GramTag: React.FC<{t: number}> = ({t}) => {
-  const {s, o} = popIn(t, COUNT[1] - 0.05, SCALE_DOWN[0] + 0.25);
-  if (o <= 0.01) return null;
-  const p = toScreen(rel(v3(SPOTS[0].x, stepTop(1), SPOTS[0].z), 0, SCALE_HELD.x, SCALE_HELD.y, SCALE_HELD.z));
-  return (
-    <div style={{position: 'absolute', left: p.x + 70, top: p.y - 120, transform: `scale(${s})`, transformOrigin: '0% 100%', opacity: o, background: '#ffffff', color: '#0a0a0a', fontFamily: reel.title, fontWeight: 800, fontSize: 50, padding: '10px 24px 8px', borderRadius: 28, border: `5px solid ${LIME}`, boxShadow: '0 6px 20px rgba(0,0,0,0.25)'}}>
-      150 g
     </div>
   );
 };
@@ -883,7 +885,7 @@ const Callout: React.FC<{t: number}> = ({t}) => {
   if (t < CALLOUT) return null;
   const k = pr(t, CALLOUT, CALLOUT + 0.4, 'back.out(1.4)');
   const src = toScreen(rel(v3(SPOTS[2].x, stepTop(3), SPOTS[2].z), 0, PLAN_AT.x, PLAN_AT.y, PLAN_AT.z));
-  const box = {x: 70, y: 392, w: 300, h: 486};
+  const box = {x: 70, y: 522, w: 300, h: 470};
   const cx = lerp(src.x, box.x + box.w / 2, k);
   const cy = lerp(src.y, box.y + box.h / 2, k);
   const sc = lerp(0.12, 1, k);
@@ -909,33 +911,42 @@ const Callout: React.FC<{t: number}> = ({t}) => {
     </div>
   );
 };
-const Cta: React.FC<{t: number}> = ({t}) => {
-  if (t < CTA_AT) return null;
-  const k = pr(t, CTA_AT, CTA_AT + 0.35, 'back.out(1.6)');
+/** the open loops and the CTA: white text on a dark see-through pill, centred in the safe area */
+const PILL_CX = SAFE_R / 2;
+const PILL_TOP = 382;
+const Pills: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
+  const p = PILLS.find((x) => t >= x.at[0] && t < x.at[1]);
+  if (!p) return null;
+  const o = pr(t, p.at[0], p.at[0] + 0.15, 'none') * (1 - pr(t, p.at[1] - 0.15, p.at[1], 'none'));
+  const tx = TEXT[lang][p.key];
+  const lines: readonly (readonly [string, string])[] = p.key === 'cta' ? (tx as readonly (readonly [string, string])[]) : [tx as readonly [string, string]];
+  const ar = lang === 'dar';
   return (
-    <div style={{position: 'absolute', left: 44, width: 640, top: 890, display: 'flex', justifyContent: 'flex-start', transform: `translateY(${(1 - k) * 40}px) scale(${0.9 + 0.1 * k})`, opacity: Math.min(1, k * 2)}}>
-      <div style={{background: '#ffffff', color: '#0a0a0a', fontFamily: reel.title, fontWeight: 800, fontSize: 40, lineHeight: 1.12, textAlign: 'left', padding: '16px 26px 14px', borderRadius: 30, boxShadow: '0 10px 30px rgba(0,0,0,0.35)'}}>
-        Send this to your friend who&apos;s
-        <br />
-        still waiting for <span style={{color: '#5b9a1e'}}>Monday</span> <span style={{fontFamily: '"Noto Color Emoji"'}}>👀</span>
-      </div>
+    <div style={{position: 'absolute', top: PILL_TOP, left: PILL_CX, transform: 'translateX(-50%)', opacity: o, padding: '14px 28px 12px', borderRadius: 22, background: 'rgba(14,16,20,0.72)', color: '#ffffff', fontFamily: ar ? AR_FONT : reel.title, fontWeight: ar ? 700 : 800, fontSize: 44, lineHeight: ar ? 1.25 : 1.1, textAlign: 'center', whiteSpace: 'nowrap', direction: ar ? 'rtl' : 'ltr', boxShadow: '0 6px 22px rgba(0,0,0,0.3)'}}>
+      {lines.map(([a, e]) => (
+        <div key={a}>
+          {a}
+          {e ? <span style={{fontFamily: '"Noto Color Emoji"'}}>{e}</span> : null}
+        </div>
+      ))}
     </div>
   );
 };
 
-export const Reel07: React.FC = () => {
+export const Reel07: React.FC<{lang?: Lang}> = ({lang = 'en'}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <Backdrop />
-      <Scene3D t={t} />
-      <Labels />
-      <Bubble t={t} />
-      <GramTag t={t} />
+      <Scene3D t={t} lang={lang} />
+      <Labels lang={lang} />
+      <Bubble t={t} lang={lang} />
       <Callout t={t} />
-      <Cta t={t} />
+      <Pills t={t} lang={lang} />
     </AbsoluteFill>
   );
 };
+
+export const Reel07Darija: React.FC = () => <Reel07 lang="dar" />;
