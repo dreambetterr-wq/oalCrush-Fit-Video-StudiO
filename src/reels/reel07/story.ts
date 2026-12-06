@@ -1,87 +1,89 @@
 /**
- * Reel #07 — "WAITING FOR THE PERFECT PLAN" vs "STARTS TODAY". 16 s, one locked front shot, DAY plate.
- * FOOD + TRAINING: LEFT sits at the bottom of the stairs the whole reel (diet book "PERFECT DIET",
- * phone scrolling diet plans, a bag of chips; "Monday..." / "Next Monday...") and slowly gets heavier.
- * RIGHT (black G tee) climbs 3 labeled steps and slims down gradually:
- *   DAY 1 — lays chicken on the plate of a kitchen scale on a small table · WEEK 4 — dumbbell curls ·
- *   WEEK 12 — fit at the top, shows the GoalCrush Fit plan on his phone. CTA at the end. No loop.
+ * Reel #07 V6 — "WAITING FOR THE PERFECT PLAN" vs "STARTS TODAY". 16 s, one locked front shot, no zoom.
+ * Strict zones: LEFT (x 0–430 px) = the waiting mannequin on a blue chair, book + phone, chips on the
+ * floor · MIDDLE (430–650 px) empty · RIGHT (650–1080 px) = 4 white stairs and the starter, who only
+ * walks straight up the screen (x ≈ 850 px), one action per step:
+ *   DAY 1 eat (big plate, 2 fork bites) · WEEK 4 measure food (phone, "34g protein — 405 kcal") ·
+ *   WEEK 8 train (2 dumbbell curls) · WEEK 12 weigh (-12kg) → steps off, fist up, "I DID IT!", crown.
  */
 import {pr} from '../reel06/story';
 
-export const SECONDS = 17.5;
+export const SECONDS = 16;
 export {pr};
 export const win = (t: number, a: number, b: number, f = 0.2) => pr(t, a - f, a, 'power1.out') * (1 - pr(t, b, b + f, 'power1.in'));
 
-// ── layout (lane space, metres; the camera looks down -z) ──
-export const LEFT_X = -0.4;
-export const LEFT_Z = 0.5;
-/** the 3 steps: solid blocks from the ground, rising to the right and going back */
-export const STEP_H = 0.28;
-export const STEP_W = 0.72;
-export const STEP_D = 0.7;
-export const STEPS = [
-  {x: 0.36, z: 0.2, label: 'DAY 1'},
-  {x: 0.62, z: -0.15, label: 'WEEK 4'},
-  {x: 0.92, z: -0.5, label: 'WEEK 12'},
-] as const;
-export const stepTop = (k: number) => k * STEP_H; // k = 1..3
-/** where RIGHT stands on step k (feet) */
-export const SPOTS = [
-  {x: 0.22, z: 0.4},
-  {x: 0.79, z: 0.04},
-  {x: 1.0, z: -0.36},
-];
-
-// ── RIGHT ──
-/** DAY 1: chicken onto the plate on the scale (the scale stands on a small table beside him) */
-export const CHICKEN = [0.7, 1.4] as const;
-export const COUNT = [1.3, 1.9] as const;
-export const GRAMS = [85, 150] as const;
-/** the dumbbells wait on step 3 (behind him while he is on step 2) */
-export const DB_SPOTS = [{x: 0.73, z: -0.26}, {x: 0.91, z: -0.26}];
-export const CLIMB1 = [4.5, 5.25] as const;
-/** WEEK 4: picks up the dumbbells, 4 curls, puts them down */
-export const DB_UP = [5.35, 6.25] as const;
-export const CURLS = [6.25, 8.45] as const;
-export const N_CURLS = 4;
-export const DB_DOWN = [8.45, 9.25] as const;
-export const CLIMB2 = [9.3, 10.05] as const;
-/** WEEK 12: looks down at LEFT with a small smile, then shows his plan */
-export const LOOK_DOWN = [10.4, 12.5] as const;
-export const PHONE_UP = [12.4, 13.1] as const;
-export const CALLOUT = 13.05;
-export const CTA_AT = 13.45;
-/** RIGHT's body: overweight on DAY 1, a bit leaner in WEEK 4, fit in WEEK 12 — never a jump */
-export const rightFat = (t: number) => 1 - 0.45 * pr(t, 3.2, 7.4, 'sine.inOut') - 0.55 * pr(t, 7.4, 11.0, 'sine.inOut');
+// ── camera (locked) and screen anchors ──
+export const CAM = {x: 0.25, y: 1.0, z: 5.4, hz: 1250};
+export const FOCAL = (1080 / 2) * (9.6 / 2.5);
+/** lane x that lands on screen column `px` at depth z */
+export const xAt = (px: number, z: number) => CAM.x + ((px - 540) * (CAM.z - z)) / FOCAL;
+export const RIGHT_PX = 850;
+export const STAIRS_PX = 875;
 
 // ── LEFT ──
-/** "average" at the start, a bit heavier with every second (never slimmer) */
-export const leftFat = (t: number) => 0.35 + 0.55 * pr(t, 0, SECONDS, 'sine.in');
-export const FLIP_EVERY = 1.25;
-export const FLIP_DUR = 0.42;
-/** the book lies open on his knees; the chips bag stands on the corner of step 1, next to him */
-export const BAG_SPOT = {x: 0.06, z: 0.5};
-/** one chip at a time: bag → mouth → back to the book */
-export const BITES = [1.7, 4.3, 6.9, 8.6, 12.3, 15.0];
-export const BITE_DUR = 1.25;
-/** the bubble over his head */
+export const LEFT_Z = 0.6;
+export const LEFT_X = xAt(230, LEFT_Z);
+/** the chips bag: on the floor, left of him (screen x ≈ 80) */
+export const BAG_Z = 0.55;
+export const BAG_X = xAt(80, BAG_Z);
 export const BUBBLES = [
-  {text: 'Monday...', at: [1.0, 3.2]},
-  {text: 'Next Monday...', at: [4.6, 6.8]},
-  {text: 'Monday...', at: [8.3, 9.95]},
-  {text: 'Next Monday...', at: [11.65, 13.0]},
+  {text: 'Monday...', at: [1.0, 3.4]},
+  {text: 'Next Monday...', at: [5.0, 7.4]},
+  {text: 'Next Monday...', at: [9.0, 11.4]},
 ] as const;
-/** BODY 3 surprise: LEFT finally looks up at WEEK 12 — jaw drop (close-up on him) */
-export const REACT = [10.15, 11.55] as const;
-/** the camera: a quick punch-out on the hook, a punch-in on LEFT for the reaction */
-export const HOOK_ZOOM = [0, 0.55] as const;
-export const REACT_ZOOM = [10.3, 10.55, 11.3, 11.55] as const;
-/** captions: hook, lead, two open loops, CTA (+ follow line) */
+
+// ── stairs: 4 solid white blocks going straight back, each one step higher ──
+export const STEP_H = 0.19;
+export const STEP_W = 0.8;
+export const STEP_D = 0.42;
+export const STEP4_D = 0.72;
+export const FRONT1 = 0.56;
+export const stepTop = (k: number) => k * STEP_H; // k = 1..4
+export const stepFront = (k: number) => FRONT1 - (k - 1) * STEP_D;
+export const stepDepth = (k: number) => (k === 4 ? STEP4_D : STEP_D);
+export const stepZ = (k: number) => stepFront(k) - stepDepth(k) / 2;
+export const LABELS = ['DAY 1', 'WEEK 4', 'WEEK 8', 'WEEK 12'] as const;
+/** where he stands on step k (feet centre); step 4: on the scale at the back, then off it, in front */
+export const spotZ = (k: number) => (k === 4 ? stepFront(4) - 0.5 : stepFront(k) - STEP_D / 2 - 0.01);
+export const SPOT4_OFF_Z = stepFront(4) - 0.2;
+
+// ── RIGHT timeline ──
+/** DAY 1: plate in both hands, two fork bites, the plate is done (pops away) */
+export const BITES = [[0.7, 1.75], [1.85, 2.9]] as const;
+export const PLATE_GONE = [3.2, 3.42] as const;
+export const CLIMB1 = [3.45, 4.25] as const;
+/** WEEK 4: phone up, reads, nods; the dumbbells wait on the step beside him */
+export const PHONE_IN = [4.2, 4.6] as const;
+export const NUTRI = [4.75, 7.3] as const;
+export const NODS = [5.3, 6.1] as const;
+export const PHONE_OUT = [7.15, 7.38] as const;
+export const CLIMB2 = [7.45, 8.25] as const;
+/** the dumbbells hop from step 2 into his hands at the start of the climb */
+export const DB_FLY = [7.45, 7.85] as const;
+/** WEEK 8: arms down, 2 slow curls, sets them down on step 3 */
+export const CURLS = [[8.55, 9.55], [9.7, 10.7]] as const;
+export const DB_DROP = [10.95, 11.2] as const;
+export const SWEAT = [8.7, 11.3] as const;
+export const CLIMB3 = [11.35, 12.15] as const;
+/** WEEK 12: on the scale, looks down (-12kg); steps off, right fist up, "I DID IT!", crown */
+export const KG = [12.25, 14.05] as const;
+export const STEP_OFF = [14.0, 14.45] as const;
+export const FIST = [14.3, 14.75] as const;
+export const DID_IT = [14.55, SECONDS + 1] as const;
+export const CROWN = [14.75, 15.1] as const;
+/** RIGHT's belly: BIG → medium → small → flat, changing only while he climbs */
+export const rightFat = (t: number) =>
+  1 - 0.38 * pr(t, CLIMB1[0], CLIMB1[1], 'sine.inOut') - 0.32 * pr(t, CLIMB2[0], CLIMB2[1], 'sine.inOut') - 0.3 * pr(t, CLIMB3[0], CLIMB3[1], 'sine.inOut');
+/** LEFT stays big */
+export const leftFat = (_t: number) => 1;
+
+/** captions (centre top) */
 export const CAPTIONS = [
-  {key: 'hook', at: [0, 1.9]},
-  {key: 'lead', at: [2.0, 3.6]},
-  {key: 'loop1', at: [4.0, 5.6]},
-  {key: 'loop2', at: [8.0, 9.6]},
-  {key: 'cta', at: [13.3, SECONDS + 1]},
+  {key: 'hook', at: [0, 1.95]},
+  {key: 'lead', at: [2.0, 3.95]},
+  {key: 'loop1', at: [4.0, 7.9]},
+  {key: 'loop2', at: [8.0, 11.9]},
+  {key: 'cta', at: [14.0, SECONDS + 1]},
 ] as const;
-export const FOLLOW_AT = 14.6;
+export const FOLLOW_AT = 14.25;
+export const MOCKUP_AT = 14.1;

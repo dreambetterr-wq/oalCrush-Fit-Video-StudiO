@@ -13,7 +13,7 @@ export const LEGS = {
   hem: 0.83,
   /** fitted to the measured thigh (THIGH, bind space) + a little ease: half-widths outward /
    *  front-back and the centre offset from the bone, at the top and at the hem, fit and fat */
-  top: {fit: {lat: 0.12, fb: 0.138, cOut: 0.004, cFwd: 0.0}, fat: {lat: 0.124, fb: 0.2, cOut: -0.006, cFwd: 0.022}},
+  top: {fit: {lat: 0.106, fb: 0.13, cOut: -0.008, cFwd: 0.0}, fat: {lat: 0.116, fb: 0.2, cOut: -0.006, cFwd: 0.022}},
   bot: {fit: {lat: 0.082, fb: 0.09, cOut: 0.0, cFwd: 0.012}, fat: {lat: 0.105, fb: 0.137, cOut: -0.004, cFwd: 0.025}},
 };
 type Sec = {lat: number; fwd?: number; fb: number; cOut: number; cFwd: number};
@@ -22,7 +22,7 @@ export type LegTube = {a: THREE.Vector3; b: THREE.Vector3; quat: THREE.Quaternio
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
-export const legTubes = (rig: PoseRig, fat: number): LegTube[] => {
+export const legTubes = (rig: PoseRig, fat: number, grow = 1): LegTube[] => {
   const lateral = new THREE.Vector3(1, 0, 0).applyQuaternion(rig.bodyQ); // the coach's left
   const front = new THREE.Vector3(0, 0, 1).applyQuaternion(rig.bodyQ);
   const sec = (p: {fit: Sec; fat: Sec}) => ({lat: mix(p.fit.lat, p.fat.lat, fat), fb: mix(p.fit.fb, p.fat.fb, fat), cOut: mix(p.fit.cOut, p.fat.cOut, fat), cFwd: mix(p.fit.cFwd, p.fat.cFwd, fat)});
@@ -45,7 +45,7 @@ export const legTubes = (rig: PoseRig, fat: number): LegTube[] => {
     const z = new THREE.Vector3().crossVectors(x, y).normalize();
     if (z.dot(fw) < 0) x.negate(), z.negate();
     const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-    return {a, b, quat, rTop: [top.lat, top.fb], rBot: [bot.lat, bot.fb]};
+    return {a, b, quat, rTop: [top.lat * grow, top.fb * grow], rBot: [bot.lat * grow, bot.fb * grow]};
   });
 };
 

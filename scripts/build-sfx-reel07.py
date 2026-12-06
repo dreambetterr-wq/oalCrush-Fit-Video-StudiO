@@ -2,17 +2,18 @@
 
     python3 scripts/build-sfx-reel07.py out.wav
 
-Times mirror src/reels/reel07/story.ts:
-- bubble pops ("Monday..." / "Next Monday..."), chip crunches on every bite
-- scale beeps when the chicken lands on the plate, a ding
-- footsteps on both climbs, dumbbell clinks (pick up / set down), a soft grunt-less whoosh per curl
-- phone swipe + pop for the plan callout, a soft pop for each text pill (open loops + CTA)
+Times mirror src/reels/reel07/story.ts (V6, 16 s):
+- bubble pops ("Monday..." / "Next Monday..."), a soft pop for each caption pill + the CTA
+- DAY 1: fork clinks, two bites, the plate pops away · footsteps on the 3 climbs
+- WEEK 4: phone pop, a double beep for the nutrition bubble
+- WEEK 8: dumbbells hop into his hands (whoosh + clink), a whoosh per curl, a thunk when set down
+- WEEK 12: scale beeps + ding (-12kg), steps off, fist whoosh, "I DID IT!" pop, crown ding
 """
 import sys, wave
 import numpy as np
 
 SR = 48000
-DUR = 17.5
+DUR = 16.0
 n = int(SR * DUR); out = np.zeros(n)
 rng = np.random.default_rng(707)
 
@@ -85,33 +86,32 @@ def whoosh(length, f0, f1):
 
 
 # bubbles
-for at in [1.0, 4.6, 8.3, 11.65]: add(at, pop(620), 0.35)
-# chips: one crunch per bite (u ≈ .6 of 1.25 s)
-for b in [1.7, 4.3, 6.9, 8.6, 12.3, 15.0]:
-    add(b + 0.08, bandpass(rng.standard_normal(int(0.25 * SR)), [2500], [1500], [1]) * np.exp(-ts(0.25) * 18) * 0.25, 0.5)  # rustle
-    add(b + 0.74, crunch(), 0.55); add(b + 0.98, crunch(), 0.35)
-# scale (on its table): chicken lands, beeps, ding
-add(1.2, thunk(), 0.25)
-for k in range(5): add(1.3 + k * 0.12, beep(2300 + 80 * k), 0.12)
-add(1.95, ding(), 0.3)
-# climbs (heavy on DAY 1, lighter on WEEK 4)
-for at, h in [(4.62, 1.0), (4.88, 1.0), (5.1, 0.9), (9.42, 0.7), (9.66, 0.7), (9.9, 0.6)]: add(at, step(h), 0.6)
-# dumbbells: picked up, a soft swing per curl, set down
-add(5.35 + 0.45 * 0.9, clink(), 0.35)
-for k in range(4): add(6.25 + k * 0.55 + 0.1, whoosh(0.3, 300, 700), 0.08)
-add(8.45 + 0.45 * 0.8, clink(), 0.35)
-# the plan
-add(12.5, whoosh(0.4, 600, 2200), 0.2)
-add(13.05, pop(480), 0.45); add(13.1, ding() * 0.6, 0.18)
-# open loops + CTA pills
-for at in [2.0, 4.0, 8.0, 13.3]: add(at, pop(700), 0.3)
-add(14.6, pop(900), 0.2)  # follow line
-# hook: punch-out whoosh on frame 0
-add(0.0, whoosh(0.45, 2400, 500), 0.35)
-# BODY 3 surprise: zoom-in whoosh + a cartoon 'boing' as LEFT's jaw drops
-add(10.25, whoosh(0.35, 500, 2600), 0.3)
-tb = ts(0.6); add(10.5, np.sin(2 * np.pi * (220 + 140 * np.sin(2 * np.pi * 9 * tb) * np.exp(-tb * 4)) * tb) * np.exp(-tb * 5), 0.45)
-add(11.3, whoosh(0.3, 2200, 600), 0.2)
+for at in [1.0, 5.0, 9.0]: add(at, pop(620), 0.35)
+# captions + CTA (+ follow line, phone mockup)
+for at in [0.02, 2.0, 4.0, 8.0, 14.0]: add(at, pop(700), 0.3)
+add(14.1, pop(520), 0.25); add(14.25, pop(900), 0.2)
+# DAY 1: fork picked up / put back, two bites, the plate pops away
+add(0.8, clink() * 0.5, 0.15); add(3.0, clink() * 0.5, 0.15)
+for a, b in [(0.7, 1.75), (1.85, 2.9)]:
+    add(a + 0.4, crunch(), 0.3); add(a + 0.6, crunch(), 0.2)
+add(3.22, pop(420), 0.35)
+# climbs
+for a in [3.45, 7.45, 11.35]:
+    for k, d in enumerate([0.15, 0.4, 0.65]): add(a + d, step(1.0 - 0.15 * k), 0.55)
+# WEEK 4: phone, nutrition beeps
+add(4.3, pop(560), 0.3)
+add(4.75, beep(2300), 0.15); add(4.88, beep(2600), 0.15)
+# WEEK 8: dumbbells hop into his hands, 2 curls, set down
+add(7.47, whoosh(0.35, 400, 1400), 0.18); add(7.85, clink(), 0.35)
+for a in [8.55, 9.7]: add(a + 0.1, whoosh(0.5, 300, 700), 0.08)
+add(11.2, thunk(), 0.35); add(11.22, clink() * 0.6, 0.2)
+# WEEK 12: scale reading, step off, fist, I DID IT, crown
+for k in range(4): add(12.15 + k * 0.1, beep(2300 + 80 * k), 0.12)
+add(12.3, ding(), 0.3)
+add(14.12, step(0.7), 0.45); add(14.35, step(0.6), 0.4)
+add(14.3, whoosh(0.35, 500, 2200), 0.2)
+add(14.55, pop(800), 0.4)
+add(14.92, ding(), 0.35); add(14.95, ding() * 0.5, 0.15)
 
 out = out / max(1e-9, np.abs(out).max()) * 0.85
 # 30 ms fades
