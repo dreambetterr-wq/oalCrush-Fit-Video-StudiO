@@ -1,8 +1,10 @@
 /**
- * Reel #07 — "WAITING FOR THE PERFECT PLAN" vs "STARTS TODAY". 16 s, perfect loop.
- * Two fat mannequins, one locked front shot, DAY plate. LEFT reads a diet book forever.
- * RIGHT places tiles that become a staircase, gets fitter with every step, reaches the top,
- * walks off; a new fat RIGHT walks in to the start spot so frame 480 = frame 0.
+ * Reel #07 — "WAITING FOR THE PERFECT PLAN" vs "STARTS TODAY". 16 s, one locked front shot, DAY plate.
+ * FOOD + TRAINING: LEFT sits at the bottom of the stairs the whole reel (diet book "PERFECT DIET",
+ * phone scrolling diet plans, a bag of chips; "Monday..." / "Next Monday...") and slowly gets heavier.
+ * RIGHT (black G tee) climbs 3 labeled steps and slims down gradually:
+ *   DAY 1 — weighs chicken + rice on a kitchen scale (150 g) · WEEK 4 — dumbbell curls ·
+ *   WEEK 12 — fit at the top, shows the GoalCrush Fit plan on his phone. CTA at the end. No loop.
  */
 import {pr} from '../reel06/story';
 
@@ -11,67 +13,65 @@ export {pr};
 export const win = (t: number, a: number, b: number, f = 0.2) => pr(t, a - f, a, 'power1.out') * (1 - pr(t, b, b + f, 'power1.in'));
 
 // ── layout (lane space, metres; the camera looks down -z) ──
-export const LEFT_X = -0.5;
-export const LEFT_Z = 0.45;
-/** RIGHT's start spot (feet) */
-export const R0 = {x: 0.78, z: 0.05};
-/** the staircase rises to the LEFT (toward the middle): step k (1..N) top at k·STEP_H */
-export const N_STEPS = 6;
-export const STEP_W = 0.2;
-export const STEP_H = 0.17;
-/** the stairs also go back a little with every step (a diagonal staircase, behind LEFT) */
-export const STEP_Z = -0.15;
-export const stepZ = (k: number) => STEP_Z * k;
-export const STEP_D = 0.42;
-export const stepX = (k: number) => R0.x - k * STEP_W;
-/** RIGHT's small tile stack (in front of his feet) and LEFT's */
-export const R_STACK = {x: R0.x + 0.02, z: R0.z + 0.32};
-export const L_STACK = {x: LEFT_X + 0.36, z: LEFT_Z + 0.3};
-export const TILE = {w: 0.3, h: 0.032, d: 0.24};
+export const LEFT_X = -0.4;
+export const LEFT_Z = 0.5;
+/** the 3 steps: solid blocks from the ground, rising to the right and going back */
+export const STEP_H = 0.28;
+export const STEP_W = 0.72;
+export const STEP_D = 0.7;
+export const STEPS = [
+  {x: 0.36, z: 0.2, label: 'DAY 1'},
+  {x: 0.62, z: -0.15, label: 'WEEK 4'},
+  {x: 0.92, z: -0.5, label: 'WEEK 12'},
+] as const;
+export const stepTop = (k: number) => k * STEP_H; // k = 1..3
+/** where RIGHT stands on step k (feet) */
+export const SPOTS = [
+  {x: 0.3, z: 0.42},
+  {x: 0.7, z: 0.05},
+  {x: 1.0, z: -0.36},
+];
 
-// ── RIGHT: one cycle per step: place the tile (0.42 s) → action (0.55 s) → climb (0.3 s) ──
-export const CYCLE = 1.27;
-export const C0 = 0.2;
-export const PLACE = 0.42;
-export const ACT = 0.55;
-export const CLIMB = 0.3;
-export const placeAt = (k: number) => C0 + (k - 1) * CYCLE; // start of placing tile k
-export const actAt = (k: number) => placeAt(k) + PLACE;
-export const climbAt = (k: number) => actAt(k) + ACT;
-export const TOP_AT = climbAt(N_STEPS) + CLIMB; // ≈ 7.82
-/** odd steps: eats one plate · even steps: walks 3 steps in place */
-export const actionOf = (k: number) => (k % 2 === 1 ? 'eat' : 'walk');
-/** looks down at LEFT with a small smile */
-export const LOOK_DOWN = [9.0, 12.6] as const;
-/** walks down the stairs to the right and out of frame */
-export const EXIT = [13.0, 14.75] as const;
-export const STAIRS_FADE = [14.0, 14.7] as const;
-export const STACK_BACK = [14.6, 15.1] as const;
-/** the next fat RIGHT walks in from the right to the start spot */
-export const ENTER = [14.85, 15.8] as const;
+// ── RIGHT ──
+/** DAY 1: chicken onto the plate on the scale, the reading climbs to 150 g */
+export const CHICKEN = [0.7, 1.4] as const;
+export const COUNT = [1.3, 1.9] as const;
+export const GRAMS = [85, 150] as const;
+/** puts the scale down on the step */
+export const SCALE_DOWN = [3.55, 4.45] as const;
+/** the meal (scale + plate) ends up on step 2, behind-left of him */
+export const SCALE_SPOT = {x: 0.42, z: 0.08};
+/** the dumbbells wait on step 3 (behind him while he is on step 2) */
+export const DB_SPOTS = [{x: 0.62, z: -0.26}, {x: 0.8, z: -0.26}];
+export const CLIMB1 = [4.5, 5.25] as const;
+/** WEEK 4: picks up the dumbbells, 4 curls, puts them down */
+export const DB_UP = [5.35, 6.25] as const;
+export const CURLS = [6.25, 8.45] as const;
+export const N_CURLS = 4;
+export const DB_DOWN = [8.45, 9.25] as const;
+export const CLIMB2 = [9.3, 10.05] as const;
+/** WEEK 12: looks down at LEFT with a small smile, then shows his plan */
+export const LOOK_DOWN = [10.4, 12.5] as const;
+export const PHONE_UP = [12.4, 13.1] as const;
+export const CALLOUT = 13.05;
+export const CTA_AT = 13.45;
+/** RIGHT's body: overweight on DAY 1, a bit leaner in WEEK 4, fit in WEEK 12 — never a jump */
+export const rightFat = (t: number) => 1 - 0.45 * pr(t, 3.2, 7.4, 'sine.inOut') - 0.55 * pr(t, 7.4, 11.0, 'sine.inOut');
 
-/** steps climbed (continuous): 0 on the ground, k on step k */
-export const level = (t: number) => {
-  let l = 0;
-  for (let k = 1; k <= N_STEPS; k++) l += pr(t, climbAt(k), climbAt(k) + CLIMB, 'sine.inOut');
-  return l;
-};
-/** RIGHT's fat (1 → 0), a little less after every climbed step */
-export const rightFat = (t: number) => {
-  let f = 1;
-  for (let k = 1; k <= N_STEPS; k++) f -= pr(t, climbAt(k) - 0.05, climbAt(k) + 0.55, 'sine.inOut') / N_STEPS;
-  return Math.max(0, f);
-};
-/** tiles still in RIGHT's stack (the top one leaves at the start of each placing) */
-export const stackLeft = (t: number) => {
-  let n = N_STEPS;
-  for (let k = 1; k <= N_STEPS; k++) if (t >= placeAt(k) + 0.08) n--;
-  return n;
-};
-
-// ── LEFT: reads, puts the first tile down, picks it up again, sits; stands up again before the loop ──
-export const FLIP_EVERY = 16 / 15; // 15 flips per loop → seamless
+// ── LEFT ──
+/** "average" at the start, a bit heavier with every second (never slimmer) */
+export const leftFat = (t: number) => 0.35 + 0.55 * pr(t, 0, SECONDS, 'sine.in');
+export const FLIP_EVERY = 1.25;
 export const FLIP_DUR = 0.42;
-export const L_TILE = [0.95, 2.45] as const; // crouch → tile down (1.35) → picks it up (1.85) → back on the stack
-export const L_SIT = [2.6, 3.3] as const;
-export const L_STAND = [14.45, 15.35] as const;
+/** the book lies open on his knees; the chips bag stands on the corner of step 1, next to him */
+export const BAG_SPOT = {x: 0.07, z: 0.4};
+/** one chip at a time: bag → mouth → back to the book */
+export const BITES = [1.7, 4.3, 6.9, 9.5, 12.1, 14.6];
+export const BITE_DUR = 1.25;
+/** the bubble over his head */
+export const BUBBLES = [
+  {text: 'Monday...', at: [1.0, 3.2]},
+  {text: 'Next Monday...', at: [4.6, 6.8]},
+  {text: 'Monday...', at: [8.4, 10.4]},
+  {text: 'Next Monday...', at: [11.2, 13.0]},
+] as const;
