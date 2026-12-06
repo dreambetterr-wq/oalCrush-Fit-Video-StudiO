@@ -16,6 +16,11 @@ import {
   BITE_DUR,
   BITES,
   BUBBLES,
+  CAPTIONS,
+  FOLLOW_AT,
+  HOOK_ZOOM,
+  REACT,
+  REACT_ZOOM,
   CALLOUT,
   CHICKEN,
   CLIMB1,
@@ -46,32 +51,34 @@ import {
 export const REEL07_SECONDS = SECONDS;
 export type Lang = 'en' | 'dar';
 const AR_FONT = '"IBM Plex Sans Arabic", "Cairo", sans-serif';
+type Line = readonly [string, string];
 const TEXT = {
   en: {
     left: ['WAITING FOR', 'THE PERFECT PLAN'],
     right: ['STARTS', 'TODAY'],
     steps: ['DAY 1', 'WEEK 4', 'WEEK 12'],
     bubbles: ['Monday...', 'Next Monday...'],
-    loop1: ['Wait for WEEK 12 ', '👀'],
-    loop2: ["He's not done yet...", ''],
-    cta: [['Send this to your friend', ''], ["who's still 'planning' ", '😂']],
+    hook: [['Same goal.', ''], ['Two very different plans ', '👀']],
+    lead: [['One waits for Monday...', ''], ['One starts TODAY ', '⚡']],
+    loop1: [['Wait for WEEK 12 ', '👀']],
+    loop2: [["He's not done yet...", '']],
+    cta: [['Which one are you?', ''], ['Comment your type ', '👇']],
+    follow: 'Follow GoalCrush Fit for more',
   },
   dar: {
     left: ['كيتسنى', 'البرنامج المثالي'],
     right: ['بدا', 'اليوم'],
     steps: ['النهار 1', 'السيمانة 4', 'السيمانة 12'],
     bubbles: ['الاثنين...', 'الاثنين الجاي...'],
-    loop1: ['تسنى السيمانة 12 ', '👀'],
-    loop2: ['باقي ما سالاش...', ''],
-    cta: [['صيفطها لصاحبك', ''], ['اللي باقي كيخطط ', '😂']],
+    hook: [['نفس الهدف.', ''], ['جوج خطط مختالفين ', '👀']],
+    lead: [['واحد كيتسنى الاثنين...', ''], ['والآخر بدا اليوم ', '⚡']],
+    loop1: [['تسنى السيمانة 12 ', '👀']],
+    loop2: [['باقي ما سالاش...', '']],
+    cta: [['شكون فيهم نتا؟', ''], ['كتب نوعك فالكومنتير ', '👇']],
+    follow: 'تابع GoalCrush Fit',
   },
 } as const;
-/** open loops + CTA: dark pills under the labels */
-const PILLS = [
-  {key: 'loop1', at: [4.0, 5.6]},
-  {key: 'loop2', at: [8.0, 9.6]},
-  {key: 'cta', at: [13.5, 15.5]},
-] as const;
+/** captions live in story.ts (CAPTIONS) */
 const W = 1080;
 const H = 1920;
 const LIME = '#8BD23F';
@@ -91,7 +98,18 @@ type CamS = {x: number; y: number; z: number; hz: number};
 export const CAM: CamS = {x: 0.25, y: 1.0, z: 4.9, hz: 1110};
 /** lane point → screen px */
 const toScreen = (p: THREE.Vector3) => ({x: W / 2 + (F * (p.x - CAM.x)) / (CAM.z - p.z), y: CAM.hz - (F * (p.y - CAM.y)) / (CAM.z - p.z)});
-const CameraDriver: React.FC<{c: CamS}> = ({c}) => {
+/** screen-space zoom: base pixel p → (p − c)·Z + T. A real lens zoom for the 3D (crisp), the plate follows */
+type Zoom = {Z: number; cx: number; cy: number; tx: number; ty: number};
+const zoomAt = (t: number): Zoom => {
+  const h = 1 - pr(t, HOOK_ZOOM[0], HOOK_ZOOM[1], 'power2.out');
+  if (h > 0) return {Z: 1 + 0.14 * h, cx: 560, cy: 1000, tx: 560, ty: 1000};
+  const k = pr(t, REACT_ZOOM[0], REACT_ZOOM[1], 'power2.out') * (1 - pr(t, REACT_ZOOM[2], REACT_ZOOM[3], 'power2.inOut'));
+  if (k <= 0) return {Z: 1, cx: 0, cy: 0, tx: 0, ty: 0};
+  const face = toScreen(v3(LEFT_X + 0.03, 1.0, LEFT_Z + 0.05));
+  // the face moves toward the middle; the frame never shows past the plate's edges
+  return {Z: 1 + 0.6 * k, cx: face.x, cy: face.y, tx: lerp(face.x, 340, k), ty: lerp(face.y, 1000, k)};
+};
+const CameraDriver: React.FC<{c: CamS; z: Zoom}> = ({c, z}) => {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   useLayoutEffect(() => {
     const d = c.hz - H / 2;
@@ -103,7 +121,8 @@ const CameraDriver: React.FC<{c: CamS}> = ({c}) => {
     camera.position.set(c.x, c.y, c.z);
     camera.up.set(0, 1, 0);
     camera.lookAt(c.x, c.y, c.z - 1);
-    camera.setViewOffset(W, fullH, 0, d > 0 ? 0 : 2 * Math.abs(d), W, H);
+    const oy = d > 0 ? 0 : 2 * Math.abs(d);
+    camera.setViewOffset(W, fullH, -z.tx / z.Z + z.cx, oy - z.ty / z.Z + z.cy, W / z.Z, H / z.Z);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
   });
@@ -246,6 +265,11 @@ const poseLeft = (rig: PoseRig, t: number, out: Out) => {
   rig.sitPhone(t, at.clone().setY(0.12));
   rig.bodyQ.copy(qY(yaw).multiply(qX(0.1)));
   rig.root.updateMatrixWorld(true);
+  for (const side of ['Left', 'Right'] as const) {
+    const foot = rig.joint(`${side}Foot`);
+    const out_ = Math.sign(foot.clone().sub(at).dot(lat)) || 1;
+    rig.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, foot.clone().addScaledVector(lat, -out_ * 0.05), lat.clone().multiplyScalar(out_ * 0.3).add(v3(0, 1.2, 0)).addScaledVector(fw, 1));
+  }
   // the open book rests on his knees, tilted toward his face
   const b = bookFrame(at.clone().addScaledVector(fw, 0.44).addScaledVector(lat, 0.02).setY(0.5), yaw, 1.05);
   out.book = {pos: b.pos, quat: b.quat, o: 1};
@@ -291,6 +315,11 @@ const poseLeft = (rig: PoseRig, t: number, out: Out) => {
     look = {yaw: lerp(look.yaw, 0.55, lookBag), pitch: lerp(look.pitch, -0.2, lookBag)};
     look = {yaw: lerp(look.yaw, 0, nearMouth), pitch: lerp(look.pitch, 0.05, nearMouth)};
   }
+  // BODY 3: he finally looks up at WEEK 12 — jaw drop
+  const rk = pr(t, REACT[0], REACT[0] + 0.2, 'sine.inOut') * (1 - pr(t, REACT[1] - 0.25, REACT[1], 'sine.inOut'));
+  if (rk > 0) {
+    look = {yaw: lerp(look.yaw, 0.3, rk), pitch: lerp(look.pitch, -1.15, rk)};
+  }
   rig.look(look.yaw, look.pitch);
 };
 
@@ -301,7 +330,7 @@ const dbSpot = (i: number) => v3(DB_SPOTS[i].x, stepTop(3) + DB.r, DB_SPOTS[i].z
 const SCALE = {w: 0.26, h: 0.05, d: 0.22};
 /** scale held on the left palm, in front of his belly (body frame) */
 const SCALE_HELD = {x: 0.2, y: 1.06, z: 0.46};
-const PLAN_AT = {x: -0.16, y: 1.33, z: 0.46};
+const PLAN_AT = {x: -0.18, y: 1.3, z: 0.36};
 const DB = {r: 0.045, len: 0.26};
 /** turn around (yaw → π − a), bend, reach behind; returns the phase pieces */
 const turnPhase = (u: number) => ({
@@ -333,30 +362,44 @@ const poseRight = (rig: PoseRig, t: number, out: Out) => {
     const yaw = yawBack * (sd >= 0 ? yawK : 0);
     standBent(rig, t, base, yaw, 0.75 * (sd >= 0 ? bend : 0));
     const held = rel(base, yaw, SCALE_HELD.x, SCALE_HELD.y - 0.32 * (sd >= 0 ? bend : 0), SCALE_HELD.z);
-    let sp = held;
-    let onHand = 1;
-    if (sd >= 0) {
-      const set = pr(sd, 0.3, 0.52, 'sine.inOut');
-      sp = held.clone().lerp(scaleSpot().add(v3(0, SCALE.h / 2, 0)), set);
-      onHand = 1 - pr(sd, 0.55, 0.72);
-    }
-    blendTo(rig, onHand, () => reach(rig, 'Left', sp.clone().add(v3(0, -SCALE.h / 2 - 0.022, 0)).addScaledVector(leftOf(yaw), 0.03), fwdOf(yaw).addScaledVector(leftOf(yaw), -0.4), UP, 0.15));
-    const sq = sd >= 0.52 ? new THREE.Quaternion().slerpQuaternions(qY(yaw), qY(0.35), pr(sd, 0.5, 0.56)) : qY(yaw * 0.6);
+    const spot = scaleSpot().add(v3(0, SCALE.h / 2, 0));
+    const set = sd >= 0 ? pr(sd, 0.3, 0.52, 'sine.inOut') : 0;
+    const onHand = sd >= 0 ? 1 - pr(sd, 0.55, 0.72) : 1;
+    const planned = held.clone().lerp(spot, set);
+    // a flat hand under the middle of the scale, like a waiter's tray: wrist behind the centre, fingers flat
+    const fT = fwdOf(yaw).addScaledVector(leftOf(yaw), -0.35).normalize();
+    blendTo(rig, onHand, () => {
+      reach(rig, 'Left', planned.clone().add(v3(0, -SCALE.h / 2 - 0.02, 0)).addScaledVector(fT, -0.07), fT, UP, 0.02);
+      rig.handShape('Left', {curl: [0.04, 0.03, 0.05, 0.08], spread: 0.12, thumb: 0.15, thumbAcross: 0});
+    });
+    // the scale really rests on the palm (until it is set down on step 2)
+    const pl = palm(rig, 'Left');
+    const onPalm = pl.c.clone().addScaledVector(pl.n, SCALE.h / 2 + 0.014).addScaledVector(fT, 0.01);
+    const sp = set < 0.999 ? onPalm.clone().lerp(spot, set) : spot;
+    const sq = sd >= 0.52 ? new THREE.Quaternion().slerpQuaternions(qY(yaw * 0.6), qY(0.35), pr(sd, 0.5, 0.56)) : qY(yaw * 0.6);
     out.scale = {pos: sp, quat: sd >= 0.56 ? qY(0.35) : sq, o: 1};
-    // the chicken: in the right hand, then laid on the plate
+    // the chicken: wrapped in the right hand (palm down), then laid on the plate
     const plateTop = sp.clone().add(v3(0, SCALE.h / 2 + 0.03, 0));
     const onPlate = plateTop.clone().addScaledVector(leftOf(yaw), -0.035).addScaledVector(fwdOf(yaw), 0.01);
+    // C-grip from the side: palm toward the chicken (his left), fingers forward and wrapped round it
+    const fC = v3(0.15, -0.25, 1).normalize();
+    const nC = v3(1, 0, -0.15).normalize();
+    const grabChicken = (c: THREE.Vector3, grip: number) => {
+      reach(rig, 'Right', c.clone().addScaledVector(nC, -0.035).addScaledVector(fC, -0.075), fC, nC, grip, v3(-1, -0.8, -0.2));
+      rig.handShape('Right', {curl: [grip, grip + 0.04, grip + 0.06, grip + 0.08], spread: 0.02, thumb: 0.5, thumbAcross: 0.35});
+    };
     if (t < CHICKEN[1] - 0.25) {
       const startC = rel(base, 0, -0.2, 1.2, 0.5);
       const k = pr(t, CHICKEN[0], CHICKEN[1] - 0.25, 'sine.inOut');
-      const cp = startC.clone().lerp(onPlate.clone().add(v3(0, 0.04, 0)), k);
+      const cp = startC.clone().lerp(onPlate.clone().add(v3(0, 0.02, 0)), k);
       cp.y += 0.08 * Math.sin(Math.PI * k);
-      reach(rig, 'Right', cp.clone().add(v3(0, 0.035, 0)), v3(0.3, -0.25, 1), v3(0, -1, 0), 0.45);
-      out.chicken = {pos: cp, quat: qY(0.4), o: 1};
+      grabChicken(cp, 0.68);
+      const pr2 = palm(rig, 'Right');
+      out.chicken = {pos: pr2.c.clone().addScaledVector(pr2.n, 0.03), quat: qY(0.4), o: 1};
     } else {
       const off = 1 - pr(t, CHICKEN[1] - 0.25, CHICKEN[1] + 0.25, 'sine.inOut');
-      blendTo(rig, off, () => reach(rig, 'Right', onPlate.clone().add(v3(0, 0.075, 0)), v3(0.3, -0.25, 1), v3(0, -1, 0), 0.3));
-      out.chicken = {pos: onPlate, quat: new THREE.Quaternion().multiplyQuaternions(out.scale.quat, qY(0.4 - yaw * 0.6 + 0.0)), o: 1};
+      blendTo(rig, off, () => grabChicken(onPlate.clone().add(v3(0, 0.02, 0)), 0.2));
+      out.chicken = {pos: onPlate, quat: new THREE.Quaternion().multiplyQuaternions(out.scale.quat, qY(0.4 - yaw * 0.6)), o: 1};
       if (sd >= 0.56) out.chicken = {pos: scaleSpot().add(v3(0, SCALE.h + 0.03, 0)).add(v3(-0.035 * Math.cos(0.35), 0, 0.035 * Math.sin(0.35))), quat: qY(0.75), o: 1};
     }
     const lookScale = win(t, 0.5, 3.3, 0.35);
@@ -436,13 +479,19 @@ const poseRight = (rig: PoseRig, t: number, out: Out) => {
     const n = v3(1, 0, 0).lerp(v3(0, 0.12, 1), up);
     const wrist = p.clone().addScaledVector(f.clone().normalize(), -0.075);
     blendTo(rig, Math.min(1, up * 3), () => {
-      rig.limbIK('RightArm', 'RightForeArm', 'RightHand', wrist, v3(-1, -0.6, -0.4));
+      rig.limbIK('RightArm', 'RightForeArm', 'RightHand', wrist, v3(-0.5, -1, 0.1));
       rig.orientPalm('Right', f.clone().normalize(), n.clone().normalize());
-      rig.clampWrist('Right', 30);
+      rig.clampWrist('Right', 40);
     });
-    const hp = rig.holdPhone('Right');
+    // shown to the camera: upright on the open palm, screen out, fingers straight behind it, thumb on its edge
+    rig.handShape('Right', {curl: [0.12, 0.1, 0.12, 0.15], spread: 0.04, thumb: 0.35, thumbAcross: 0.05});
+    const pp = palm(rig, 'Right');
+    const ly = pp.n.clone().negate();
+    const lz = pp.f.clone().sub(ly.clone().multiplyScalar(pp.f.dot(ly))).normalize();
+    const lx = new THREE.Vector3().crossVectors(ly, lz).normalize();
+    const pos = pp.c.clone().addScaledVector(pp.n, PoseRig.PHONE.t / 2 + 0.012).addScaledVector(lz, 0.03);
     const s = pr(t, PHONE_UP[0], PHONE_UP[0] + 0.3);
-    out.plan = {pos: hp.pos, quat: hp.quat, o: s};
+    out.plan = {pos, quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(lx, ly, lz)), o: s};
   }
   const toCam = pr(t, PHONE_UP[0] + 0.2, PHONE_UP[1]);
   rig.look(-0.35 * ld * (1 - toCam), (0.1 + 0.25 * ld) * (1 - toCam) - 0.05 * toCam);
@@ -452,6 +501,7 @@ const poseRight = (rig: PoseRig, t: number, out: Out) => {
 const READING = face({chub: 1, lid: 0.45, brow: 0.35, tilt: -0.3, smile: -0.1, lookY: -0.75, mouth: 0.05});
 const BORED = face({chub: 1, lid: 0.55, brow: 0.5, tilt: -0.4, smile: -0.2, smirk: 0.3, lookY: -0.6, lookX: -0.2});
 const CHEW = face({chub: 1, lid: 0.3, smile: 0.2, mouth: 0.35, blush: 0.2});
+const SHOCK = face({chub: 1, lid: 0, brow: 1, tilt: -0.45, wide: 0.8, smile: -0.35, mouth: 0.7, lookY: 0.6, lookX: 0.55});
 const DETERMINED = face({chub: 1, lid: 0.15, brow: -0.25, tilt: 0.3, smile: 0.35, mouth: 0.05, lookY: -0.5});
 const EFFORT = face({lid: 0.25, brow: -0.6, tilt: 0.4, smile: 0.1, mouth: 0.25});
 const PROUD_DOWN = face({lid: 0.25, brow: 0.3, smile: 0.75, smirk: 0.45, lookY: -0.55, lookX: -0.4});
@@ -464,7 +514,8 @@ const leftFace = (t: number): Face => {
     const chew = pr(u, 0.55, 0.65) * (1 - pr(u, 0.92, 1));
     x = mixFace(x, {...CHEW, chub: c, mouth: 0.1 + 0.3 * Math.abs(Math.sin(t * 14))} as Face, chew);
   }
-  return x;
+  const rk = pr(t, REACT[0] + 0.05, REACT[0] + 0.25) * (1 - pr(t, REACT[1] - 0.25, REACT[1]));
+  return mixFace(x, {...SHOCK, chub: c} as Face, rk);
 };
 const rightFace = (t: number): Face => {
   const f = rightFat(t);
@@ -768,7 +819,8 @@ const ShadowCatcher: React.FC = () => (
 );
 const PLATE_HORIZON = 1154;
 const PLATE_GATE_X = 586;
-const Backdrop: React.FC = () => {
+const Backdrop: React.FC<{t: number}> = ({t}) => {
+  const z = zoomAt(t);
   const s = 1.45;
   let tx = W / 2 - PLATE_GATE_X * s - CAM.x * 40;
   let ty = CAM.hz - PLATE_HORIZON * s;
@@ -776,7 +828,9 @@ const Backdrop: React.FC = () => {
   ty = clamp(ty, H - H * s, 0);
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `translate(${z.tx - z.cx * z.Z}px, ${z.ty - z.cy * z.Z}px) scale(${z.Z})`}}>
       <Img src={staticFile('reel-05/bg/day.jpg')} style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${s})`, filter: 'brightness(1.02)'}} />
+      </div>
     </AbsoluteFill>
   );
 };
@@ -798,7 +852,7 @@ const Scene3D: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
       }}
     >
-      <CameraDriver c={CAM} />
+      <CameraDriver c={CAM} z={zoomAt(t)} />
       <Lights />
       <ShadowCatcher />
       <Stairs lang={lang} />
@@ -885,13 +939,13 @@ const Callout: React.FC<{t: number}> = ({t}) => {
   if (t < CALLOUT) return null;
   const k = pr(t, CALLOUT, CALLOUT + 0.4, 'back.out(1.4)');
   const src = toScreen(rel(v3(SPOTS[2].x, stepTop(3), SPOTS[2].z), 0, PLAN_AT.x, PLAN_AT.y, PLAN_AT.z));
-  const box = {x: 70, y: 522, w: 300, h: 470};
+  const box = {x: 70, y: 578, w: 290, h: 424};
   const cx = lerp(src.x, box.x + box.w / 2, k);
   const cy = lerp(src.y, box.y + box.h / 2, k);
   const sc = lerp(0.12, 1, k);
   const row = (emoji: string, i: number) => (
-    <div key={i} style={{display: 'flex', alignItems: 'center', gap: 18, background: '#1f2a14', borderRadius: 26, padding: '22px 22px', marginTop: 18}}>
-      <div style={{fontSize: 74, lineHeight: 1, fontFamily: '"Noto Color Emoji"'}}>{emoji}</div>
+    <div key={i} style={{display: 'flex', alignItems: 'center', gap: 18, background: '#1f2a14', borderRadius: 26, padding: '16px 18px', marginTop: 14}}>
+      <div style={{fontSize: 60, lineHeight: 1, fontFamily: '"Noto Color Emoji"'}}>{emoji}</div>
       <div style={{flex: 1}}>
         <div style={{height: 14, borderRadius: 7, background: '#3d4a2e', width: '90%'}} />
         <div style={{height: 14, borderRadius: 7, background: '#3d4a2e', width: '62%', marginTop: 12}} />
@@ -914,21 +968,39 @@ const Callout: React.FC<{t: number}> = ({t}) => {
 /** the open loops and the CTA: white text on a dark see-through pill, centred in the safe area */
 const PILL_CX = SAFE_R / 2;
 const PILL_TOP = 382;
+/** 😳 over LEFT's head in the close-up (follows the zoom) */
+const Shock: React.FC<{t: number}> = ({t}) => {
+  const k = pr(t, REACT_ZOOM[1] - 0.05, REACT_ZOOM[1] + 0.15, 'back.out(2.5)') * (1 - pr(t, REACT_ZOOM[2] - 0.1, REACT_ZOOM[2] + 0.05));
+  if (k <= 0.01) return null;
+  const z = zoomAt(t);
+  const p = toScreen(v3(LEFT_X + 0.34, 1.2, LEFT_Z));
+  const x = (p.x - z.cx) * z.Z + z.tx;
+  const y = (p.y - z.cy) * z.Z + z.ty;
+  return <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${k}) rotate(${(1 - k) * -20}deg)`, fontSize: 120, fontFamily: '"Noto Color Emoji"'}}>😳</div>;
+};
 const Pills: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
-  const p = PILLS.find((x) => t >= x.at[0] && t < x.at[1]);
+  const p = CAPTIONS.find((x) => t >= x.at[0] && t < x.at[1]);
   if (!p) return null;
-  const o = pr(t, p.at[0], p.at[0] + 0.15, 'none') * (1 - pr(t, p.at[1] - 0.15, p.at[1], 'none'));
-  const tx = TEXT[lang][p.key];
-  const lines: readonly (readonly [string, string])[] = p.key === 'cta' ? (tx as readonly (readonly [string, string])[]) : [tx as readonly [string, string]];
+  const fin = p.at[0] <= 0 ? 1 : pr(t, p.at[0], p.at[0] + 0.15, 'none');
+  const o = fin * (1 - pr(t, p.at[1] - 0.15, p.at[1], 'none'));
+  const lines = TEXT[lang][p.key] as readonly Line[];
   const ar = lang === 'dar';
+  const big = p.key === 'hook' || p.key === 'cta';
+  const fo = p.key === 'cta' ? pr(t, FOLLOW_AT, FOLLOW_AT + 0.15, 'none') : 0;
   return (
-    <div style={{position: 'absolute', top: PILL_TOP, left: PILL_CX, transform: 'translateX(-50%)', opacity: o, padding: '14px 28px 12px', borderRadius: 22, background: 'rgba(14,16,20,0.72)', color: '#ffffff', fontFamily: ar ? AR_FONT : reel.title, fontWeight: ar ? 700 : 800, fontSize: 44, lineHeight: ar ? 1.25 : 1.1, textAlign: 'center', whiteSpace: 'nowrap', direction: ar ? 'rtl' : 'ltr', boxShadow: '0 6px 22px rgba(0,0,0,0.3)'}}>
-      {lines.map(([a, e]) => (
-        <div key={a}>
+    <div style={{position: 'absolute', top: PILL_TOP, left: PILL_CX, transform: 'translateX(-50%)', opacity: o, padding: '14px 30px 12px', borderRadius: 22, background: 'rgba(14,16,20,0.72)', color: '#ffffff', fontFamily: ar ? AR_FONT : reel.title, fontWeight: ar ? 700 : 800, lineHeight: ar ? 1.25 : 1.1, textAlign: 'center', whiteSpace: 'nowrap', direction: ar ? 'rtl' : 'ltr', boxShadow: '0 6px 22px rgba(0,0,0,0.3)'}}>
+      {lines.map(([a, e], i) => (
+        <div key={a} style={{fontSize: big && i === 0 ? 54 : 44, color: big && i === 0 ? LIME : '#ffffff'}}>
           {a}
           {e ? <span style={{fontFamily: '"Noto Color Emoji"'}}>{e}</span> : null}
         </div>
       ))}
+      {fo > 0 ? (
+        <div style={{opacity: fo, fontSize: 32, marginTop: 8, paddingTop: 8, borderTop: '2px solid rgba(255,255,255,0.18)', color: '#d9dde3', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10}}>
+          <Img src={staticFile('reel-05/goalcrush-logo.png')} style={{width: 34, height: 34, objectFit: 'contain'}} />
+          {TEXT[lang].follow}
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -939,11 +1011,12 @@ export const Reel07: React.FC<{lang?: Lang}> = ({lang = 'en'}) => {
   const t = frame / fps;
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Backdrop />
+      <Backdrop t={t} />
       <Scene3D t={t} lang={lang} />
       <Labels lang={lang} />
       <Bubble t={t} lang={lang} />
       <Callout t={t} />
+      <Shock t={t} />
       <Pills t={t} lang={lang} />
     </AbsoluteFill>
   );

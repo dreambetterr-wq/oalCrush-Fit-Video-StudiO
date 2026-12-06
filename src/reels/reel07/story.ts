@@ -8,7 +8,7 @@
  */
 import {pr} from '../reel06/story';
 
-export const SECONDS = 16;
+export const SECONDS = 17.5;
 export {pr};
 export const win = (t: number, a: number, b: number, f = 0.2) => pr(t, a - f, a, 'power1.out') * (1 - pr(t, b, b + f, 'power1.in'));
 
@@ -66,12 +66,26 @@ export const FLIP_DUR = 0.42;
 /** the book lies open on his knees; the chips bag stands on the corner of step 1, next to him */
 export const BAG_SPOT = {x: 0.07, z: 0.4};
 /** one chip at a time: bag → mouth → back to the book */
-export const BITES = [1.7, 4.3, 6.9, 9.5, 12.1, 14.6];
+export const BITES = [1.7, 4.3, 6.9, 8.6, 12.3, 15.0];
 export const BITE_DUR = 1.25;
 /** the bubble over his head */
 export const BUBBLES = [
   {text: 'Monday...', at: [1.0, 3.2]},
   {text: 'Next Monday...', at: [4.6, 6.8]},
-  {text: 'Monday...', at: [8.4, 10.4]},
-  {text: 'Next Monday...', at: [11.2, 13.0]},
+  {text: 'Monday...', at: [8.3, 9.95]},
+  {text: 'Next Monday...', at: [11.65, 13.0]},
 ] as const;
+/** BODY 3 surprise: LEFT finally looks up at WEEK 12 — jaw drop (close-up on him) */
+export const REACT = [10.15, 11.55] as const;
+/** the camera: a quick punch-out on the hook, a punch-in on LEFT for the reaction */
+export const HOOK_ZOOM = [0, 0.55] as const;
+export const REACT_ZOOM = [10.3, 10.55, 11.3, 11.55] as const;
+/** captions: hook, lead, two open loops, CTA (+ follow line) */
+export const CAPTIONS = [
+  {key: 'hook', at: [0, 1.9]},
+  {key: 'lead', at: [2.0, 3.6]},
+  {key: 'loop1', at: [4.0, 5.6]},
+  {key: 'loop2', at: [8.0, 9.6]},
+  {key: 'cta', at: [13.3, SECONDS + 1]},
+] as const;
+export const FOLLOW_AT = 14.6;

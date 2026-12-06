@@ -12,7 +12,7 @@ import sys, wave
 import numpy as np
 
 SR = 48000
-DUR = 16.0
+DUR = 17.5
 n = int(SR * DUR); out = np.zeros(n)
 rng = np.random.default_rng(707)
 
@@ -85,9 +85,9 @@ def whoosh(length, f0, f1):
 
 
 # bubbles
-for at in [1.0, 4.6, 8.4, 11.2]: add(at, pop(620), 0.35)
+for at in [1.0, 4.6, 8.3, 11.65]: add(at, pop(620), 0.35)
 # chips: one crunch per bite (u ≈ .6 of 1.25 s)
-for b in [1.7, 4.3, 6.9, 9.5, 12.1, 14.6]:
+for b in [1.7, 4.3, 6.9, 8.6, 12.3, 15.0]:
     add(b + 0.08, bandpass(rng.standard_normal(int(0.25 * SR)), [2500], [1500], [1]) * np.exp(-ts(0.25) * 18) * 0.25, 0.5)  # rustle
     add(b + 0.74, crunch(), 0.55); add(b + 0.98, crunch(), 0.35)
 # scale: chicken lands, the reading climbs, ding at 150 g
@@ -105,7 +105,14 @@ add(8.45 + 0.45 * 0.8, clink(), 0.35)
 add(12.5, whoosh(0.4, 600, 2200), 0.2)
 add(13.05, pop(480), 0.45); add(13.1, ding() * 0.6, 0.18)
 # open loops + CTA pills
-for at in [4.0, 8.0, 13.5]: add(at, pop(700), 0.3)
+for at in [2.0, 4.0, 8.0, 13.3]: add(at, pop(700), 0.3)
+add(14.6, pop(900), 0.2)  # follow line
+# hook: punch-out whoosh on frame 0
+add(0.0, whoosh(0.45, 2400, 500), 0.35)
+# BODY 3 surprise: zoom-in whoosh + a cartoon 'boing' as LEFT's jaw drops
+add(10.25, whoosh(0.35, 500, 2600), 0.3)
+tb = ts(0.6); add(10.5, np.sin(2 * np.pi * (220 + 140 * np.sin(2 * np.pi * 9 * tb) * np.exp(-tb * 4)) * tb) * np.exp(-tb * 5), 0.45)
+add(11.3, whoosh(0.3, 2200, 600), 0.2)
 
 out = out / max(1e-9, np.abs(out).max()) * 0.85
 # 30 ms fades
