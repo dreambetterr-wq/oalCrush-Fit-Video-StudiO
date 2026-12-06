@@ -240,7 +240,7 @@ export const Chair: React.FC = () => {
 };
 
 /** Phone: graphite body, thin lime rim, three lenses on the back (+y), glowing feed on the screen (−y, facing him). */
-export const Phone: React.FC<{pos: THREE.Vector3; quat: THREE.Quaternion; t: number; night: number}> = ({pos, quat, t, night}) => {
+export const Phone: React.FC<{pos: THREE.Vector3; quat: THREE.Quaternion; t: number; night: number; /** the screen's glow light (default on) */ light?: boolean}> = ({pos, quat, t, night, light = true}) => {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -296,7 +296,7 @@ export const Phone: React.FC<{pos: THREE.Vector3; quat: THREE.Quaternion; t: num
       <mesh position={[0, -th / 2 - 0.0004, 0]} rotation={[Math.PI / 2, 0, 0]} material={mat}>
         <planeGeometry args={[w - 0.008, l - 0.01]} />
       </mesh>
-      <pointLight position={[0, -0.12, 0.08]} intensity={0.6 + night * 1.2} distance={0.9} decay={2} color="#9cc0ff" />
+      {light ? <pointLight position={[0, -0.12, 0.08]} intensity={0.6 + night * 1.2} distance={0.9} decay={2} color="#9cc0ff" /> : null}
     </group>
   );
 };
