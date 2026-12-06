@@ -6,7 +6,7 @@ Times mirror src/reels/reel07/story.ts:
 - bubble pops ("Monday..." / "Next Monday..."), chip crunches on every bite
 - scale beeps while the reading climbs, a ding at 150 g, a soft set-down
 - footsteps on both climbs, dumbbell clinks (pick up / set down), a soft grunt-less whoosh per curl
-- phone swipe + pop for the plan callout, a pop for the CTA
+- phone swipe + pop for the plan callout, a soft pop for each text pill (open loops + CTA)
 """
 import sys, wave
 import numpy as np
@@ -104,7 +104,8 @@ add(8.45 + 0.45 * 0.8, clink(), 0.35)
 # the plan
 add(12.5, whoosh(0.4, 600, 2200), 0.2)
 add(13.05, pop(480), 0.45); add(13.1, ding() * 0.6, 0.18)
-add(13.45, pop(700), 0.35)
+# open loops + CTA pills
+for at in [4.0, 8.0, 13.5]: add(at, pop(700), 0.3)
 
 out = out / max(1e-9, np.abs(out).max()) * 0.85
 # 30 ms fades
