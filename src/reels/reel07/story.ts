@@ -13,19 +13,23 @@ export {pr};
 export const win = (t: number, a: number, b: number, f = 0.2) => pr(t, a - f, a, 'power1.out') * (1 - pr(t, b, b + f, 'power1.in'));
 
 // ── camera (locked) and screen anchors ──
-export const CAM = {x: 0.25, y: 1.0, z: 5.4, hz: 1250};
-export const FOCAL = (1080 / 2) * (9.6 / 2.5);
+/** zoomed 1.3× in (vs V6), camera a little lower: the characters fill ~70% of the frame height */
+export const ZOOM = 1.3;
+export const CAM = {x: 0.25, y: 0.8, z: 5.4, hz: 1415};
+export const FOCAL = (1080 / 2) * (9.6 / 2.5) * ZOOM;
 /** lane x that lands on screen column `px` at depth z */
 export const xAt = (px: number, z: number) => CAM.x + ((px - 540) * (CAM.z - z)) / FOCAL;
-export const RIGHT_PX = 850;
-export const STAIRS_PX = 875;
+export const RIGHT_PX = 838;
+/** the stairs' right edge, on screen (every step ends there) */
+export const STAIRS_RIGHT_PX = 1066;
+export const STAIRS_LEFT_PX = 655;
 
 // ── LEFT ──
-export const LEFT_Z = 0.6;
-export const LEFT_X = xAt(230, LEFT_Z);
+export const LEFT_Z = 0.12;
+export const LEFT_X = xAt(222, LEFT_Z);
 /** the chips bag: on the floor, left of him (screen x ≈ 80) */
-export const BAG_Z = 0.55;
-export const BAG_X = xAt(80, BAG_Z);
+export const BAG_Z = 0.42;
+export const BAG_X = xAt(72, BAG_Z);
 export const BUBBLES = [
   {text: 'Monday...', at: [1.0, 3.4]},
   {text: 'Next Monday...', at: [5.0, 7.4]},
@@ -33,10 +37,10 @@ export const BUBBLES = [
 ] as const;
 
 // ── stairs: 4 solid white blocks going straight back, each one step higher ──
-export const STEP_H = 0.19;
-export const STEP_W = 0.8;
-export const STEP_D = 0.42;
-export const STEP4_D = 0.72;
+export const STEP_H = 0.2;
+export const STEP_W = 0.74;
+export const STEP_D = 0.36;
+export const STEP4_D = 0.68;
 export const FRONT1 = 0.56;
 export const stepTop = (k: number) => k * STEP_H; // k = 1..4
 export const stepFront = (k: number) => FRONT1 - (k - 1) * STEP_D;
@@ -44,8 +48,8 @@ export const stepDepth = (k: number) => (k === 4 ? STEP4_D : STEP_D);
 export const stepZ = (k: number) => stepFront(k) - stepDepth(k) / 2;
 export const LABELS = ['DAY 1', 'WEEK 4', 'WEEK 8', 'WEEK 12'] as const;
 /** where he stands on step k (feet centre); step 4: on the scale at the back, then off it, in front */
-export const spotZ = (k: number) => (k === 4 ? stepFront(4) - 0.5 : stepFront(k) - STEP_D / 2 - 0.01);
-export const SPOT4_OFF_Z = stepFront(4) - 0.2;
+export const spotZ = (k: number) => (k === 4 ? stepFront(4) - 0.46 : stepFront(k) - STEP_D / 2 - 0.01);
+export const SPOT4_OFF_Z = stepFront(4) - 0.17;
 
 // ── RIGHT timeline ──
 /** DAY 1: plate in both hands, two fork bites, the plate is done (pops away) */
@@ -62,15 +66,18 @@ export const CLIMB2 = [7.45, 8.25] as const;
 export const DB_FLY = [7.45, 7.85] as const;
 /** WEEK 8: arms down, 2 slow curls, sets them down on step 3 */
 export const CURLS = [[8.55, 9.55], [9.7, 10.7]] as const;
-export const DB_DROP = [10.95, 11.2] as const;
+/** the dumbbells stay in his hands all of WEEK 8; they pop away as he starts the last climb */
+export const DB_GONE = [11.35, 11.55] as const;
 export const SWEAT = [8.7, 11.3] as const;
 export const CLIMB3 = [11.35, 12.15] as const;
 /** WEEK 12: on the scale, looks down (-12kg); steps off, right fist up, "I DID IT!", crown */
 export const KG = [12.25, 14.05] as const;
 export const STEP_OFF = [14.0, 14.45] as const;
-export const FIST = [14.3, 14.75] as const;
-export const DID_IT = [14.55, SECONDS + 1] as const;
-export const CROWN = [14.75, 15.1] as const;
+/** the fist reaches the top on WIN_AT: crown + fist + "I DID IT!" are all fully there on that same frame */
+export const WIN_AT = 14.3;
+export const FIST = [WIN_AT - 0.3, WIN_AT] as const;
+export const DID_IT = [WIN_AT, SECONDS + 1] as const;
+export const CROWN = [WIN_AT, WIN_AT + 0.3] as const;
 /** RIGHT's belly: BIG → medium → small → flat, changing only while he climbs */
 export const rightFat = (t: number) =>
   1 - 0.38 * pr(t, CLIMB1[0], CLIMB1[1], 'sine.inOut') - 0.32 * pr(t, CLIMB2[0], CLIMB2[1], 'sine.inOut') - 0.3 * pr(t, CLIMB3[0], CLIMB3[1], 'sine.inOut');
@@ -81,8 +88,9 @@ export const leftFat = (_t: number) => 1;
 export const CAPTIONS = [
   {key: 'hook', at: [0, 1.95]},
   {key: 'lead', at: [2.0, 3.95]},
-  {key: 'loop1', at: [4.0, 7.9]},
-  {key: 'loop2', at: [8.0, 11.9]},
+  /* only while he stands on WEEK 4 / on WEEK 8 */
+  {key: 'loop1', at: [4.25, 7.45]},
+  {key: 'loop2', at: [8.25, 11.35]},
   {key: 'cta', at: [14.0, SECONDS + 1]},
 ] as const;
 export const FOLLOW_AT = 14.25;

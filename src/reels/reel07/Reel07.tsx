@@ -22,8 +22,9 @@ import {
   CLIMB2,
   CLIMB3,
   CROWN,
+  ZOOM,
   CURLS,
-  DB_DROP,
+  DB_GONE,
   DB_FLY,
   DID_IT,
   FIST,
@@ -46,10 +47,10 @@ import {
   SECONDS,
   SPOT4_OFF_Z,
   spotZ,
-  STAIRS_PX,
+  STAIRS_RIGHT_PX,
   STEP_H,
   STEP_OFF,
-  STEP_W,
+  STAIRS_LEFT_PX,
   stepDepth,
   stepFront,
   stepTop,
@@ -221,12 +222,12 @@ const blendTo = (rig: PoseRig, k: number, fn: () => void) => {
 // ── LEFT: sits on a blue café chair the whole reel, the red book in his left hand, a black phone
 //    (screen off) up and out to his right, the chips bag on the floor beside him ──
 const L_YAW = 0.12;
-const CHAIR = {seat: 0.4, w: 0.44, d: 0.42, back: 0.4, color: '#2f74d0'};
+const CHAIR = {seat: 0.4, w: 0.62, d: 0.46, back: 0.66, color: '#2f74d0'};
 const HIP_UP = 0.085;
 const FEET = {x: 0.15, z: 0.4};
 const seatHips = () => v3(LEFT_X, CHAIR.seat + HIP_UP, LEFT_Z);
 const BAG = {w: 0.15, h: 0.21, d: 0.06};
-const BOOK = {w: 0.2, l: 0.27, th: 0.04};
+const BOOK = {w: 0.25, l: 0.33, th: 0.045};
 const phoneHand = (rig: PoseRig, ph: THREE.Vector3, yaw: number, side: Side = 'Right') => {
   const head = rig.joint('Head').add(v3(0, 0.06, 0));
   const lat = leftOf(yaw);
@@ -285,29 +286,30 @@ const poseLeft = (rig: PoseRig, t: number, out: Out) => {
 const BK = {y: 0.3, fwd: 0.42, phX: 0.33, phY: 0.72, phZ: 0.3};
 
 // ── RIGHT ──────────────────────────────────────────────────────────────
-const SCALE_B = {w: 0.36, h: 0.05, d: 0.34};
+const SCALE_B = {w: 0.44, h: 0.07, d: 0.42};
 /** where he stands on step k (feet centre), on screen column RIGHT_PX */
 const baseOf = (k: number) => {
   const z = spotZ(k);
   return v3(xAt(RIGHT_PX, z), stepTop(k) + (k === 4 ? SCALE_B.h : 0), z);
 };
 const offScale = () => v3(xAt(RIGHT_PX, SPOT4_OFF_Z), stepTop(4), SPOT4_OFF_Z);
-const scalePos = () => v3(xAt(RIGHT_PX, spotZ(4)), stepTop(4) + SCALE_B.h / 2, spotZ(4));
-/** each block centred on screen column STAIRS_PX */
-const stairsX = (k: number) => xAt(STAIRS_PX, stepZ(k));
+/** centred a little in front of his ankles: heels and toes both on it */
+const scalePos = () => v3(xAt(RIGHT_PX, spotZ(4)), stepTop(4) + SCALE_B.h / 2, spotZ(4) + 0.05);
+/** each block's right edge on screen column STAIRS_RIGHT_PX (at its front face) */
+const stairsX = (k: number) => 0.5 * (xAt(STAIRS_RIGHT_PX, stepFront(k)) + xAt(STAIRS_LEFT_PX, stepFront(k)));
+/** every step spans the same columns on screen (STAIRS_LEFT_PX → STAIRS_RIGHT_PX) at its front face */
+const stepW = (k: number) => xAt(STAIRS_RIGHT_PX, stepFront(k)) - xAt(STAIRS_LEFT_PX, stepFront(k));
 const DB = {r: 0.045, len: 0.26};
-/** WEEK 4: the two dumbbells lie on step 2 beside his left foot, clear of his path (below the labels) */
+/** WEEK 4: the two dumbbells lie on step 2 beside his right foot */
 const dbOnStep2 = (i: number) => {
   const b = baseOf(2);
-  return {pos: v3(b.x + 0.305 + 0.085 * i, stepTop(2) + DB.r, b.z), quat: qY(0)};
-};
-/** after WEEK 8 they lie on step 3, where his hands let them go */
-const dbOnStep3 = (i: number) => {
-  const b = baseOf(3);
-  return {pos: v3(b.x + (i === 0 ? 0.31 : -0.31), stepTop(3) + DB.r, b.z + 0.02), quat: qY(0)};
+  // on his right (screen left), clear of his foot and of the step labels, bars along the step
+  return {pos: v3(b.x - 0.22 - 0.08 * i, stepTop(2) + DB.r, b.z), quat: qY(0)};
 };
 /** the plate: a big white plate (Ø 0.5 m) held in front of him, tilted toward the camera */
-const PLATE = {r: 0.25, tilt: 0.55, fwd: 0.5, y: 1.1};
+const PLATE = {r: 0.285, tilt: 0.38, fwd: 0.47, y: 1.24};
+/** the hands under the plate, at its side edges: the fingers show below the rim */
+const PLATE_HAND = {x: 0.262, f: -0.05};
 const plateFrame = (base: THREE.Vector3) => {
   const n = v3(0, Math.cos(PLATE.tilt), Math.sin(PLATE.tilt));
   const f = v3(0, -Math.sin(PLATE.tilt), Math.cos(PLATE.tilt)); // in its plane, toward the camera
@@ -361,8 +363,9 @@ const dbArms = (rig: PoseRig, yaw: number, th: number, out: Out) => {
 const underPlate = (rig: PoseRig, side: Side, p: ReturnType<typeof plateFrame>, x: number, f: number) => {
   const s = side === 'Left' ? 1 : -1;
   const c = onPlate(p, x, f, -0.03);
-  const fH = p.f.clone().addScaledVector(p.x, -s * 0.35).normalize();
-  reach(rig, side, c.clone().addScaledVector(fH, -0.05), fH, p.n, 0.12, v3(s * 1, -0.55, -0.2));
+  const fH = p.f.clone().addScaledVector(p.x, -s * 0.55).normalize();
+  // elbows out to the sides (~15 cm from the body)
+  reach(rig, side, c.clone().addScaledVector(fH, -0.05), fH, p.n, 0.12, v3(s * 1, -0.05, -0.3));
   rig.handShape(side, {curl: [0.12, 0.14, 0.16, 0.18], spread: 0, thumb: 0.2, thumbAcross: 0});
 };
 /** fork in the right fist: its axis leaves the fist on the index side, tip at `tip` (approx.) */
@@ -401,9 +404,8 @@ const poseRight = (rig: PoseRig, t: number, out: Out) => {
     const gone = pr(t, PLATE_GONE[0], PLATE_GONE[1], 'back.in(2)');
     out.plate = {pos: p.pos, quat: p.quat, o: 1 - gone};
     // left hand under the plate: at its side, toward the middle while the right hand eats
-    const solo = win(t, 0.6, 3.0, 0.25);
     const release = pr(t, PLATE_GONE[0], PLATE_GONE[1] + 0.3, 'sine.inOut');
-    blendTo(rig, 1 - release, () => underPlate(rig, 'Left', p, lerp(0.17, 0.02, solo), lerp(-0.1, -0.04, solo)));
+    blendTo(rig, 1 - release, () => underPlate(rig, 'Left', p, PLATE_HAND.x, PLATE_HAND.f));
     // right hand: under the plate, or the fork
     const rest = onPlate(p, FORK_REST.x, FORK_REST.f, 0.012);
     const food = onPlate(p, FOOD_SPOT.x, FOOD_SPOT.f, 0.03);
@@ -435,7 +437,7 @@ const poseRight = (rig: PoseRig, t: number, out: Out) => {
         fork = {tip: food.clone().lerp(rest, k).addScaledVector(p.n, 0.05 * Math.sin(Math.PI * k)), dir: dFood.clone().lerp(dRest, k), food: 0};
       }
     }
-    blendTo(rig, 1 - release, () => underPlate(rig, 'Right', p, -0.17, -0.1));
+    blendTo(rig, 1 - release, () => underPlate(rig, 'Right', p, -PLATE_HAND.x, PLATE_HAND.f));
     if (fork) {
       const w = pr(t, 0.6, 0.78, 'sine.inOut') * (1 - pr(t, 3.0, 3.15, 'sine.inOut'));
       const f0 = fork;
@@ -503,29 +505,27 @@ const poseRight = (rig: PoseRig, t: number, out: Out) => {
     if (f >= 1) out.db = held.db;
     return;
   }
-  // ── WEEK 8 · step 3: arms down at the sides, two slow curls, then lets them down onto the step
+  // ── WEEK 8 · step 3: arms down at the sides, two slow curls; the dumbbells stay in his hands
   if (t < CLIMB3[0]) {
     const base = baseOf(3);
     stand(rig, t, base, 0);
     let th = 0;
     for (const [a, b] of CURLS) th += 2.1 * Math.sin(Math.PI * pr(t, a, b, 'sine.inOut')) ** 1.2;
     const held: Out = {};
-    const drop = pr(t, DB_DROP[0], DB_DROP[1], 'power2.in');
-    const away = pr(t, DB_DROP[1], DB_DROP[1] + 0.3, 'sine.inOut');
-    blendTo(rig, 1 - away, () => dbArms(rig, 0, th, held));
-    if (t < DB_DROP[0]) out.db = held.db;
-    else if (t < DB_DROP[1])
-      out.db = [0, 1].map((i) => {
-        const h = held.db![i]!;
-        const r = dbOnStep3(i);
-        return {pos: h.pos.clone().lerp(r.pos, drop), quat: h.quat.clone().slerp(r.quat, drop), o: 1};
-      });
+    dbArms(rig, 0, th, held);
+    out.db = held.db;
     rig.look(0, 0.12 + 0.2 * (th / 2.1));
     return;
   }
-  // ── climb onto the scale on step 4
+  // ── climb onto the scale on step 4 (the dumbbells pop away as he sets off)
   if (t < CLIMB3[1]) {
-    climb(rig, t, baseOf(3), baseOf(4), CLIMB3[0], CLIMB3[1]);
+    const yaw = climb(rig, t, baseOf(3), baseOf(4), CLIMB3[0], CLIMB3[1]);
+    const g = pr(t, DB_GONE[0], DB_GONE[1], 'back.in(2)');
+    if (g < 1) {
+      const held: Out = {};
+      blendTo(rig, 1 - pr(t, DB_GONE[0], DB_GONE[1] + 0.15, 'sine.inOut'), () => dbArms(rig, yaw, 0, held));
+      if (held.db) out.db = held.db.map((f) => (f ? {...f, o: 1 - g} : f));
+    }
     return;
   }
   // ── WEEK 12 · on the scale: looks down, surprised + happy; steps off, right fist high, crown
@@ -555,52 +555,76 @@ const poseRight = (rig: PoseRig, t: number, out: Out) => {
     });
   });
   // the right fist straight up, far from the body; chest up
-  const fist = pr(t, FIST[0], FIST[1], 'back.out(1.6)');
+  const fist = pr(t, FIST[0], FIST[1], 'power2.out');
   rig.rotateRig('Spine1', qX(-0.08 * pr(t, FIST[0], FIST[1])));
   blendTo(rig, Math.min(1, fist), () => {
     const sh = rig.joint('RightArm');
-    reach(rig, 'Right', sh.clone().add(v3(-0.1, 0.56, 0.04)), v3(-0.1, 1, 0.05), v3(0.25, 0, 1), 0.95, v3(-1, 0, -0.3));
-    rig.handShape('Right', {curl: [1.5, 1.55, 1.6, 1.6], spread: 0, thumb: 0.9, thumbAcross: 0.8});
+    // ~20 cm out from the head, the forearm and the fist in one straight line (wrist not bent)
+    const tgt = sh.clone().add(v3(-0.13, 0.56, 0.02));
+    const fUp = tgt.clone().sub(rig.joint('RightForeArm')).normalize();
+    reach(rig, 'Right', tgt, fUp, orth(v3(0.2, 0, 1), fUp), 0.95, v3(-1, 0, -0.3));
+    rig.clampWrist('Right', 4);
+    rig.handShape('Right', {curl: [1.35, 1.4, 1.45, 1.45], spread: 0, thumb: 0.8, thumbAcross: 0.9});
   });
   const look = win(t, KG[0] + 0.1, STEP_OFF[0], 0.25);
   rig.look(0, lerp(-0.05, 0.62, look) - 0.06 * pr(t, FIST[0], FIST[1]));
-  // the crown drops onto his head
+  // the crown: on his head from the same frame the fist goes up (pops in, settles)
   if (t >= CROWN[0]) {
-    const k = pr(t, CROWN[0], CROWN[1], 'bounce.out');
+    const k = pr(t, CROWN[0], CROWN[1], 'back.out(2.2)');
     const top = headTopPoint(rig);
-    out.crown = {pos: top.add(v3(0, 0.55 * (1 - k) - 0.012, 0)), quat: qY(0), o: Math.min(1, pr(t, CROWN[0], CROWN[0] + 0.1) * 1)};
+    // fully visible on the first frame; only a small settle bounce afterwards
+    out.crown = {pos: top.add(v3(0, 0.025 * (1 - Math.min(1, k)) - 0.012, 0)), quat: qY(0), o: 1};
   }
 };
 
 // ── props ──────────────────────────────────────────────────────────────
 const stepMat = new THREE.MeshStandardMaterial({color: '#f4f2ec', roughness: 0.55});
 const stepEdge = new THREE.MeshStandardMaterial({color: '#e1ddd2', roughness: 0.7});
+/** step label: two lines ("WEEK" / "12") so it can be tall and readable on a phone */
+const LABEL_AR = 360 / 256;
 const labelTex = (txt: string, ar: boolean) =>
-  canvasTex(`step:${txt}:${ar && typeof document !== 'undefined' && document.fonts.check(`700 40px ${AR_FONT}`, 'ا') ? 1 : 0}`, 512, 160, (g) => {
-    g.clearRect(0, 0, 512, 160);
-    rrect(g, 6, 10, 500, 140, 44);
+  canvasTex(`step2:${txt}:${ar && typeof document !== 'undefined' && document.fonts.check(`700 40px ${AR_FONT}`, 'ا') ? 1 : 0}`, 360, 256, (g) => {
+    g.clearRect(0, 0, 360, 256);
+    rrect(g, 4, 4, 352, 248, 44);
     g.fillStyle = LIME;
     g.fill();
     g.fillStyle = '#0a0a0a';
-    g.font = ar ? `700 88px ${AR_FONT}` : `800 92px ${FONT}`;
+    const i = txt.lastIndexOf(' ');
+    const lines = i > 0 ? [txt.slice(0, i), txt.slice(i + 1)] : [txt];
+    let px = 112;
+    const font = () => (ar ? `700 ${px}px ${AR_FONT}` : `900 ${px}px ${FONT}`);
+    g.font = font();
+    while (Math.max(...lines.map((l) => g.measureText(l).width)) > 320 && px > 40) {
+      px -= 2;
+      g.font = font();
+    }
     g.direction = ar ? 'rtl' : 'ltr';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(txt, 256, 86);
+    lines.forEach((l, j) => g.fillText(l, 180, lines.length === 1 ? 132 : 76 + j * 108));
   });
+/** the label of step k: on its front face, right-aligned on the step, clear of his legs (when he
+ *  stands on the step below) */
+const labelBox = (k: number) => {
+  const legs = xAt(RIGHT_PX, spotZ(Math.max(1, k - 1))) + 0.205;
+  const right = stairsX(k) + stepW(k) / 2 - 0.02;
+  const h = k === 1 ? STEP_H - 0.026 : Math.min(STEP_H - 0.026, (right - legs) / LABEL_AR);
+  const w = h * LABEL_AR;
+  return {x: right - w / 2, y: stepTop(k) - 0.013 - h / 2, w, h};
+};
 /** 4 solid white steps straight back; the label on the front face of each, to the right of his path */
 const Stairs: React.FC<{lang: Lang}> = ({lang}) => (
   <group>
     {[1, 2, 3, 4].map((k) => {
       const h = stepTop(k);
-      const lw = 0.26;
+      const L = labelBox(k);
       return (
         <group key={k}>
           <mesh position={[stairsX(k), h / 2, stepZ(k)]} material={[stepEdge, stepEdge, stepMat, stepEdge, stepMat, stepEdge]} castShadow receiveShadow>
-            <boxGeometry args={[STEP_W, h, stepDepth(k)]} />
+            <boxGeometry args={[stepW(k), h, stepDepth(k)]} />
           </mesh>
-          <mesh position={[stairsX(k) + 0.265, h - 0.058, stepFront(k) + 0.002]}>
-            <planeGeometry args={[lw, lw * (160 / 512)]} />
+          <mesh position={[L.x, L.y, stepFront(k) + 0.002]}>
+            <planeGeometry args={[L.w, L.h]} />
             <meshBasicMaterial map={labelTex(TEXT[lang].steps[k - 1], lang === 'dar')} transparent toneMapped={false} />
           </mesh>
         </group>
@@ -728,7 +752,7 @@ const ChipsBag: React.FC = () => {
 /** the big white plate with chicken + rice (+ a little salad), local y = plate normal */
 const Plate: React.FC<{f: Frame}> = ({f}) => {
   if (!f || f.o <= 0.01) return null;
-  const R = 0.25;
+  const R = PLATE.r;
   return (
     <group position={f.pos.toArray()} quaternion={q4(f.quat)} scale={f.o}>
       <mesh castShadow receiveShadow>
@@ -802,8 +826,8 @@ const Fork: React.FC<{f: Out['fork']}> = ({f}) => {
   );
 };
 const Dumbbell: React.FC<{f: Frame}> = ({f}) =>
-  f ? (
-    <group position={f.pos.toArray()} quaternion={q4(f.quat)}>
+  f && f.o > 0.01 ? (
+    <group position={f.pos.toArray()} quaternion={q4(f.quat)} scale={f.o}>
       {/* local z = the bar */}
       <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
         <cylinderGeometry args={[0.012, 0.012, DB.len, 12]} />
@@ -863,7 +887,7 @@ const BathScale: React.FC<{on: boolean}> = ({on}) => {
         <meshStandardMaterial color="#dfe3e8" roughness={0.2} metalness={0.2} />
       </mesh>
       <mesh position={[0, 0, d / 2 + 0.001]}>
-        <planeGeometry args={[0.15, 0.04]} />
+        <planeGeometry args={[0.3, 0.052]} />
         <meshBasicMaterial map={scaleTex(on)} toneMapped={false} />
       </mesh>
     </group>
@@ -938,7 +962,7 @@ const ShadowCatcher: React.FC = () => (
 const PLATE_HORIZON = 1154;
 const PLATE_GATE_X = 586;
 const Backdrop: React.FC = () => {
-  const s = 1.45;
+  const s = 1.45 * ZOOM;
   const tx = Math.min(0, Math.max(W - W * s, W / 2 - PLATE_GATE_X * s - CAM.x * 40));
   const ty = Math.min(0, Math.max(H - H * s, CAM.hz - PLATE_HORIZON * s));
   return (
@@ -951,7 +975,7 @@ const Backdrop: React.FC = () => {
 const Scene3D: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   const outL: Out = {};
   const outR: Out = {};
-  const dbFree = t < DB_FLY[0] ? [0, 1].map((i) => ({...dbOnStep2(i), o: 1})) : t >= DB_DROP[1] ? [0, 1].map((i) => ({...dbOnStep3(i), o: 1})) : null;
+  const dbFree = t < DB_FLY[0] ? [0, 1].map((i) => ({...dbOnStep2(i), o: 1})) : null;
   return (
     <ThreeCanvas
       width={W}
@@ -1060,24 +1084,29 @@ const Sweat: React.FC<{t: number}> = ({t}) => {
   const bob = 6 * Math.sin(t * 5);
   return <div style={{position: 'absolute', left: p.x, top: p.y + bob, transform: `translate(-50%, -100%) scale(${k})`, fontSize: 62, fontFamily: '"Noto Color Emoji"'}}>💦</div>;
 };
-/** WEEK 12: the scale's reading, big, beside him */
+/** WEEK 12: the scale's reading, big, right under his feet (pointing up at the scale) */
 const Kg: React.FC<{t: number}> = ({t}) => {
   if (t < KG[0] || t >= KG[1]) return null;
   const {s, o} = popIn(t, KG[0], KG[1]);
-  const p = toScreen(scalePos().add(v3(0.12, 0.05, SCALE_B.d / 2)));
+  const p = toScreen(scalePos().add(v3(0, -SCALE_B.h / 2, SCALE_B.d / 2)));
   return (
-    <div style={{position: 'absolute', left: Math.min(p.x + 60, 965), top: p.y - 120, transform: `translate(-50%, -50%) scale(${s})`, transformOrigin: '20% 100%', opacity: o}}>
-      <div style={{background: '#0d1410', border: `6px solid ${LIME}`, borderRadius: 26, padding: '10px 24px 6px', color: '#7dff5a', fontFamily: reel.title, fontWeight: 800, fontSize: 70, lineHeight: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.35)', whiteSpace: 'nowrap'}}>-12kg</div>
+    <div style={{position: 'absolute', left: p.x - 40, top: p.y + 26, transform: `translate(-50%, 0) scale(${s})`, transformOrigin: '50% 0%', opacity: o}}>
+      <div style={{position: 'relative', background: '#0d1410', border: `6px solid ${LIME}`, borderRadius: 26, padding: '10px 26px 6px', color: '#7dff5a', fontFamily: reel.title, fontWeight: 800, fontSize: 76, lineHeight: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.35)', whiteSpace: 'nowrap'}}>
+        -12kg
+        <div style={{position: 'absolute', left: 'calc(50% + 40px)', top: -26, marginLeft: -18, width: 0, height: 0, borderLeft: '18px solid transparent', borderRight: '18px solid transparent', borderBottom: `20px solid ${LIME}`}} />
+      </div>
     </div>
   );
 };
 const DidIt: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   if (t < DID_IT[0]) return null;
-  const {s, o} = popIn(t, DID_IT[0], DID_IT[1]);
+  // fully visible on the WIN_AT frame (same frame as the fist + crown), then a small punch
+  const s = 0.9 + 0.1 * pr(t, DID_IT[0], DID_IT[0] + 0.18, 'back.out(2)');
+  const o = 1;
   // to the right of his head (the head and the crown stay clear), the tail toward his face
   const p = toScreen(offScale().add(v3(0, 1.62, 0)));
   return (
-    <BubbleBox x={Math.min(p.x + 175, 930)} y={p.y} s={s} o={o} bg={LIME} fg="#0a0a0a" size={52} tail={12} ar={lang === 'dar'}>
+    <BubbleBox x={Math.min(p.x + 215, 920)} y={p.y + 10} s={s} o={o} bg={LIME} fg="#0a0a0a" size={52} tail={12} ar={lang === 'dar'}>
       {TEXT[lang].didIt}
     </BubbleBox>
   );
@@ -1110,7 +1139,8 @@ const Mockup: React.FC<{t: number}> = ({t}) => {
   );
 };
 /** captions + CTA: white text on a dark pill, centre top */
-const PILL_CX = 540;
+/** a little left of centre: the WEEK 12 fist (right) stays clear of the CTA */
+const PILL_CX = 395;
 const PILL_TOP = 382;
 const Pills: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   const p = CAPTIONS.find((x) => t >= x.at[0] && t < x.at[1]);
@@ -1124,12 +1154,12 @@ const Pills: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   return (
     <div style={{position: 'absolute', top: PILL_TOP, left: PILL_CX, transform: 'translateX(-50%)', opacity: o, padding: '14px 30px 12px', borderRadius: 22, background: 'rgba(14,16,20,0.78)', color: '#ffffff', fontFamily: ar ? AR_FONT : reel.title, fontWeight: ar ? 700 : 800, lineHeight: ar ? 1.25 : 1.1, textAlign: 'center', whiteSpace: 'nowrap', direction: ar ? 'rtl' : 'ltr', boxShadow: '0 6px 22px rgba(0,0,0,0.3)'}}>
       {lines.map(([a, e], i) => (
-        <div key={a} style={{fontSize: big && i === 0 ? 54 : 44, color: big && i === 0 ? LIME : '#ffffff'}}>
+        <div key={a} style={{fontSize: p.key === 'cta' ? (i === 0 ? 48 : 40) : big && i === 0 ? 54 : 44, color: big && i === 0 ? LIME : '#ffffff'}}>
           {a}
           {e ? <span style={{fontFamily: '"Noto Color Emoji"'}}>{e}</span> : null}
         </div>
       ))}
-      {fo > 0 ? <div style={{opacity: fo, fontSize: 32, marginTop: 8, paddingTop: 8, borderTop: '2px solid rgba(255,255,255,0.18)', color: '#d9dde3'}}>{TEXT[lang].follow}</div> : null}
+      {fo > 0 ? <div style={{opacity: fo, fontSize: 29, marginTop: 8, paddingTop: 8, borderTop: '2px solid rgba(255,255,255,0.18)', color: '#d9dde3'}}>{TEXT[lang].follow}</div> : null}
     </div>
   );
 };

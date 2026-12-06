@@ -101,17 +101,18 @@ for a in [3.45, 7.45, 11.35]:
 # WEEK 4: phone, nutrition beeps
 add(4.3, pop(560), 0.3)
 add(4.75, beep(2300), 0.15); add(4.88, beep(2600), 0.15)
-# WEEK 8: dumbbells hop into his hands, 2 curls, set down
+# WEEK 8: dumbbells hop into his hands, 2 curls, they pop away as he climbs on
 add(7.47, whoosh(0.35, 400, 1400), 0.18); add(7.85, clink(), 0.35)
 for a in [8.55, 9.7]: add(a + 0.1, whoosh(0.5, 300, 700), 0.08)
-add(11.2, thunk(), 0.35); add(11.22, clink() * 0.6, 0.2)
+add(11.37, pop(460), 0.3)
 # WEEK 12: scale reading, step off, fist, I DID IT, crown
 for k in range(4): add(12.15 + k * 0.1, beep(2300 + 80 * k), 0.12)
 add(12.3, ding(), 0.3)
 add(14.12, step(0.7), 0.45); add(14.35, step(0.6), 0.4)
-add(14.3, whoosh(0.35, 500, 2200), 0.2)
-add(14.55, pop(800), 0.4)
-add(14.92, ding(), 0.35); add(14.95, ding() * 0.5, 0.15)
+# the fist rises 14.0→14.3; fist + crown + "I DID IT!" land together at 14.3
+add(14.0, whoosh(0.3, 500, 2200), 0.2)
+add(14.3, pop(800), 0.4)
+add(14.3, ding(), 0.35); add(14.33, ding() * 0.5, 0.15)
 
 out = out / max(1e-9, np.abs(out).max()) * 0.85
 # 30 ms fades
