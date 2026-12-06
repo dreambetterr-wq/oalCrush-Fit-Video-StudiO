@@ -6,6 +6,7 @@
  *   DAY 1 eat (big plate, 2 fork bites) · WEEK 4 measure food (phone, "34g protein — 405 kcal") ·
  *   WEEK 8 train (2 dumbbell curls) · WEEK 12 weigh (-12kg) → steps off, fist up, "I DID IT!", crown.
  */
+import {face, mixFace, type Face} from '../../coach/face';
 import {pr} from '../reel06/story';
 
 export const SECONDS = 16;
@@ -95,3 +96,34 @@ export const CAPTIONS = [
 ] as const;
 export const FOLLOW_AT = 14.25;
 export const MOCKUP_AT = 14.1;
+
+// ── faces (cartoon decals): LEFT bored/lazy all along · RIGHT reacts to each step ──
+const LEFT_BORED = face({chub: 1, lid: 0.55, brow: -0.1, tilt: -0.3, smile: -0.35, smirk: 0.25, lookX: -0.55, lookY: 0.35});
+const LEFT_TALK = face({chub: 1, lid: 0.45, brow: 0.25, tilt: -0.4, smile: 0.1, smirk: 0.45, lookX: -0.3, lookY: 0.2, mouth: 0.3});
+/** LEFT: bored grimace at his phone; mumbles "Monday..." with each bubble */
+export const leftFace = (t: number): Face => {
+  let f = LEFT_BORED;
+  for (const b of BUBBLES) {
+    const k = win(t, b.at[0], b.at[0] + 1.1, 0.15);
+    f = mixFace(f, {...LEFT_TALK, mouth: 0.12 + 0.3 * Math.abs(Math.sin(t * 15))}, k);
+  }
+  return f;
+};
+const R_EAT = face({happy: 0.7, smile: 0.7, blush: 0.3});
+const R_FOCUS = face({lid: 0.15, brow: -0.2, tilt: 0.35, smile: 0.3, mouth: 0.05, lookY: -0.3});
+const R_STRAIN = face({lid: 0.25, brow: -0.35, tilt: 0.8, smile: -0.4, teeth: 0.85, mouth: 0.28, wide: 1.2, open: 0.6});
+const R_WOW = face({open: 1.45, brow: 0.9, tilt: -0.3, smile: 0.7, mouth: 0.55, wide: 1.0, lookY: -0.8});
+const R_WIN = face({happy: 1, brow: 0.6, smile: 1, mouth: 0.7, wide: 1.3, blush: 0.35});
+/** RIGHT: chews with joy · reads focused · grimaces through the curls · amazed at the scale · shouts "I DID IT!" */
+export const rightFace = (t: number): Face => {
+  const chew = BITES.reduce((s, [a, b]) => s + win(t, a + 0.35, b, 0.1) * Math.abs(Math.sin((t - a) * 14)), 0);
+  let f = face({...R_EAT, mouth: 0.05 + 0.3 * chew});
+  f = mixFace(f, R_FOCUS, pr(t, PLATE_GONE[0], CLIMB1[0]));
+  f = mixFace(f, {...R_FOCUS, smile: 0.55, lookY: 0.1}, win(t, NODS[0], NODS[1], 0.2));
+  // curls: the grimace peaks at the top of each rep
+  const rep = CURLS.reduce((s, [a, b]) => s + win(t, a, b, 0.15) * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - a) / (b - a))))), 0);
+  f = mixFace(f, {...R_STRAIN, flush: 0.5 + 0.5 * rep, sweat: 1}, pr(t, CLIMB2[1] - 0.1, CURLS[0][0]) * (1 - pr(t, CURLS[1][1], CURLS[1][1] + 0.3)));
+  f = mixFace(f, R_WOW, win(t, KG[0] + 0.2, STEP_OFF[0] + 0.1, 0.2));
+  f = mixFace(f, R_WIN, pr(t, WIN_AT - 0.15, WIN_AT));
+  return {...f, chub: Math.max(0, Math.min(1, rightFat(t))), sweat: Math.max(f.sweat, win(t, SWEAT[0], SWEAT[1], 0.3))};
+};

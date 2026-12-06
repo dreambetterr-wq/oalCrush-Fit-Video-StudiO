@@ -35,6 +35,8 @@ import {
   LEFT_X,
   LEFT_Z,
   leftFat,
+  leftFace,
+  rightFace,
   MOCKUP_AT,
   NODS,
   NUTRI,
@@ -997,10 +999,10 @@ const Scene3D: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
       <BathScale on={t >= CLIMB3[1] - 0.1} />
       <ChipsBag />
       <Chair />
-      <PoseCoach key="left" accent={LIME} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} hideHands shorts={{...SHORTS, bottom: 0.34}} pose={(rig) => { poseLeft(rig, t, outL); outL.mitt = [mittData(rig, 'Left'), mittData(rig, 'Right')]; }} shirt={BRAND_SHIRT} logo="reel-05/goalcrush-logo.png" logoW={0.155} act={{}} fat={leftFat(t)}>
+      <PoseCoach key="left" accent={LIME} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} hideHands shorts={{...SHORTS, bottom: 0.34}} pose={(rig) => { poseLeft(rig, t, outL); outL.mitt = [mittData(rig, 'Left'), mittData(rig, 'Right')]; }} shirt={BRAND_SHIRT} logo="reel-05/goalcrush-logo.png" logoW={0.155} act={{}} fat={leftFat(t)} face={leftFace(t)}>
         <Slot get={() => outL} />
       </PoseCoach>
-      <PoseCoach key="right" accent={LIME} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} hideHands shorts={SHORTS} pose={(rig) => { poseRight(rig, t, outR); outR.mitt = [mittData(rig, 'Left'), mittData(rig, 'Right')]; outR.legs = legTubes(rig, rightFat(t)); }} shirt={BRAND_SHIRT} logo="reel-05/goalcrush-logo.png" logoW={0.155} act={{}} fat={rightFat(t)}>
+      <PoseCoach key="right" accent={LIME} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} hideHands shorts={SHORTS} pose={(rig) => { poseRight(rig, t, outR); outR.mitt = [mittData(rig, 'Left'), mittData(rig, 'Right')]; outR.legs = legTubes(rig, rightFat(t)); }} shirt={BRAND_SHIRT} logo="reel-05/goalcrush-logo.png" logoW={0.155} act={{}} fat={rightFat(t)} face={rightFace(t)}>
         <Slot get={() => outR} />
       </PoseCoach>
       {dbFree ? dbFree.map((f, i) => <Dumbbell key={i} f={f} />) : null}
@@ -1103,10 +1105,10 @@ const DidIt: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   // fully visible on the WIN_AT frame (same frame as the fist + crown), then a small punch
   const s = 0.9 + 0.1 * pr(t, DID_IT[0], DID_IT[0] + 0.18, 'back.out(2)');
   const o = 1;
-  // to the right of his head (the head and the crown stay clear), the tail toward his face
+  // above the crown (below the STARTS TODAY tag): his face and the crown stay clear
   const p = toScreen(offScale().add(v3(0, 1.62, 0)));
   return (
-    <BubbleBox x={Math.min(p.x + 215, 920)} y={p.y + 10} s={s} o={o} bg={LIME} fg="#0a0a0a" size={52} tail={12} ar={lang === 'dar'}>
+    <BubbleBox x={Math.min(p.x + 95, 965)} y={p.y - 180} s={s} o={o} bg={LIME} fg="#0a0a0a" size={48} tail={22} ar={lang === 'dar'}>
       {TEXT[lang].didIt}
     </BubbleBox>
   );
