@@ -119,6 +119,18 @@ const bakeAttributes = (mesh: THREE.SkinnedMesh) => {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geo.setAttribute('aM0', new THREE.BufferAttribute(m0, 4));
   geo.setAttribute('aM1', new THREE.BufferAttribute(m1, 4));
+  // aHand: skin weight on the hand + finger bones (a reel can hide the mesh hands and draw its own)
+  const SI = geo.getAttribute('skinIndex') as THREE.BufferAttribute | undefined;
+  const SW = geo.getAttribute('skinWeight') as THREE.BufferAttribute | undefined;
+  const isHand = mesh.skeleton.bones.map((b) => /(Left|Right)Hand/.test(b.name));
+  const hw = new Float32Array(P.count);
+  if (SI && SW)
+    for (let i = 0; i < P.count; i++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) if (isHand[SI.getComponent(i, k)]) s += SW.getComponent(i, k);
+      hw[i] = s;
+    }
+  geo.setAttribute('aHand', new THREE.BufferAttribute(hw, 1));
   // head landmarks: the band just under the top of the skull (eyes)
   let headTop = -Infinity;
   for (let i = 0; i < P.count; i++) {

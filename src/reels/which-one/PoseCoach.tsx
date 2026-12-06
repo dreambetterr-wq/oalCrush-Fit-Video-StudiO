@@ -31,8 +31,12 @@ export const PoseCoach: React.FC<{
   fat?: Fat;
   /** false: the outline glow stays off the shorts and only a thin line on the shirt */
   rimClothes?: boolean;
+  /** hide the mesh hands (the caller draws its own) */
+  hideHands?: boolean;
+  /** shorts colour, bottom hem (fraction of body height, default 0.385) and a waistband under the shirt */
+  shorts?: {color: string; bottom?: number; band?: string};
   children?: React.ReactNode;
-}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, logo, logoW = 0.15, fat = 0, rimClothes = true, children}) => {
+}> = ({pose, accent, rim = 1, position, rotationY = Math.PI / 2, shirt = null, act = {}, face, logo, logoW = 0.15, fat = 0, rimClothes = true, hideHands = false, shorts, children}) => {
   const src = useCoachSource();
   const advance = useThree((s) => s.advance);
   const [mountHandle] = useState(() => delayRender('PoseCoach first draw'));
@@ -85,6 +89,13 @@ export const PoseCoach: React.FC<{
   if (face) inst.face.set(face);
   setActivation(inst.material, act, act);
   inst.material.userData.uCrisp.value = 1;
+  const ud = inst.material.userData;
+  ud.uHideHands.value = hideHands ? 1 : 0;
+  if (shorts) ud.uShortsCol.value.set(shorts.color);
+  else ud.uShortsCol.value.setRGB(0.035, 0.035, 0.0357);
+  ud.uShortsBot.value = shorts?.bottom ?? 0.385;
+  ud.uBand.value = shorts?.band ? 1 : 0;
+  if (shorts?.band) ud.uBandCol.value.set(shorts.band);
   inst.material.userData.uShirtK.value = shirt ? 1 : 0;
   if (shirt) inst.material.userData.uShirt.value.set(shirt);
   inst.material.userData.uRim.value.set(accent);

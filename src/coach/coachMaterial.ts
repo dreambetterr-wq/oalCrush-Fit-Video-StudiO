@@ -29,6 +29,11 @@ export type CoachMaterial = THREE.MeshStandardMaterial & {
     uLogoK: {value: number};
     uLogoY: {value: number};
     uLogoW: {value: number};
+    uHideHands: {value: number};
+    uShortsCol: {value: THREE.Color};
+    uShortsBot: {value: number};
+    uBand: {value: number};
+    uBandCol: {value: THREE.Color};
   };
 };
 
@@ -58,6 +63,13 @@ export const createCoachMaterial = (): CoachMaterial => {
     uLogoK: {value: 0},
     uLogoY: {value: 0},
     uLogoW: {value: 0.15},
+    // opt-in (Reel #07): hide the mesh hands (the reel draws mitten hands), shorts colour / hem
+    // height (fraction of body height) and a waistband under the shirt hem
+    uHideHands: {value: 0},
+    uShortsCol: {value: new THREE.Color(0.035, 0.035, 0.0357)},
+    uShortsBot: {value: 0.385},
+    uBand: {value: 0},
+    uBandCol: {value: new THREE.Color('#222428')},
   };
   const m = new THREE.MeshStandardMaterial({color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0}) as CoachMaterial;
   m.userData = u;
@@ -77,7 +89,7 @@ export const createCoachMaterial = (): CoachMaterial => {
       .replace(
         '#include <common>',
         `#include <common>
-        attribute vec4 aM0; attribute vec4 aM1;
+        attribute vec4 aM0; attribute vec4 aM1; attribute float aHand; varying float vHand;
         uniform vec4 uAL0; uniform vec4 uAL1; uniform vec4 uAR0; uniform vec4 uAR1;
         varying float vAct; varying vec3 vBind;`,
       )
@@ -85,13 +97,14 @@ export const createCoachMaterial = (): CoachMaterial => {
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vBind = position;
+        vHand = aHand;
         bool leftSide = position.x >= 0.0;
         vAct = clamp(dot(aM0, leftSide ? uAL0 : uAR0) + dot(aM1, leftSide ? uAL1 : uAR1), 0.0, 1.0);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform float uRimCloth; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1;\nvarying float vAct; varying vec3 vBind;\n\
+      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform float uRimCloth; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW; uniform float uHideHands; uniform vec3 uShortsCol; uniform float uShortsBot; uniform float uBand; uniform vec3 uBandCol;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1;\nvarying float vAct; varying vec3 vBind; varying float vHand;\n\
 float segT(vec3 p, vec3 a, vec3 b, out float d) { vec3 ab = b - a; float t = dot(p - a, ab) / dot(ab, ab); d = length(p - (a + ab * t)); return t; }\n\
-float shortsMask(vec3 p) { float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); return smoothstep(0.383, 0.387, yn) * (1.0 - smoothstep(0.583, 0.587, yn)) * (1.0 - smoothstep(0.158 * uBodyH, 0.162 * uBodyH, ax)); }\n\
+float shortsMask(vec3 p) { float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); return smoothstep(uShortsBot - 0.002, uShortsBot + 0.002, yn) * (1.0 - smoothstep(0.583, 0.587, yn)) * (1.0 - smoothstep(0.158 * uBodyH, 0.162 * uBodyH, ax)); }\n\
 float shirtMask(vec3 p) {\n\
   float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); float d;\n\
   float t = p.x >= uCx ? segT(p, uArmL0, uArmL1, d) : segT(p, uArmR0, uArmR1, d);\n\
@@ -111,7 +124,20 @@ float shirtMask(vec3 p) {\n\
         `#include <color_fragment>
         // the black shorts stay black on the solid figure; x-ray mode shows muscles through them
         float skinMask = smoothstep(0.3, 0.7, vColor.r);
-        if (uCrisp > 0.5) diffuseColor.rgb = diffuse * mix(vec3(1.0, 1.0, 1.02), vec3(0.035, 0.035, 0.0357), shortsMask(vBind));
+        if (uHideHands > 0.5 && vHand > 0.5) discard;
+        if (uCrisp > 0.5) {
+          vec3 sc = uShortsCol;
+          if (uBand > 0.0) {
+            float yn = (vBind.y - uMinY) / uBodyH;
+            // waistband (runs on under the shirt hem), a soft shadow under the hem, a stitched bottom hem
+            sc = mix(sc, uBandCol, smoothstep(0.5285, 0.5305, yn));
+            // a light stitch line along the bottom of the band, a soft shadow right under the shirt hem
+            sc = mix(sc, vec3(0.32), 0.7 * (smoothstep(0.5312, 0.5322, yn) - smoothstep(0.5332, 0.5342, yn)));
+            sc *= 1.0 - 0.45 * smoothstep(0.548, 0.555, yn);
+            sc *= 1.0 - 0.28 * (1.0 - smoothstep(uShortsBot + 0.008, uShortsBot + 0.011, yn));
+          }
+          diffuseColor.rgb = diffuse * mix(vec3(1.0, 1.0, 1.02), sc, shortsMask(vBind));
+        }
         float shirtK = uShirtK > 0.0 ? shirtMask(vBind) * uShirtK * (1.0 - uXray) : 0.0;
         float act = vAct * mix(skinMask, 1.0, uXray) * (1.0 - shirtK);
         diffuseColor.rgb = mix(diffuseColor.rgb, uBlue, act * 0.92);

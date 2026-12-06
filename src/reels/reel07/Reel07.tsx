@@ -11,6 +11,8 @@ import {reel} from '../kit';
 import {PoseCoach} from '../which-one/PoseCoach';
 import {Phone} from '../which-one/ReelWhichOne';
 import {setupRig} from '../reel06/Reel06';
+import {MittData, mittData, mittenRig, Mittens} from './mitten';
+import {LegTube, legTubes, ShortsLegs} from './shortsLegs';
 import {
   BAG_SPOT,
   BITE_DUR,
@@ -37,8 +39,6 @@ import {
   PHONE_UP,
   pr,
   rightFat,
-  SCALE_DOWN,
-  SCALE_SPOT,
   SECONDS,
   SPOTS,
   STEP_D,
@@ -84,12 +84,16 @@ const H = 1920;
 const LIME = '#8BD23F';
 const BRAND_SHIRT = '#121318';
 const LEFT_SHIRT = '#5f6875';
+/** G character: dark grey shorts (a separate piece from the black tee), hem just above the knee, waistband */
+const RIGHT_SHORTS = {color: '#6a707a', band: '#3a3e45'};
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const qY = (a: number) => new THREE.Quaternion().setFromAxisAngle(v3(0, 1, 0), a);
 const qX = (a: number) => new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), a);
 const UP = v3(0, 1, 0);
+/** LEFT sits on a stool now: his head is this much higher than when he sat on the ground */
+const LEFT_DY = 0.3;
 const q4 = (q: THREE.Quaternion) => q.toArray() as [number, number, number, number];
 
 // ── camera: locked, straight on ────────────────────────────────────────
@@ -105,7 +109,7 @@ const zoomAt = (t: number): Zoom => {
   if (h > 0) return {Z: 1 + 0.14 * h, cx: 560, cy: 1000, tx: 560, ty: 1000};
   const k = pr(t, REACT_ZOOM[0], REACT_ZOOM[1], 'power2.out') * (1 - pr(t, REACT_ZOOM[2], REACT_ZOOM[3], 'power2.inOut'));
   if (k <= 0) return {Z: 1, cx: 0, cy: 0, tx: 0, ty: 0};
-  const face = toScreen(v3(LEFT_X + 0.03, 1.0, LEFT_Z + 0.05));
+  const face = toScreen(v3(LEFT_X + 0.03, 1.0 + LEFT_DY, LEFT_Z + 0.05));
   // the face moves toward the middle; the frame never shows past the plate's edges
   return {Z: 1 + 0.6 * k, cx: face.x, cy: face.y, tx: lerp(face.x, 340, k), ty: lerp(face.y, 1000, k)};
 };
@@ -163,12 +167,14 @@ type Out = {
   chicken?: Frame;
   db?: [Frame, Frame];
   plan?: Frame;
+  mitt?: MittData[];
+  legs?: LegTube[];
 };
 const SIDE_POLE = {Left: v3(1, -0.7, -0.25), Right: v3(-1, -0.7, -0.25)};
 const reach = (rig: PoseRig, side: 'Left' | 'Right', tgt: THREE.Vector3, f: THREE.Vector3, n: THREE.Vector3, grip = 0.25, pole?: THREE.Vector3) => {
   rig.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, tgt, pole ?? SIDE_POLE[side]);
   rig.orientPalm(side, f.clone().normalize(), n.clone().normalize());
-  rig.handShape(side, {curl: [grip, grip + 0.05, grip + 0.1, grip + 0.15], spread: 0.08, thumb: 0.3});
+  rig.handShape(side, {curl: [grip, grip + 0.05, grip + 0.1, grip + 0.15], spread: 0, thumb: 0.3});
 };
 const palm = (rig: PoseRig, side: 'Left' | 'Right') => {
   const pf = rig.palmFrame(side);
@@ -249,6 +255,13 @@ const phoneHand = (rig: PoseRig, ph: THREE.Vector3, yaw: number) => {
   return rig.holdPhone('Right');
 };
 const L_YAW = 0.16;
+/** the low plastic café stool LEFT sits on */
+const STOOL = {top: 0.37, r: 0.17, color: '#2f74d0'};
+/** hips joint above the seat */
+const HIP_UP = 0.085;
+const LAP_UP = 0.095;
+const STOOL_FEET = {x: 0.17, z: 0.4};
+const stoolHips = () => v3(LEFT_X, STOOL.top + HIP_UP, LEFT_Z);
 const BAG = {w: 0.15, h: 0.21, d: 0.06};
 const bagTop = () => v3(BAG_SPOT.x, stepTop(1) + BAG.h + 0.005, BAG_SPOT.z);
 /** progress of the current bite (0 when not eating) */
@@ -258,30 +271,52 @@ const biteOf = (t: number) => {
 };
 const poseLeft = (rig: PoseRig, t: number, out: Out) => {
   setupRig(rig, leftFat(t));
+  mittenRig(rig);
   const at = v3(LEFT_X, 0, LEFT_Z);
   const yaw = L_YAW;
   const fw = fwdOf(yaw);
   const lat = leftOf(yaw);
-  rig.sitPhone(t, at.clone().setY(0.12));
-  rig.bodyQ.copy(qY(yaw).multiply(qX(0.1)));
+  // on a low plastic café stool: hips over the seat, a slight slouch forward
+  const H0 = stoolHips();
+  rig.sitChair(t, {}, H0);
+  const qb = qY(yaw).multiply(qX(0.17));
+  rig.bodyQ.copy(qb);
+  rig.bodyPos.copy(H0).sub(rig.restPositions.Hips.clone().applyQuaternion(qb));
   rig.root.updateMatrixWorld(true);
-  for (const side of ['Left', 'Right'] as const) {
-    const foot = rig.joint(`${side}Foot`);
-    const out_ = Math.sign(foot.clone().sub(at).dot(lat)) || 1;
-    rig.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, foot.clone().addScaledVector(lat, -out_ * 0.05), lat.clone().multiplyScalar(out_ * 0.3).add(v3(0, 1.2, 0)).addScaledVector(fw, 1));
+  // knees ~90°, shins upright, both feet flat on the ground, legs apart and straight ahead
+  const ankleY = rig.restPositions.LeftFoot.y;
+  for (const [side, sg] of [['Left', 1], ['Right', -1]] as const) {
+    const foot = H0.clone().addScaledVector(lat, sg * STOOL_FEET.x).addScaledVector(fw, STOOL_FEET.z).setY(ankleY);
+    rig.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, foot, fw.clone().add(v3(0, 0.45, 0)).addScaledVector(lat, sg * 0.12));
+    const R = rig.restPositions;
+    const toe = R[`${side}ToeBase`].clone().sub(R[`${side}Foot`]).applyQuaternion(qY(yaw));
+    rig.aim(`${side}Foot`, `${side}ToeBase`, rig.dirToRig(toe));
   }
-  // the open book rests on his knees, tilted toward his face
-  const b = bookFrame(at.clone().addScaledVector(fw, 0.44).addScaledVector(lat, 0.02).setY(0.5), yaw, 1.05);
+  // the open book stands on his lap (bottom edge on the thighs), tilted back toward his face
+  const knees = rig.joint('LeftLeg').lerp(rig.joint('RightLeg'), 0.5);
+  const hips = rig.joint('Hips');
+  const tilt = 1.15;
+  const upPage = fw.clone().multiplyScalar(Math.cos(tilt)).add(v3(0, Math.sin(tilt), 0));
+  const bottom = hips.clone().lerp(knees, 0.62).add(v3(0, LAP_UP, 0)).addScaledVector(lat, 0.02);
+  const b = bookFrame(bottom.clone().addScaledVector(upPage, BOOK.l / 2), yaw, tilt);
   out.book = {pos: b.pos, quat: b.quat, o: 1};
-  // phone in the right hand, a little to his right and up
-  const ph = at.clone().addScaledVector(fw, 0.46).addScaledVector(lat, -0.17).setY(0.63);
+  // phone in the right hand, to the right of the book
+  const ph = H0.clone().addScaledVector(fw, 0.34).addScaledVector(lat, -0.25).add(v3(0, 0.36, 0));
   const phone = phoneHand(rig, ph, yaw);
   out.phone = {pos: phone.pos, quat: phone.quat, o: 1};
-  // left hand: rests on the book's left edge, or fetches a chip
-  const edge = b.pos.clone().addScaledVector(b.across, -(BOOK.w + 0.01)).addScaledVector(b.n, -0.03);
-  const restF = b.across.clone().multiplyScalar(1).addScaledVector(b.n, 0.35);
-  const restN = b.n.clone().addScaledVector(b.across, 0.3);
-  reach(rig, 'Left', edge, restF, restN, 0.5);
+  // left hand: holds the book by its left edge (fingers flat on the cover, thumb over the edge on the
+  // page), or fetches a chip
+  // outer edge of the left half (the halves open in a shallow V): x along the cover, n out of the pages
+  const edge = b.pos.clone().addScaledVector(b.across, -BOOK.w * Math.cos(0.12)).addScaledVector(b.n, BOOK.w * Math.sin(0.12));
+  const bookGrip = () => {
+    const palmC = edge.clone().addScaledVector(b.across, 0.035).addScaledVector(b.n, -(BOOK.cover + 0.019)).addScaledVector(b.upPage, -0.01);
+    const f = b.across.clone().addScaledVector(b.upPage, 0.35).normalize();
+    reach(rig, 'Left', palmC.clone().addScaledVector(f, -0.05), f, b.n, 0.08, lat.clone().add(v3(0, -0.8, 0)).addScaledVector(fw, -0.3));
+    rig.handShape('Left', {curl: [0.1, 0.1, 0.12, 0.14], spread: 0, thumb: 0.2, thumbAcross: 0});
+    const tip = edge.clone().addScaledVector(b.across, 0.03).addScaledVector(b.n, BOOK.pages + 0.012).addScaledVector(b.upPage, 0.005);
+    rig.limbIK('LeftHandThumb1', 'LeftHandThumb2', 'LeftHandThumb3', tip, b.n.clone().multiplyScalar(0.6).addScaledVector(b.across, -1).add(v3(0, 0.3, 0)));
+  };
+  bookGrip();
   const u = biteOf(t);
   let look = {yaw: -0.18, pitch: -0.55}; // at the phone
   const toBook = win(t, 0.2, 1.4, 0.3) + win(t, 3.2, 4.0, 0.3) + win(t, 8.3, 9.1, 0.3) + win(t, 11.0, 11.7, 0.3);
@@ -325,11 +360,18 @@ const poseLeft = (rig: PoseRig, t: number, out: Out) => {
 
 // ── RIGHT ──────────────────────────────────────────────────────────────
 const baseOf = (k: number) => v3(SPOTS[k - 1].x, stepTop(k), SPOTS[k - 1].z);
-const scaleSpot = () => v3(SCALE_SPOT.x, stepTop(2), SCALE_SPOT.z);
+/** DAY 1: a small kitchen table on step 1, beside him (his left); he faces it a little, then turns back */
+const TABLE = {x: 0.635, z: 0.4, h: 0.86, w: 0.17, d: 0.24};
+const tableTop = () => v3(TABLE.x, stepTop(1) + TABLE.h, TABLE.z);
+const DAY1_YAW = 0.95;
+const TURN_BACK = [3.5, 4.35] as const;
+/** he leans over the low table */
+const DAY1_BEND = 0.08;
+const scaleOnTable = () => ({pos: tableTop().add(v3(0.005, SCALE.h / 2, 0.035)), quat: qY(DAY1_YAW)});
+/** the chicken lies on the plate from the moment he lets go of it */
+const chickenOnPlate = () => ({pos: scaleOnTable().pos.clone().add(v3(-0.01, SCALE.h / 2 + 0.03, 0.01)), quat: qY(0.55)});
 const dbSpot = (i: number) => v3(DB_SPOTS[i].x, stepTop(3) + DB.r, DB_SPOTS[i].z);
-const SCALE = {w: 0.26, h: 0.05, d: 0.22};
-/** scale held on the left palm, in front of his belly (body frame) */
-const SCALE_HELD = {x: 0.2, y: 1.06, z: 0.46};
+const SCALE = {w: 0.17, h: 0.045, d: 0.15};
 const PLAN_AT = {x: -0.18, y: 1.3, z: 0.36};
 const DB = {r: 0.045, len: 0.26};
 /** turn around (yaw → π − a), bend, reach behind; returns the phase pieces */
@@ -337,9 +379,10 @@ const turnPhase = (u: number) => ({
   yawK: pr(u, 0, 0.32, 'sine.inOut') * (1 - pr(u, 0.68, 1, 'sine.inOut')),
   bend: pr(u, 0.2, 0.42, 'sine.inOut') * (1 - pr(u, 0.58, 0.8, 'sine.inOut')),
 });
-const climb = (rig: PoseRig, t: number, from: THREE.Vector3, to: THREE.Vector3, a: number, b: number) => {
+const climb = (rig: PoseRig, t: number, from: THREE.Vector3, to: THREE.Vector3, a: number, b: number, via?: THREE.Vector3) => {
   const c = pr(t, a, b, 'sine.inOut');
-  const pos = from.clone().lerp(to, c);
+  // a curved path through `via` (around the DAY 1 table), else straight
+  const pos = via ? from.clone().multiplyScalar((1 - c) ** 2).addScaledVector(via, 2 * c * (1 - c)).addScaledVector(to, c * c) : from.clone().lerp(to, c);
   pos.y = lerp(from.y, to.y, pr(t, a + 0.1 * (b - a), b - 0.25 * (b - a), 'sine.inOut')) + 0.06 * Math.sin(Math.PI * c);
   const yaw = 1.25 * pr(t, a, a + 0.25 * (b - a), 'sine.inOut') * (1 - pr(t, b - 0.3 * (b - a), b, 'sine.inOut'));
   standBent(rig, t, pos, yaw, 0);
@@ -353,62 +396,50 @@ const climb = (rig: PoseRig, t: number, from: THREE.Vector3, to: THREE.Vector3, 
 };
 const poseRight = (rig: PoseRig, t: number, out: Out) => {
   setupRig(rig, rightFat(t));
-  // ── DAY 1 · step 1: the scale on his left palm, chicken onto the plate, 150 g; then the meal goes onto step 2
+  mittenRig(rig);
+  // ── DAY 1 · step 1: the scale stands on a small table beside him; his left hand rests flat on the
+  //    table, the right hand lays the chicken on the plate; then he turns back to the stairs
   if (t < CLIMB1[0]) {
     const base = baseOf(1);
-    const sd = (t - SCALE_DOWN[0]) / (SCALE_DOWN[1] - SCALE_DOWN[0]);
-    const {yawK, bend} = turnPhase(clamp(sd, 0, 1));
-    const yawBack = Math.PI - 0.55;
-    const yaw = yawBack * (sd >= 0 ? yawK : 0);
-    standBent(rig, t, base, yaw, 0.75 * (sd >= 0 ? bend : 0));
-    const held = rel(base, yaw, SCALE_HELD.x, SCALE_HELD.y - 0.32 * (sd >= 0 ? bend : 0), SCALE_HELD.z);
-    const spot = scaleSpot().add(v3(0, SCALE.h / 2, 0));
-    const set = sd >= 0 ? pr(sd, 0.3, 0.52, 'sine.inOut') : 0;
-    const onHand = sd >= 0 ? 1 - pr(sd, 0.55, 0.72) : 1;
-    const planned = held.clone().lerp(spot, set);
-    // a flat hand under the middle of the scale, like a waiter's tray: wrist behind the centre, fingers flat
-    const fT = fwdOf(yaw).addScaledVector(leftOf(yaw), -0.35).normalize();
-    blendTo(rig, onHand, () => {
-      reach(rig, 'Left', planned.clone().add(v3(0, -SCALE.h / 2 - 0.02, 0)).addScaledVector(fT, -0.07), fT, UP, 0.02);
-      rig.handShape('Left', {curl: [0.04, 0.03, 0.05, 0.08], spread: 0.12, thumb: 0.15, thumbAcross: 0});
+    const turnBack = pr(t, TURN_BACK[0], TURN_BACK[1], 'sine.inOut');
+    const yaw = DAY1_YAW * (1 - turnBack);
+    standBent(rig, t, base, yaw, DAY1_BEND * (1 - turnBack));
+    const fw = fwdOf(yaw);
+    const lat = leftOf(yaw);
+    // left hand flat on the table top, near its front-left corner, fingers pointing across the table
+    const fL = fw.clone().addScaledVector(lat, 0.45).normalize();
+    const palmL = tableTop().add(v3(-TABLE.w / 2 + 0.06, 0.017, -TABLE.d / 2 + 0.05));
+    blendTo(rig, 1 - turnBack, () => {
+      reach(rig, 'Left', palmL.clone().addScaledVector(fL, -0.045), fL, v3(0, -1, 0), 0.05, v3(1, -0.4, -0.6));
+      rig.handShape('Left', {curl: [0.08, 0.08, 0.1, 0.12], spread: 0, thumb: 0.1, thumbAcross: 0});
     });
-    // the scale really rests on the palm (until it is set down on step 2)
-    const pl = palm(rig, 'Left');
-    const onPalm = pl.c.clone().addScaledVector(pl.n, SCALE.h / 2 + 0.014).addScaledVector(fT, 0.01);
-    const sp = set < 0.999 ? onPalm.clone().lerp(spot, set) : spot;
-    const sq = sd >= 0.52 ? new THREE.Quaternion().slerpQuaternions(qY(yaw * 0.6), qY(0.35), pr(sd, 0.5, 0.56)) : qY(yaw * 0.6);
-    out.scale = {pos: sp, quat: sd >= 0.56 ? qY(0.35) : sq, o: 1};
-    // the chicken: wrapped in the right hand (palm down), then laid on the plate
-    const plateTop = sp.clone().add(v3(0, SCALE.h / 2 + 0.03, 0));
-    const onPlate = plateTop.clone().addScaledVector(leftOf(yaw), -0.035).addScaledVector(fwdOf(yaw), 0.01);
-    // C-grip from the side: palm toward the chicken (his left), fingers forward and wrapped round it
-    const fC = v3(0.15, -0.25, 1).normalize();
-    const nC = v3(1, 0, -0.15).normalize();
+    // the chicken: in a C-grip from the side (palm toward it, fingers wrapped round), then on the plate
+    const plate = scaleOnTable().pos.clone().add(v3(0, SCALE.h / 2 + 0.03, 0));
+    const fC = fw.clone().add(v3(0, -0.25, 0)).addScaledVector(lat, 0.15).normalize();
+    const nC = lat.clone().addScaledVector(fw, -0.15).normalize();
     const grabChicken = (c: THREE.Vector3, grip: number) => {
-      reach(rig, 'Right', c.clone().addScaledVector(nC, -0.035).addScaledVector(fC, -0.075), fC, nC, grip, v3(-1, -0.8, -0.2));
-      rig.handShape('Right', {curl: [grip, grip + 0.04, grip + 0.06, grip + 0.08], spread: 0.02, thumb: 0.5, thumbAcross: 0.35});
+      reach(rig, 'Right', c.clone().addScaledVector(nC, -0.035).addScaledVector(fC, -0.075), fC, nC, grip, lat.clone().negate().add(v3(0, -0.8, -0.2)));
+      rig.handShape('Right', {curl: [grip, grip + 0.04, grip + 0.06, grip + 0.08], spread: 0, thumb: 0.5, thumbAcross: 0.35});
     };
     if (t < CHICKEN[1] - 0.25) {
-      const startC = rel(base, 0, -0.2, 1.2, 0.5);
+      const startC = rel(base, yaw, -0.12, 1.2, 0.46);
       const k = pr(t, CHICKEN[0], CHICKEN[1] - 0.25, 'sine.inOut');
-      const cp = startC.clone().lerp(onPlate.clone().add(v3(0, 0.02, 0)), k);
+      const cp = startC.clone().lerp(plate.clone().add(v3(0, 0.02, 0)), k);
       cp.y += 0.08 * Math.sin(Math.PI * k);
       grabChicken(cp, 0.68);
       const pr2 = palm(rig, 'Right');
       out.chicken = {pos: pr2.c.clone().addScaledVector(pr2.n, 0.03), quat: qY(0.4), o: 1};
     } else {
-      const off = 1 - pr(t, CHICKEN[1] - 0.25, CHICKEN[1] + 0.25, 'sine.inOut');
-      blendTo(rig, off, () => grabChicken(onPlate.clone().add(v3(0, 0.02, 0)), 0.2));
-      out.chicken = {pos: onPlate, quat: new THREE.Quaternion().multiplyQuaternions(out.scale.quat, qY(0.4 - yaw * 0.6)), o: 1};
-      if (sd >= 0.56) out.chicken = {pos: scaleSpot().add(v3(0, SCALE.h + 0.03, 0)).add(v3(-0.035 * Math.cos(0.35), 0, 0.035 * Math.sin(0.35))), quat: qY(0.75), o: 1};
+      const off = 1 - pr(t, CHICKEN[1] - 0.25, CHICKEN[1] + 0.3, 'sine.inOut');
+      blendTo(rig, off, () => grabChicken(plate.clone().add(v3(0, 0.02, 0)), 0.2));
     }
     const lookScale = win(t, 0.5, 3.3, 0.35);
-    rig.look(0.18 * lookScale, 0.15 + 0.45 * lookScale + 0.5 * (sd >= 0 ? bend : 0));
+    rig.look(0.1 * lookScale, 0.15 + 0.5 * lookScale);
     return;
   }
   // ── climb to step 2
   if (t < CLIMB1[1]) {
-    climb(rig, t, baseOf(1), baseOf(2), CLIMB1[0], CLIMB1[1]);
+    climb(rig, t, baseOf(1), baseOf(2), CLIMB1[0], CLIMB1[1], v3(0.36, 0, 0.0));
     return;
   }
   // ── WEEK 4 · step 2: dumbbells from step 3 (behind him), 4 curls, back on step 3
@@ -475,23 +506,21 @@ const poseRight = (rig: PoseRig, t: number, out: Out) => {
     const to = rel(base, 0, PLAN_AT.x, PLAN_AT.y, PLAN_AT.z);
     const p = from.clone().lerp(to, up);
     p.z += 0.08 * Math.sin(Math.PI * up);
-    const f = v3(0, 0, 1).lerp(v3(0.12, 1, 0.05), up);
-    const n = v3(1, 0, 0).lerp(v3(0, 0.12, 1), up);
-    const wrist = p.clone().addScaledVector(f.clone().normalize(), -0.075);
+    // held like a phone you show someone: the phone lies on the palm (palm and screen toward the
+    // camera), fingers across its back and curled round its far edge, the thumb over the near edge
+    const fP = v3(0, -1, 0.25).lerp(v3(1, 0.45, 0.12), up).normalize();
+    const nRaw = v3(1, 0, 0).lerp(v3(0.05, 0.1, 1), up);
+    const nP = nRaw.sub(fP.clone().multiplyScalar(nRaw.dot(fP))).normalize();
+    const wrist = p.clone().addScaledVector(fP, -0.075).addScaledVector(nP, -0.03);
     blendTo(rig, Math.min(1, up * 3), () => {
-      rig.limbIK('RightArm', 'RightForeArm', 'RightHand', wrist, v3(-0.5, -1, 0.1));
-      rig.orientPalm('Right', f.clone().normalize(), n.clone().normalize());
-      rig.clampWrist('Right', 40);
+      rig.limbIK('RightArm', 'RightForeArm', 'RightHand', wrist, v3(-1, -0.7, -0.25));
+      rig.orientPalm('Right', fP, nP);
+      rig.clampWrist('Right', 35);
     });
-    // shown to the camera: upright on the open palm, screen out, fingers straight behind it, thumb on its edge
-    rig.handShape('Right', {curl: [0.12, 0.1, 0.12, 0.15], spread: 0.04, thumb: 0.35, thumbAcross: 0.05});
-    const pp = palm(rig, 'Right');
-    const ly = pp.n.clone().negate();
-    const lz = pp.f.clone().sub(ly.clone().multiplyScalar(pp.f.dot(ly))).normalize();
-    const lx = new THREE.Vector3().crossVectors(ly, lz).normalize();
-    const pos = pp.c.clone().addScaledVector(pp.n, PoseRig.PHONE.t / 2 + 0.012).addScaledVector(lz, 0.03);
+    const ph = rig.holdPhone('Right');
     const s = pr(t, PHONE_UP[0], PHONE_UP[0] + 0.3);
-    out.plan = {pos, quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(lx, ly, lz)), o: s};
+    // its long side runs index → pinky (downward here): turn the screen image the right way up
+    out.plan = {pos: ph.pos, quat: ph.quat.clone().multiply(qY(Math.PI)), o: s};
   }
   const toCam = pr(t, PHONE_UP[0] + 0.2, PHONE_UP[1]);
   rig.look(-0.35 * ld * (1 - toCam), (0.1 + 0.25 * ld) * (1 - toCam) - 0.05 * toCam);
@@ -553,7 +582,7 @@ const Stairs: React.FC<{lang: Lang}> = ({lang}) => (
           <mesh position={[s.x, h / 2, s.z]} material={[stepEdge, stepEdge, stepMat, stepEdge, stepMat, stepEdge]} castShadow receiveShadow>
             <boxGeometry args={[STEP_W, h, STEP_D]} />
           </mesh>
-          <mesh position={[s.x + 0.13, h - 0.14, s.z + STEP_D / 2 + 0.002]}>
+          <mesh position={[s.x + (k === 2 ? 0.25 : k === 3 ? 0.21 : 0.13), h - 0.14, s.z + STEP_D / 2 + 0.002]}>
             <planeGeometry args={[lw, lw * (160 / 512)]} />
             <meshBasicMaterial map={labelTex(TEXT[lang].steps[i], lang === 'dar')} transparent toneMapped={false} />
           </mesh>
@@ -639,6 +668,34 @@ const bagTex = () =>
       g.fill();
     }
   });
+/** low plastic café stool: round seat, four splayed legs */
+const Stool: React.FC = () => {
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({color: STOOL.color, roughness: 0.45, metalness: 0}), []);
+  const c = stoolHips();
+  const T = STOOL.top;
+  return (
+    <group position={[c.x, 0, c.z]} rotation={[0, L_YAW, 0]}>
+      <mesh position={[0, T - 0.016, 0]} material={mat} castShadow receiveShadow>
+        <cylinderGeometry args={[STOOL.r, STOOL.r - 0.01, 0.032, 40]} />
+      </mesh>
+      <mesh position={[0, T - 0.04, 0]} material={mat} castShadow>
+        <cylinderGeometry args={[STOOL.r - 0.025, STOOL.r - 0.03, 0.03, 40, 1, true]} />
+      </mesh>
+      {[0, 1, 2, 3].map((i) => {
+        const a = Math.PI / 4 + (i * Math.PI) / 2;
+        const top = v3(Math.cos(a) * 0.11, T - 0.04, Math.sin(a) * 0.11);
+        const bot = v3(Math.cos(a) * 0.17, 0, Math.sin(a) * 0.17);
+        const d = top.clone().sub(bot);
+        return (
+          <mesh key={i} position={bot.clone().lerp(top, 0.5)} quaternion={new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize())} material={mat} castShadow>
+            <boxGeometry args={[0.03, d.length(), 0.045]} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
+
 const ChipsBag: React.FC = () => {
   const tx = bagTex();
   const side = useMemo(() => new THREE.MeshStandardMaterial({color: '#f5b51e', roughness: 0.35, metalness: 0.2}), []);
@@ -673,6 +730,27 @@ const Chip: React.FC<{f: Frame}> = ({f}) =>
   ) : null;
 
 /** kitchen scale with a plate of rice; the LCD faces forward (+z) */
+/** small wooden kitchen table (DAY 1) */
+const SideTable: React.FC = () => {
+  const wood = useMemo(() => new THREE.MeshStandardMaterial({color: '#b98552', roughness: 0.7}), []);
+  const top = tableTop();
+  const legH = TABLE.h - 0.03;
+  return (
+    <group position={[top.x, stepTop(1), top.z]}>
+      <mesh position={[0, TABLE.h - 0.015, 0]} material={wood} castShadow receiveShadow>
+        <boxGeometry args={[TABLE.w, 0.03, TABLE.d]} />
+      </mesh>
+      {[-1, 1].flatMap((sx) =>
+        [-1, 1].map((sz) => (
+          <mesh key={`${sx}${sz}`} position={[sx * (TABLE.w / 2 - 0.02), legH / 2, sz * (TABLE.d / 2 - 0.02)]} material={wood} castShadow>
+            <boxGeometry args={[0.022, legH, 0.022]} />
+          </mesh>
+        )),
+      )}
+    </group>
+  );
+};
+
 const KitchenScale: React.FC<{f: Frame}> = ({f}) => {
   if (!f) return null;
   const {w, h, d} = SCALE;
@@ -683,7 +761,7 @@ const KitchenScale: React.FC<{f: Frame}> = ({f}) => {
         <meshStandardMaterial color="#e9ecef" roughness={0.35} metalness={0.25} />
       </mesh>
       <mesh position={[0, h / 2 + 0.004, -0.01]}>
-        <cylinderGeometry args={[0.095, 0.095, 0.008, 40]} />
+        <cylinderGeometry args={[0.08, 0.08, 0.008, 40]} />
         <meshStandardMaterial color="#b8c0c8" roughness={0.25} metalness={0.7} />
       </mesh>
       {/* LCD on the front edge */}
@@ -857,19 +935,17 @@ const Scene3D: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
       <ShadowCatcher />
       <Stairs lang={lang} />
       <ChipsBag />
-      <PoseCoach key="left" accent={LEFT_SHIRT} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} pose={(rig) => poseLeft(rig, t, outL)} shirt={LEFT_SHIRT} act={{}} face={leftFace(t)} fat={leftFat(t)}>
+      <Stool />
+      <PoseCoach key="left" accent={LEFT_SHIRT} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} hideHands pose={(rig) => { poseLeft(rig, t, outL); outL.mitt = [mittData(rig, 'Left'), mittData(rig, 'Right')]; }} shirt={LEFT_SHIRT} act={{}} face={leftFace(t)} fat={leftFat(t)}>
         <Slot get={() => outL} t={t} />
       </PoseCoach>
-      <PoseCoach key="right" accent={LIME} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} pose={(rig) => poseRight(rig, t, outR)} shirt={BRAND_SHIRT} logo="reel-05/goalcrush-logo.png" logoW={0.155} act={{}} face={rightFace(t)} fat={rightFat(t)}>
+      <PoseCoach key="right" accent={LIME} rim={0} rimClothes={false} position={[0, 0, 0]} rotationY={0} hideHands shorts={RIGHT_SHORTS} pose={(rig) => { poseRight(rig, t, outR); outR.mitt = [mittData(rig, 'Left'), mittData(rig, 'Right')]; outR.legs = legTubes(rig, rightFat(t)); }} shirt={BRAND_SHIRT} logo="reel-05/goalcrush-logo.png" logoW={0.155} act={{}} face={rightFace(t)} fat={rightFat(t)}>
         <Slot get={() => outR} t={t} />
       </PoseCoach>
       {/* props that stay where they were put */}
-      {t >= SCALE_DOWN[0] + 0.56 * (SCALE_DOWN[1] - SCALE_DOWN[0]) ? (
-        <>
-          <KitchenScale f={{pos: scaleSpot().add(v3(0, SCALE.h / 2, 0)), quat: qY(0.35), o: 1}} />
-          <Chicken f={{pos: scaleSpot().add(v3(-0.035 * Math.cos(0.35), SCALE.h + 0.03, 0.035 * Math.sin(0.35))), quat: qY(0.75), o: 1}} />
-        </>
-      ) : null}
+      <SideTable />
+      <KitchenScale f={{...scaleOnTable(), o: 1}} />
+      {t >= CHICKEN[1] - 0.25 ? <Chicken f={{...chickenOnPlate(), o: 1}} /> : null}
       {t < DB_UP[0] + 0.5 * (DB_UP[1] - DB_UP[0]) || t >= DB_DOWN[0] + 0.5 * (DB_DOWN[1] - DB_DOWN[0]) ? (
         <>
           <Dumbbell f={{pos: dbSpot(0), quat: qY(Math.PI / 2), o: 1}} />
@@ -886,8 +962,7 @@ const Slot: React.FC<{get: () => Out; t: number}> = ({get, t}) => {
       <Book f={o.book} />
       {o.phone ? <Phone pos={o.phone.pos} quat={o.phone.quat} t={t} night={0} light={false} /> : null}
       <Chip f={o.chip} />
-      {o.scale && t < SCALE_DOWN[0] + 0.56 * (SCALE_DOWN[1] - SCALE_DOWN[0]) ? <KitchenScale f={o.scale} /> : null}
-      {o.chicken && t < SCALE_DOWN[0] + 0.56 * (SCALE_DOWN[1] - SCALE_DOWN[0]) ? <Chicken f={o.chicken} /> : null}
+      {o.chicken && t < CHICKEN[1] - 0.25 ? <Chicken f={o.chicken} /> : null}
       {o.db && t >= DB_UP[0] + 0.5 * (DB_UP[1] - DB_UP[0]) && t < DB_DOWN[0] + 0.5 * (DB_DOWN[1] - DB_DOWN[0]) ? (
         <>
           <Dumbbell f={o.db[0]} />
@@ -895,6 +970,8 @@ const Slot: React.FC<{get: () => Out; t: number}> = ({get, t}) => {
         </>
       ) : null}
       <PlanPhone f={o.plan} />
+      <Mittens hands={o.mitt} />
+      <ShortsLegs tubes={o.legs} color={RIGHT_SHORTS.color} hem={RIGHT_SHORTS.band} />
     </>
   );
 };
@@ -924,7 +1001,7 @@ const Bubble: React.FC<{t: number; lang: Lang}> = ({t, lang}) => {
   const b = BUBBLES.find((x) => t >= x.at[0] && t < x.at[1]);
   if (!b) return null;
   const {s, o} = popIn(t, b.at[0], b.at[1]);
-  const head = toScreen(v3(LEFT_X + 0.05, 1.2, LEFT_Z));
+  const head = toScreen(v3(LEFT_X + 0.05, 1.2 + LEFT_DY, LEFT_Z));
   return (
     <div style={{position: 'absolute', left: head.x - 20, top: head.y - 150, transform: `translate(-50%, 0) scale(${s})`, transformOrigin: '50% 100%', opacity: o}}>
       <div style={{position: 'relative', background: '#ffffff', color: '#14161a', fontFamily: lang === 'dar' ? AR_FONT : reel.title, fontWeight: lang === 'dar' ? 700 : 800, direction: lang === 'dar' ? 'rtl' : 'ltr', fontSize: 44, padding: '14px 30px 12px', borderRadius: 40, whiteSpace: 'nowrap', boxShadow: '0 6px 20px rgba(0,0,0,0.25)'}}>
@@ -973,7 +1050,7 @@ const Shock: React.FC<{t: number}> = ({t}) => {
   const k = pr(t, REACT_ZOOM[1] - 0.05, REACT_ZOOM[1] + 0.15, 'back.out(2.5)') * (1 - pr(t, REACT_ZOOM[2] - 0.1, REACT_ZOOM[2] + 0.05));
   if (k <= 0.01) return null;
   const z = zoomAt(t);
-  const p = toScreen(v3(LEFT_X + 0.34, 1.2, LEFT_Z));
+  const p = toScreen(v3(LEFT_X + 0.34, 1.2 + LEFT_DY, LEFT_Z));
   const x = (p.x - z.cx) * z.Z + z.tx;
   const y = (p.y - z.cy) * z.Z + z.ty;
   return <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${k}) rotate(${(1 - k) * -20}deg)`, fontSize: 120, fontFamily: '"Noto Color Emoji"'}}>😳</div>;

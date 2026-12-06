@@ -4,7 +4,7 @@
 
 Times mirror src/reels/reel07/story.ts:
 - bubble pops ("Monday..." / "Next Monday..."), chip crunches on every bite
-- scale beeps while the reading climbs, a ding at 150 g, a soft set-down
+- scale beeps when the chicken lands on the plate, a ding
 - footsteps on both climbs, dumbbell clinks (pick up / set down), a soft grunt-less whoosh per curl
 - phone swipe + pop for the plan callout, a soft pop for each text pill (open loops + CTA)
 """
@@ -90,11 +90,10 @@ for at in [1.0, 4.6, 8.3, 11.65]: add(at, pop(620), 0.35)
 for b in [1.7, 4.3, 6.9, 8.6, 12.3, 15.0]:
     add(b + 0.08, bandpass(rng.standard_normal(int(0.25 * SR)), [2500], [1500], [1]) * np.exp(-ts(0.25) * 18) * 0.25, 0.5)  # rustle
     add(b + 0.74, crunch(), 0.55); add(b + 0.98, crunch(), 0.35)
-# scale: chicken lands, the reading climbs, ding at 150 g
+# scale (on its table): chicken lands, beeps, ding
 add(1.2, thunk(), 0.25)
 for k in range(5): add(1.3 + k * 0.12, beep(2300 + 80 * k), 0.12)
 add(1.95, ding(), 0.3)
-add(3.55 + 0.52 * 0.9, thunk(), 0.4)  # meal set on step 2
 # climbs (heavy on DAY 1, lighter on WEEK 4)
 for at, h in [(4.62, 1.0), (4.88, 1.0), (5.1, 0.9), (9.42, 0.7), (9.66, 0.7), (9.9, 0.6)]: add(at, step(h), 0.6)
 # dumbbells: picked up, a soft swing per curl, set down

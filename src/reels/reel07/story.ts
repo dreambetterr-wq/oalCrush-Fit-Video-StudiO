@@ -3,7 +3,7 @@
  * FOOD + TRAINING: LEFT sits at the bottom of the stairs the whole reel (diet book "PERFECT DIET",
  * phone scrolling diet plans, a bag of chips; "Monday..." / "Next Monday...") and slowly gets heavier.
  * RIGHT (black G tee) climbs 3 labeled steps and slims down gradually:
- *   DAY 1 — weighs chicken + rice on a kitchen scale (150 g) · WEEK 4 — dumbbell curls ·
+ *   DAY 1 — lays chicken on the plate of a kitchen scale on a small table · WEEK 4 — dumbbell curls ·
  *   WEEK 12 — fit at the top, shows the GoalCrush Fit plan on his phone. CTA at the end. No loop.
  */
 import {pr} from '../reel06/story';
@@ -27,22 +27,18 @@ export const STEPS = [
 export const stepTop = (k: number) => k * STEP_H; // k = 1..3
 /** where RIGHT stands on step k (feet) */
 export const SPOTS = [
-  {x: 0.3, z: 0.42},
-  {x: 0.7, z: 0.05},
+  {x: 0.22, z: 0.4},
+  {x: 0.79, z: 0.04},
   {x: 1.0, z: -0.36},
 ];
 
 // ── RIGHT ──
-/** DAY 1: chicken onto the plate on the scale, the reading climbs to 150 g */
+/** DAY 1: chicken onto the plate on the scale (the scale stands on a small table beside him) */
 export const CHICKEN = [0.7, 1.4] as const;
 export const COUNT = [1.3, 1.9] as const;
 export const GRAMS = [85, 150] as const;
-/** puts the scale down on the step */
-export const SCALE_DOWN = [3.55, 4.45] as const;
-/** the meal (scale + plate) ends up on step 2, behind-left of him */
-export const SCALE_SPOT = {x: 0.42, z: 0.08};
 /** the dumbbells wait on step 3 (behind him while he is on step 2) */
-export const DB_SPOTS = [{x: 0.62, z: -0.26}, {x: 0.8, z: -0.26}];
+export const DB_SPOTS = [{x: 0.73, z: -0.26}, {x: 0.91, z: -0.26}];
 export const CLIMB1 = [4.5, 5.25] as const;
 /** WEEK 4: picks up the dumbbells, 4 curls, puts them down */
 export const DB_UP = [5.35, 6.25] as const;
@@ -64,7 +60,7 @@ export const leftFat = (t: number) => 0.35 + 0.55 * pr(t, 0, SECONDS, 'sine.in')
 export const FLIP_EVERY = 1.25;
 export const FLIP_DUR = 0.42;
 /** the book lies open on his knees; the chips bag stands on the corner of step 1, next to him */
-export const BAG_SPOT = {x: 0.07, z: 0.4};
+export const BAG_SPOT = {x: 0.06, z: 0.5};
 /** one chip at a time: bag → mouth → back to the book */
 export const BITES = [1.7, 4.3, 6.9, 8.6, 12.3, 15.0];
 export const BITE_DUR = 1.25;

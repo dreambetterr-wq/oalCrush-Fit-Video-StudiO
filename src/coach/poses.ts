@@ -47,11 +47,39 @@ export class PoseRig extends CoachRig {
   handS = 1;
   /** 0: elbows flare out (default) · 1: elbows forward, close to the body (narrower silhouette) */
   elbowFwd = 0;
+  /** finger radius multiplier for grip contact (thicker mitten fingers drawn by the reel), default 1 */
+  fingerR = 1;
+  /** finger length factor (phalanges 2..tip), set with setFingerLength */
+  fingerLen = 1;
+  /** finger spread of the phone grip (0 = fingers side by side), default 1 */
+  fingerSpread = 1;
   private boneList: THREE.Bone[];
 
   constructor(root: THREE.Object3D) {
     super(root);
     this.boneList = Object.values(this.bones);
+  }
+
+  /** Shorter fingers (opt-in): scales the rest offsets of the phalanges and tips (persists through reset). */
+  setFingerLength(k: number) {
+    if (Math.abs(k - this.fingerLen) < 1e-6) return;
+    for (const side of ['Left', 'Right'])
+      for (const F of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'])
+        for (let j = 2; j <= 4; j++) {
+          const b = this.bones[`${side}Hand${F}${j}`];
+          if (!b) {
+            // the tip end (…4) is a plain node under the last phalanx (not reset by reset())
+            const end = j === 4 ? this.bones[`${side}Hand${F}3`]?.children[0] : undefined;
+            end?.position.multiplyScalar(k / this.fingerLen);
+            continue;
+          }
+          const p = this.rest.p.get(b)!;
+          p.multiplyScalar(k / this.fingerLen);
+          b.position.copy(p);
+        }
+    this.fingerLen = k;
+    this.gripCache.clear();
+    this.root.updateMatrixWorld(true);
   }
 
   // ── frames ─────────────────────────────────────────────────────────
@@ -696,7 +724,7 @@ export class PoseRig extends CoachRig {
     };
     const chain = (F: string, from: number) => {
       const js = [1, 2, 3].map((j) => J(`${F}${j}`));
-      const tip = js[2].clone().addScaledVector(tipDir(F), F === 'Thumb' ? 0.024 : 0.022);
+      const tip = js[2].clone().addScaledVector(tipDir(F), (F === 'Thumb' ? 0.024 : 0.022) * this.fingerLen);
       const nodes = [...js, tip];
       const pts: THREE.Vector3[] = [];
       for (let i = from - 1; i < 3; i++) for (let k = 1; k <= 4; k++) pts.push(nodes[i].clone().lerp(nodes[i + 1], k / 4));
@@ -704,7 +732,7 @@ export class PoseRig extends CoachRig {
     };
     const clear = (F: string, from: number, r: number) => Math.min(...chain(F, from).map(sd)) - r;
     // fingers: a little spread, then each joint closes until the finger touches the phone
-    const R: Record<string, number> = {Index: 0.0085, Middle: 0.0088, Ring: 0.0082, Pinky: 0.0074};
+    const R: Record<string, number> = {Index: 0.0085 * this.fingerR, Middle: 0.0088 * this.fingerR, Ring: 0.0082 * this.fingerR, Pinky: 0.0074 * this.fingerR};
     const off: Record<string, number> = {Index: -1, Middle: -0.1, Ring: 0.75, Pinky: 1.5};
     const nR = this.dirToRig(n);
     const aR = this.dirToRig(a);
@@ -722,7 +750,7 @@ export class PoseRig extends CoachRig {
       // joint follows at 0.7×) for the most natural pose whose pad touches the phone, nothing inside it
       const d1 = this.rigPos(this.bones[names[1]]).sub(this.rigPos(this.bones[names[0]])).normalize();
       const sg = Math.sign(nR.clone().cross(d1).dot(aR)) || 1;
-      this.rotateRig(names[0], qAxis(nR, sg * 0.07 * off[F]));
+      this.rotateRig(names[0], qAxis(nR, sg * 0.07 * this.fingerSpread * off[F]));
       const base = names.map((nm) => this.bones[nm].quaternion.clone());
       const axisOf = (j: number) => {
         const nm = names[j];
@@ -752,7 +780,7 @@ export class PoseRig extends CoachRig {
       dbg.push(`${F}: a1=${best.a1.toFixed(2)} a2=${best.a2.toFixed(2)} s=${(best.score * 1000).toFixed(1)}`);
     }
     // thumb: over the near edge, tip resting on the screen (upper half, toward the index side)
-    const rT = 0.0095;
+    const rT = 0.0095 * this.fingerR;
     const T = C.clone().addScaledVector(n, th / 2 + rT * 1.25).addScaledVector(f, -w / 2 + 0.032).addScaledVector(a, -0.022);
     const dTip = f.clone().multiplyScalar(0.75).addScaledVector(n, -0.35).addScaledVector(a, -0.25).normalize();
     const T3 = T.clone().addScaledVector(dTip, -0.024);
