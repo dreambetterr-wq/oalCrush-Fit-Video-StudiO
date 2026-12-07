@@ -15,6 +15,7 @@ import {ReelWhichOne, WHICH_ONE_SECONDS} from './reels/which-one/ReelWhichOne';
 import {Reel06, REEL06_SECONDS} from './reels/reel06/Reel06';
 import {Reel07, Reel07Darija, REEL07_SECONDS} from './reels/reel07/Reel07';
 import {Reel08, REEL08_SECONDS} from './reels/reel08/Reel08';
+import {Reel01, REEL01_SECONDS} from './reels/reel01/Reel01';
 import {DocumentaryVideo} from './videos/DocumentaryVideo';
 import {fatLossEpisode} from './videos/fat-loss/episode';
 import {episodeDuration, episodeSchema} from './videos/schema';
@@ -55,6 +56,7 @@ export const Root: React.FC = () => (
       <Composition id="GCF-07-StartsToday" component={Reel07} durationInFrames={REEL07_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="GCF-07-StartsToday-Darija" component={Reel07Darija} durationInFrames={REEL07_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="GCF-08-WhereFatGoes" component={Reel08} durationInFrames={REEL08_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
+      <Composition id="GCF-R01-WhereFatGoes" component={Reel01} durationInFrames={REEL01_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
     </Folder>
     <Folder name="Dev">
       <Composition id="R6QC-Wide" component={Reel06QC} durationInFrames={3} fps={30} width={1920} height={1080} defaultProps={{mode: 'cast' as 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands' | 'eat'}} />
