@@ -82,3 +82,32 @@ export const TEXT = {
   twist: ['So why can’t you', 'just breathe faster?'],
   cta: {part: 'Part 2 →', follow: 'Follow'},
 } as const;
+
+// ── Darija (Moroccan Arabic, Arabic script; Cairo font, right-to-left) ──
+export type Lang = 'en' | 'dar';
+export const FONT_AR = '"Cairo", "IBM Plex Sans Arabic", "Poppins", sans-serif';
+export const TEXT_DAR = {
+  hook: ['10 كيلو ديال الشحم', 'تبخّرات.'],
+  question: ['فين مشات', 'بالضبط؟'],
+  questionSub: 'حتى بزاف ديال الطبّة كيغلطو فهادي.',
+  guess: 'احتمال',
+  guesses: ['خرجات فالعرق؟', 'مشات للطواليط؟', 'ولّات عضلات؟', 'ولّات غير سخانة؟'],
+  openLoop: ['الجواب:', 'حاجة كدّيرها', '17,000 مرة فالنهار.'],
+  reveal: ['كتخرّجها', 'بالنّفَس', 'ديالك.'],
+  how: 'كيفاش؟',
+  equation: ['C₅₅H₁₀₄O₆', '+ 78 O₂', '→', '55 CO₂', '+ 52 H₂O', '+ طاقة'],
+  co2Out: 'CO₂ ← الرّية',
+  h2oOut: 'H₂O ← برّا',
+  route: ['الخلايا', 'الدّم', 'القلب', 'الرّية', 'الفم', 'الهوا'],
+  routeTitle: 'الطريق لبرّا',
+  simplified: 'مبسّطة',
+  ring: ['10 كيلو', 'ديال الشحم', 'CO₂'],
+  numbers: {
+    co2: {kg: '8.4 كيلو', label: 'كتخرج CO₂', pct: 84},
+    h2o: {kg: '1.6 كيلو', label: 'ما', sub: 'بول، عرق، نفس، دموع', pct: 16},
+    note: 'غير ملّي جسمك كيحرقو باش ياخد الطاقة.',
+    source: 'المصدر: Meerman & Brown, BMJ 2014',
+  },
+  twist: ['علاش ما تتنفّسش', 'بالزّربة وصافي؟'],
+  cta: {part: '← الجزء 2', follow: 'تابعنا'},
+} as const;

@@ -29,6 +29,9 @@ import {
   REVEAL,
   SECONDS,
   TEXT,
+  TEXT_DAR,
+  FONT_AR,
+  type Lang,
   TWIST,
   VANISH,
   win,
@@ -71,7 +74,7 @@ const ThermalHud: React.FC<{t: number}> = ({t}) => {
         <line x1={460} y1={780} x2={520} y2={780} />
         <line x1={560} y1={780} x2={620} y2={780} />
       </g>
-      <text x={640} y={770} fill={c} style={{font: `700 40px ${FONT}`}}>{(36.4 + 3.2 * easeInOut(lin(t, GUESSES[3].at[0] + 0.2, GUESSES[3].at[1] - 0.8)) + 0.1 * Math.sin(t * 9)).toFixed(1)}°C</text>
+      <text x={640} y={770} fill={c} style={{font: `700 40px ${F()}`}}>{(36.4 + 3.2 * easeInOut(lin(t, GUESSES[3].at[0] + 0.2, GUESSES[3].at[1] - 0.8)) + 0.1 * Math.sin(t * 9)).toFixed(1)}°C</text>
       <defs>
         <linearGradient id="tscale" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#0d0d38" />
@@ -83,8 +86,8 @@ const ThermalHud: React.FC<{t: number}> = ({t}) => {
         </linearGradient>
       </defs>
       <rect x={960} y={560} width={26} height={520} fill="url(#tscale)" stroke={c} strokeWidth={2} />
-      <text x={950} y={545} fill={c} textAnchor="end" style={{font: `600 28px ${FONT}`}}>38°</text>
-      <text x={950} y={1110} fill={c} textAnchor="end" style={{font: `600 28px ${FONT}`}}>20°</text>
+      <text x={950} y={545} fill={c} textAnchor="end" style={{font: `600 28px ${F()}`}}>38°</text>
+      <text x={950} y={1110} fill={c} textAnchor="end" style={{font: `600 28px ${F()}`}}>20°</text>
     </svg>
   );
 };
@@ -97,11 +100,16 @@ const Pop: React.FC<{t: number; at: readonly [number, number]; y: number; size?:
   const s = 0.6 + 0.4 * backOut(k, 2.2);
   const o = Math.min(1, k * 3) * (1 - lin(t, at[1] - 0.12, at[1]));
   return (
-    <div style={{position: 'absolute', left: 60, right: 60, top: y, textAlign: 'center', transform: `scale(${s})`, opacity: o, font: `${weight} ${size}px/1.08 ${FONT}`, color, letterSpacing: -1, textShadow: shadow ? '0 6px 28px rgba(0,0,0,0.75), 0 2px 6px rgba(0,0,0,0.6)' : undefined}}>
+    <div style={{position: 'absolute', left: 60, right: 60, top: y, textAlign: 'center', transform: `scale(${s})`, opacity: o, font: `${weight} ${size}px/${AR() ? 1.35 : 1.08} ${F()}`, color, letterSpacing: AR() ? 0 : -1, direction: DIR(), textShadow: shadow ? '0 6px 28px rgba(0,0,0,0.75), 0 2px 6px rgba(0,0,0,0.6)' : undefined}}>
       {children}
     </div>
   );
 };
+const LANG: {v: Lang} = {v: 'en'};
+const AR = () => LANG.v === 'dar';
+/** the font for the current language (Poppins / Cairo) */
+const F = () => (AR() ? FONT_AR : FONT);
+const DIR = () => (AR() ? ('rtl' as const) : ('ltr' as const));
 const Lime: React.FC<{children: React.ReactNode}> = ({children}) => <span style={{color: LIME}}>{children}</span>;
 
 // ── red X stamp ──
@@ -142,7 +150,7 @@ const frameShake = (t: number) => {
 // ── open loop: typewriter on black ──
 const Typewriter: React.FC<{t: number}> = ({t}) => {
   if (t < OPEN_LOOP[0] || t >= OPEN_LOOP[1]) return null;
-  const lines = TEXT.openLoop;
+  const lines = AR() ? TEXT_DAR.openLoop : TEXT.openLoop;
   const total = lines.join('').length;
   const n = Math.floor(total * lin(t, OPEN_LOOP[0] + 0.2, OPEN_LOOP[1] - 1.0));
   let left = n;
@@ -155,7 +163,7 @@ const Typewriter: React.FC<{t: number}> = ({t}) => {
         left -= l.length;
         const isNum = i === 2;
         return (
-          <div key={i} style={{font: `${isNum ? 900 : 700} ${isNum ? 96 : 72}px/1.15 ${FONT}`, color: isNum ? LIME : '#fff', minHeight: isNum ? 112 : 84, whiteSpace: 'pre'}}>
+          <div key={i} style={{font: `${isNum ? 900 : 700} ${isNum ? 96 : 72}px/1.15 ${F()}`, color: isNum ? LIME : '#fff', minHeight: isNum ? 112 : 84, whiteSpace: 'pre', direction: DIR()}}>
             {shown}
             {typing && cursorOn ? <span style={{color: LIME}}>▍</span> : null}
           </div>
@@ -168,19 +176,19 @@ const Typewriter: React.FC<{t: number}> = ({t}) => {
 // ── HOW ("Breakdown" stand-in, 2D part): the equation builds in sync with the 3D molecules ──
 const SPLIT = BREAKDOWN[0] + SPLIT_AT;
 const Token: React.FC<{t: number; at: number; color: string; children: React.ReactNode; size?: number}> = ({t, at, color, children, size = 62}) => {
-  if (t < at) return <span style={{opacity: 0, font: `900 ${size}px ${FONT}`}}>{children}</span>;
+  if (t < at) return <span style={{opacity: 0, font: `900 ${size}px ${F()}`}}>{children}</span>;
   const k = lin(t, at, at + 0.18);
-  return <span style={{display: 'inline-block', font: `900 ${size}px ${FONT}`, color, transform: `scale(${0.5 + 0.5 * backOut(k, 2.4)})`, opacity: Math.min(1, k * 3), margin: '0 8px'}}>{children}</span>;
+  return <span style={{display: 'inline-block', font: `900 ${size}px ${F()}`, color, transform: `scale(${0.5 + 0.5 * backOut(k, 2.4)})`, opacity: Math.min(1, k * 3), margin: '0 8px'}}>{children}</span>;
 };
 const Equation: React.FC<{t: number}> = ({t}) => {
   if (t < BREAKDOWN[0] || t >= BREAKDOWN[1]) return null;
-  const e = TEXT.equation;
+  const e = AR() ? TEXT_DAR.equation : TEXT.equation;
   const o = 1 - lin(t, BREAKDOWN[1] - 0.12, BREAKDOWN[1]);
   const flash = Math.max(0, 1 - Math.abs(t - SPLIT) / 0.18);
   return (
     <>
       <AbsoluteFill style={{background: `radial-gradient(circle at 50% 42%, rgba(139,210,63,${0.55 * flash}), rgba(139,210,63,0) 55%)`}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 240, textAlign: 'center', opacity: o}}><span style={{font: `800 40px ${FONT}`, color: '#050505', background: LIME, borderRadius: 30, padding: '6px 26px'}}>HOW?</span></div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 240, textAlign: 'center', opacity: o}}><span style={{font: `800 40px ${F()}`, color: '#050505', background: LIME, borderRadius: 30, padding: '6px 26px'}}>{AR() ? TEXT_DAR.how : 'HOW?'}</span></div>
       <div style={{position: 'absolute', left: 40, right: 40, top: 1230, textAlign: 'center', opacity: o, lineHeight: 1.35, background: 'rgba(5,5,5,0.82)', border: '2px solid rgba(139,210,63,0.5)', borderRadius: 36, padding: '22px 10px'}}>
         <div>
           <Token t={t} at={BREAKDOWN[0] + 0.08} color="#f1bf3a">{e[0]}</Token>
@@ -194,21 +202,21 @@ const Equation: React.FC<{t: number}> = ({t}) => {
         </div>
       </div>
       {/* where each product goes */}
-      <div style={{position: 'absolute', left: 90, top: 330, font: `800 40px ${FONT}`, color: LIME, opacity: o * lin(t, SPLIT + 0.4, SPLIT + 0.6)}}>CO₂ → lungs</div>
-      <div style={{position: 'absolute', right: 70, top: 1080, font: `800 40px ${FONT}`, color: BLUE, opacity: o * lin(t, SPLIT + 0.55, SPLIT + 0.75)}}>H₂O → out</div>
+      <div style={{position: 'absolute', left: 90, top: 330, font: `800 40px ${F()}`, color: LIME, opacity: o * lin(t, SPLIT + 0.4, SPLIT + 0.6)}}>{AR() ? TEXT_DAR.co2Out : 'CO₂ → lungs'}</div>
+      <div style={{position: 'absolute', right: 70, top: 1080, font: `800 40px ${F()}`, color: BLUE, opacity: o * lin(t, SPLIT + 0.55, SPLIT + 0.75)}}>{AR() ? TEXT_DAR.h2oOut : 'H₂O → out'}</div>
     </>
   );
 };
 
 // ── ROUTE ("map-route" stand-in): CO2 path drawn like a map route over the dim body ──
 /** screen points (camera of the route beat: body centred, 1 m ≈ 748 px) */
-const ROUTE_PTS: {x: number; y: number; label: string; side: 1 | -1}[] = [
-  {x: 470, y: 1190, label: TEXT.route[0], side: -1},
-  {x: 505, y: 900, label: TEXT.route[1], side: -1},
-  {x: 578, y: 700, label: TEXT.route[2], side: 1},
-  {x: 488, y: 650, label: TEXT.route[3], side: -1},
-  {x: 540, y: 470, label: TEXT.route[4], side: 1},
-  {x: 300, y: 300, label: TEXT.route[5], side: -1},
+const ROUTE_PTS: {x: number; y: number; label: number; side: 1 | -1}[] = [
+  {x: 470, y: 1190, label: 0, side: -1},
+  {x: 505, y: 900, label: 1, side: -1},
+  {x: 578, y: 700, label: 2, side: 1},
+  {x: 488, y: 650, label: 3, side: -1},
+  {x: 540, y: 470, label: 4, side: 1},
+  {x: 300, y: 300, label: 5, side: -1},
 ];
 const segLen = ROUTE_PTS.slice(1).map((p, i) => Math.hypot(p.x - ROUTE_PTS[i].x, p.y - ROUTE_PTS[i].y));
 const totalLen = segLen.reduce((a, b) => a + b, 0);
@@ -234,7 +242,7 @@ const Pin: React.FC<{x: number; y: number; k: number; label: string; side: 1 | -
       </g>
       <g opacity={Math.min(1, k * 2)} transform={`translate(${side * 36} -44)`}>
         <rect x={side > 0 ? 0 : -(label.length * 21 + 34)} y={-30} width={label.length * 21 + 34} height={60} rx={30} fill="rgba(5,5,5,0.85)" stroke={LIME} strokeWidth={2} />
-        <text x={side > 0 ? 17 : -17} y={12} textAnchor={side > 0 ? 'start' : 'end'} fill="#fff" style={{font: `800 34px ${FONT}`}}>
+        <text x={side > 0 ? 17 : -17} y={12} textAnchor={side > 0 ? 'start' : 'end'} fill="#fff" style={{font: `800 34px ${F()}`}}>
           {label}
         </text>
       </g>
@@ -275,13 +283,13 @@ const RouteMap: React.FC<{t: number}> = ({t}) => {
         <circle cx={20} cy={0} r={12} fill="#e1262e" />
       </g>
       {ROUTE_PTS.map((p, i) => (
-        <Pin key={i} x={p.x} y={p.y} k={lin(d, reach[i] - 20, reach[i] + 60)} label={p.label} side={p.side} last={i === ROUTE_PTS.length - 1} />
+        <Pin key={i} x={p.x} y={p.y} k={lin(d, reach[i] - 20, reach[i] + 60)} label={(AR() ? TEXT_DAR.route : TEXT.route)[p.label]} side={p.side} last={i === ROUTE_PTS.length - 1} />
       ))}
-      <text x={540} y={1490} textAnchor="middle" fill="rgba(255,255,255,0.6)" style={{font: `600 30px ${FONT}`}}>
-        simplified
+      <text x={540} y={1490} textAnchor="middle" fill="rgba(255,255,255,0.6)" style={{font: `600 30px ${F()}`}}>
+        {AR() ? TEXT_DAR.simplified : 'simplified'}
       </text>
-      <text x={540} y={270} textAnchor="middle" fill={LIME} style={{font: `800 38px ${FONT}`}}>
-        THE ROUTE OUT
+      <text x={540} y={270} textAnchor="middle" fill={LIME} style={{font: `800 38px ${F()}`}}>
+        {AR() ? TEXT_DAR.routeTitle : 'THE ROUTE OUT'}
       </text>
     </svg>
   );
@@ -290,7 +298,7 @@ const RouteMap: React.FC<{t: number}> = ({t}) => {
 // ── NUMBERS ("graph" stand-in): 10 kg ring splits into 84% CO2 + 16% water ──
 const Graph: React.FC<{t: number}> = ({t}) => {
   if (t < NUMBERS[0] || t >= NUMBERS[1]) return null;
-  const n = TEXT.numbers;
+  const n = AR() ? TEXT_DAR.numbers : TEXT.numbers;
   const o = win(t, NUMBERS[0], NUMBERS[1], 0.15, 0.15);
   const ring = easeOut(lin(t, NUMBERS[0] + 0.05, NUMBERS[0] + 0.45));
   const split = easeInOut(lin(t, NUMBERS[0] + 0.5, NUMBERS[0] + 1.15));
@@ -310,27 +318,27 @@ const Graph: React.FC<{t: number}> = ({t}) => {
         {/* CO2 grows from 12 o'clock clockwise, water after it */}
         <circle cx={cx} cy={cy} r={r} fill="none" stroke={LIME} strokeWidth={84} strokeDasharray={`${C * co2} ${C}`} transform={`rotate(-90 ${cx} ${cy})`} />
         <circle cx={cx} cy={cy} r={r} fill="none" stroke={BLUE} strokeWidth={84} strokeDasharray={`${C * 0.16 * split} ${C}`} strokeDashoffset={-C * 0.84} transform={`rotate(-90 ${cx} ${cy})`} opacity={split > 0.02 ? 1 : 0} />
-        <text x={cx} y={cy + (split > 0.5 ? 10 : 30)} textAnchor="middle" fill={split > 0.5 ? LIME : '#fff'} style={{font: `900 ${split > 0.5 ? 140 : 110}px ${FONT}`}}>
-          {split > 0.5 ? `${pct}%` : '10 kg'}
+        <text x={cx} y={cy + (split > 0.5 ? 10 : 30)} textAnchor="middle" fill={split > 0.5 ? LIME : '#fff'} style={{font: `900 ${split > 0.5 ? 140 : 110}px ${F()}`}}>
+          {split > 0.5 ? `${pct}%` : AR() ? TEXT_DAR.ring[0] : '10 kg'}
         </text>
-        <text x={cx} y={cy + 80} textAnchor="middle" fill="rgba(255,255,255,0.85)" style={{font: `700 40px ${FONT}`}}>
-          {split > 0.5 ? 'as CO₂' : 'of fat'}
+        <text x={cx} y={cy + 80} textAnchor="middle" fill="rgba(255,255,255,0.85)" style={{font: `700 40px ${F()}`}}>
+          {split > 0.5 ? (AR() ? TEXT_DAR.ring[2] : 'as CO₂') : AR() ? TEXT_DAR.ring[1] : 'of fat'}
         </text>
       </svg>
-      <div style={{position: 'absolute', left: 110, right: 90, top: 1060, display: 'flex', flexDirection: 'column', gap: 22}}>
+      <div style={{position: 'absolute', left: 110, right: 90, top: 1060, display: 'flex', flexDirection: 'column', gap: 22, direction: DIR()}}>
         <div style={{display: 'flex', alignItems: 'baseline', gap: 24, ...row(NUMBERS[0] + 1.05)}}>
-          <span style={{font: `900 82px ${FONT}`, color: LIME, minWidth: 290}}>{n.co2.kg}</span>
-          <span style={{font: `700 44px ${FONT}`, color: '#fff'}}>{n.co2.label}</span>
+          <span style={{font: `900 82px ${F()}`, color: LIME, minWidth: 290}}>{n.co2.kg}</span>
+          <span style={{font: `700 44px ${F()}`, color: '#fff'}}>{n.co2.label}</span>
         </div>
         <div style={{display: 'flex', alignItems: 'baseline', gap: 24, ...row(NUMBERS[0] + 1.25)}}>
-          <span style={{font: `900 82px ${FONT}`, color: BLUE, minWidth: 290}}>{n.h2o.kg}</span>
-          <span style={{font: `700 44px ${FONT}`, color: '#fff'}}>
-            {n.h2o.label} <span style={{font: `600 28px ${FONT}`, color: 'rgba(255,255,255,0.7)'}}>({n.h2o.sub})</span>
+          <span style={{font: `900 82px ${F()}`, color: BLUE, minWidth: 290}}>{n.h2o.kg}</span>
+          <span style={{font: `700 44px ${F()}`, color: '#fff'}}>
+            {n.h2o.label} <span style={{font: `600 28px ${F()}`, color: 'rgba(255,255,255,0.7)'}}>({n.h2o.sub})</span>
           </span>
         </div>
       </div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1380, textAlign: 'center', font: `600 32px ${FONT}`, color: 'rgba(255,255,255,0.85)', ...row(NUMBERS[0] + 1.5)}}>{n.note}</div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1440, textAlign: 'center', font: `600 26px ${FONT}`, color: 'rgba(255,255,255,0.55)', ...row(NUMBERS[0] + 1.6)}}>{n.source}</div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1380, textAlign: 'center', direction: DIR(), font: `600 32px ${F()}`, color: 'rgba(255,255,255,0.85)', ...row(NUMBERS[0] + 1.5)}}>{n.note}</div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1440, textAlign: 'center', font: `600 26px ${F()}`, color: 'rgba(255,255,255,0.55)', ...row(NUMBERS[0] + 1.6)}}>{n.source}</div>
     </AbsoluteFill>
   );
 };
@@ -355,9 +363,9 @@ const Cta: React.FC<{t: number}> = ({t}) => {
   const fade = 1 - lin(t, CTA[1] - 0.5, CTA[1] - 0.15); // gone before the last frame: clean loop
   return (
     <AbsoluteFill style={{alignItems: 'center', opacity: fade}}>
-      <div style={{position: 'absolute', top: 560, transform: `scale(${k(0)})`, padding: '22px 54px', background: LIME, borderRadius: 999, font: `900 96px ${FONT}`, color: '#0a0a0a', boxShadow: '0 12px 40px rgba(139,210,63,0.45)'}}>{TEXT.cta.part}</div>
-      <div style={{position: 'absolute', top: 760, transform: `scale(${k(0.25)})`, padding: '18px 60px', border: '5px solid #fff', borderRadius: 999, font: `800 72px ${FONT}`, color: '#fff', background: 'rgba(0,0,0,0.45)'}}>{TEXT.cta.follow}</div>
-      <div style={{position: 'absolute', top: 920, opacity: lin(t, CTA[0] + 0.45, CTA[0] + 0.7), font: `700 38px ${FONT}`, color: 'rgba(255,255,255,0.85)'}}>GoalCrush Fit</div>
+      <div style={{position: 'absolute', top: 560, transform: `scale(${k(0)})`, padding: '22px 54px', background: LIME, borderRadius: 999, font: `900 96px ${F()}`, color: '#0a0a0a', boxShadow: '0 12px 40px rgba(139,210,63,0.45)'}}>{AR() ? TEXT_DAR.cta.part : TEXT.cta.part}</div>
+      <div style={{position: 'absolute', top: 760, transform: `scale(${k(0.25)})`, padding: '18px 60px', border: '5px solid #fff', borderRadius: 999, font: `800 72px ${F()}`, color: '#fff', background: 'rgba(0,0,0,0.45)'}}>{AR() ? TEXT_DAR.cta.follow : TEXT.cta.follow}</div>
+      <div style={{position: 'absolute', top: 920, opacity: lin(t, CTA[0] + 0.45, CTA[0] + 0.7), font: `700 38px ${F()}`, color: 'rgba(255,255,255,0.85)'}}>GoalCrush Fit</div>
     </AbsoluteFill>
   );
 };
@@ -421,7 +429,7 @@ const HookText: React.FC<{t: number; hook: HookId}> = ({t, hook}) => {
           <path d={`M 470 640 Q 470 720 ${D_CLOUD.x} ${D_CLOUD.y}`} fill="none" stroke={LIME} strokeWidth={8} strokeLinecap="round" strokeDasharray={`${260 * easeOut(k)} 900`} />
           <circle cx={D_CLOUD.x} cy={D_CLOUD.y} r={14 * easeOut(k)} fill={LIME} />
         </svg>
-        <div style={{position: 'absolute', left: 120, right: 60, top: 400, textAlign: 'left', transform: `scale(${0.6 + 0.4 * backOut(k, 2.2)})`, transformOrigin: '30% 50%', font: `900 104px/1.05 ${FONT}`, color: '#fff', letterSpacing: -1, textShadow: '0 6px 28px rgba(0,0,0,0.75)'}}>
+        <div style={{position: 'absolute', left: 120, right: 60, top: 400, textAlign: 'left', transform: `scale(${0.6 + 0.4 * backOut(k, 2.2)})`, transformOrigin: '30% 50%', font: `900 104px/1.05 ${F()}`, color: '#fff', letterSpacing: -1, textShadow: '0 6px 28px rgba(0,0,0,0.75)'}}>
           this is
           <br />
           your <Lime>fat</Lime>
@@ -446,7 +454,7 @@ const HookText: React.FC<{t: number; hook: HookId}> = ({t, hook}) => {
         const out = 1 - lin(t, HOOK_END - 0.12, HOOK_END);
         return (
           <div key={o} style={{position: 'absolute', left: 0, right: 0, top: 1120 + i * 125, textAlign: 'center', opacity: Math.min(1, k * 3) * out, transform: `scale(${0.6 + 0.4 * backOut(k, 2.4)})`}}>
-            <span style={{display: 'inline-block', minWidth: 360, font: `800 58px ${FONT}`, color: '#fff', background: 'rgba(5,5,5,0.8)', border: `4px solid ${LIME}`, borderRadius: 60, padding: '10px 40px'}}>
+            <span style={{display: 'inline-block', minWidth: 360, font: `800 58px ${F()}`, color: '#fff', background: 'rgba(5,5,5,0.8)', border: `4px solid ${LIME}`, borderRadius: 60, padding: '10px 40px'}}>
               <span style={{color: LIME}}>{'ABC'[i]}</span> &nbsp;{o}
             </span>
           </div>
@@ -458,7 +466,9 @@ const HookText: React.FC<{t: number; hook: HookId}> = ({t, hook}) => {
 /** where the breath cloud sits on screen in hook D (measured from a still) */
 const D_CLOUD = {x: 380, y: 790};
 
-export const Reel01: React.FC<{hook?: HookId}> = ({hook = 'A'}) => {
+export const Reel01: React.FC<{hook?: HookId; lang?: Lang}> = ({hook = 'A', lang = 'en'}) => {
+  LANG.v = lang;
+  const D = TEXT_DAR;
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
@@ -487,18 +497,19 @@ export const Reel01: React.FC<{hook?: HookId}> = ({hook = 'A'}) => {
       {hook === 'A' ? (
         <>
       <Pop t={t} at={[0.12, VANISH[1] + 0.12]} y={330} size={96}>
-        10 kg of fat
+        {lang === 'dar' ? D.hook[0] : '10 kg of fat'}
       </Pop>
       <Pop t={t} at={[VANISH[0], HOOK[1]]} y={440} size={120} color={LIME}>
-        vanished.
+        {lang === 'dar' ? D.hook[1] : 'vanished.'}
       </Pop>
       <Pop t={t} at={QUESTION} y={330} size={100}>
-        Where did it
+        {lang === 'dar' ? D.question[0] : 'Where did it'}
         <br />
-        <Lime>actually</Lime> go?
+        <Lime>{lang === 'dar' ? D.question[1] : 'actually'}</Lime>
+        {lang === 'dar' ? null : ' go?'}
       </Pop>
       <Pop t={t} at={QUESTION} delay={0.45} y={1380} size={44} weight={700} color="rgba(255,255,255,0.9)">
-        {TEXT.questionSub}
+        {lang === 'dar' ? D.questionSub : TEXT.questionSub}
       </Pop>
 
         </>
@@ -510,10 +521,10 @@ export const Reel01: React.FC<{hook?: HookId}> = ({hook = 'A'}) => {
       {GUESSES.map((g, i) => (
         <React.Fragment key={g.id}>
           <div style={{position: 'absolute', left: 0, right: 0, top: 1170, textAlign: 'center', opacity: win(t, g.at[0], g.at[1], 0.15, 0.1)}}>
-            <span style={{font: `800 34px ${FONT}`, color: '#050505', background: LIME, borderRadius: 30, padding: '6px 22px'}}>GUESS {i + 1}/4</span>
+            <span style={{font: `800 34px ${F()}`, color: '#050505', background: LIME, borderRadius: 30, padding: '6px 22px'}}>{lang === 'dar' ? `${D.guess} ${i + 1}/4` : `GUESS ${i + 1}/4`}</span>
           </div>
           <Pop t={t} at={g.at} y={1250} size={104}>
-            {g.text}
+            {lang === 'dar' ? D.guesses[i] : g.text}
           </Pop>
           <XStamp t={t} at={g.at[1] - X_LEAD} until={g.at[1]} />
         </React.Fragment>
@@ -524,13 +535,13 @@ export const Reel01: React.FC<{hook?: HookId}> = ({hook = 'A'}) => {
 
       {/* REVEAL */}
       <Pop t={t} at={[MATCH_CUT + 0.1, REVEAL[1]]} y={300} size={84}>
-        You
+        {lang === 'dar' ? D.reveal[0] : 'You'}
       </Pop>
       <Pop t={t} at={[MATCH_CUT + 0.3, REVEAL[1]]} y={390} size={170} color={LIME}>
-        BREATHE
+        {lang === 'dar' ? D.reveal[1] : 'BREATHE'}
       </Pop>
       <Pop t={t} at={[MATCH_CUT + 0.55, REVEAL[1]]} y={590} size={84}>
-        it out.
+        {lang === 'dar' ? D.reveal[2] : 'it out.'}
       </Pop>
 
       {/* HOW · ROUTE · NUMBERS */}
@@ -540,9 +551,9 @@ export const Reel01: React.FC<{hook?: HookId}> = ({hook = 'A'}) => {
 
       {/* TWIST + CTA */}
       <Pop t={t} at={TWIST} y={330} size={84}>
-        So why can’t you
+        {lang === 'dar' ? D.twist[0] : 'So why can’t you'}
         <br />
-        just <Lime>breathe faster?</Lime>
+        {lang === 'dar' ? <Lime>{D.twist[1]}</Lime> : <>just <Lime>breathe faster?</Lime></>}
       </Pop>
       <Cta t={t} />
 

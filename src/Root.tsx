@@ -57,6 +57,7 @@ export const Root: React.FC = () => (
       <Composition id="GCF-07-StartsToday-Darija" component={Reel07Darija} durationInFrames={REEL07_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="GCF-08-WhereFatGoes" component={Reel08} durationInFrames={REEL08_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="GCF-R01-WhereFatGoes" component={Reel01} durationInFrames={REEL01_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
+      <Composition id="GCF-R01-WhereFatGoes-Darija" component={Reel01} defaultProps={{lang: 'dar' as const}} durationInFrames={REEL01_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       {(['A', 'B', 'C', 'D', 'E'] as const).map((h) => (
         <Composition key={h} id={`GCF-R01-Hook-${h}`} component={Reel01} defaultProps={{hook: h}} durationInFrames={REEL01_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       ))}

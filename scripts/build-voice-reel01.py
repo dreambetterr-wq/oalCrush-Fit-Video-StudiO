@@ -1,7 +1,7 @@
 """Reel #01 "WHERE DOES FAT GO?" — English voice-over (Microsoft Edge neural TTS via edge-tts; needs
 speech.platform.bing.com) + final mix over the music/SFX bed (ducked under the voice).
 
-    SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /opt/edgetts/bin/python scripts/build-voice-reel01.py <bed.wav> <out.wav> [A|B|C|D|E]
+    SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /opt/edgetts/bin/python scripts/build-voice-reel01.py <bed.wav> <out.wav> [A|B|C|D|E] [en|dar]
 
 Each line is placed at its scene start (times mirror src/reels/reel01/story.ts) and must end before `max`;
 a line that is too long is re-synthesised faster (up to +25 %). Science wording follows Meerman & Brown,
@@ -34,6 +34,22 @@ LINES = [HOOKS[HOOK],
          (22.0, 2.55, 'Eighty-four percent as C O two. The rest, water.'),
          (24.55, 1.28, 'So why not just breathe faster?'),
          (25.82, 1.18, 'Part two. Follow.')]
+LANG = sys.argv[4] if len(sys.argv) > 4 else 'en'
+if LANG == 'dar':
+    # Moroccan Darija, Arabic script (hook A only)
+    VOICE = 'ar-MA-JamalNeural'
+    LINES = [(0.1, 2.95, 'عشرة كيلو شحم تبخّرات. فين مشات؟'),
+             (3.15, 2.0, 'فالعرق؟ لا.'),
+             (5.35, 2.0, 'فالطواليط؟ لا.'),
+             (7.55, 2.0, 'ولّات عضلات؟ لا.'),
+             (9.75, 2.15, 'ولّات سخانة؟ لا.'),
+             (12.0, 2.8, 'حاجة كدّيرها سبعطاش ألف مرة فالنهار.'),
+             (15.9, 1.55, 'كتخرّجها بالنّفَس.'),
+             (17.3, 2.2, 'شحم و أوكسجين: سي أو تو و ما.'),
+             (19.5, 2.45, 'الدم، القلب، الرية، و برّا.'),
+             (22.0, 2.5, 'ربعة و تمانين فالمية: سي أو تو.'),
+             (24.5, 1.3, 'علاش ما تتنفّسش بالزربة؟'),
+             (25.82, 1.18, 'تابعنا.')]
 proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
 
 
@@ -60,7 +76,7 @@ async def main():
         bed = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, 2).astype(np.float32) / 32767
     vo = np.zeros(len(bed), np.float32)
     for at, mx, text in LINES:
-        for rate in (8, 15, 20, 25):
+        for rate in ((8, 15, 20, 25) if LANG == 'en' else (10, 20, 30, 35)):
             for attempt in range(5):
                 try:
                     x = await synth(text, rate)
