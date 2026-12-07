@@ -1,0 +1,35 @@
+{
+  "reel": "GCF-08 Where does fat go?",
+  "license_note": "Pexels License: free to use, modify and use commercially; attribution not required. https://www.pexels.com/license/",
+  "assets": [
+    {
+      "file": "public/reel-08/footage/breathing-man.mp4",
+      "pexels_id": 7672123,
+      "page": "https://www.pexels.com/video/7672123/",
+      "source_file": "https://videos.pexels.com/video-files/7672123/7672123-uhd_2160_4096_25fps.mp4",
+      "license": "Pexels License",
+      "author": "unverified (no Pexels API key available to read the metadata)",
+      "edits": "cropped to 9:16, scaled to 1080x1920, 30 fps, audio removed",
+      "used_for": "guess 1 stand-in (sweat), exhale stand-in before the CO2 match cut"
+    },
+    {
+      "file": "public/reel-08/footage/thermal-style.mp4",
+      "pexels_id": 7672123,
+      "page": "https://www.pexels.com/video/7672123/",
+      "source_file": "https://videos.pexels.com/video-files/7672123/7672123-uhd_2160_4096_25fps.mp4",
+      "license": "Pexels License",
+      "author": "unverified (no Pexels API key available to read the metadata)",
+      "edits": "false-colour 'thermal-style' grade (ffmpeg pseudocolor); NOT real thermal-camera footage",
+      "used_for": "guess 4 (burned into heat?)"
+    }
+  ],
+  "checked_not_used": [
+    {"pexels_id": 4035240, "page": "https://www.pexels.com/video/4035240/", "why": "two women walking in winter sun, no visible breath, horizontal"},
+    {"pexels_id": 6547792, "page": "https://www.pexels.com/video/6547792/", "why": "feet stepping on a scale; the hook uses a 3D scale instead (kept as a candidate)"},
+    {"pexels_id": 3028396, "page": "https://www.pexels.com/video/3028396/", "why": "running feet on a bridge, horizontal, off-topic"},
+    {"pexels_id": 3125907, "page": "https://www.pexels.com/video/3125907/", "why": "man running on a beach, horizontal, off-topic"},
+    {"pexels_id": 35220823, "page": "https://www.pexels.com/video/35220823/", "why": "file not reachable without the Pexels API"}
+  ],
+  "still_needed": ["macro slow-motion sweat drops (vertical)", "cold-air exhale, visible breath, slow motion close-up (vertical)", "optional: real thermal-camera person"],
+  "generated_3d": "fat block, bathroom scale, toilet roll, fat-to-muscle morph, CO2 molecules: Three.js, made in this repo (no AI-generated humans)"
+}
