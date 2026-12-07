@@ -1,6 +1,6 @@
 """Music + SFX for Reel #01 "WHERE DOES FAT GO?" (27 s). All synthesised here, no samples.
 
-    python3 scripts/build-sfx-reel01.py out.wav
+    python3 scripts/build-sfx-reel01.py out.wav [A|B|C|D|E]   (hook variant; only 0-3 s differ)
 
 Times mirror src/reels/reel01/story.ts:
 - HOOK: falling whoosh, BASS SLAM on the scale (0.38), fast scale ticks to 10.0, puff when the fat vanishes
@@ -129,13 +129,24 @@ def lowhit():
     t = ts(1.0); return np.sin(2 * np.pi * (45 + 40 * np.exp(-t * 12)) * t) * np.exp(-t * 3.5)
 
 
-# HOOK
-add(sfx, 0.0, whoosh(0.4, 200, 1800), 0.35)
-add(sfx, 0.38, slam(), 1.0)
-for k in range(10): add(sfx, 0.4 + k * 0.038, tick(2600 + 60 * k), 0.25)
-add(sfx, 0.8, beep(2400, 0.12), 0.3)
-add(sfx, 1.02, puff(), 0.55)
-add(sfx, 1.5, whoosh(0.35, 400, 2600), 0.3)
+# HOOK (variant)
+HOOK = sys.argv[2] if len(sys.argv) > 2 else 'A'
+if HOOK == 'D':
+    # slow-motion breath shot: a long cold exhale, a pop on the label, flicker ticks on the "?"
+    add(sfx, 0.0, whoosh(0.5, 200, 1200), 0.2)
+    add(sfx, 0.1, exhale(2.6), 0.65)
+    add(sfx, 0.42, pop(600), 0.4)
+    for k in range(9): add(sfx, 0.9 + k * 0.2, tick(3600, 0.02), 0.12)
+else:
+    add(sfx, 0.0, whoosh(0.4, 200, 1800), 0.35)
+    add(sfx, 0.38, slam(), 1.0)
+    for k in range(10): add(sfx, 0.4 + k * 0.038, tick(2600 + 60 * k), 0.25)
+    add(sfx, 0.8, beep(2400, 0.12), 0.3)
+    add(sfx, 1.02, puff(), 0.55)
+    if HOOK == 'E':
+        for k in range(3): add(sfx, 1.45 + 0.3 * k, pop(600 + 150 * k), 0.4)
+    else:
+        add(sfx, 1.5, whoosh(0.35, 400, 2600), 0.3)
 # QUIZ
 GUESS = [(3.0, 5.2), (5.2, 7.4), (7.4, 9.6), (9.6, 12.0)]
 for a, b in GUESS:

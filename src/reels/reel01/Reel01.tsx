@@ -374,11 +374,98 @@ const Grain: React.FC<{frame: number}> = ({frame}) => (
 );
 const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.6) 100%)', pointerEvents: 'none'}} />;
 
-export const Reel01: React.FC = () => {
+// ── hook variants (first 3 s only) ──
+export type HookId = 'A' | 'B' | 'C' | 'D' | 'E';
+export const HOOK_END = QUESTION[1];
+const HookText: React.FC<{t: number; hook: HookId}> = ({t, hook}) => {
+  if (t >= HOOK_END) return null;
+  if (hook === 'B')
+    return (
+      <>
+        <Pop t={t} at={[0.12, 1.5]} y={330} size={104}>
+          Where does
+          <br />
+          <Lime>fat</Lime> go…
+        </Pop>
+        <Pop t={t} at={[1.5, HOOK_END]} y={330} size={104}>
+          …when you
+          <br />
+          <Lime>lose it?</Lime>
+        </Pop>
+      </>
+    );
+  if (hook === 'C')
+    return (
+      <>
+        <Pop t={t} at={[0.12, 1.5]} y={300} size={92}>
+          Even many doctors
+          <br />
+          get this <span style={{color: RED}}>wrong.</span>
+        </Pop>
+        <Pop t={t} at={[1.5, HOOK_END]} y={330} size={110}>
+          Where does
+          <br />
+          <Lime>fat</Lime> go?
+        </Pop>
+      </>
+    );
+  if (hook === 'D') {
+    // a label pinned on the breath cloud, the "?" flickering
+    const k = lin(t, 0.4, 0.65);
+    if (k <= 0) return null;
+    const flick = Math.floor(t * 12) % 3 === 0 || (t > 2.2 && Math.floor(t * 20) % 2 === 0) ? 0.15 : 1;
+    const o = Math.min(1, k * 3) * (1 - lin(t, HOOK_END - 0.12, HOOK_END));
+    return (
+      <div style={{position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: o}}>
+        <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+          <path d={`M 470 640 Q 470 720 ${D_CLOUD.x} ${D_CLOUD.y}`} fill="none" stroke={LIME} strokeWidth={8} strokeLinecap="round" strokeDasharray={`${260 * easeOut(k)} 900`} />
+          <circle cx={D_CLOUD.x} cy={D_CLOUD.y} r={14 * easeOut(k)} fill={LIME} />
+        </svg>
+        <div style={{position: 'absolute', left: 120, right: 60, top: 400, textAlign: 'left', transform: `scale(${0.6 + 0.4 * backOut(k, 2.2)})`, transformOrigin: '30% 50%', font: `900 104px/1.05 ${FONT}`, color: '#fff', letterSpacing: -1, textShadow: '0 6px 28px rgba(0,0,0,0.75)'}}>
+          this is
+          <br />
+          your <Lime>fat</Lime>
+          <span style={{color: LIME, opacity: flick}}>?</span>
+        </div>
+      </div>
+    );
+  }
+  // E: a fill-in-the-blank quiz with three options
+  const opts = ['mouth', 'nose', 'skin'];
+  return (
+    <>
+      <Pop t={t} at={[0.12, HOOK_END]} y={300} size={92}>
+        Your fat leaves
+        <br />
+        through your <Lime>… ?</Lime>
+      </Pop>
+      {opts.map((o, i) => {
+        const a = 1.45 + 0.3 * i;
+        if (t < a) return null;
+        const k = lin(t, a, a + 0.2);
+        const out = 1 - lin(t, HOOK_END - 0.12, HOOK_END);
+        return (
+          <div key={o} style={{position: 'absolute', left: 0, right: 0, top: 1120 + i * 125, textAlign: 'center', opacity: Math.min(1, k * 3) * out, transform: `scale(${0.6 + 0.4 * backOut(k, 2.4)})`}}>
+            <span style={{display: 'inline-block', minWidth: 360, font: `800 58px ${FONT}`, color: '#fff', background: 'rgba(5,5,5,0.8)', border: `4px solid ${LIME}`, borderRadius: 60, padding: '10px 40px'}}>
+              <span style={{color: LIME}}>{'ABC'[i]}</span> &nbsp;{o}
+            </span>
+          </div>
+        );
+      })}
+    </>
+  );
+};
+/** where the breath cloud sits on screen in hook D (measured from a still) */
+const D_CLOUD = {x: 380, y: 790};
+
+export const Reel01: React.FC<{hook?: HookId}> = ({hook = 'A'}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
-  const sh = frameShake(t);
+  // hook D opens on the (slow-motion) breath shot instead of the scale; everything from 3.0 s is shared
+  const breathHook = hook === 'D' && t < HOOK_END;
+  const t3d = breathHook ? 14.75 + t * 0.38 : t;
+  const sh = breathHook ? {x: 0, y: 0} : frameShake(t);
   const heat = GUESSES[3];
   const heatOn = t >= heat.at[0] && t < heat.at[1];
   return (
@@ -387,7 +474,7 @@ export const Reel01: React.FC = () => {
       <AbsoluteFill style={{transform: `translate(${sh.x}px, ${sh.y}px) scale(1.03)`}}>
         {/* 3D (the heat guess goes through the thermal-style false-colour filter) */}
         <AbsoluteFill style={heatOn ? {background: '#000', filter: 'url(#thermal)'} : undefined}>
-          <Scene3D t={t} />
+          <Scene3D t={t3d} />
         </AbsoluteFill>
         {heatOn ? <HeatWaves t={t} /> : null}
         {heatOn ? <ThermalHud t={t} /> : null}
@@ -396,7 +483,9 @@ export const Reel01: React.FC = () => {
       </AbsoluteFill>
       <Vignette />
 
-      {/* HOOK + QUESTION */}
+      {/* HOOK + QUESTION (variant A–E: only the first 3 s differ) */}
+      {hook === 'A' ? (
+        <>
       <Pop t={t} at={[0.12, VANISH[1] + 0.12]} y={330} size={96}>
         10 kg of fat
       </Pop>
@@ -411,6 +500,11 @@ export const Reel01: React.FC = () => {
       <Pop t={t} at={QUESTION} delay={0.45} y={1380} size={44} weight={700} color="rgba(255,255,255,0.9)">
         {TEXT.questionSub}
       </Pop>
+
+        </>
+      ) : (
+        <HookText t={t} hook={hook} />
+      )}
 
       {/* QUIZ */}
       {GUESSES.map((g, i) => (
