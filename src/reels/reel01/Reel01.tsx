@@ -318,7 +318,7 @@ const Graph: React.FC<{t: number}> = ({t}) => {
         {/* CO2 grows from 12 o'clock clockwise, water after it */}
         <circle cx={cx} cy={cy} r={r} fill="none" stroke={LIME} strokeWidth={84} strokeDasharray={`${C * co2} ${C}`} transform={`rotate(-90 ${cx} ${cy})`} />
         <circle cx={cx} cy={cy} r={r} fill="none" stroke={BLUE} strokeWidth={84} strokeDasharray={`${C * 0.16 * split} ${C}`} strokeDashoffset={-C * 0.84} transform={`rotate(-90 ${cx} ${cy})`} opacity={split > 0.02 ? 1 : 0} />
-        <text x={cx} y={cy + (split > 0.5 ? 10 : 30)} textAnchor="middle" fill={split > 0.5 ? LIME : '#fff'} style={{font: `900 ${split > 0.5 ? 140 : 110}px ${F()}`}}>
+        <text x={cx} y={cy + (split > 0.5 ? 10 : 30)} textAnchor="middle" fill={split > 0.5 ? LIME : '#fff'} style={{font: `900 ${split > 0.5 ? 140 : AR() ? 80 : 110}px ${F()}`}}>
           {split > 0.5 ? `${pct}%` : AR() ? TEXT_DAR.ring[0] : '10 kg'}
         </text>
         <text x={cx} y={cy + 80} textAnchor="middle" fill="rgba(255,255,255,0.85)" style={{font: `700 40px ${F()}`}}>

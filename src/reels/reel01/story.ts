@@ -87,7 +87,7 @@ export const TEXT = {
 export type Lang = 'en' | 'dar';
 export const FONT_AR = '"Cairo", "IBM Plex Sans Arabic", "Poppins", sans-serif';
 export const TEXT_DAR = {
-  hook: ['10 كيلو ديال الشحم', 'تبخّرات.'],
+  hook: ['10 كيلو ديال الشحمة', 'تبخّرات.'],
   question: ['فين مشات', 'بالضبط؟'],
   questionSub: 'حتى بزاف ديال الطبّة كيغلطو فهادي.',
   guess: 'احتمال',
@@ -101,7 +101,7 @@ export const TEXT_DAR = {
   route: ['الخلايا', 'الدّم', 'القلب', 'الرّية', 'الفم', 'الهوا'],
   routeTitle: 'الطريق لبرّا',
   simplified: 'مبسّطة',
-  ring: ['10 كيلو', 'ديال الشحم', 'CO₂'],
+  ring: ['10 كيلو', 'ديال الشحمة', 'CO₂'],
   numbers: {
     co2: {kg: '8.4 كيلو', label: 'كتخرج CO₂', pct: 84},
     h2o: {kg: '1.6 كيلو', label: 'ما', sub: 'بول، عرق، نفس، دموع', pct: 16},
