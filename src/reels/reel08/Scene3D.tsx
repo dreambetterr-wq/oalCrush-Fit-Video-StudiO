@@ -3,12 +3,13 @@
  * the fat blob → muscle fibres morph (fails), and the CO2 molecules leaving the breath cloud.
  * One canvas; each beat shows its own group and drives the camera.
  */
-import {useThree} from '@react-three/fiber';
+import {useFrame, useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import React, {useLayoutEffect, useMemo} from 'react';
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {backOut, CTA, DATA, DROP_LAND, easeInOut, easeOut, GUESSES, HOOK, KG_COUNT, lin, LIME, MATCH_CUT, QUESTION, TWIST, VANISH, X_LEAD} from './story';
+import {BreathShot, HeatShot, MANNEQUIN_HEAD, SweatShot} from './Mannequin';
+import {backOut, CTA, DATA, DROP_LAND, easeInOut, easeOut, GUESSES, HOOK, KG_COUNT, lin, LIME, MATCH_CUT, QUESTION, REVEAL, TWIST, VANISH, X_LEAD} from './story';
 
 const W = 1080;
 const H = 1920;
@@ -21,13 +22,16 @@ const rnd = (i: number) => {
 const noise3 = (x: number, y: number, z: number) =>
   Math.sin(x * 5.1 + y * 1.7) * 0.5 + Math.sin(y * 6.3 + z * 2.9) * 0.3 + Math.sin(z * 7.7 + x * 3.3) * 0.2;
 
-export type Beat = 'scale' | 'roll' | 'muscle' | 'co2' | 'none';
+export type Beat = 'scale' | 'sweat' | 'roll' | 'muscle' | 'heat' | 'breath' | 'co2' | 'none';
 export const beatAt = (t: number): Beat => {
   if (t < QUESTION[1] || t >= TWIST[0]) return 'scale';
   const g = GUESSES.find((x) => t >= x.at[0] && t < x.at[1]);
+  if (g?.id === 'sweat') return 'sweat';
   if (g?.id === 'poop') return 'roll';
   if (g?.id === 'muscle') return 'muscle';
-  if (t >= MATCH_CUT - 0.25 && t < DATA[1]) return 'co2';
+  if (g?.id === 'heat') return 'heat';
+  if (t >= REVEAL[0] && t < MATCH_CUT) return 'breath';
+  if (t >= MATCH_CUT && t < DATA[1]) return 'co2';
   return 'none';
 };
 
@@ -167,6 +171,14 @@ const Env: React.FC = () => {
   }, [gl, scene]);
   return null;
 };
+/** depth fog only for the molecules (fake depth of field) */
+const FogFor: React.FC<{beat: Beat}> = ({beat}) => {
+  const {scene} = useThree();
+  useLayoutEffect(() => {
+    scene.fog = beat === 'co2' ? new THREE.Fog(0x050505, 2.5, 7.5) : null;
+  }, [scene, beat]);
+  return null;
+};
 /** camera shake (decaying) after an impact at time a */
 const shake = (t: number, a: number, amp: number) => {
   const u = t - a;
@@ -176,7 +188,8 @@ const shake = (t: number, a: number, amp: number) => {
 };
 const CameraRig: React.FC<{t: number; beat: Beat}> = ({t, beat}) => {
   const {camera} = useThree();
-  useLayoutEffect(() => {
+  // also on every frame: the mannequin shots aim at his head, which is only known once he is posed
+  const place = () => {
     const cam = camera as THREE.PerspectiveCamera;
     let pos = v3(0, 0.9, 2.5);
     let at = v3(0, 0.3, 0);
@@ -201,8 +214,31 @@ const CameraRig: React.FC<{t: number; beat: Beat}> = ({t, beat}) => {
       pos = v3(Math.sin(u * 1.2) * 0.6, 0.1, 3.6 - 0.4 * u);
       at = v3(0, 0, 0);
       pos.add(shake(t, g.at[1] - X_LEAD, 0.05));
+    } else if (beat === 'sweat') {
+      // macro close-up on his right temple (the side facing the camera), slow push in
+      const g = GUESSES[0];
+      const u = lin(t, g.at[0], g.at[1]);
+      const h = MANNEQUIN_HEAD;
+      pos = h.clone().add(v3(-0.85 + 0.15 * u, 0.0, 0.38 - 0.06 * u));
+      at = h.clone().add(v3(0, -0.05, 0.01));
+      fov = 30;
+      pos.add(shake(t, g.at[1] - X_LEAD, 0.01));
+    } else if (beat === 'heat') {
+      const g = GUESSES[3];
+      const u = lin(t, g.at[0], g.at[1]);
+      pos = v3(0, 1.0, 4.1 - 0.4 * u);
+      at = v3(0, 0.95, 0);
+      fov = 34;
+      pos.add(shake(t, g.at[1] - X_LEAD, 0.04));
+    } else if (beat === 'breath') {
+      // side profile of the head and chest; drifts toward the cloud (the match cut goes into it)
+      const u = lin(t, REVEAL[0], MATCH_CUT);
+      const h = MANNEQUIN_HEAD;
+      pos = h.clone().add(v3(-0.1 - 0.2 * u, -0.12, 1.75 - 0.45 * u));
+      at = h.clone().add(v3(-0.08 - 0.14 * u, -0.2, 0));
+      fov = 40;
     } else if (beat === 'co2') {
-      const u = lin(t, MATCH_CUT - 0.25, DATA[1]);
+      const u = lin(t, MATCH_CUT, DATA[1]);
       pos = v3(0.1 * u, 0.1 * u, 3.0 - 0.5 * u);
       at = v3(0, 0.2, -1);
       fov = 40;
@@ -211,7 +247,9 @@ const CameraRig: React.FC<{t: number; beat: Beat}> = ({t, beat}) => {
     cam.position.copy(pos);
     cam.lookAt(at);
     cam.updateProjectionMatrix();
-  }, [camera, t, beat]);
+  };
+  useLayoutEffect(place);
+  useFrame(place, -1);
   return null;
 };
 
@@ -429,7 +467,7 @@ const Molecule: React.FC<{pos: THREE.Vector3; rot: THREE.Euler; s: number}> = ({
 );
 const CLOUD = Array.from({length: 40}, (_, i) => ({p: v3(-0.4 + 0.9 * rnd(i + 61), -0.7 + 0.6 * rnd(i + 67), 0.3 * rnd(i + 71)), s: 0.35 + 0.5 * rnd(i + 73)}));
 const Co2Scene: React.FC<{t: number}> = ({t}) => {
-  const u = t - (MATCH_CUT - 0.25);
+  const u = t - MATCH_CUT + 0.25;
   const cloud = 1 - easeOut(lin(u, 0.1, 1.4));
   return (
     <group>
@@ -451,7 +489,23 @@ const Co2Scene: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Lights: React.FC<{beat: Beat}> = ({beat}) => (
+const Lights: React.FC<{beat: Beat}> = ({beat}) =>
+  beat === 'breath' ? (
+    <>
+      {/* cold night: blue key, faint fill */}
+      <ambientLight intensity={0.08} color="#9fbfff" />
+      <spotLight position={[-1.8, 2.6, 1.4]} angle={0.6} penumbra={0.9} intensity={26} color="#a9c8ff" />
+      <directionalLight position={[1.5, 2, -2]} intensity={1.6} color="#7fa8ff" />
+    </>
+  ) : beat === 'heat' ? (
+    <>
+      {/* even frontal light: the torso reads brightest (= hottest) after the false-colour filter */}
+      <ambientLight intensity={0.02} />
+      <directionalLight position={[0, 1.4, 4]} intensity={0.35} />
+      {/* warm core: head and chest read hottest, hands and feet coolest */}
+      <pointLight position={[0, 1.3, 0.75]} intensity={2.4} distance={1.8} decay={2} />
+    </>
+  ) : (
   <>
     <ambientLight intensity={0.12} />
     <spotLight position={[-1.6, 3.2, 2.2]} angle={0.55} penumbra={0.8} intensity={beat === 'scale' ? 38 : 30} color="#fff4e6" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-bias={-0.0004} />
@@ -459,7 +513,7 @@ const Lights: React.FC<{beat: Beat}> = ({beat}) => (
     <directionalLight position={[2, 1.4, -2.5]} intensity={2.2} color={LIME} />
     <directionalLight position={[-2, 0.5, -2]} intensity={0.8} color="#7fb0ff" />
   </>
-);
+  );
 
 export const Scene3D: React.FC<{t: number}> = ({t}) => {
   const beat = beatAt(t);
@@ -472,17 +526,20 @@ export const Scene3D: React.FC<{t: number}> = ({t}) => {
       shadows
       gl={{antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0, preserveDrawingBuffer: true}}
       camera={{fov: 34, position: [0, 0.9, 2.5], near: 0.05, far: 60}}
-      onCreated={({gl, scene}) => {
+      onCreated={({gl}) => {
         gl.setClearColor(0x000000, 0);
         gl.shadowMap.enabled = true;
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
-        scene.fog = beat === 'co2' ? new THREE.Fog(0x050505, 2.5, 7.5) : null;
       }}
     >
       <Env />
+      <FogFor beat={beat} />
       <CameraRig t={t} beat={beat} />
       <Lights beat={beat} />
       {beat === 'scale' ? <ScaleScene t={t} /> : null}
+      {beat === 'sweat' ? <SweatShot t={t} /> : null}
+      {beat === 'heat' ? <HeatShot t={t} /> : null}
+      {beat === 'breath' ? <BreathShot t={t} /> : null}
       {beat === 'roll' ? <RollScene t={t} /> : null}
       {beat === 'muscle' ? <MuscleScene t={t} /> : null}
       {beat === 'co2' ? <Co2Scene t={t} /> : null}

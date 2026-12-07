@@ -34,25 +34,55 @@ export const REEL08_SECONDS = SECONDS;
 const FPS = 30;
 const W = 1080;
 
-// ── footage ──
-const Clip: React.FC<{src: string; from: number; to: number; startAt?: number; zoom?: [number, number]; fade?: number; filter?: string}> = ({src, from, to, startAt = 0, zoom = [1.04, 1.12], fade = 0.12, filter}) => {
-  const frame = useCurrentFrame();
-  const t = frame / FPS;
-  const k = lin(t, from, to);
-  const o = win(t, from, to, fade, fade);
+// ── thermal-style look for the heat guess: luminance → false colour (blue → green → yellow → red → white) ──
+const ThermalFilter: React.FC = () => (
+  <svg width={0} height={0} style={{position: 'absolute'}}>
+    <filter id="thermal" colorInterpolationFilters="sRGB">
+      <feColorMatrix type="matrix" values="0.3 0.59 0.11 0 0  0.3 0.59 0.11 0 0  0.3 0.59 0.11 0 0  0 0 0 1 0" />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.04 0.08 0.05 0.1 0.55 0.98 1 1 1" />
+        <feFuncG type="table" tableValues="0.02 0.05 0.35 0.75 0.95 0.85 0.45 0.2 0.85" />
+        <feFuncB type="table" tableValues="0.22 0.55 0.9 0.75 0.25 0.08 0.05 0.08 0.8" />
+      </feComponentTransfer>
+    </filter>
+  </svg>
+);
+/** camera HUD over the thermal shot: corner brackets, crosshair, a temperature scale */
+const ThermalHud: React.FC<{t: number}> = ({t}) => {
+  const c = 'rgba(255,255,255,0.85)';
+  const L = 70;
+  const corner = (x: number, y: number, sx: number, sy: number) => (
+    <path d={`M ${x} ${y + sy * L} L ${x} ${y} L ${x + sx * L} ${y}`} stroke={c} strokeWidth={5} fill="none" />
+  );
   return (
-    <Sequence from={Math.round(from * FPS)} durationInFrames={Math.round((to - from) * FPS)} layout="none">
-      <AbsoluteFill style={{opacity: o, overflow: 'hidden'}}>
-        <OffthreadVideo src={staticFile(src)} startFrom={Math.round(startAt * FPS)} muted style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom[0] + (zoom[1] - zoom[0]) * k})`, filter}} />
-      </AbsoluteFill>
-    </Sequence>
+    <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+      {corner(80, 330, 1, 1)}
+      {corner(1000, 330, -1, 1)}
+      {corner(80, 1560, 1, -1)}
+      {corner(1000, 1560, -1, -1)}
+      <g stroke={c} strokeWidth={3}>
+        <line x1={540} y1={700} x2={540} y2={760} />
+        <line x1={540} y1={800} x2={540} y2={860} />
+        <line x1={460} y1={780} x2={520} y2={780} />
+        <line x1={560} y1={780} x2={620} y2={780} />
+      </g>
+      <text x={640} y={770} fill={c} style={{font: `700 40px ${FONT}`}}>{(36.4 + 0.3 * Math.sin(t * 2)).toFixed(1)}°C</text>
+      <defs>
+        <linearGradient id="tscale" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#0d0d38" />
+          <stop offset="0.3" stopColor="#0d5ae6" />
+          <stop offset="0.5" stopColor="#1ac08c" />
+          <stop offset="0.7" stopColor="#f5e63a" />
+          <stop offset="0.85" stopColor="#ff6a14" />
+          <stop offset="1" stopColor="#ffffff" />
+        </linearGradient>
+      </defs>
+      <rect x={960} y={560} width={26} height={520} fill="url(#tscale)" stroke={c} strokeWidth={2} />
+      <text x={950} y={545} fill={c} textAnchor="end" style={{font: `600 28px ${FONT}`}}>38°</text>
+      <text x={950} y={1110} fill={c} textAnchor="end" style={{font: `600 28px ${FONT}`}}>20°</text>
+    </svg>
   );
 };
-/** marks stand-in footage on draft renders */
-const DraftTag: React.FC<{t: number; at: readonly [number, number]; text: string}> = ({t, at, text}) =>
-  t >= at[0] && t < at[1] ? (
-    <div style={{position: 'absolute', left: 40, top: 1560, padding: '10px 18px', background: '#ffd400', color: '#000', font: `700 26px ${FONT}`, borderRadius: 10}}>STAND-IN · {text}</div>
-  ) : null;
 
 // ── text ──
 const Pop: React.FC<{t: number; at: readonly [number, number]; y: number; size?: number; color?: string; weight?: number; children: React.ReactNode; delay?: number; shadow?: boolean}> = ({t, at, y, size = 92, color = '#fff', weight = 900, children, delay = 0, shadow = true}) => {
@@ -190,21 +220,22 @@ const Grain: React.FC<{frame: number}> = ({frame}) => (
 );
 const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.6) 100%)', pointerEvents: 'none'}} />;
 
-export const Reel08: React.FC<{draft?: boolean}> = ({draft = true}) => {
+export const Reel08: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const sh = frameShake(t);
-  const [sweat, , , heat] = GUESSES;
+  const heat = GUESSES[3];
+  const heatOn = t >= heat.at[0] && t < heat.at[1];
   return (
     <AbsoluteFill style={{background: BLACK, overflow: 'hidden'}}>
+      <ThermalFilter />
       <AbsoluteFill style={{transform: `translate(${sh.x}px, ${sh.y}px) scale(1.03)`}}>
-        {/* real footage */}
-        <Clip src="reel-08/footage/breathing-man.mp4" from={sweat.at[0]} to={sweat.at[1]} startAt={0.4} zoom={[1.25, 1.4]} />
-        <Clip src="reel-08/footage/thermal-style.mp4" from={heat.at[0]} to={heat.at[1]} startAt={0} zoom={[1.05, 1.15]} />
-        <Clip src="reel-08/footage/breathing-man.mp4" from={REVEAL[0]} to={MATCH_CUT + 0.15} startAt={0.1} zoom={[1.2, 1.35]} fade={0.15} />
-        {/* 3D */}
-        <Scene3D t={t} />
+        {/* 3D (the heat guess goes through the thermal-style false-colour filter) */}
+        <AbsoluteFill style={heatOn ? {background: '#000', filter: 'url(#thermal)'} : undefined}>
+          <Scene3D t={t} />
+        </AbsoluteFill>
+        {heatOn ? <ThermalHud t={t} /> : null}
         {/* the breath cloud bridges the cut */}
         <AbsoluteFill style={{background: 'radial-gradient(circle at 45% 55%, rgba(255,255,255,0.85), rgba(255,255,255,0) 60%)', opacity: win(t, MATCH_CUT - 0.3, MATCH_CUT + 0.35, 0.25, 0.4)}} />
       </AbsoluteFill>
@@ -260,12 +291,6 @@ export const Reel08: React.FC<{draft?: boolean}> = ({draft = true}) => {
       </Pop>
       <Cta t={t} />
 
-      {draft ? (
-        <>
-          <DraftTag t={t} at={sweat.at} text="needs macro sweat-drop clip" />
-          <DraftTag t={t} at={[REVEAL[0], MATCH_CUT]} text="needs cold-air exhale clip" />
-        </>
-      ) : null}
       <Grain frame={frame} />
     </AbsoluteFill>
   );
