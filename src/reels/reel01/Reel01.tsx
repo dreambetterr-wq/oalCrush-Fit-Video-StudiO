@@ -180,7 +180,7 @@ const Equation: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       <AbsoluteFill style={{background: `radial-gradient(circle at 50% 42%, rgba(139,210,63,${0.55 * flash}), rgba(139,210,63,0) 55%)`}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 250, textAlign: 'center', font: `800 38px ${FONT}`, color: LIME, opacity: o}}>HOW?</div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 240, textAlign: 'center', opacity: o}}><span style={{font: `800 40px ${FONT}`, color: '#050505', background: LIME, borderRadius: 30, padding: '6px 26px'}}>HOW?</span></div>
       <div style={{position: 'absolute', left: 40, right: 40, top: 1230, textAlign: 'center', opacity: o, lineHeight: 1.35, background: 'rgba(5,5,5,0.82)', border: '2px solid rgba(139,210,63,0.5)', borderRadius: 36, padding: '22px 10px'}}>
         <div>
           <Token t={t} at={BREAKDOWN[0] + 0.08} color="#f1bf3a">{e[0]}</Token>
@@ -208,7 +208,7 @@ const ROUTE_PTS: {x: number; y: number; label: string; side: 1 | -1}[] = [
   {x: 578, y: 700, label: TEXT.route[2], side: 1},
   {x: 488, y: 650, label: TEXT.route[3], side: -1},
   {x: 540, y: 470, label: TEXT.route[4], side: 1},
-  {x: 300, y: 300, label: TEXT.route[5], side: 1},
+  {x: 300, y: 300, label: TEXT.route[5], side: -1},
 ];
 const segLen = ROUTE_PTS.slice(1).map((p, i) => Math.hypot(p.x - ROUTE_PTS[i].x, p.y - ROUTE_PTS[i].y));
 const totalLen = segLen.reduce((a, b) => a + b, 0);
