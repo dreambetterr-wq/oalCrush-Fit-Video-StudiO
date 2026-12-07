@@ -195,7 +195,19 @@ export const BicepGag: React.FC<{t: number}> = ({t}) => {
         const sh = rig.joint('RightArm');
         const fist = sh.clone().add(v3(-0.26, 0.24 - 0.3 * flop, 0.12 + 0.1 * flop));
         rig.limbIK('RightArm', 'RightForeArm', 'RightHand', fist, v3(-1, -0.5 - 0.6 * flop, -0.3));
-        rig.handShape('Right', {curl: [1.3, 1.35, 1.4, 1.4], spread: 0, thumb: 0.8, thumbAcross: 0.8});
+        // a clean closed fist in line with the forearm, palm (knuckles out) turned toward his head
+        const fa = rig.joint('RightHand').sub(rig.joint('RightForeArm')).normalize();
+        const toHead = rig.joint('Head').sub(rig.joint('RightHand'));
+        const nPalm = toHead.addScaledVector(fa, -toHead.dot(fa)).normalize().negate();
+        rig.orientPalm('Right', fa, nPalm);
+        rig.clampWrist('Right', 4);
+        rig.handShape('Right', {curl: [1.15, 1.2, 1.2, 1.2], spread: 0, thumb: 0.3, thumbAcross: 0.3});
+        // wrap the thumb over the curled index + middle fingers (a real fist, no stray thumb)
+        rig.root.updateMatrixWorld(true);
+        const i2 = rig.joint('RightHandIndex2');
+        const m2 = rig.joint('RightHandMiddle2');
+        rig.aim('RightHandThumb1', 'RightHandThumb2', rig.dirToRig(i2.clone().sub(rig.joint('RightHandThumb1'))));
+        rig.aim('RightHandThumb2', 'RightHandThumb3', rig.dirToRig(i2.clone().lerp(m2, 0.7).sub(rig.joint('RightHandThumb2'))));
         rig.look(-0.55, 0.12 + 0.2 * flop, 0);
         rig.root.updateMatrixWorld(true);
         const a = rig.joint('RightArm');
