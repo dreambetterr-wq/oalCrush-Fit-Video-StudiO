@@ -198,7 +198,7 @@ const DataCard: React.FC<{t: number}> = ({t}) => {
 const Cta: React.FC<{t: number}> = ({t}) => {
   if (t < CTA[0]) return null;
   const k = (d: number) => backOut(lin(t, CTA[0] + d, CTA[0] + d + 0.25), 2);
-  const fade = 1 - lin(t, CTA[1] - 0.35, CTA[1]);
+  const fade = 1 - lin(t, CTA[1] - 0.5, CTA[1] - 0.15); // gone before the last frame: clean loop
   return (
     <AbsoluteFill style={{alignItems: 'center', opacity: fade}}>
       <div style={{position: 'absolute', top: 560, transform: `scale(${k(0)})`, padding: '22px 54px', background: LIME, borderRadius: 999, font: `900 96px ${FONT}`, color: '#0a0a0a', boxShadow: '0 12px 40px rgba(139,210,63,0.45)'}}>{TEXT.cta.part}</div>

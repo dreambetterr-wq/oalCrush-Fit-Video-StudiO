@@ -8,6 +8,7 @@ import {ThreeCanvas} from '@remotion/three';
 import React, {useLayoutEffect, useMemo} from 'react';
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {BreathShot, HeatShot, MANNEQUIN_HEAD, SweatShot} from './Mannequin';
 import {backOut, CTA, DATA, DROP_LAND, easeInOut, easeOut, GUESSES, HOOK, KG_COUNT, lin, LIME, MATCH_CUT, QUESTION, REVEAL, TWIST, VANISH, X_LEAD} from './story';
 
@@ -157,18 +158,21 @@ const M = {
 };
 
 // ── environment + camera ──
-const Env: React.FC = () => {
+const Env: React.FC<{beat: Beat}> = ({beat}) => {
   const {gl, scene} = useThree();
   useLayoutEffect(() => {
     const pm = new THREE.PMREMGenerator(gl);
     const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
-    scene.environmentIntensity = 0.35;
     return () => {
       env.dispose();
       pm.dispose();
     };
   }, [gl, scene]);
+  // the thermal shot needs almost no ambient reflection, so its brightness (= heat) comes from the warm core light
+  useLayoutEffect(() => {
+    scene.environmentIntensity = beat === 'heat' ? 0.02 : 0.35;
+  }, [scene, beat]);
   return null;
 };
 /** depth fog only for the molecules (fake depth of field) */
@@ -383,7 +387,8 @@ const RollScene: React.FC<{t: number}> = ({t}) => {
 };
 
 // ── TURNED INTO MUSCLE?: a fat blob morphs into red muscle fibres, then cracks ──
-const blobGeo = new THREE.IcosahedronGeometry(0.55, 6);
+// indexed (shared vertices) so the normals are smooth, not faceted
+const blobGeo = mergeVertices(new THREE.IcosahedronGeometry(0.55, 12).deleteAttribute('normal').deleteAttribute('uv'));
 const blobBase = (blobGeo.attributes.position.array as Float32Array).slice();
 const FIBRES = (() => {
   const out: {x: number; z: number}[] = [{x: 0, z: 0}];
@@ -440,9 +445,9 @@ const MuscleScene: React.FC<{t: number}> = ({t}) => {
 
 // ── REVEAL: CO2 molecules drifting out of the breath cloud ──
 const MOLS = Array.from({length: 13}, (_, i) => ({
-  start: v3(-0.05 + 0.5 * (rnd(i) - 0.5), -0.55 + 0.3 * rnd(i + 3), 0.3 * rnd(i + 5)),
-  vel: v3(-0.9 + 1.9 * rnd(i + 11), 0.35 + 0.6 * rnd(i + 17), -0.4 - 2.2 * rnd(i + 23)),
-  delay: 0.09 * i,
+  start: v3(-0.05 + 0.9 * (rnd(i) - 0.5), -0.6 + 0.5 * rnd(i + 3), 0.6 * rnd(i + 5) - 0.2),
+  vel: v3(-0.9 + 1.9 * rnd(i + 11), 0.05 + 0.25 * rnd(i + 17), -0.5 - 2.4 * rnd(i + 23)),
+  delay: 0.12 * i,
   spin: v3(rnd(i + 31) - 0.5, rnd(i + 37) - 0.5, rnd(i + 41) - 0.5).multiplyScalar(2.4),
 }));
 const Molecule: React.FC<{pos: THREE.Vector3; rot: THREE.Euler; s: number}> = ({pos, rot, s}) => (
@@ -483,7 +488,7 @@ const Co2Scene: React.FC<{t: number}> = ({t}) => {
         const grow = easeOut(lin(k, 0, 0.35));
         if (grow <= 0) return null;
         const pos = m.start.clone().add(m.vel.clone().multiplyScalar(k * 0.75));
-        return <Molecule key={i} pos={pos} rot={new THREE.Euler(m.spin.x * k, m.spin.y * k, m.spin.z * k)} s={backOut(grow) * 0.75} />;
+        return <Molecule key={i} pos={pos} rot={new THREE.Euler(m.spin.x * k, m.spin.y * k, m.spin.z * k)} s={backOut(grow) * 0.5} />;
       })}
     </group>
   );
@@ -503,7 +508,7 @@ const Lights: React.FC<{beat: Beat}> = ({beat}) =>
       <ambientLight intensity={0.02} />
       <directionalLight position={[0, 1.4, 4]} intensity={0.35} />
       {/* warm core: head and chest read hottest, hands and feet coolest */}
-      <pointLight position={[0, 1.3, 0.75]} intensity={2.4} distance={1.8} decay={2} />
+      <pointLight position={[0, 1.3, 0.7]} intensity={3.2} distance={1.7} decay={2} />
     </>
   ) : (
   <>
@@ -532,7 +537,7 @@ export const Scene3D: React.FC<{t: number}> = ({t}) => {
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
       }}
     >
-      <Env />
+      <Env beat={beat} />
       <FogFor beat={beat} />
       <CameraRig t={t} beat={beat} />
       <Lights beat={beat} />
