@@ -179,6 +179,11 @@ const Runner: React.FC<{t: number}> = ({t}) => (
     pose={(rig) => {
       setupRig(rig, 0);
       rig.poseGait(t, RUN, 0, 0);
+      // relaxed runner's fists: wrists straight, fingers curled, thumb resting on the index finger
+      for (const side of ['Left', 'Right'] as const) {
+        rig.clampWrist(side, 12);
+        rig.handShape(side, {curl: [1.0, 1.05, 1.1, 1.15], spread: 0, thumb: 0.45, thumbAcross: 0.5});
+      }
       rig.root.updateMatrixWorld(true);
       rig.root.updateMatrixWorld(true);
       HEAD.pos.copy(rig.bones.Head.getWorldPosition(new THREE.Vector3()));
