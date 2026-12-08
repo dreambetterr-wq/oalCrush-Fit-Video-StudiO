@@ -1,13 +1,16 @@
 {
-  "reel": "GCF-08 Where does fat go?",
+  "reel": "GCF-R01 Where does fat go? (main, hooks A-E, Darija)",
   "footage": [],
-  "rule": "No stock footage of people and no female characters: every person on screen is the GoalCrush white male mannequin (3D, made in this repo).",
+  "rule": "No stock footage of people and no female characters: every person on screen is the GoalCrush white male mannequin (3D, made in this repo). No Pexels footage used.",
   "assets": [
-    {"what": "GoalCrush mannequin (sweat close-up, thermal-style shot, cold-air exhale)", "source": "this repo (src/coach, src/reels/which-one/PoseCoach.tsx)", "license": "own"},
-    {"what": "fat block, bathroom scale, toilet roll, fat-to-muscle morph, CO2 molecules, breath cloud, snow", "source": "Three.js, this repo (src/reels/reel08)", "license": "own"},
+    {"what": "GoalCrush mannequin (sweat, toilet run, bicep blob, thermal heater, cold-air exhale, route body)", "source": "this repo (src/coach, src/reels/which-one/PoseCoach.tsx, src/reels/reel01)", "license": "own"},
+    {"what": "fat block, scale, toilet, room, sweat drops, molecules, breath cloud, snow", "source": "Three.js, this repo (src/reels/reel01)", "license": "own"},
     {"what": "thermal look", "source": "false-colour SVG filter over the 3D render; stylised, NOT a real thermal camera", "license": "own"},
     {"what": "GoalCrush logo on the T-shirt", "source": "public/reel-05/goalcrush-logo.png", "license": "own brand asset"},
-    {"what": "Poppins font", "source": "@fontsource/poppins (Google Fonts)", "license": "SIL Open Font License 1.1"}
+    {"what": "music + SFX", "source": "synthesised by scripts/build-sfx-reel01.py (no samples)", "license": "own"},
+    {"what": "voice-over EN (en-US-AndrewNeural) and Darija (ar-MA-JamalNeural)", "source": "Microsoft Edge neural TTS via edge-tts, scripts/build-voice-reel01.py", "license": "check Microsoft's terms before commercial use"},
+    {"what": "Poppins font", "source": "@fontsource/poppins (Google Fonts)", "license": "SIL Open Font License 1.1"},
+    {"what": "Cairo font (Darija)", "source": "@fontsource/cairo (Google Fonts)", "license": "SIL Open Font License 1.1"}
   ],
   "science": "Meerman R, Brown AJ. When somebody loses weight, where does the fat go? BMJ 2014;349:g7257. https://doi.org/10.1136/bmj.g7257"
 }
