@@ -334,8 +334,8 @@ export const Reel10v2: React.FC<{voice?: boolean; music?: boolean; cover?: boole
     return (
       <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 30%, ${C.bg2} 0%, ${C.bg} 60%, #0c0d0e 100%)`, overflow: 'hidden'}}>
         <Road3D t={t} />
-        <Head k={1} size={110} lines={['How far to run', 'to burn 1 kg', <Lime key="l">of fat?</Lime>]} />
-        <Chip k={1} x={250} y={620} size={72}>
+        <Head k={1} size={112} lines={['How far', 'to run to', 'burn 1 kg', <Lime key="l">of fat?</Lime>]} />
+        <Chip k={1} x={250} y={760} size={72}>
           ? KM
         </Chip>
       </AbsoluteFill>
