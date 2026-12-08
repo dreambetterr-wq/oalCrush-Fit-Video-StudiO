@@ -1,0 +1,728 @@
+{
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-10-v2/vo-01.wav",
+   "text": "How far do you have to run to burn one kilo of fat?",
+   "duration": 2.14,
+   "words": [
+    {
+     "text": "How",
+     "start": 0,
+     "end": 0.08
+    },
+    {
+     "text": "far",
+     "start": 0.091,
+     "end": 0.292
+    },
+    {
+     "text": "do",
+     "start": 0.303,
+     "end": 0.37
+    },
+    {
+     "text": "you",
+     "start": 0.381,
+     "end": 0.448
+    },
+    {
+     "text": "have",
+     "start": 0.459,
+     "end": 0.615
+    },
+    {
+     "text": "to",
+     "start": 0.627,
+     "end": 0.705
+    },
+    {
+     "text": "run",
+     "start": 0.716,
+     "end": 0.872
+    },
+    {
+     "text": "to",
+     "start": 0.883,
+     "end": 0.939
+    },
+    {
+     "text": "burn",
+     "start": 0.95,
+     "end": 1.173
+    },
+    {
+     "text": "one",
+     "start": 1.185,
+     "end": 1.341
+    },
+    {
+     "text": "kilo",
+     "start": 1.352,
+     "end": 1.698
+    },
+    {
+     "text": "of",
+     "start": 1.709,
+     "end": 1.787
+    },
+    {
+     "text": "fat?",
+     "start": 1.799,
+     "end": 2.111
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-10-v2/vo-02.wav",
+   "text": "The answer will surprise you.",
+   "duration": 1.15,
+   "words": [
+    {
+     "text": "The",
+     "start": 0,
+     "end": 0.069
+    },
+    {
+     "text": "answer",
+     "start": 0.08,
+     "end": 0.381
+    },
+    {
+     "text": "will",
+     "start": 0.392,
+     "end": 0.482
+    },
+    {
+     "text": "surprise",
+     "start": 0.493,
+     "end": 0.917
+    },
+    {
+     "text": "you.",
+     "start": 0.928,
+     "end": 1.095
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-10-v2/vo-03.wav",
+   "text": "Stay to the end for the easy way.",
+   "duration": 1.46,
+   "words": [
+    {
+     "text": "Stay",
+     "start": 0,
+     "end": 0.202
+    },
+    {
+     "text": "to",
+     "start": 0.214,
+     "end": 0.281
+    },
+    {
+     "text": "the",
+     "start": 0.292,
+     "end": 0.403
+    },
+    {
+     "text": "end",
+     "start": 0.415,
+     "end": 0.604
+    },
+    {
+     "text": "for",
+     "start": 0.615,
+     "end": 0.716
+    },
+    {
+     "text": "the",
+     "start": 0.727,
+     "end": 0.805
+    },
+    {
+     "text": "easy",
+     "start": 0.816,
+     "end": 1.106
+    },
+    {
+     "text": "way.",
+     "start": 1.118,
+     "end": 1.374
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-10-v2/vo-04.wav",
+   "text": "So: one kilo of fat holds about 7,700 calories.",
+   "duration": 3.56,
+   "words": [
+    {
+     "text": "So:",
+     "start": 0,
+     "end": 0.247
+    },
+    {
+     "text": "one",
+     "start": 0.325,
+     "end": 0.526
+    },
+    {
+     "text": "kilo",
+     "start": 0.537,
+     "end": 0.894
+    },
+    {
+     "text": "of",
+     "start": 0.906,
+     "end": 0.984
+    },
+    {
+     "text": "fat",
+     "start": 0.995,
+     "end": 1.218
+    },
+    {
+     "text": "holds",
+     "start": 1.229,
+     "end": 1.497
+    },
+    {
+     "text": "about",
+     "start": 1.508,
+     "end": 1.731
+    },
+    {
+     "text": "7,700",
+     "start": 1.743,
+     "end": 2.97
+    },
+    {
+     "text": "calories.",
+     "start": 2.982,
+     "end": 3.517
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-10-v2/vo-05.wav",
+   "text": "Running burns about 70 per kilometre, if you weigh 70 kilos.",
+   "duration": 3.14,
+   "words": [
+    {
+     "text": "Running",
+     "start": 0,
+     "end": 0.225
+    },
+    {
+     "text": "burns",
+     "start": 0.236,
+     "end": 0.482
+    },
+    {
+     "text": "about",
+     "start": 0.493,
+     "end": 0.705
+    },
+    {
+     "text": "70",
+     "start": 0.716,
+     "end": 1.106
+    },
+    {
+     "text": "per",
+     "start": 1.118,
+     "end": 1.24
+    },
+    {
+     "text": "kilometre,",
+     "start": 1.252,
+     "end": 1.709
+    },
+    {
+     "text": "if",
+     "start": 1.91,
+     "end": 1.988
+    },
+    {
+     "text": "you",
+     "start": 1.999,
+     "end": 2.089
+    },
+    {
+     "text": "weigh",
+     "start": 2.1,
+     "end": 2.223
+    },
+    {
+     "text": "70",
+     "start": 2.234,
+     "end": 2.613
+    },
+    {
+     "text": "kilos.",
+     "start": 2.624,
+     "end": 3.082
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-10-v2/vo-06.wav",
+   "text": "That's about 110 kilometres.",
+   "duration": 1.69,
+   "words": [
+    {
+     "text": "That's",
+     "start": 0,
+     "end": 0.091
+    },
+    {
+     "text": "about",
+     "start": 0.102,
+     "end": 0.348
+    },
+    {
+     "text": "110",
+     "start": 0.359,
+     "end": 0.995
+    },
+    {
+     "text": "kilometres.",
+     "start": 1.006,
+     "end": 1.642
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/reel-10-v2/vo-07.wav",
+   "text": "But here's the twist.",
+   "duration": 0.81,
+   "words": [
+    {
+     "text": "But",
+     "start": 0,
+     "end": 0.057
+    },
+    {
+     "text": "here's",
+     "start": 0.069,
+     "end": 0.258
+    },
+    {
+     "text": "the",
+     "start": 0.269,
+     "end": 0.348
+    },
+    {
+     "text": "twist.",
+     "start": 0.359,
+     "end": 0.772
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-10-v2/vo-08.wav",
+   "text": "One sweet drink is about 200 calories.",
+   "duration": 2.16,
+   "words": [
+    {
+     "text": "One",
+     "start": 0,
+     "end": 0.124
+    },
+    {
+     "text": "sweet",
+     "start": 0.136,
+     "end": 0.37
+    },
+    {
+     "text": "drink",
+     "start": 0.381,
+     "end": 0.649
+    },
+    {
+     "text": "is",
+     "start": 0.671,
+     "end": 0.783
+    },
+    {
+     "text": "about",
+     "start": 0.794,
+     "end": 1.028
+    },
+    {
+     "text": "200",
+     "start": 1.04,
+     "end": 1.553
+    },
+    {
+     "text": "calories.",
+     "start": 1.564,
+     "end": 2.111
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-10-v2/vo-09.wav",
+   "text": "2.9 kilometres of running.",
+   "duration": 1.58,
+   "words": [
+    {
+     "text": "2.9",
+     "start": 0,
+     "end": 0.604
+    },
+    {
+     "text": "kilometres",
+     "start": 0.615,
+     "end": 1.14
+    },
+    {
+     "text": "of",
+     "start": 1.151,
+     "end": 1.218
+    },
+    {
+     "text": "running.",
+     "start": 1.229,
+     "end": 1.519
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/reel-10-v2/vo-10.wav",
+   "text": "Now skip it every day for a month:",
+   "duration": 1.43,
+   "words": [
+    {
+     "text": "Now",
+     "start": 0,
+     "end": 0.113
+    },
+    {
+     "text": "skip",
+     "start": 0.124,
+     "end": 0.37
+    },
+    {
+     "text": "it",
+     "start": 0.381,
+     "end": 0.448
+    },
+    {
+     "text": "every",
+     "start": 0.47,
+     "end": 0.638
+    },
+    {
+     "text": "day",
+     "start": 0.649,
+     "end": 0.816
+    },
+    {
+     "text": "for",
+     "start": 0.828,
+     "end": 0.973
+    },
+    {
+     "text": "a",
+     "start": 0.984,
+     "end": 1.017
+    },
+    {
+     "text": "month:",
+     "start": 1.028,
+     "end": 1.386
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "file": "audio/reel-10-v2/vo-11.wav",
+   "text": "6,000 calories.",
+   "duration": 1.14,
+   "words": [
+    {
+     "text": "6,000",
+     "start": 0,
+     "end": 0.548
+    },
+    {
+     "text": "calories.",
+     "start": 0.56,
+     "end": 1.084
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "file": "audio/reel-10-v2/vo-12.wav",
+   "text": "About 0.8 kilos, without running.",
+   "duration": 2.27,
+   "words": [
+    {
+     "text": "About",
+     "start": 0,
+     "end": 0.204
+    },
+    {
+     "text": "0.8",
+     "start": 0.215,
+     "end": 0.963
+    },
+    {
+     "text": "kilos,",
+     "start": 0.974,
+     "end": 1.443
+    },
+    {
+     "text": "without",
+     "start": 1.621,
+     "end": 1.934
+    },
+    {
+     "text": "running.",
+     "start": 1.945,
+     "end": 2.235
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "file": "audio/reel-10-v2/vo-13.wav",
+   "text": "So, you can't outrun a bad diet.",
+   "duration": 1.53,
+   "words": [
+    {
+     "text": "So,",
+     "start": 0,
+     "end": 0.259
+    },
+    {
+     "text": "you",
+     "start": 0.326,
+     "end": 0.405
+    },
+    {
+     "text": "can't",
+     "start": 0.416,
+     "end": 0.65
+    },
+    {
+     "text": "outrun",
+     "start": 0.661,
+     "end": 0.884
+    },
+    {
+     "text": "a",
+     "start": 0.896,
+     "end": 0.94
+    },
+    {
+     "text": "bad",
+     "start": 0.951,
+     "end": 1.175
+    },
+    {
+     "text": "diet.",
+     "start": 1.186,
+     "end": 1.498
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "file": "audio/reel-10-v2/vo-14.wav",
+   "text": "But moving still helps.",
+   "duration": 1.01,
+   "words": [
+    {
+     "text": "But",
+     "start": 0,
+     "end": 0.057
+    },
+    {
+     "text": "moving",
+     "start": 0.069,
+     "end": 0.325
+    },
+    {
+     "text": "still",
+     "start": 0.336,
+     "end": 0.56
+    },
+    {
+     "text": "helps.",
+     "start": 0.571,
+     "end": 0.961
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "file": "audio/reel-10-v2/vo-15.wav",
+   "text": "Now the good news: walk 30 minutes, and skip the drink.",
+   "duration": 2.84,
+   "words": [
+    {
+     "text": "Now",
+     "start": 0,
+     "end": 0.069
+    },
+    {
+     "text": "the",
+     "start": 0.08,
+     "end": 0.158
+    },
+    {
+     "text": "good",
+     "start": 0.169,
+     "end": 0.37
+    },
+    {
+     "text": "news:",
+     "start": 0.381,
+     "end": 0.716
+    },
+    {
+     "text": "walk",
+     "start": 0.973,
+     "end": 1.162
+    },
+    {
+     "text": "30",
+     "start": 1.174,
+     "end": 1.408
+    },
+    {
+     "text": "minutes,",
+     "start": 1.419,
+     "end": 1.765
+    },
+    {
+     "text": "and",
+     "start": 1.977,
+     "end": 2.066
+    },
+    {
+     "text": "skip",
+     "start": 2.078,
+     "end": 2.334
+    },
+    {
+     "text": "the",
+     "start": 2.345,
+     "end": 2.412
+    },
+    {
+     "text": "drink.",
+     "start": 2.424,
+     "end": 2.792
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "file": "audio/reel-10-v2/vo-16.wav",
+   "text": "That's 350 calories, every day.",
+   "duration": 2.22,
+   "words": [
+    {
+     "text": "That's",
+     "start": 0,
+     "end": 0.136
+    },
+    {
+     "text": "350",
+     "start": 0.147,
+     "end": 0.894
+    },
+    {
+     "text": "calories,",
+     "start": 0.906,
+     "end": 1.441
+    },
+    {
+     "text": "every",
+     "start": 1.709,
+     "end": 1.888
+    },
+    {
+     "text": "day.",
+     "start": 1.899,
+     "end": 2.122
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "file": "audio/reel-10-v2/vo-17.wav",
+   "text": "Small changes, every day.",
+   "duration": 1.49,
+   "words": [
+    {
+     "text": "Small",
+     "start": 0,
+     "end": 0.269
+    },
+    {
+     "text": "changes,",
+     "start": 0.281,
+     "end": 0.749
+    },
+    {
+     "text": "every",
+     "start": 1.017,
+     "end": 1.185
+    },
+    {
+     "text": "day.",
+     "start": 1.196,
+     "end": 1.408
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "file": "audio/reel-10-v2/vo-18.wav",
+   "text": "What would you skip first?",
+   "duration": 0.92,
+   "words": [
+    {
+     "text": "What",
+     "start": 0,
+     "end": 0.046
+    },
+    {
+     "text": "would",
+     "start": 0.057,
+     "end": 0.147
+    },
+    {
+     "text": "you",
+     "start": 0.158,
+     "end": 0.214
+    },
+    {
+     "text": "skip",
+     "start": 0.225,
+     "end": 0.459
+    },
+    {
+     "text": "first?",
+     "start": 0.47,
+     "end": 0.872
+    }
+   ]
+  }
+ ]
+}
