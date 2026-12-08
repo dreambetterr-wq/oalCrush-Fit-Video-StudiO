@@ -120,22 +120,14 @@ const FatBlock: React.FC<{k: number; x: number; y: number}> = ({k, x, y}) =>
 // ── scenes ──
 const Hook: React.FC<{t: number}> = ({t}) => {
   const end = S(2) - 0.1;
-  const flip = 1.8;
-  // the "searching" counter: races up fast and keeps slowing (quartic out); it never lands, it exits into "? KM"
-  const km = 999.9 * outQuart(lin(t, 0, 4));
+  // no counter in the hook (110 is the surprise): "? KM" is on screen from frame 0 and pulses gently
+  const pulse = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 0.9);
   return (
     <>
       <Head t={t} a={-1} b={end} lines={['How far to run', 'to burn 1 kg', <Lime key="l">of fat?</Lime>]} />
-      {t < flip ? (
-        <Line k={beat(t, -1, flip)} y={530} x={280} size={96} color={C.lime}>
-          {fmt(km, 1)}
-          <Unit size={96}>km</Unit>
-        </Line>
-      ) : (
-        <Chip k={beat(t, flip, end)} x={250} y={530} size={72}>
-          ? KM
-        </Chip>
-      )}
+      <Chip k={beat(t, -1, end)} x={250} y={530} size={72} pulse={pulse}>
+        ? KM
+      </Chip>
     </>
   );
 };
@@ -156,7 +148,6 @@ const Math_: React.FC<{t: number}> = ({t}) => {
   const b = S(5) - 0.1; // 70 kcal/km
   const c = E(5) + 0.05; // zoom-out: 110 km
   const d = S(7) - 0.1;
-  const kcalEnd = w(4, '7,700') - HOLD - 0.05;
   const kmEnd = w(6, '110') - HOLD - 0.05; // lands with the camera, then holds
   const step = ((t - b) % STEP) / STEP;
   return (
@@ -167,8 +158,8 @@ const Math_: React.FC<{t: number}> = ({t}) => {
         return (
           <>
             <FatBlock k={beat(t, a, b - 0.05)} x={W * 0.44} y={440} />
-            <Line k={beat(t, a + STAGGER, b - 0.05)} y={680} size={104} color={C.lime} pop={landPop(t, kcalEnd, 0.08)}>
-              {fmt(count(t, a + 0.35, kcalEnd, 7700))}
+            <Line k={beat(t, a + STAGGER, b - 0.05)} y={680} size={104} color={C.lime} pop={landPop(t, a + STAGGER + IN, 0.06)}>
+              7,700
               <Unit size={104}>kcal</Unit>
             </Line>
           </>
@@ -197,7 +188,7 @@ const Math_: React.FC<{t: number}> = ({t}) => {
               7,700 ÷ 70 =
             </Line>
             <Line k={beat(t, c + 0.05 + STAGGER, d)} y={450} size={150} color={C.lime} pop={landPop(t, kmEnd, 0.08)}>
-              {fmt(count(t, c + 0.15, kmEnd, 110))}
+              {fmt(count(t, kmEnd - 1.0, kmEnd, 110))}
               <Unit size={150}>km</Unit>
             </Line>
           </>
@@ -212,8 +203,6 @@ const Drink: React.FC<{t: number}> = ({t}) => {
   const b = S(8) - 0.08;
   const c = E(8) + 0.05; // the 2.9 km road stretch
   const d = S(10) - 0.1;
-  const kcalEnd = w(8, '200') - HOLD - 0.02;
-  const kmEnd = w(9, '2.9') - HOLD - 0.01;
   const canIn = b + 2 * STAGGER;
   return (
     <>
@@ -226,8 +215,8 @@ const Drink: React.FC<{t: number}> = ({t}) => {
             <Line k={beat(t, b, c)} y={300} size={64}>
               1 sweet drink
             </Line>
-            <Line k={beat(t, b + STAGGER, c)} y={440} size={130} color={C.lime} pop={landPop(t, kcalEnd, 0.08)}>
-              {fmt(count(t, b + 0.1, kcalEnd, 200))}
+            <Line k={beat(t, b + STAGGER, c)} y={440} size={130} color={C.lime} pop={landPop(t, b + STAGGER + IN, 0.06)}>
+              200
               <Unit size={130}>kcal</Unit>
             </Line>
           </>
@@ -240,8 +229,8 @@ const Drink: React.FC<{t: number}> = ({t}) => {
             <Line k={beat(t, c + 0.05, d)} y={300} size={64}>
               = running
             </Line>
-            <Line k={beat(t, c + 0.05 + 0.05, d)} y={440} size={130} color={C.lime} pop={landPop(t, kmEnd, 0.08)}>
-              {fmt(count(t, c + 0.06, kmEnd, 2.9), 1)}
+            <Line k={beat(t, c + 0.05 + 0.05, d)} y={440} size={130} color={C.lime} pop={landPop(t, c + 0.1 + IN, 0.06)}>
+              2.9
               <Unit size={130}>km</Unit>
             </Line>
           </>
@@ -258,7 +247,6 @@ const Grid: React.FC<{t: number}> = ({t}) => {
   const ROW = 0.13, COL = 0.035, DROP = 0.3; // cans drop in one by one, row by row
   const filled = a + 4 * ROW + 5 * COL + DROP;
   const crossA = filled + 0.05, crossB = crossA + 0.75;
-  const kcalEnd = w(11, '6,000') - HOLD - 0.02;
   const out = 1 - ACC(lin(t, b - OUT, b));
   return (
     <>
@@ -274,8 +262,8 @@ const Grid: React.FC<{t: number}> = ({t}) => {
           <Line k={beat(t, filled - 0.15, b)} y={1120} size={56}>
             200 kcal × 30 days
           </Line>
-          <Line k={beat(t, crossA, b)} y={1235} size={84} color={C.lime} pop={landPop(t, kcalEnd, 0.1)}>
-            = {fmt(count(t, crossA, kcalEnd, 6000))}
+          <Line k={beat(t, crossA, b)} y={1235} size={84} color={C.lime} pop={landPop(t, crossA + IN, 0.06)}>
+            = 6,000
             <Unit size={84}>kcal</Unit>
           </Line>
         </>
@@ -305,7 +293,6 @@ const Answer: React.FC<{t: number}> = ({t}) => {
   const skip = w(15, 'skip') - 0.3;
   const tilesOut = E(15) + 0.05;
   const sumIn = tilesOut + 0.02;
-  const sumEnd = w(16, '350') - HOLD - 0.02;
   const tile = (k: number, y: number, l: string, r: string) =>
     k <= 0 ? null : (
       <div style={{position: 'absolute', left: 70, width: 800, top: y, opacity: k, transform: `translateX(${(1 - k) * -80}px)`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 30px', borderRadius: 20, border: `4px solid ${C.lime}`, background: 'rgba(18,19,21,0.9)', boxSizing: 'border-box'}}>
@@ -323,8 +310,8 @@ const Answer: React.FC<{t: number}> = ({t}) => {
         const k = beat(t, sumIn, c);
         if (k <= 0) return null;
         return (
-          <Line k={k} y={530} size={130} color={C.lime} pop={landPop(t, sumEnd, 0.08)}>
-            {fmt(count(t, sumIn + 0.02, sumEnd, 350))}
+          <Line k={k} y={530} size={130} color={C.lime} pop={landPop(t, sumIn + IN, 0.06)}>
+            350
             <Unit size={130}>kcal / day</Unit>
           </Line>
         );
