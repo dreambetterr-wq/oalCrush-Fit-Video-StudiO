@@ -587,10 +587,27 @@ const SCENE_EL: Record<SceneId, React.FC<{t: number}>> = {
   end: End,
 };
 
-export const Reel10: React.FC<{voice?: boolean}> = ({voice = true}) => {
+const Cover: React.FC<{at: number}> = ({at}) => (
+  <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 30%, ${C.bg2} 0%, ${C.bg} 60%, #0d0e0f 100%)`, overflow: 'hidden'}}>
+    <Runner3D t={at} />
+    <div style={{position: 'absolute', left: 70, right: 140, top: 200, font: `800 112px/1.0 ${C.font}`, letterSpacing: -2, textTransform: 'uppercase', color: C.white}}>
+      How far
+      <br />
+      to run for
+      <br />
+      <span style={{color: C.lime}}>1 kg of fat?</span>
+    </div>
+    <Chip x={540} y={1330} k={1} size={56}>
+      ? KM
+    </Chip>
+  </AbsoluteFill>
+);
+
+export const Reel10: React.FC<{voice?: boolean; cover?: boolean; coverAt?: number}> = ({voice = true, cover = false, coverAt = 1.12}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
+  if (cover) return <Cover at={coverAt} />;
   const cur = SCENES.find((s) => t >= s.start && t < s.end) ?? SCENES[SCENES.length - 1];
   const El = SCENE_EL[cur.id];
   const capOff = cur.id === 'energy' && t > w(4, 'Energy') - 0.2;
