@@ -7,9 +7,16 @@ import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Captions, Logo} from '../kit';
 import {Road3D} from './Road3D';
+import {type Lang, STR, type Strings} from './strings';
 import {ACC, backOut, bez, C, clamp01, E, EMPH, IN, landPop, lin, OUT, outQuart, S, sceneAt, type SceneId, SECONDS, smooth, STAGGER, T, w} from './story';
 
 const W = 1080;
+/** current cut's strings (set once per render by Reel10v2; one composition per browser tab) */
+let L: Strings = STR.en;
+let AR = false;
+/** Latin + digits from Poppins, Arabic glyphs from IBM Plex Sans Arabic */
+const AR_FONT = '"Poppins", "IBM Plex Sans Arabic", "Cairo", sans-serif';
+const font = () => (AR ? AR_FONT : C.font);
 const fmt = (v: number, d = 0) => Math.max(0, v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
 /**
  * Motion system (motion-design skill), the same everywhere: entrances decelerate (MD3 emphasized) over 8
@@ -30,7 +37,7 @@ const HOLD = 0.5;
 /** headline: its lines enter one after the other (STAGGER), all leave together */
 const Head: React.FC<{t: number; a: number; b: number; lines: React.ReactNode[]; top?: number; size?: number}> = ({t, a, b, lines, top = 170, size = 84}) =>
   beat(t, a, b) <= 0 ? null : (
-    <div style={{position: 'absolute', left: 70, right: 140, top, font: `800 ${size}px/1.04 ${C.font}`, letterSpacing: -1, textTransform: 'uppercase', color: C.white}}>
+    <div dir={AR ? 'rtl' : 'ltr'} style={{position: 'absolute', left: 70, right: 140, top, font: `800 ${size}px/${AR ? 1.3 : 1.04} ${font()}`, letterSpacing: AR ? 0 : -1, textTransform: 'uppercase', color: C.white}}>
       {lines.map((l, i) => {
         const k = beat(t, a + i * STAGGER, b);
         return (
@@ -43,7 +50,7 @@ const Head: React.FC<{t: number; a: number; b: number; lines: React.ReactNode[];
   );
 /** static headline (cover) */
 const HeadStill: React.FC<{lines: React.ReactNode[]; top?: number; size?: number}> = ({lines, top = 170, size = 84}) => (
-  <div style={{position: 'absolute', left: 70, right: 140, top, font: `800 ${size}px/1.04 ${C.font}`, letterSpacing: -1, textTransform: 'uppercase', color: C.white}}>
+  <div dir={AR ? 'rtl' : 'ltr'} style={{position: 'absolute', left: 70, right: 140, top, font: `800 ${size}px/${AR ? 1.3 : 1.04} ${font()}`, letterSpacing: AR ? 0 : -1, textTransform: 'uppercase', color: C.white}}>
     {lines.map((l, i) => (
       <div key={i}>{l}</div>
     ))}
@@ -52,7 +59,7 @@ const HeadStill: React.FC<{lines: React.ReactNode[]; top?: number; size?: number
 const Lime: React.FC<{children: React.ReactNode}> = ({children}) => <span style={{color: C.lime}}>{children}</span>;
 const Line: React.FC<{k: number; y: number; children: React.ReactNode; size?: number; color?: string; x?: number; pop?: number}> = ({k, y, children, size = 56, color = C.white, x = W * 0.44, pop = 0}) =>
   k <= 0 ? null : (
-    <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) translateY(${(1 - k) * 18}px) scale(${(0.92 + 0.08 * k) * (1 + pop)})`, opacity: k, whiteSpace: 'nowrap', color, font: `800 ${size}px/1 ${C.font}`, letterSpacing: -0.5, textShadow: '0 4px 20px rgba(0,0,0,0.85)'}}>
+    <div dir="auto" style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) translateY(${(1 - k) * 18}px) scale(${(0.92 + 0.08 * k) * (1 + pop)})`, opacity: k, whiteSpace: 'nowrap', color, font: `800 ${size}px/1 ${font()}`, letterSpacing: -0.5, textShadow: '0 4px 20px rgba(0,0,0,0.85)'}}>
       {children}
     </div>
   );
@@ -71,7 +78,7 @@ const Chip: React.FC<{k: number; x: number; y: number; children: React.ReactNode
         border: `4px solid ${C.lime}`,
         background: solid ? C.lime : 'rgba(18,19,21,0.88)',
         color: solid ? '#0f1011' : C.lime,
-        font: `800 ${size}px/1 ${C.font}`,
+        font: `800 ${size}px/1 ${font()}`,
         whiteSpace: 'nowrap',
       }}
     >
@@ -113,7 +120,7 @@ const FatBlock: React.FC<{k: number; x: number; y: number}> = ({k, x, y}) =>
         <path d="M20 60 L105 100 L105 170 L20 130 Z" fill={C.lime} />
         <path d="M190 60 L105 100 L105 170 L190 130 Z" fill="#8fd12a" />
       </svg>
-      <div style={{textAlign: 'center', marginTop: 8, color: C.white, font: `800 46px/1 ${C.font}`}}>1 KG FAT</div>
+      <div style={{textAlign: 'center', marginTop: 8, color: C.white, font: `800 46px/1 ${font()}`}}>{L.fat}</div>
     </div>
   );
 
@@ -124,7 +131,7 @@ const Hook: React.FC<{t: number}> = ({t}) => {
   const pulse = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 0.9);
   return (
     <>
-      <Head t={t} a={-1} b={end} lines={['How far to run', 'to burn 1 kg', <Lime key="l">of fat?</Lime>]} />
+      <Head t={t} a={-1} b={end} lines={[L.hook[0], L.hook[1], <Lime key="l">{L.hook[2]}</Lime>]} />
       <Chip k={beat(t, -1, end)} x={250} y={530} size={72} pulse={pulse}>
         ? KM
       </Chip>
@@ -136,8 +143,8 @@ const Loop: React.FC<{t: number}> = ({t}) => {
   const a = S(2) - 0.1, b = S(3) - 0.1, c = S(4) - 0.15;
   return (
     <>
-      <Head t={t} a={a} b={b - 0.05} lines={['The answer', <Lime key="l">will surprise you</Lime>]} />
-      <Head t={t} a={b} b={c} lines={['Stay for', <Lime key="l">the easy way 👇</Lime>]} />
+      <Head t={t} a={a} b={b - 0.05} lines={[L.loop1[0], <Lime key="l">{L.loop1[1]}</Lime>]} />
+      <Head t={t} a={b} b={c} lines={[L.loop2[0], <Lime key="l">{L.loop2[1]}</Lime>]} />
     </>
   );
 };
@@ -174,7 +181,7 @@ const Math_: React.FC<{t: number}> = ({t}) => {
               70 kcal / km
             </Chip>
             <Line k={beat(t, b + STAGGER, c)} y={590} size={48} color={C.dim}>
-              70 kg runner
+              {L.runner}
             </Line>
           </>
         );
@@ -206,14 +213,14 @@ const Drink: React.FC<{t: number}> = ({t}) => {
   const canIn = b + 2 * STAGGER;
   return (
     <>
-      <Head t={t} a={a} b={b - 0.02} lines={["But here's", <Lime key="l">the twist</Lime>]} />
+      <Head t={t} a={a} b={b - 0.02} lines={[L.twist[0], <Lime key="l">{L.twist[1]}</Lime>]} />
       {t >= b && t < d ? <Can x={820} y={980} enter={lin(t, canIn, canIn + 0.45)} alpha={1 - ACC(lin(t, d - OUT, d))} /> : null}
       {(() => {
         if (beat(t, b, c) <= 0) return null;
         return (
           <>
             <Line k={beat(t, b, c)} y={300} size={64}>
-              1 sweet drink
+              {L.drink}
             </Line>
             <Line k={beat(t, b + STAGGER, c)} y={440} size={130} color={C.lime} pop={landPop(t, b + STAGGER + IN, 0.06)}>
               200
@@ -227,7 +234,7 @@ const Drink: React.FC<{t: number}> = ({t}) => {
         return (
           <>
             <Line k={beat(t, c + 0.05, d)} y={300} size={64}>
-              = running
+              {L.running}
             </Line>
             <Line k={beat(t, c + 0.05 + 0.05, d)} y={440} size={130} color={C.lime} pop={landPop(t, c + 0.1 + IN, 0.06)}>
               2.9
@@ -260,7 +267,7 @@ const Grid: React.FC<{t: number}> = ({t}) => {
             return <Can key={i} x={cx} y={cy} s={0.42} enter={lin(t, at, at + DROP)} alpha={out} crossed={EMPH(lin(t, x, x + 0.16))} />;
           })}
           <Line k={beat(t, filled - 0.15, b)} y={1120} size={56}>
-            200 kcal × 30 days
+            {L.days}
           </Line>
           <Line k={beat(t, crossA, b)} y={1235} size={84} color={C.lime} pop={landPop(t, crossA + IN, 0.06)}>
             = 6,000
@@ -276,7 +283,7 @@ const Grid: React.FC<{t: number}> = ({t}) => {
               ≈ 0.8<Unit size={180}>kg</Unit>
             </Line>
             <Line k={beat(t, w(12, 'without') - 0.2, c)} y={830} size={64}>
-              without running
+              {L.without}
             </Line>
           </>
         );
@@ -295,24 +302,24 @@ const Answer: React.FC<{t: number}> = ({t}) => {
   const sumIn = tilesOut + 0.02;
   const tile = (k: number, y: number, l: string, r: string) =>
     k <= 0 ? null : (
-      <div style={{position: 'absolute', left: 70, width: 800, top: y, opacity: k, transform: `translateX(${(1 - k) * -80}px)`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 30px', borderRadius: 20, border: `4px solid ${C.lime}`, background: 'rgba(18,19,21,0.9)', boxSizing: 'border-box'}}>
-        <span style={{color: C.white, font: `800 48px/1 ${C.font}`}}>{l}</span>
-        <span style={{color: C.lime, font: `800 52px/1 ${C.font}`}}>{r}</span>
+      <div style={{position: 'absolute', left: 70, width: 800, top: y, opacity: k, transform: `translateX(${(1 - k) * -80}px)`, direction: AR ? 'rtl' : 'ltr', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 30px', borderRadius: 20, border: `4px solid ${C.lime}`, background: 'rgba(18,19,21,0.9)', boxSizing: 'border-box'}}>
+        <span style={{color: C.white, font: `800 48px/1 ${font()}`}}>{l}</span>
+        <span dir="ltr" style={{color: C.lime, font: `800 52px/1 ${font()}`}}>{r}</span>
       </div>
     );
   return (
     <>
-      <Head t={t} a={a} b={b - 0.02} lines={["You can't outrun", <Lime key="l">a bad diet.</Lime>]} />
-      <Head t={t} a={b} b={c} lines={['But moving', <Lime key="l">still helps.</Lime>]} />
-      {tile(beat(t, walk, tilesOut), 420, 'WALK 30 MIN', '+150 kcal')}
-      {tile(beat(t, skip, tilesOut), 545, 'SKIP THE DRINK', '+200 kcal')}
+      <Head t={t} a={a} b={b - 0.02} lines={[L.outrun[0], <Lime key="l">{L.outrun[1]}</Lime>]} />
+      <Head t={t} a={b} b={c} lines={[L.moving[0], <Lime key="l">{L.moving[1]}</Lime>]} />
+      {tile(beat(t, walk, tilesOut), 420, L.walk, '+150 kcal')}
+      {tile(beat(t, skip, tilesOut), 545, L.skip, '+200 kcal')}
       {(() => {
         const k = beat(t, sumIn, c);
         if (k <= 0) return null;
         return (
           <Line k={k} y={530} size={130} color={C.lime} pop={landPop(t, sumIn + IN, 0.06)}>
             350
-            <Unit size={130}>kcal / day</Unit>
+            <Unit size={130}>{L.perDay}</Unit>
           </Line>
         );
       })()}
@@ -327,13 +334,13 @@ const End: React.FC<{t: number}> = ({t}) => {
   const srcK = EMPH(lin(t, src, src + IN));
   return (
     <>
-      <Head t={t} a={a} b={SECONDS + 1} lines={['Small changes,', <Lime key="l">every day.</Lime>]} />
+      <Head t={t} a={a} b={SECONDS + 1} lines={[L.small[0], <Lime key="l">{L.small[1]}</Lime>]} />
       <Line k={beat(t, q, SECONDS + 1)} y={430} x={70 + 400} size={54}>
-        What would you skip first? <span style={{fontFamily: '"Noto Color Emoji"'}}>👇</span>
+        {L.question} <span style={{fontFamily: '"Noto Color Emoji"'}}>👇</span>
       </Line>
       <Logo x={W * 0.44} y={640} k={lin(t, q + STAGGER, q + STAGGER + 1.1)} scale={0.5} />
       {t >= src ? (
-        <div style={{position: 'absolute', left: 60, width: 880, top: 1290, padding: '16px 22px', borderRadius: 16, background: 'rgba(10,11,12,0.82)', opacity: srcK, transform: `translateY(${(1 - srcK) * 20}px)`, color: C.dim, font: `600 44px/1.2 ${C.font}`, boxSizing: 'border-box'}}>
+        <div style={{position: 'absolute', left: 60, width: 880, top: 1290, padding: '16px 22px', borderRadius: 16, background: 'rgba(10,11,12,0.82)', opacity: srcK, transform: `translateY(${(1 - srcK) * 20}px)`, color: C.dim, font: `600 44px/1.2 ${font()}`, boxSizing: 'border-box'}}>
           Sources: Meerman &amp; Brown, BMJ 2014 · Margaria et al., 1963 · 7,700 kcal/kg: common estimate
         </div>
       ) : null}
@@ -343,7 +350,37 @@ const End: React.FC<{t: number}> = ({t}) => {
 
 const SCENE_EL: Record<SceneId, React.FC<{t: number}>> = {hook: Hook, loop: Loop, math: Math_, drink: Drink, grid: Grid, answer: Answer, end: End};
 
-export const Reel10v2: React.FC<{voice?: boolean; music?: boolean; cover?: boolean}> = ({voice = true, music = true, cover = false}) => {
+/** Darija captions (no voice): one whole line at a time on the English line timeline; a line holding a
+ * number only appears once that number is already on screen */
+const capStart = (i: number) => {
+  const l = T.lines[i];
+  const after: Record<number, number> = {4: S(4) + 0.35, 5: S(5) + 0.25, 8: S(8) + 0.3, 12: S(12) + 0.05, 15: w(15, 'walk')};
+  return Math.max(l.start - 0.08, after[l.id] ?? 0);
+};
+const ArCaption: React.FC<{t: number}> = ({t}) => {
+  let i = -1;
+  for (let j = 0; j < T.lines.length; j++) if (t >= capStart(j)) i = j;
+  if (i < 0) return null;
+  const a = capStart(i);
+  const b = i + 1 < T.lines.length ? capStart(i + 1) - 0.02 : T.speechEnd + 0.1; // the last one makes room for the sources
+  const k = beat(t, a, b);
+  if (k <= 0) return null;
+  const text = STR.ary.captions[i];
+  return (
+    <div dir="rtl" style={{position: 'absolute', left: 60, width: 890, top: 1335, textAlign: 'center', opacity: k, transform: `translateY(${(1 - k) * 12}px)`, font: `700 54px/1.35 ${AR_FONT}`, color: C.white, textShadow: '0 3px 18px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.8)'}}>
+      {text.split(' ').map((wd, j) => (
+        <React.Fragment key={j}>
+          {j ? ' ' : ''}
+          <span style={{color: /\d/.test(wd) ? C.lime : C.white}}>{wd}</span>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
+
+export const Reel10v2: React.FC<{voice?: boolean; music?: boolean; cover?: boolean; lang?: Lang}> = ({voice = true, music = true, cover = false, lang = 'en'}) => {
+  L = STR[lang];
+  AR = lang === 'ary';
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = cover ? 1.12 : frame / fps;
@@ -351,8 +388,8 @@ export const Reel10v2: React.FC<{voice?: boolean; music?: boolean; cover?: boole
     return (
       <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 30%, ${C.bg2} 0%, ${C.bg} 60%, #0c0d0e 100%)`, overflow: 'hidden'}}>
         <Road3D t={t} />
-        <HeadStill size={112} lines={['How far', 'to run to', 'burn 1 kg', <Lime key="l">of fat?</Lime>]} />
-        <Chip k={1} x={250} y={760} size={72}>
+        <HeadStill size={112} lines={[L.cover[0], L.cover[1], L.cover[2], <Lime key="l">{L.cover[3]}</Lime>]} />
+        <Chip k={1} x={250} y={AR ? 880 : 760} size={72}>
           ? KM
         </Chip>
       </AbsoluteFill>
@@ -363,7 +400,8 @@ export const Reel10v2: React.FC<{voice?: boolean; music?: boolean; cover?: boole
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 30%, ${C.bg2} 0%, ${C.bg} 60%, #0c0d0e 100%)`, overflow: 'hidden'}}>
       <Road3D t={t} />
       <El key={cur.id} t={t} />
-      {(() => {
+      {AR ? <ArCaption t={t} /> : null}
+      {!AR && (() => {
         // one caption line at a time: the line being spoken (or just finished), never two at once
         const l = [...T.lines].reverse().find((x) => t >= x.start - 0.08);
         return l && t < l.end + 0.3 ? <Captions key={l.id} words={l.words} t={t} y={1365} hideAfter={0.3} /> : null;
@@ -375,7 +413,8 @@ export const Reel10v2: React.FC<{voice?: boolean; music?: boolean; cover?: boole
             </Sequence>
           ))
         : null}
-      {music ? <Audio src={staticFile('audio/reel-10-v2/music.wav')} volume={(f) => musicVol(f / fps)} /> : null}
+      {music && AR ? <Audio src={staticFile('audio/reel-10-v2-darija/music.wav')} volume={0.75} /> : null}
+      {music && !AR ? <Audio src={staticFile('audio/reel-10-v2/music.wav')} volume={(f) => musicVol(f / fps)} /> : null}
     </AbsoluteFill>
   );
 };
@@ -385,4 +424,6 @@ const musicVol = (t: number) => {
   return speaking ? 0.09 : 0.16;
 };
 export const REEL10V2_SECONDS = SECONDS;
+/** Moroccan Darija cut: Darija text + captions, no voice, its own music */
+export const Reel10v2Darija: React.FC<{cover?: boolean}> = ({cover = false}) => <Reel10v2 lang="ary" voice={false} cover={cover} />;
 export {smooth};
