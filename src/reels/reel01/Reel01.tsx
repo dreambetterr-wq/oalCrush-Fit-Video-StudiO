@@ -466,12 +466,32 @@ const HookText: React.FC<{t: number; hook: HookId}> = ({t, hook}) => {
 /** where the breath cloud sits on screen in hook D (measured from a still) */
 const D_CLOUD = {x: 380, y: 790};
 
-export const Reel01: React.FC<{hook?: HookId; lang?: Lang}> = ({hook = 'A', lang = 'en'}) => {
+/** cover: the fat block on the scale at 10.0 kg, title on top (no other text) */
+const Cover: React.FC = () => (
+  <AbsoluteFill style={{background: BLACK, overflow: 'hidden'}}>
+    <AbsoluteFill style={{transform: 'scale(1.03)'}}>
+      <Scene3D t={0.9} />
+    </AbsoluteFill>
+    <Vignette />
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,5,5,0.85) 0%, rgba(5,5,5,0.35) 30%, rgba(5,5,5,0) 45%)'}} />
+    <div style={{position: 'absolute', left: 50, right: 50, top: 260, textAlign: 'center', font: `900 150px/1.0 ${FONT}`, color: '#fff', letterSpacing: -3, textShadow: '0 8px 36px rgba(0,0,0,0.8)'}}>
+      WHERE DOES
+      <br />
+      <span style={{color: LIME}}>FAT</span> GO?
+    </div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 600, textAlign: 'center'}}>
+      <span style={{font: `800 44px ${FONT}`, color: '#050505', background: LIME, borderRadius: 40, padding: '10px 34px'}}>Most people get this wrong</span>
+    </div>
+  </AbsoluteFill>
+);
+
+export const Reel01: React.FC<{hook?: HookId; lang?: Lang; cover?: boolean}> = ({hook = 'A', lang = 'en', cover = false}) => {
   LANG.v = lang;
   const D = TEXT_DAR;
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
+  if (cover) return <Cover />;
   // hook D opens on the (slow-motion) breath shot instead of the scale; everything from 3.0 s is shared
   const breathHook = hook === 'D' && t < HOOK_END;
   const t3d = breathHook ? 14.75 + t * 0.38 : t;
