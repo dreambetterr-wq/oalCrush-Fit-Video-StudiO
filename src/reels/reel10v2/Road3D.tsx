@@ -12,7 +12,15 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {mixGait, RUN, WALK_3MPH} from '../../coach/gait';
 import {setupRig} from '../reel06/Reel06';
 import {PoseCoach} from '../which-one/PoseCoach';
-import {C, E, easeInOut, lerp, lin, S, scene, smooth, w, WALK_IN, WALK_OUT} from './story';
+import {ACC, bez, C, E, EMPH, IN, INOUT, lerp, lin, OUT, S, scene, smooth, w, WALK_IN, WALK_OUT} from './story';
+
+/** settle with a small overshoot */
+const BOUNCE = bez(0.175, 0.885, 0.32, 1.275);
+/** camera distance eased in log space: a pull-back / push-in reads at an even speed on screen */
+const dolly = (a: number, b: number, k: number) => Math.exp(lerp(Math.log(a), Math.log(b), INOUT(k)));
+/** the pull-back lands with the 110 km counter, 0.5 s before "110" is said */
+export const Z_OUT = [E(5) + 0.05, w(6, '110') - 0.55] as const;
+export const Z_IN = [S(7) - 0.1, S(7) + 0.6] as const;
 
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -36,12 +44,10 @@ const DIR = v3(1, 0.3, 0).normalize();
 const TARGET = v3(0, 1.5, 0);
 export const camDist = (t: number) => {
   const loop = scene('loop');
-  const zOut = [E(5) + 0.05, S(6) + 0.25] as const;
-  const zIn = [S(7) - 0.1, S(7) + 0.55] as const;
   if (t < loop.start) return 10;
-  if (t < zOut[0]) return lerp(10, 7.5, easeInOut(lin(t, loop.start, S(4) - 0.2)));
-  if (t < zIn[0]) return lerp(7.5, 48, easeInOut(lin(t, zOut[0], zOut[1])));
-  return lerp(48, 10, easeInOut(lin(t, zIn[0], zIn[1])));
+  if (t < Z_OUT[0]) return dolly(10, 7.5, lin(t, loop.start, S(4) - 0.2));
+  if (t < Z_IN[0]) return dolly(7.5, 48, lin(t, Z_OUT[0], Z_OUT[1]));
+  return dolly(48, 10, lin(t, Z_IN[0], Z_IN[1]));
 };
 
 const CameraRig: React.FC<{t: number}> = ({t}) => {
@@ -84,10 +90,9 @@ const Road: React.FC<{t: number; dist: number}> = ({t, dist}) => {
   const off = dist % DASH;
   const dashes = useMemo(() => Array.from({length: 90}, (_, i) => i), []);
   // km posts: rise one after another during the zoom-out, sink again on the zoom back in
-  const zOut = [E(5) + 0.05, S(6) + 0.25];
-  const postsK = (i: number) => smooth(lin(t, zOut[0] + i * 0.11, zOut[0] + i * 0.11 + 0.35)) * (1 - smooth(lin(t, S(7) - 0.1, S(7) + 0.3)));
+  const postsK = (i: number) => BOUNCE(lin(t, Z_OUT[0] + i * 0.1, Z_OUT[0] + i * 0.1 + 0.4)) * (1 - ACC(lin(t, Z_IN[0], Z_IN[0] + 0.3)));
   // the 2.9 km stretch of road, behind him, during the drink beat
-  const stripK = smooth(lin(t, E(8) + 0.05, E(8) + 0.6)) * (1 - smooth(lin(t, scene('drink').end - 0.25, scene('drink').end)));
+  const stripK = EMPH(lin(t, E(8) + 0.05, E(8) + 0.65)) * (1 - ACC(lin(t, scene('drink').end - OUT, scene('drink').end)));
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} receiveShadow>
@@ -193,7 +198,7 @@ const Runner: React.FC<{t: number; phase: number}> = ({t, phase}) => {
 /** 3D visibility: he fully leaves for the 30-drink grid (nothing of his scene stays on screen) */
 export const vis3D = (t: number) => {
   const g = scene('grid');
-  return Math.max(1 - lin(t, g.start - 0.25, g.start), lin(t, g.end, g.end + 0.25)) * (t >= g.start && t < g.end ? 0 : 1);
+  return Math.max(1 - ACC(lin(t, g.start - OUT, g.start)), EMPH(lin(t, g.end, g.end + IN))) * (t >= g.start && t < g.end ? 0 : 1);
 };
 
 export const Road3D: React.FC<{t: number}> = ({t}) => {

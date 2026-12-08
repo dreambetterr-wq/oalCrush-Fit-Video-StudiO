@@ -56,3 +56,39 @@ export const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(
 export const backOut = (k: number, s = 1.7) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2);
 export const smooth = (k: number) => k * k * (3 - 2 * k);
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+// ── motion system (motion-design skill): one personality for the whole reel ──
+/** cubic-bezier(x1, y1, x2, y2) easing */
+export const bez = (x1: number, y1: number, x2: number, y2: number) => {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = (s: number) => ((ax * s + bx) * s + cx) * s;
+  const Y = (s: number) => ((ay * s + by) * s + cy) * s;
+  const dX = (s: number) => (3 * ax * s + 2 * bx) * s + cx;
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let s = x;
+    for (let i = 0; i < 8; i++) {
+      const e = X(s) - x;
+      const d = dX(s);
+      if (Math.abs(e) < 1e-5 || Math.abs(d) < 1e-6) break;
+      s -= e / d;
+    }
+    return Y(Math.max(0, Math.min(1, s)));
+  };
+};
+/** entrances: MD3 emphasized (decelerate) */
+export const EMPH = bez(0.05, 0.7, 0.1, 1);
+/** exits: MD3 accelerate */
+export const ACC = bez(0.3, 0, 1, 1);
+/** on-screen moves (camera, road): smooth both ends */
+export const INOUT = bez(0.4, 0, 0.2, 1);
+/** counters: fast start, slow end */
+export const outQuart = (k: number) => 1 - Math.pow(1 - clamp01(k), 4);
+/** durations: entrance 8 frames, exit 6 frames, stagger 0.1 s */
+export const IN = 8 / 30;
+export const OUT = 6 / 30;
+export const STAGGER = 0.1;
+/** landing pop: 0 → +amp → 0 over 0.3 s after `at` */
+export const landPop = (t: number, at: number, amp = 0.12) => amp * Math.sin(Math.PI * clamp01((t - at) / 0.3)) * (t >= at ? 1 : 0);
