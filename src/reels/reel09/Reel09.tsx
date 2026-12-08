@@ -88,6 +88,7 @@ const CameraRig: React.FC<{t: number}> = ({t}) => {
   const c = camAt(t);
   VIEW.pos.copy(c.pos);
   VIEW.fov = c.fov;
+  VIEW.target.copy(c.target);
   useLayoutEffect(place);
   useFrame(place, -1);
   return null;
@@ -273,16 +274,24 @@ const Small: React.FC<{t: number; at: readonly [number, number]; children: React
   );
 };
 
-export const Reel09: React.FC = () => {
+export const Reel09: React.FC<{cover?: boolean}> = ({cover}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const t = frame / fps;
+  // cover: CONSISTENCY fit on DAY 90 with the crown, before the end question comes in
+  const t = cover ? 24.3 : frame / fps;
   return (
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% -10%, #2a2723 0%, #121110 45%, #060606 100%)', overflow: 'hidden'}}>
       <Scene t={t} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)'}} />
-      <Small t={t} at={TITLE} instant>3 WAYS TO LOSE WEIGHT</Small>
-      <Small t={t} at={[QUESTION_AT, SECONDS + 1]}>
+      {cover ? (
+        <div style={{position: 'absolute', left: 60, right: 140, top: 230, textAlign: 'center', font: `800 92px/1.08 ${FONT}`, color: '#fff', letterSpacing: 2, textShadow: '0 6px 24px rgba(0,0,0,0.85)'}}>
+          WHICH ONE
+          <br />
+          ARE YOU? <span style={{fontFamily: '"Noto Color Emoji"'}}>👀</span>
+        </div>
+      ) : null}
+      {cover ? null : <Small t={t} at={TITLE} instant>3 WAYS TO LOSE WEIGHT</Small>}
+      <Small t={cover ? 0 : t} at={[QUESTION_AT, SECONDS + 1]}>
         WHICH ONE ARE YOU? <span style={{fontFamily: '"Noto Color Emoji"'}}>👇</span>
       </Small>
     </AbsoluteFill>

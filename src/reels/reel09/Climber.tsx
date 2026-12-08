@@ -221,7 +221,22 @@ const getLabelTex = (text: string, color: string) => {
   return labelTex.get(key)!;
 };
 /** world metres per screen pixel at distance d (set by the camera) */
-export const VIEW = {pos: v3(0, 0, 10), fov: 22};
+export const VIEW = {pos: v3(0, 0, 10), fov: 22, target: v3(0, 0, 0)};
+const projCam = new THREE.PerspectiveCamera(22, 1080 / 1920, 0.5, 120);
+/** label safe zone: slid sideways to stay between the left edge and the right 12 %; fades out before the bottom 20 % */
+const safeFit = (w: THREE.Vector3, halfWpx: number, mPerPx: number) => {
+  projCam.position.copy(VIEW.pos);
+  projCam.fov = VIEW.fov;
+  projCam.lookAt(VIEW.target);
+  projCam.updateProjectionMatrix();
+  projCam.updateMatrixWorld(true);
+  const q = w.clone().project(projCam);
+  const x = (q.x + 1) * 540, y = (1 - q.y) * 960;
+  const shift = Math.max(0, 30 - (x - halfWpx)) - Math.max(0, x + halfWpx - 940);
+  const right = v3(1, 0, 0).applyQuaternion(projCam.quaternion);
+  const f = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return {pos: w.clone().addScaledVector(right, shift * mPerPx), alpha: 1 - f(y, 1536 - 90, 1536)};
+};
 const Label: React.FC<{text: string; color: string; t: number; get: () => THREE.Vector3}> = ({text, color, get}) => {
   const h = get();
   const {tex, aspect} = getLabelTex(text, color);
@@ -229,9 +244,11 @@ const Label: React.FC<{text: string; color: string; t: number; get: () => THREE.
   const mPerPx = (2 * d * Math.tan(((VIEW.fov / 2) * Math.PI) / 180)) / 1920;
   const hPx = 70; // canvas text cap ≈ 0.62 of the sprite height → ~40 px letters
   const sh = hPx * mPerPx;
+  const {pos, alpha: a} = safeFit(v3(h.x, h.y + 0.28 + sh * 0.5, h.z), (hPx * aspect * 0.8) / 2, mPerPx);
+  if (a <= 0.001) return null;
   return (
-    <sprite position={[h.x, h.y + 0.28 + sh * 0.5, h.z]} scale={[sh * aspect, sh, 1]} renderOrder={10}>
-      <spriteMaterial map={tex} transparent depthTest={false} depthWrite={false} toneMapped={false} />
+    <sprite position={pos.toArray()} scale={[sh * aspect, sh, 1]} renderOrder={10}>
+      <spriteMaterial map={tex} transparent opacity={a} depthTest={false} depthWrite={false} toneMapped={false} />
     </sprite>
   );
 };
