@@ -339,13 +339,10 @@ const Instruction: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Title: React.FC<{follow?: boolean}> = ({follow = true}) => (
+const Title: React.FC = () => (
   <div style={{position: 'absolute', left: CX - 410, width: 820, top: 150, textAlign: 'center', color: C.ink}}>
     <div style={{font: `600 88px/1.05 ${C.serif}`, letterSpacing: -1, whiteSpace: 'nowrap'}}>The Stanford Sigh</div>
     <div style={{marginTop: 22, font: `500 46px/1.1 ${C.sans}`, color: C.inkDim}}>2 breaths in · 1 long breath out</div>
-    <div style={{marginTop: 18, font: `600 42px/1.1 ${C.sans}`, color: C.green, visibility: follow ? 'visible' : 'hidden'}}>
-      Follow for Part 3 <span style={{fontFamily: '"Noto Color Emoji"'}}>👆</span>
-    </div>
   </div>
 );
 
@@ -354,24 +351,23 @@ const PartPill: React.FC = () => (
   <div style={{position: 'absolute', left: 56, top: 52, padding: '8px 24px 10px', borderRadius: 999, background: C.green, color: '#ffffff', font: `700 42px/1.1 ${C.sans}`, boxShadow: '0 4px 16px rgba(46,139,31,0.25)'}}>Part 2</div>
 );
 
-/** end cards after round 3, then a cut back to frame 0 (the loop): 1 the takeaway, 2 save + comment, 3 the brand */
+/** the ending (education first, no CTA): 1 the conclusion (2 s), 2 the brand signature (3 s); then a cut back
+ *  to frame 0 (the loop) */
 export const CARD1 = 2;
-export const CARD2 = 2;
-export const CARD3 = 2;
-export const END_CARD = CARD1 + CARD2 + CARD3;
+export const CARD2 = 3;
+export const END_CARD = CARD1 + CARD2;
 const EndCard: React.FC<{t: number}> = ({t}) => {
-  const c1 = SECONDS, c2 = c1 + CARD1, c3 = c2 + CARD2, c4 = SECONDS + END_CARD + 1;
+  const c1 = SECONDS, c2 = c1 + CARD1, c3 = SECONDS + END_CARD + 1;
   const line = (a: number, i: number, out: number, node: React.ReactNode, top: number) => {
     const kk = Math.min(EMPH(lin(t, a + 0.3 * i, a + 0.3 * i + 0.4)), 1 - ACC(lin(t, out - OUT_D, out)));
     return kk <= 0.001 || t >= out ? null : (
       <div style={{position: 'absolute', left: CX - 420, width: 840, top, textAlign: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 18}px)`}}>{node}</div>
     );
   };
-  const emoji = (e: string) => <span style={{fontFamily: '"Noto Color Emoji"'}}>{e}</span>;
-  const lk = EMPH(lin(t, c3 + 0.05, c3 + 1.25));
+  const lk = lin(t, c2 + 0.05, c2 + 1.25);
   return (
     <>
-      {/* card 1: the takeaway (no medical claim: "may help") */}
+      {/* 1: the conclusion ("may help": no medical promise) */}
       {line(
         c1 + 0.05,
         0,
@@ -385,56 +381,33 @@ const EndCard: React.FC<{t: number}> = ({t}) => {
         </div>,
         700,
       )}
-      {/* card 2: save + comment */}
-      {line(
-        c2 + 0.05,
-        0,
-        c3,
-        <div style={{font: `600 56px/1.25 ${C.sans}`, color: C.ink}}>
-          Save this technique for your
-          <br />
-          next stressful moment {emoji('📌')}
-        </div>,
-        640,
-      )}
-      {line(
-        c2 + 0.05,
-        1,
-        c3,
-        <div style={{font: `700 56px/1.3 ${C.sans}`, color: C.green}}>
-          Comment <span style={{background: C.lime, color: C.ink, padding: '2px 14px', borderRadius: 12}}>CALM</span> if
-          <br />
-          you feel calmer {emoji('👇')}
-        </div>,
-        900,
-      )}
-      {/* card 3: the brand, quietly */}
+      {/* 2: the brand signature, quiet */}
       {lk > 0.001 ? (
-        <div style={{position: 'absolute', left: CX - 88, top: 600, width: 176, height: 176, borderRadius: '50%', background: C.ink, opacity: clamp01(lk * 3), transform: `scale(${0.9 + 0.1 * lk})`, boxShadow: '0 10px 30px rgba(10,36,23,0.18)'}}>
-          <Logo x={88} y={88} k={lin(t, c3 + 0.05, c3 + 1.25)} scale={0.62} wordmark={false} />
+        <div style={{position: 'absolute', left: CX - 88, top: 640, width: 176, height: 176, borderRadius: '50%', background: C.ink, opacity: EMPH(clamp01(lk * 4)), transform: `scale(${0.9 + 0.1 * EMPH(lk)})`, boxShadow: '0 10px 30px rgba(10,36,23,0.18)'}}>
+          <Logo x={88} y={88} k={clamp01(0.2 + 0.8 * lk)} scale={0.62} wordmark={false} />
         </div>
       ) : null}
       {line(
-        c3 + 0.25,
+        c2 + 0.25,
         0,
-        c4,
+        c3,
         <div style={{font: `800 60px/1 ${C.sans}`, color: C.ink, letterSpacing: '0.04em'}}>
           GOALCRUSH <span style={{color: C.green}}>FIT</span>
         </div>,
-        830,
+        870,
       )}
       {line(
-        c3 + 0.25,
+        c2 + 0.25,
         1,
-        c4,
-        <div style={{font: `500 46px/1.3 ${C.sans}`, color: C.inkDim}}>
-          Follow <b style={{color: C.green, fontWeight: 700}}>GoalCrush Fit</b> for more
+        c3,
+        <div style={{font: `500 44px/1.35 ${C.sans}`, color: C.inkDim}}>
+          Follow GoalCrush Fit for more
           <br />
           science-based fitness
           <br />
           and wellness tips.
         </div>,
-        950,
+        990,
       )}
     </>
   );
@@ -446,7 +419,7 @@ export const Reel12: React.FC<{cover?: boolean; sound?: boolean}> = ({cover = fa
   const end = !cover && t >= SECONDS;
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, #FBF9F3 0%, ${C.bg} 55%, #EFEADF 100%)`, overflow: 'hidden'}}>
-      <Title follow={!end} />
+      <Title />
       <PartPill />
       {end ? (
         <EndCard t={t} />
@@ -460,7 +433,7 @@ export const Reel12: React.FC<{cover?: boolean; sound?: boolean}> = ({cover = fa
             <Dot t={t} />
             {cover ? null : <Count t={t} />}
           </div>
-          {cover ? null : <Instruction t={t} />}
+          {cover ? <Instruction t={1.5} /> : <Instruction t={t} />}
         </>
       )}
       <div style={{position: 'absolute', left: 60, width: 890, top: 1596, textAlign: 'center', font: `500 28px/1.2 ${C.sans}`, color: C.inkDim}}>

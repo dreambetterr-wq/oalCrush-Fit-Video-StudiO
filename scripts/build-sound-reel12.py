@@ -1,4 +1,4 @@
-"""Reel #12 sound (36 s = 30 s breathing loop + 6 s end cards).
+"""Reel #12 sound (35 s = 30 s breathing loop + 5 s ending).
 
 Layers:
   1. BREATH FOLEY: nasal inhale 1 (2 s), short nasal inhale 2 (1 s), soft mouth exhale "haaa" (6 s, fading).
@@ -24,7 +24,7 @@ import numpy as np
 
 SR = 48000
 LOOP = 30.0
-DUR = 36.0
+DUR = 35.0
 REST, IN1, IN2, OUT = 3.0, 2.0, 1.0, 6.0
 ROUND = IN1 + IN2 + OUT
 STARTS = [REST + i * ROUND for i in range(3)]
