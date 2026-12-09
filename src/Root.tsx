@@ -16,6 +16,7 @@ import {Reel06, REEL06_SECONDS} from './reels/reel06/Reel06';
 import {Reel07, Reel07Darija, REEL07_SECONDS} from './reels/reel07/Reel07';
 import {Reel08, REEL08_SECONDS} from './reels/reel08/Reel08';
 import {Reel10v2, Reel10v2Darija, REEL10V2_SECONDS} from './reels/reel10v2/Reel10v2';
+import {Reel12, REEL12_SECONDS} from './reels/reel12/Reel12';
 import {Reel10, REEL10_SECONDS} from './reels/reel10/Reel10';
 import {Reel09, REEL09_SECONDS} from './reels/reel09/Reel09';
 import {DocumentaryVideo} from './videos/DocumentaryVideo';
@@ -62,6 +63,7 @@ export const Root: React.FC = () => (
       <Composition id="GCF-10-RunFor1kg" component={Reel10} durationInFrames={Math.round(REEL10_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{voice: true}} />
       <Composition id="GCF-10v2-RunFor1kg" component={Reel10v2} durationInFrames={Math.round(REEL10V2_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{voice: true, music: true, cover: false}} />
       <Composition id="GCF-10v2-RunFor1kg-Darija" component={Reel10v2Darija} durationInFrames={Math.round(REEL10V2_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{cover: false}} />
+      <Composition id="GCF-12-CyclicSigh" component={Reel12} durationInFrames={REEL12_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{cover: false, sound: true}} />
     </Folder>
     <Folder name="Dev">
       <Composition id="R6QC-Wide" component={Reel06QC} durationInFrames={3} fps={30} width={1920} height={1080} defaultProps={{mode: 'cast' as 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands' | 'eat'}} />
