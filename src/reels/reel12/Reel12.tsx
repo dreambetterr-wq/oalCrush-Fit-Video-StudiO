@@ -317,7 +317,14 @@ const EndCard: React.FC<{t: number}> = ({t}) => {
           <br />
           Follow for Part 3
         </div>,
-        1330,
+        1215,
+      )}
+      {line(
+        4,
+        <div style={{font: `700 44px/1.3 ${C.sans}`, color: C.ink, whiteSpace: 'nowrap'}}>
+          Comment <span style={{background: C.lime, padding: '2px 12px', borderRadius: 10}}>CALM</span> if you feel calmer
+        </div>,
+        1380,
       )}
     </>
   );
