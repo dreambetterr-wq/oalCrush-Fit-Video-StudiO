@@ -1,0 +1,61 @@
+# GoalCrush Math — E02–E06
+
+One recurring series built on E01 ("How far to run to burn 1 kg of fat?", Reel 10 v2): same faceless
+mannequin runner, same dark road with neon-lime edges, same Poppins 800 headlines with lime key words,
+same lime chips, same music style (the E01 generator, 29 s cut), SFX from the project (tick, whoosh,
+riser, hit, sting). No faces, no women, no stock footage, no AI photos: food = Noto emoji icons, the
+Coke can is the drawn E01 can. No voice-over: the on-screen text carries the whole story.
+
+Source: `src/reels/goalcrush-math/` (`episodes.ts` = all numbers, `GoalCrushMath.tsx` = the edit,
+`Track3D.tsx` = runner, road and camera). Compositions `GCF-Math-E02` … `GCF-Math-E06` (29 s,
+1080×1920, 30 fps). Render: `node scripts/render.mjs --comp=GCF-Math-E02 --out=reels/goalcrush-math/GCF-Math-E02.mp4`.
+
+## Series look (what is new on top of E01)
+
+- Series tag **GoalCrush Math · E0X**, top-left, from 1 s (not on frame 0).
+- The camera travels: front → push-in → orbit to his side → behind him → big pull-back for the reveal
+  (one lime post per km rises along the road, the distance lights up lime) → back to the opening shot,
+  so the last frame loops into frame 0.
+- Counters use fixed-width digit boxes (no jitter). The KM counter climbs through the run and lands
+  exactly on the reveal (15 s) with a flash, a hit and a sting.
+- Every ending teases the next episode, with a FOLLOW chip, the GoalCrush logo and a tiny source line.
+
+## Storyboard (every episode, 29 s)
+
+| time | picture | text |
+|---|---|---|
+| 0–3 s | runner already running toward camera, front | HOW FAR TO RUN TO BURN **[FOOD]?** · food icon · **? KM** (pulsing) |
+| 1 s | — | series tag slides in |
+| 3–7 s | slow push-in, slight angle | [FOOD] · **≈ [kcal] kcal** (counter, tick SFX, lands at 4.4 s) · serving |
+| 7–15 s | orbit: side view (11 s), behind him (14.7 s) | [kcal] kcal ÷ 70 = **[km counter climbs]** · at 9 s: *70 kg runner ≈ 70 kcal per km* |
+| 15–21 s | pull way back, km posts rise, road lights up | **≈ [X] KM** (flash + hit) · TO BURN [FOOD] · at 18.2 s: *each lime post = 1 km* |
+| 21–26 s | runner dims, camera back to the front | the twist (icons drop in, one number lands with a hit) |
+| 26–29 s | opening shot again (loop) | tease · FOLLOW · logo · source line |
+
+## Scripts
+
+**E02 — pizza.** HOW FAR TO RUN TO BURN 1 SLICE OF PIZZA? → 1 slice of pizza ≈ 272 kcal (14" cheese
+pizza, regular crust) → 272 kcal ÷ 70 = 3.9 km → ≈ 3.9 KM → THE WHOLE PIZZA (8 SLICES)? 8 slices drop
+in · ≈ 31 km · Almost a marathon 😳 · Share it with your pizza friend. → NEXT: THE BIG MAC 🍔 · FOLLOW FOR E03.
+
+**E03 — Big Mac.** … 1 BIG MAC? → 1 Big Mac ≈ 580 kcal → ≈ 8.3 KM → MAKE IT A MEAL 🍔🍟🥤 · medium fries +
+Coke · = 1,170 kcal · ≈ 16.7 km → NEXT: ONE CAN OF COKE 🥤 · you'll be surprised · FOLLOW.
+
+**E04 — Coke.** … 1 CAN OF COKE? → 1 can of Coke ≈ 139 kcal (330 ml) → ≈ 2.0 KM → 1 CAN A DAY FOR 30
+DAYS (30 cans drop in) · ≈ 60 km · Coke Zero ≈ 0 km · Small swaps > long runs. → NEXT: THE CROISSANT 🥐 · FOLLOW.
+
+**E05 — croissant.** … 1 CROISSANT? → 1 butter croissant ≈ 231 kcal (medium, 57 g) → ≈ 3.3 KM →
+2 CROISSANTS 🥐🥐☕ · ≈ 6.6 km… · before 9 AM ☕ → FINAL EPISODE: THE BIG MAC MEAL 🍔🍟🥤 · FOLLOW.
+
+**E06 — Big Mac meal.** … 1 BIG MAC MEAL? → 1 Big Mac meal ≈ 1,170 kcal (medium fries + medium Coke)
+→ ≈ 16.7 KM → ≈ 40% OF A MARATHON (bar fills to 40 %) · for one lunch. · Enjoy it — just know the
+numbers. → Which food next? · Comment it 👇 · FOLLOW.
+
+## Numbers (brief §4, unchanged)
+
+km = kcal ÷ 70: 272 → 3.9 · 580 → 8.3 · 139 → 2.0 · 231 → 3.3 · 1,170 → 16.7. Twists: 8 × 272 = 2,176 →
+≈ 31 km · 30 × 2.0 ≈ 60 km · 2 × 3.3 ≈ 6.6 km · 16.7 km ≈ 40 % of a marathon.
+
+Sources: pizza & croissant — USDA FoodData Central; Big Mac 580 kcal, Big Mac meal 1,170 kcal —
+McDonald's USA nutrition; Coke 330 ml 139 kcal — Coca-Cola official; running ~1 kcal per kg per km
+(estimate).
