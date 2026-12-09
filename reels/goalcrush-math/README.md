@@ -59,3 +59,17 @@ km = kcal ÷ 70: 272 → 3.9 · 580 → 8.3 · 139 → 2.0 · 231 → 3.3 · 1,1
 Sources: pizza & croissant — USDA FoodData Central; Big Mac 580 kcal, Big Mac meal 1,170 kcal —
 McDonald's USA nutrition; Coke 330 ml 139 kcal — Coca-Cola official; running ~1 kcal per kg per km
 (estimate).
+
+## QC (all 5 episodes)
+
+| check | result |
+|---|---|
+| 1. Frame 0: question + food + ? KM readable | yes (frame0-all.jpg) |
+| 2. Runner moving at frame 0, no intro/logo/fade | yes: frame 0 → 1 differ in the runner area in every episode |
+| 3. No digit jitter | every digit sits in a fixed-width box |
+| 4. Spelling | Coke, croissant, kcal checked; no "drink" on screen |
+| 5. Numbers = brief §4 | 272/3.9 · 580/8.3 · 139/2.0 · 231/3.3 · 1,170/16.7 · 31 · 16.7 · 60 · 0 · 6.6 · 40 % |
+| 6. Duration / size | 29.1 s, 1080×1920, 30 fps, H.264 + AAC, ~9.5 MB |
+| 7. No faces, women, stock, AI photos, watermark | mannequin only, emoji + drawn can |
+| 8. Different ending, teases the next | yes, E06 asks for comments |
+| Audio | E01-style music + project SFX, leveled to −15 LUFS |
