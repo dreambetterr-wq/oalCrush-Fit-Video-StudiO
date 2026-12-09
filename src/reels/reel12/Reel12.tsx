@@ -247,8 +247,10 @@ const TEXT: Record<Kind, [string, string]> = {
 const Instruction: React.FC<{t: number}> = ({t}) => {
   // each text leads its phase by IN_D, so it is fully on screen the moment the phase starts (and the hook
   // comes back by itself in the last IN_D of the loop)
-  const p = phaseAt(t + IN_D);
-  const k = beat(t, p.start - IN_D, p.end - IN_D);
+  // the very last exhale stays on until the end card cuts in (the hook returns at frame 0)
+  const last = t + IN_D >= SECONDS;
+  const p = last ? phaseAt(t) : phaseAt(t + IN_D);
+  const k = last ? beat(t, p.start - IN_D, SECONDS + 1) : beat(t, p.start - IN_D, p.end - IN_D);
   const block = (kind: Kind, kk: number) =>
     kk <= 0.001 ? null : (
       <div key={kind} style={{position: 'absolute', left: CX - 410, width: 820, top: 1404, textAlign: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 16}px)`}}>
@@ -275,20 +277,71 @@ const Title: React.FC = () => (
   <div style={{position: 'absolute', left: CX - 410, width: 820, top: 150, textAlign: 'center', color: C.ink}}>
     <div style={{font: `600 88px/1.05 ${C.serif}`, letterSpacing: -1, whiteSpace: 'nowrap'}}>The Stanford Sigh</div>
     <div style={{marginTop: 22, font: `500 46px/1.1 ${C.sans}`, color: C.inkDim}}>2 breaths in · 1 long breath out</div>
+    <div style={{marginTop: 18, font: `600 42px/1.1 ${C.sans}`, color: C.green}}>
+      Follow for Part 3 <span style={{fontFamily: '"Noto Color Emoji"'}}>👆</span>
+    </div>
   </div>
 );
+
+/** series pill, top-left, the whole video */
+const PartPill: React.FC = () => (
+  <div style={{position: 'absolute', left: 56, top: 52, padding: '8px 24px 10px', borderRadius: 999, background: C.green, color: '#ffffff', font: `700 42px/1.1 ${C.sans}`, boxShadow: '0 4px 16px rgba(46,139,31,0.25)'}}>Part 2</div>
+);
+
+/** end card: 3 s after round 3, then a cut back to frame 0 (the loop) */
+export const END_CARD = 3;
+const EndCard: React.FC<{t: number}> = ({t}) => {
+  const a = SECONDS + 0.05;
+  const k = (i: number) => EMPH(lin(t, a + 0.4 * i, a + 0.4 * i + 0.4));
+  const line = (i: number, node: React.ReactNode, top: number) => {
+    const kk = k(i);
+    return kk <= 0.001 ? null : (
+      <div style={{position: 'absolute', left: CX - 420, width: 840, top, textAlign: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 18}px)`}}>{node}</div>
+    );
+  };
+  return (
+    <>
+      {line(0, <div style={{font: `600 70px/1.15 ${C.serif}`, color: C.ink}}>Breathing faster won't burn more fat.</div>, 560)}
+      {line(1, <div style={{font: `500 52px/1.3 ${C.sans}`, color: C.ink}}>You only breathe out the fat your body actually burned.</div>, 800)}
+      {line(
+        2,
+        <div style={{font: `700 54px/1.5 ${C.sans}`, color: C.ink}}>
+          <span style={{background: C.lime, padding: '4px 14px', borderRadius: 10, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone'}}>So: move more + eat protein. Breathe slow to stay calm.</span>
+        </div>,
+        1010,
+      )}
+      {line(
+        3,
+        <div style={{font: `600 46px/1.3 ${C.sans}`, color: C.green}}>
+          Save this for stressful days <span style={{fontFamily: '"Noto Color Emoji"'}}>📌</span>
+          <br />
+          Follow for Part 3
+        </div>,
+        1330,
+      )}
+    </>
+  );
+};
 
 export const Reel12: React.FC<{cover?: boolean; sound?: boolean}> = ({cover = false, sound = true}) => {
   const frame = useCurrentFrame();
   const t = cover ? REST + 3 : frame / FPS; // cover: the top of the breath (lungs biggest)
+  const end = !cover && t >= SECONDS;
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, #FBF9F3 0%, ${C.bg} 55%, #EFEADF 100%)`, overflow: 'hidden'}}>
       <Title />
-      <Lungs t={t} />
-      <Curve t={t} />
-      <Dot t={t} />
-      {cover ? null : <Count t={t} />}
-      {cover ? null : <Instruction t={t} />}
+      <PartPill />
+      {end ? (
+        <EndCard t={t} />
+      ) : (
+        <>
+          <Lungs t={t} />
+          <Curve t={t} />
+          <Dot t={t} />
+          {cover ? null : <Count t={t} />}
+          {cover ? null : <Instruction t={t} />}
+        </>
+      )}
       <div style={{position: 'absolute', left: 60, width: 890, top: 1596, textAlign: 'center', font: `500 28px/1.2 ${C.sans}`, color: C.inkDim}}>
         Cyclic sighing · Balban et al., Cell Reports Medicine 2023
       </div>
@@ -296,4 +349,4 @@ export const Reel12: React.FC<{cover?: boolean; sound?: boolean}> = ({cover = fa
     </AbsoluteFill>
   );
 };
-export const REEL12_SECONDS = SECONDS;
+export const REEL12_SECONDS = SECONDS + END_CARD;
