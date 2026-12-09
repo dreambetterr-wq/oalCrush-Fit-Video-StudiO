@@ -1,11 +1,13 @@
 /**
  * Reel #12 — "The Stanford Sigh" (cyclic sighing), 1080×1920, 30 fps, 30 s, seamless loop.
  * Format: a breath curve scrolls right → left at constant speed, a dot rides it at the centre, the count
- * sits under the dot, our watercolor lungs grow on the inhales and shrink on the exhale. Everything is
+ * sits under the dot, the lungs fill like a glass of air (and widen a little), air flows down the trachea on
+ * the inhales and back up on the exhale; a slow camera (hook push-in, closer on round 2). Then 3 end cards. Everything is
  * driven by breath.ts (one timeline). Text ≥ 42 px (source line 28 px at 84 %), x < 950, y < 1536.
  */
 import React from 'react';
 import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame} from 'remotion';
+import {Logo} from '../kit';
 import {countAt, fillAt, FPS, level, phaseAt, REST, SECONDS, segments, type Kind} from './breath';
 
 const W = 1080;
@@ -190,10 +192,13 @@ const Lungs: React.FC<{t: number}> = ({t}) => {
     return {x: x + 10 * Math.sin(TAU * k * 2 + i), y, r: 7 + 7 * rnd(i + 40), o};
   }).filter((b) => b.o > 0.02);
   const glow = 0.25 + 0.75 * (f - 0.15) / 0.85;
+  // the chest: the lungs widen a little more than they lengthen (ribs out, diaphragm down); trachea stays put
+  const lv = level(t);
+  const sx = 0.97 + 0.055 * lv, sy = 0.985 + 0.03 * lv;
   return (
     <>
       <div style={{position: 'absolute', left: CX, top: LUNGS_CY, width: 800, height: 800, transform: `translate(-50%, -50%) scale(${0.75 + 0.3 * glow})`, borderRadius: '50%', opacity: glow, background: 'radial-gradient(circle, rgba(181,255,58,0.34) 0%, rgba(46,139,31,0.14) 42%, rgba(246,243,236,0) 68%)'}} />
-      <div style={{position: 'absolute', left: CX - LUNGS_W / 2, top: LUNGS_CY - LUNGS_W / 2, width: LUNGS_W, height: LUNGS_W}}>
+      <div style={{position: 'absolute', left: CX - LUNGS_W / 2, top: LUNGS_CY - LUNGS_W / 2, width: LUNGS_W, height: LUNGS_W, transform: `scale(${sx}, ${sy})`, transformOrigin: '50% 4%'}}>
         {/* the drawing, faint, so the branches show through the air */}
         <Img src={staticFile('reel-12/lungs.png')} style={{position: 'absolute', inset: 0, width: LUNGS_W, height: LUNGS_W, opacity: 0.35}} />
         {/* the air: masked by the lungs' alpha */}
@@ -233,16 +238,68 @@ const Lungs: React.FC<{t: number}> = ({t}) => {
           </defs>
           <image href={staticFile('reel-12/lungs.png')} x={0} y={0} width={IMG} height={IMG} filter="url(#outline)" />
         </svg>
+        <Airflow t={t} />
       </div>
     </>
   );
 };
 
+/** air moving through the nose → trachea → bronchi (down on the inhales, back up on the exhale), with a
+ *  small chevron each side of the trachea. Position is tied to the lung level, speed to the airflow. */
+const TRACHEA_X = 628; // image px (centre of the windpipe)
+const FORK_Y = 540; // where it splits into the two bronchi
+const airPath = (s: number, side: number, jit: number) => {
+  // s 0 → 0.6: down the trachea; 0.6 → 1: along a bronchus into the lobe
+  if (s < 0.6) return {x: TRACHEA_X + jit * 26, y: -40 + (s / 0.6) * (FORK_Y + 40)};
+  const k = (s - 0.6) / 0.4;
+  return {x: TRACHEA_X + jit * 18 + side * (60 + 230 * k), y: FORK_Y + 250 * k - 40 * k * k};
+};
+const Airflow: React.FC<{t: number}> = ({t}) => {
+  const lv = level(t);
+  const flow = (level(t + 0.03) - level(t - 0.03)) / 0.06; // level per second (+ in, − out)
+  const a = Math.pow(clamp01(Math.abs(flow) / 0.25), 0.7);
+  if (a < 0.02) return null;
+  const N = 16;
+  const parts = Array.from({length: N}, (_, i) => {
+    const s = (((i / N + 2.4 * lv + rnd(i + 60) * 0.03) % 1) + 1) % 1;
+    const side = i % 2 === 0 ? -1 : 1;
+    const p = airPath(s, side, rnd(i + 80) * 2 - 1);
+    const o = a * clamp01(s * 7) * clamp01((1 - s) * 5) * 0.9;
+    return {...p, r: 11 + 7 * rnd(i + 90), o};
+  });
+  const down = flow > 0;
+  const chev = (cx: number) =>
+    [0, 1, 2].map((j) => {
+      // a light runs through the three chevrons in the direction of the air
+      const ph = (((t * 2.2 - (down ? j : 2 - j) / 3) % 1) + 1) % 1;
+      const y = 70 + j * 52;
+      const d = down ? `M${cx - 34} ${y} L${cx} ${y + 26} L${cx + 34} ${y}` : `M${cx - 34} ${y + 26} L${cx} ${y} L${cx + 34} ${y + 26}`;
+      return <path key={`${cx}${j}`} d={d} fill="none" stroke={C.green} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" opacity={a * (0.3 + 0.7 * Math.max(0, 1 - Math.abs(ph - 0.5) * 3))} />;
+    });
+  return (
+    <svg viewBox={`0 0 ${IMG} ${IMG}`} width={LUNGS_W} height={LUNGS_W} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+      {chev(TRACHEA_X - 170)}
+      {chev(TRACHEA_X + 170)}
+      {parts.map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={down ? '#ffffff' : '#f1ffd9'} stroke={C.green} strokeWidth={4} opacity={p.o} />
+      ))}
+    </svg>
+  );
+};
+
+/** the camera: hook push-in held through round 1, a close-up on the lungs for round 2, wide on round 3,
+ *  a breath of drift; everything is back at 1.0 at the loop point */
+const CAM_Y = 1300;
+const inOut = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(x));
+const camAt = (t: number) => (1 + 0.03 * inOut(t / 3) - 0.03 * inOut((t - 11.4) / 1.3)) * (1 + 0.012 * level(t));
+const CLOSE_Y = 1000; // the lungs' close-up pivots here (keeps them clear of the curve and the text)
+const closeAt = (t: number) => 1 + 0.07 * inOut((t - 11.4) / 1.3) - 0.07 * inOut((t - 20.5) / 1.4);
+
 const TEXT: Record<Kind, [string, string]> = {
-  rest: ['Stressed?', 'Breathe with the dot 👇'],
-  in1: ['breathe in', 'through your nose'],
-  in2: ['breathe in again', 'fill your lungs'],
-  out: ['breathe out slowly', 'through your mouth'],
+  rest: ['Feeling stressed?', 'Try the physiological sigh.'],
+  in1: ['Take a deep breath', 'through your nose.'],
+  in2: ['One more short inhale', 'through your nose.'],
+  out: ['Now slowly exhale', 'through your mouth.'],
 };
 const Instruction: React.FC<{t: number}> = ({t}) => {
   // each text leads its phase by IN_D, so it is fully on screen the moment the phase starts (and the hook
@@ -251,19 +308,28 @@ const Instruction: React.FC<{t: number}> = ({t}) => {
   const last = t + IN_D >= SECONDS;
   const p = last ? phaseAt(t) : phaseAt(t + IN_D);
   const k = last ? beat(t, p.start - IN_D, SECONDS + 1) : beat(t, p.start - IN_D, p.end - IN_D);
-  const block = (kind: Kind, kk: number) =>
+  // the hook: words rise in one after the other, with a slow push-in
+  const words = (text: string, a: number) =>
+    text.split(' ').map((w, i) => {
+      const kw = EMPH(lin(t, a + 0.07 * i, a + 0.07 * i + 0.4));
+      return (
+        <span key={i} style={{display: 'inline-block', opacity: kw, transform: `translateY(${(1 - kw) * 22}px)`, marginRight: '0.26em'}}>
+          {w}
+        </span>
+      );
+    });
+  const hook = (kk: number) =>
     kk <= 0.001 ? null : (
+      <div key="hook" style={{position: 'absolute', left: CX - 420, width: 840, top: 1384, textAlign: 'center', opacity: kk, transform: `scale(${0.96 + 0.04 * inOut(t / 3)})`}}>
+        <div style={{font: `600 70px/1.1 ${C.serif}`, color: C.ink, whiteSpace: 'nowrap'}}>{words(TEXT.rest[0], -0.6)}</div>
+        <div style={{marginTop: 12, font: `600 48px/1.15 ${C.sans}`, color: C.green, whiteSpace: 'nowrap'}}>{words(TEXT.rest[1], 0.15)}</div>
+      </div>
+    );
+  const block = (kind: Kind, kk: number) =>
+    kind === 'rest' ? hook(kk) : kk <= 0.001 ? null : (
       <div key={kind} style={{position: 'absolute', left: CX - 410, width: 820, top: 1404, textAlign: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 16}px)`}}>
-        <div style={{font: `700 ${kind === 'rest' ? 64 : 62}px/1.1 ${C.sans}`, color: kind === 'rest' ? C.ink : C.green}}>{TEXT[kind][0]}</div>
-        <div style={{marginTop: 10, font: `${kind === 'rest' ? 700 : 500} ${kind === 'rest' ? 54 : 44}px/1.1 ${C.sans}`, color: kind === 'rest' ? C.ink : C.inkDim}}>
-          {kind === 'rest' ? (
-            <>
-              Breathe with the dot <span style={{fontFamily: '"Noto Color Emoji"'}}>👇</span>
-            </>
-          ) : (
-            TEXT[kind][1]
-          )}
-        </div>
+        <div style={{font: `700 62px/1.1 ${C.sans}`, color: C.green, whiteSpace: 'nowrap'}}>{TEXT[kind][0]}</div>
+        <div style={{marginTop: 10, font: `500 46px/1.1 ${C.sans}`, color: C.inkDim}}>{TEXT[kind][1]}</div>
       </div>
     );
   return (
@@ -288,46 +354,88 @@ const PartPill: React.FC = () => (
   <div style={{position: 'absolute', left: 56, top: 52, padding: '8px 24px 10px', borderRadius: 999, background: C.green, color: '#ffffff', font: `700 42px/1.1 ${C.sans}`, boxShadow: '0 4px 16px rgba(46,139,31,0.25)'}}>Part 2</div>
 );
 
-/** end cards after round 3, then a cut back to frame 0 (the loop): card 1 (2 s) the takeaway, card 2 (4 s) the CTA */
+/** end cards after round 3, then a cut back to frame 0 (the loop): 1 the takeaway, 2 save + comment, 3 the brand */
 export const CARD1 = 2;
-export const CARD2 = 4;
-export const END_CARD = CARD1 + CARD2;
+export const CARD2 = 2;
+export const CARD3 = 2;
+export const END_CARD = CARD1 + CARD2 + CARD3;
 const EndCard: React.FC<{t: number}> = ({t}) => {
-  const c1 = SECONDS, c2 = SECONDS + CARD1;
+  const c1 = SECONDS, c2 = c1 + CARD1, c3 = c2 + CARD2, c4 = SECONDS + END_CARD + 1;
   const line = (a: number, i: number, out: number, node: React.ReactNode, top: number) => {
-    const kk = Math.min(EMPH(lin(t, a + 0.4 * i, a + 0.4 * i + 0.4)), 1 - ACC(lin(t, out - OUT_D, out)));
+    const kk = Math.min(EMPH(lin(t, a + 0.3 * i, a + 0.3 * i + 0.4)), 1 - ACC(lin(t, out - OUT_D, out)));
     return kk <= 0.001 || t >= out ? null : (
       <div style={{position: 'absolute', left: CX - 420, width: 840, top, textAlign: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 18}px)`}}>{node}</div>
     );
   };
   const emoji = (e: string) => <span style={{fontFamily: '"Noto Color Emoji"'}}>{e}</span>;
+  const lk = EMPH(lin(t, c3 + 0.05, c3 + 1.25));
   return (
     <>
-      {/* card 1 */}
-      {line(c1 + 0.05, 0, c2, <div style={{font: `600 80px/1.15 ${C.serif}`, color: C.ink}}>Breathing faster won't burn more fat.</div>, 640)}
+      {/* card 1: the takeaway (no medical claim: "may help") */}
       {line(
         c1 + 0.05,
-        1,
+        0,
         c2,
-        <div style={{font: `700 62px/1.4 ${C.sans}`, color: C.ink}}>
-          <span style={{background: C.lime, padding: '6px 18px', borderRadius: 12}}>Move more + eat protein.</span>
+        <div style={{font: `600 76px/1.18 ${C.serif}`, color: C.ink}}>
+          This breathing pattern
+          <br />
+          may help you
+          <br />
+          feel <span style={{background: C.lime, padding: '0 16px 4px', borderRadius: 12}}>calmer.</span>
         </div>,
-        930,
+        700,
       )}
-      {/* card 2 */}
-      {line(c2 + 0.05, 0, SECONDS + END_CARD + 1, <div style={{font: `600 52px/1.25 ${C.sans}`, color: C.ink, whiteSpace: 'nowrap'}}>Save this for stressful days {emoji('📌')}</div>, 640)}
+      {/* card 2: save + comment */}
+      {line(
+        c2 + 0.05,
+        0,
+        c3,
+        <div style={{font: `600 56px/1.25 ${C.sans}`, color: C.ink}}>
+          Save this technique for your
+          <br />
+          next stressful moment {emoji('📌')}
+        </div>,
+        640,
+      )}
       {line(
         c2 + 0.05,
         1,
-        SECONDS + END_CARD + 1,
-        <div style={{font: `700 58px/1.25 ${C.sans}`, color: C.ink}}>
-          Comment <span style={{background: C.lime, padding: '2px 14px', borderRadius: 12}}>CALM</span>
+        c3,
+        <div style={{font: `700 56px/1.3 ${C.sans}`, color: C.green}}>
+          Comment <span style={{background: C.lime, color: C.ink, padding: '2px 14px', borderRadius: 12}}>CALM</span> if
           <br />
-          if you feel calmer {emoji('👇')}
+          you feel calmer {emoji('👇')}
         </div>,
-        820,
+        900,
       )}
-      {line(c2 + 0.05, 2, SECONDS + END_CARD + 1, <div style={{font: `700 58px/1.25 ${C.sans}`, color: C.green}}>Follow for Part 3</div>, 1060)}
+      {/* card 3: the brand, quietly */}
+      {lk > 0.001 ? (
+        <div style={{position: 'absolute', left: CX - 88, top: 600, width: 176, height: 176, borderRadius: '50%', background: C.ink, opacity: clamp01(lk * 3), transform: `scale(${0.9 + 0.1 * lk})`, boxShadow: '0 10px 30px rgba(10,36,23,0.18)'}}>
+          <Logo x={88} y={88} k={lin(t, c3 + 0.05, c3 + 1.25)} scale={0.62} wordmark={false} />
+        </div>
+      ) : null}
+      {line(
+        c3 + 0.25,
+        0,
+        c4,
+        <div style={{font: `800 60px/1 ${C.sans}`, color: C.ink, letterSpacing: '0.04em'}}>
+          GOALCRUSH <span style={{color: C.green}}>FIT</span>
+        </div>,
+        830,
+      )}
+      {line(
+        c3 + 0.25,
+        1,
+        c4,
+        <div style={{font: `500 46px/1.3 ${C.sans}`, color: C.inkDim}}>
+          Follow <b style={{color: C.green, fontWeight: 700}}>GoalCrush Fit</b> for more
+          <br />
+          science-based fitness
+          <br />
+          and wellness tips.
+        </div>,
+        950,
+      )}
     </>
   );
 };
@@ -344,10 +452,14 @@ export const Reel12: React.FC<{cover?: boolean; sound?: boolean}> = ({cover = fa
         <EndCard t={t} />
       ) : (
         <>
-          <Lungs t={t} />
-          <Curve t={t} />
-          <Dot t={t} />
-          {cover ? null : <Count t={t} />}
+          <div style={{position: 'absolute', inset: 0, transform: `scale(${camAt(t)})`, transformOrigin: `${CX}px ${CAM_Y}px`}}>
+            <div style={{position: 'absolute', inset: 0, transform: `scale(${closeAt(t)})`, transformOrigin: `${CX}px ${CLOSE_Y}px`}}>
+              <Lungs t={t} />
+            </div>
+            <Curve t={t} />
+            <Dot t={t} />
+            {cover ? null : <Count t={t} />}
+          </div>
           {cover ? null : <Instruction t={t} />}
         </>
       )}
