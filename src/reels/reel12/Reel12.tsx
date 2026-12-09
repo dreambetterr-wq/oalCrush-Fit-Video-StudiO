@@ -273,11 +273,11 @@ const Instruction: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Title: React.FC = () => (
+const Title: React.FC<{follow?: boolean}> = ({follow = true}) => (
   <div style={{position: 'absolute', left: CX - 410, width: 820, top: 150, textAlign: 'center', color: C.ink}}>
     <div style={{font: `600 88px/1.05 ${C.serif}`, letterSpacing: -1, whiteSpace: 'nowrap'}}>The Stanford Sigh</div>
     <div style={{marginTop: 22, font: `500 46px/1.1 ${C.sans}`, color: C.inkDim}}>2 breaths in · 1 long breath out</div>
-    <div style={{marginTop: 18, font: `600 42px/1.1 ${C.sans}`, color: C.green}}>
+    <div style={{marginTop: 18, font: `600 42px/1.1 ${C.sans}`, color: C.green, visibility: follow ? 'visible' : 'hidden'}}>
       Follow for Part 3 <span style={{fontFamily: '"Noto Color Emoji"'}}>👆</span>
     </div>
   </div>
@@ -288,44 +288,46 @@ const PartPill: React.FC = () => (
   <div style={{position: 'absolute', left: 56, top: 52, padding: '8px 24px 10px', borderRadius: 999, background: C.green, color: '#ffffff', font: `700 42px/1.1 ${C.sans}`, boxShadow: '0 4px 16px rgba(46,139,31,0.25)'}}>Part 2</div>
 );
 
-/** end card: 3 s after round 3, then a cut back to frame 0 (the loop) */
-export const END_CARD = 3;
+/** end cards after round 3, then a cut back to frame 0 (the loop): card 1 (2 s) the takeaway, card 2 (4 s) the CTA */
+export const CARD1 = 2;
+export const CARD2 = 4;
+export const END_CARD = CARD1 + CARD2;
 const EndCard: React.FC<{t: number}> = ({t}) => {
-  const a = SECONDS + 0.05;
-  const k = (i: number) => EMPH(lin(t, a + 0.4 * i, a + 0.4 * i + 0.4));
-  const line = (i: number, node: React.ReactNode, top: number) => {
-    const kk = k(i);
-    return kk <= 0.001 ? null : (
+  const c1 = SECONDS, c2 = SECONDS + CARD1;
+  const line = (a: number, i: number, out: number, node: React.ReactNode, top: number) => {
+    const kk = Math.min(EMPH(lin(t, a + 0.4 * i, a + 0.4 * i + 0.4)), 1 - ACC(lin(t, out - OUT_D, out)));
+    return kk <= 0.001 || t >= out ? null : (
       <div style={{position: 'absolute', left: CX - 420, width: 840, top, textAlign: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 18}px)`}}>{node}</div>
     );
   };
+  const emoji = (e: string) => <span style={{fontFamily: '"Noto Color Emoji"'}}>{e}</span>;
   return (
     <>
-      {line(0, <div style={{font: `600 70px/1.15 ${C.serif}`, color: C.ink}}>Breathing faster won't burn more fat.</div>, 560)}
-      {line(1, <div style={{font: `500 52px/1.3 ${C.sans}`, color: C.ink}}>You only breathe out the fat your body actually burned.</div>, 800)}
+      {/* card 1 */}
+      {line(c1 + 0.05, 0, c2, <div style={{font: `600 80px/1.15 ${C.serif}`, color: C.ink}}>Breathing faster won't burn more fat.</div>, 640)}
       {line(
-        2,
-        <div style={{font: `700 54px/1.5 ${C.sans}`, color: C.ink}}>
-          <span style={{background: C.lime, padding: '4px 14px', borderRadius: 10, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone'}}>So: move more + eat protein. Breathe slow to stay calm.</span>
+        c1 + 0.05,
+        1,
+        c2,
+        <div style={{font: `700 62px/1.4 ${C.sans}`, color: C.ink}}>
+          <span style={{background: C.lime, padding: '6px 18px', borderRadius: 12}}>Move more + eat protein.</span>
         </div>,
-        1010,
+        930,
       )}
+      {/* card 2 */}
+      {line(c2 + 0.05, 0, SECONDS + END_CARD + 1, <div style={{font: `600 52px/1.25 ${C.sans}`, color: C.ink, whiteSpace: 'nowrap'}}>Save this for stressful days {emoji('📌')}</div>, 640)}
       {line(
-        3,
-        <div style={{font: `600 46px/1.3 ${C.sans}`, color: C.green}}>
-          Save this for stressful days <span style={{fontFamily: '"Noto Color Emoji"'}}>📌</span>
+        c2 + 0.05,
+        1,
+        SECONDS + END_CARD + 1,
+        <div style={{font: `700 58px/1.25 ${C.sans}`, color: C.ink}}>
+          Comment <span style={{background: C.lime, padding: '2px 14px', borderRadius: 12}}>CALM</span>
           <br />
-          Follow for Part 3
+          if you feel calmer {emoji('👇')}
         </div>,
-        1215,
+        820,
       )}
-      {line(
-        4,
-        <div style={{font: `700 44px/1.3 ${C.sans}`, color: C.ink, whiteSpace: 'nowrap'}}>
-          Comment <span style={{background: C.lime, padding: '2px 12px', borderRadius: 10}}>CALM</span> if you feel calmer
-        </div>,
-        1380,
-      )}
+      {line(c2 + 0.05, 2, SECONDS + END_CARD + 1, <div style={{font: `700 58px/1.25 ${C.sans}`, color: C.green}}>Follow for Part 3</div>, 1060)}
     </>
   );
 };
@@ -336,7 +338,7 @@ export const Reel12: React.FC<{cover?: boolean; sound?: boolean}> = ({cover = fa
   const end = !cover && t >= SECONDS;
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, #FBF9F3 0%, ${C.bg} 55%, #EFEADF 100%)`, overflow: 'hidden'}}>
-      <Title />
+      <Title follow={!end} />
       <PartPill />
       {end ? (
         <EndCard t={t} />
