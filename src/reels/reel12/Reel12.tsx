@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame} from 'remotion';
-import {countAt, FPS, level, phaseAt, REST, SECONDS, segments, type Kind} from './breath';
+import {countAt, fillAt, FPS, level, phaseAt, REST, SECONDS, segments, type Kind} from './breath';
 
 const W = 1080;
 const CX = 540;
@@ -147,116 +147,91 @@ const Count: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-// the lungs scale from their top (the trachea stays put); at 1.08 they still end above the instruction text
-const LUNGS_W = 480;
-const LUNGS_CY = 1097;
-const IMG = 1254; // lungs-transparent.png is 1254 × 1254; particle paths are in its pixels
-const easeIO = (k: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(k));
-
-/** lung state from the same phase timeline: scale 0.80 (empty) → 1.00 (inhale 1) → 1.08 (top-up) → 0.80 */
-export const lungState = (t: number) => {
-  const p = phaseAt(t);
-  let s = 0.8, peak = 0;
-  if (p.kind === 'in1') s = 0.8 + 0.2 * easeIO(p.r / 2);
-  else if (p.kind === 'in2') (s = 1 + 0.08 * easeIO(p.r - 2)), (peak = easeIO(p.r - 2));
-  else if (p.kind === 'out') {
-    const k = easeIO((p.r - 3) / 6);
-    s = 1.08 - 0.28 * k;
-    peak = 1 - easeIO(Math.min(1, ((p.r - 3) / 6) * 3)); // the brightness peak settles early in the exhale
-  }
-  const full = (s - 0.8) / 0.28; // 0 empty … 1 full
-  const back = clamp01((s - 0.8) / 0.2); // colour fully back at 1.00
-  return {
-    sx: s,
-    sy: s - 0.02 * (1 - full), // empty: the diaphragm pushes up, a bit more squeeze vertically (0.78)
-    saturate: 0.65 + 0.35 * back,
-    bright: 0.9 + 0.1 * back + 0.08 * peak,
-    grey: 0.18 * (1 - back),
-    glow: full,
-  };
-};
-
-// particle paths (image px): down the trachea, split at the carina, out along the bronchi into each lung
-const TOP: [number, number] = [626, -40];
-const CARINA: [number, number] = [626, 470];
-const TIPS: [number, number][] = [
-  [330, 420], [270, 640], [380, 820], [250, 900], [440, 610], [330, 1040], [470, 960],
-  [920, 420], [980, 640], [860, 820], [1000, 900], [800, 610], [920, 1040], [780, 960],
-];
+const LUNGS_W = 520;
+const LUNGS_CY = 1125;
+const IMG = 1254; // lungs-transparent.png is 1254 × 1254 (its alpha is the glass)
+const BOTTOM = 1215; // lowest point of the lobes (image px)
+const APEX = 225; // top of the lobes: 100 % full
+const TAU = Math.PI * 2;
 const rnd = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
-const pathFor = (i: number): [number, number][] => {
-  const tip = TIPS[i % TIPS.length];
-  const left = tip[0] < 626;
-  const jx = (rnd(i + 3) - 0.5) * 40;
-  const root: [number, number] = [left ? 560 : 692, 545];
-  return [[TOP[0] + jx, TOP[1] - 60], [CARINA[0] + jx * 0.6, CARINA[1]], root, [tip[0] + (rnd(i + 7) - 0.5) * 60, tip[1] + (rnd(i + 9) - 0.5) * 60]];
-};
-const along = (pts: [number, number][], k: number): [number, number] => {
-  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
-  let d = clamp01(k) * seg.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < seg.length; i++) {
-    if (d <= seg[i] || i === seg.length - 1) {
-      const f = seg[i] ? Math.min(1, d / seg[i]) : 0;
-      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
-    }
-    d -= seg[i];
-  }
-  return pts[pts.length - 1];
-};
-type Spark = {x: number; y: number; r: number; o: number; out: boolean};
-/** deterministic particles for any t: inhale air flows in (bright), exhale air flows out (soft, grey) */
-const sparks = (t: number): Spark[] => {
-  const res: Spark[] = [];
-  const base = t - (((t % SECONDS) + SECONDS) % SECONDS);
-  for (const b of [base - SECONDS, base]) {
-    for (let r = 0; r < 3; r++) {
-      const s = b + REST + r * 9;
-      const emit = (t0: number, i: number, dur: number, out: boolean) => {
-        const k = (t - t0) / dur;
-        if (k < 0 || k > 1) return;
-        const pts = pathFor(i);
-        const [x, y] = along(out ? [...pts].reverse().concat([[pts[0][0], pts[0][1] - 160]]) : pts, easeIO(k));
-        const o = Math.min(1, k / 0.15) * (1 - clamp01((k - 0.7) / 0.3));
-        res.push({x, y, r: out ? 9 + 6 * rnd(i) : 10 + 9 * rnd(i), o: o * (out ? 0.8 : 0.95), out});
-      };
-      // inhale 1: steady stream (2 s), inhale 2: a short extra burst (1 s)
-      for (let i = 0; i < 26; i++) emit(s + (i / 26) * 1.9, r * 100 + i, 1.25, false);
-      for (let i = 0; i < 18; i++) emit(s + 2 + (i / 18) * 0.8, r * 100 + 40 + i, 1.0, false);
-      // exhale: air leaves up the trachea, thinning out over the first 4.5 s
-      for (let i = 0; i < 22; i++) emit(s + 3 + Math.pow(i / 22, 1.4) * 4.3, r * 100 + 70 + i, 1.5, true);
-    }
-  }
-  return res;
-};
 
+/** the lungs as a glass that fills with air: same timeline (and easing) as the dot */
 const Lungs: React.FC<{t: number}> = ({t}) => {
-  const st = lungState(t);
-  const sp = sparks(t);
+  const f = fillAt(t);
+  const p = phaseAt(t);
+  const surf = BOTTOM - (BOTTOM - APEX) * f;
+  // the surface moves with the breath: livelier while filling, a splash on the top-up, calming on the exhale
+  const speed = Math.abs(fillAt(t + 0.05) - fillAt(t - 0.05)) / 0.1; // fill per second
+  let amp = 10 + 60 * speed;
+  if (p.kind === 'in2' || (p.kind === 'out' && p.r < 4)) {
+    const ts = p.kind === 'in2' ? p.start : p.start - 1;
+    const dt = t - ts;
+    amp += 34 * Math.exp(-dt / 0.45) * Math.abs(Math.sin(TAU * dt * 2.2));
+  }
+  if (p.kind === 'out') amp *= 1 - 0.5 * clamp01((p.r - 3) / 6); // the wave settles as the air leaves
+  // periods 1.5 s and 2.5 s: whole numbers of cycles in 30 s, so the loop is seamless
+  const wave = (x: number) => surf + amp * (0.65 * Math.sin((TAU * x) / 520 + (TAU * t) / 1.5) + 0.35 * Math.sin((TAU * x) / 310 - (TAU * t) / 2.5));
+  const pts: string[] = [];
+  for (let x = 0; x <= IMG; x += 12) pts.push(`${x} ${wave(x).toFixed(1)}`);
+  const liquid = `M0 ${IMG} L${pts.join(' L')} L${IMG} ${IMG} Z`;
+  const line = `M${pts.join(' L')}`;
+  // tiny bubbles rising inside the liquid (periods that divide 30 s)
+  const bubbles = Array.from({length: 14}, (_, i) => {
+    const left = i % 2 === 0;
+    const x = left ? 200 + rnd(i) * 330 : 730 + rnd(i) * 330;
+    const per = [2.5, 3, 5][i % 3];
+    const k = (((t + rnd(i + 20) * per) % per) + per) % per / per;
+    const y = BOTTOM - 40 - k * (BOTTOM - 40 - APEX);
+    const below = surf + 10 - y; // distance under the surface
+    const o = clamp01(below / 60) * clamp01(k * 6) * 0.85;
+    return {x: x + 10 * Math.sin(TAU * k * 2 + i), y, r: 7 + 7 * rnd(i + 40), o};
+  }).filter((b) => b.o > 0.02);
+  const glow = 0.25 + 0.75 * (f - 0.15) / 0.85;
   return (
     <>
-      {/* the green glow behind the lungs: gone when empty, strongest at the top */}
-      <div style={{position: 'absolute', left: CX, top: LUNGS_CY, width: 780, height: 780, transform: `translate(-50%, -50%) scale(${0.7 + 0.35 * st.glow})`, borderRadius: '50%', opacity: st.glow, background: 'radial-gradient(circle, rgba(181,255,58,0.34) 0%, rgba(46,139,31,0.15) 42%, rgba(246,243,236,0) 68%)'}} />
-      <div style={{position: 'absolute', left: CX - LUNGS_W / 2, top: LUNGS_CY - LUNGS_W / 2, width: LUNGS_W, height: LUNGS_W, transform: `scale(${st.sx}, ${st.sy})`, transformOrigin: '50% 12%'}}>
-        <Img src={staticFile('reel-12/lungs.png')} style={{position: 'absolute', inset: 0, width: LUNGS_W, height: LUNGS_W, filter: `saturate(${st.saturate.toFixed(3)}) brightness(${st.bright.toFixed(3)}) grayscale(${st.grey.toFixed(3)})`}} />
+      <div style={{position: 'absolute', left: CX, top: LUNGS_CY, width: 800, height: 800, transform: `translate(-50%, -50%) scale(${0.75 + 0.3 * glow})`, borderRadius: '50%', opacity: glow, background: 'radial-gradient(circle, rgba(181,255,58,0.34) 0%, rgba(46,139,31,0.14) 42%, rgba(246,243,236,0) 68%)'}} />
+      <div style={{position: 'absolute', left: CX - LUNGS_W / 2, top: LUNGS_CY - LUNGS_W / 2, width: LUNGS_W, height: LUNGS_W}}>
+        {/* the drawing, faint, so the branches show through the air */}
+        <Img src={staticFile('reel-12/lungs.png')} style={{position: 'absolute', inset: 0, width: LUNGS_W, height: LUNGS_W, opacity: 0.35}} />
+        {/* the air: masked by the lungs' alpha */}
+        <div style={{position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('reel-12/lungs.png')})`, maskImage: `url(${staticFile('reel-12/lungs.png')})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%'}}>
+          <svg viewBox={`0 0 ${IMG} ${IMG}`} width={LUNGS_W} height={LUNGS_W} style={{position: 'absolute', inset: 0}}>
+            <defs>
+              <linearGradient id="air" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BOTTOM} y2={surf - 20}>
+                <stop offset="0" stopColor={C.green} />
+                <stop offset="1" stopColor={C.lime} />
+              </linearGradient>
+              <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="5" />
+              </filter>
+            </defs>
+            <path d={liquid} fill="url(#air)" opacity={0.72} />
+            {bubbles.map((b, i) => (
+              <circle key={i} cx={b.x} cy={b.y} r={b.r} fill="none" stroke="#ffffff" strokeWidth={5} opacity={b.o} />
+            ))}
+            <path d={line} fill="none" stroke="#eaffc4" strokeWidth={16} opacity={0.7} filter="url(#soft)" />
+            <path d={line} fill="none" stroke="#f4ffe0" strokeWidth={6} opacity={0.95} />
+          </svg>
+        </div>
+        {/* thin glowing lime outline around the lungs shape */}
         <svg viewBox={`0 0 ${IMG} ${IMG}`} width={LUNGS_W} height={LUNGS_W} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
           <defs>
-            <radialGradient id="air-in">
-              <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
-              <stop offset="0.45" stopColor={C.lime} stopOpacity="0.75" />
-              <stop offset="1" stopColor={C.lime} stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="air-out">
-              <stop offset="0" stopColor="#ffffff" stopOpacity="0.9" />
-              <stop offset="0.45" stopColor="#a9b1a6" stopOpacity="0.7" />
-              <stop offset="1" stopColor="#8f998c" stopOpacity="0" />
-            </radialGradient>
+            <filter id="outline" x="-5%" y="-5%" width="110%" height="110%">
+              <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d" />
+              <feComposite in="d" in2="SourceAlpha" operator="out" result="ring" />
+              <feFlood floodColor={C.lime} />
+              <feComposite in2="ring" operator="in" result="lr" />
+              <feGaussianBlur in="lr" stdDeviation="4" result="g" />
+              <feMerge>
+                <feMergeNode in="g" />
+                <feMergeNode in="lr" />
+              </feMerge>
+            </filter>
           </defs>
-          {sp.map((p, i) => (
-            <circle key={i} cx={p.x} cy={p.y} r={p.r * 2.2} fill={`url(#${p.out ? 'air-out' : 'air-in'})`} opacity={p.o} />
-          ))}
+          <image href={staticFile('reel-12/lungs.png')} x={0} y={0} width={IMG} height={IMG} filter="url(#outline)" />
         </svg>
       </div>
     </>

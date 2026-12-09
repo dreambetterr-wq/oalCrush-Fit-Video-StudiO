@@ -70,3 +70,15 @@ export const segments = (a: number, b: number) => {
 
 /** round starts (bells) inside one loop */
 export const ROUND_STARTS = [0, 1, 2].map((i) => REST + i * ROUND);
+
+/**
+ * Lungs fill level (0…1 of the lobes), the same easing as the dot: rest 15 %, inhale 1 → 70 %,
+ * inhale 2 → 100 %, exhale → 15 %. Each phase maps the dot's level linearly, so the two always match.
+ */
+export const fillAt = (t: number) => {
+  const p = phaseAt(t);
+  const lv = level(t);
+  if (p.kind === 'in1') return 0.15 + 0.55 * (lv / TOP1);
+  if (p.kind === 'in2') return 0.7 + 0.3 * ((lv - TOP1) / (1 - TOP1));
+  return 0.15 + 0.85 * lv; // rest (lv 0) and exhale
+};
