@@ -147,15 +147,118 @@ const Count: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const LUNGS_CY = 1128;
-const LUNGS_W = 560;
+// the lungs scale from their top (the trachea stays put); at 1.08 they still end above the instruction text
+const LUNGS_W = 480;
+const LUNGS_CY = 1097;
+const IMG = 1254; // lungs-transparent.png is 1254 × 1254; particle paths are in its pixels
+const easeIO = (k: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(k));
+
+/** lung state from the same phase timeline: scale 0.80 (empty) → 1.00 (inhale 1) → 1.08 (top-up) → 0.80 */
+export const lungState = (t: number) => {
+  const p = phaseAt(t);
+  let s = 0.8, peak = 0;
+  if (p.kind === 'in1') s = 0.8 + 0.2 * easeIO(p.r / 2);
+  else if (p.kind === 'in2') (s = 1 + 0.08 * easeIO(p.r - 2)), (peak = easeIO(p.r - 2));
+  else if (p.kind === 'out') {
+    const k = easeIO((p.r - 3) / 6);
+    s = 1.08 - 0.28 * k;
+    peak = 1 - easeIO(Math.min(1, ((p.r - 3) / 6) * 3)); // the brightness peak settles early in the exhale
+  }
+  const full = (s - 0.8) / 0.28; // 0 empty … 1 full
+  const back = clamp01((s - 0.8) / 0.2); // colour fully back at 1.00
+  return {
+    sx: s,
+    sy: s - 0.02 * (1 - full), // empty: the diaphragm pushes up, a bit more squeeze vertically (0.78)
+    saturate: 0.65 + 0.35 * back,
+    bright: 0.9 + 0.1 * back + 0.08 * peak,
+    grey: 0.18 * (1 - back),
+    glow: full,
+  };
+};
+
+// particle paths (image px): down the trachea, split at the carina, out along the bronchi into each lung
+const TOP: [number, number] = [626, -40];
+const CARINA: [number, number] = [626, 470];
+const TIPS: [number, number][] = [
+  [330, 420], [270, 640], [380, 820], [250, 900], [440, 610], [330, 1040], [470, 960],
+  [920, 420], [980, 640], [860, 820], [1000, 900], [800, 610], [920, 1040], [780, 960],
+];
+const rnd = (i: number) => {
+  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const pathFor = (i: number): [number, number][] => {
+  const tip = TIPS[i % TIPS.length];
+  const left = tip[0] < 626;
+  const jx = (rnd(i + 3) - 0.5) * 40;
+  const root: [number, number] = [left ? 560 : 692, 545];
+  return [[TOP[0] + jx, TOP[1] - 60], [CARINA[0] + jx * 0.6, CARINA[1]], root, [tip[0] + (rnd(i + 7) - 0.5) * 60, tip[1] + (rnd(i + 9) - 0.5) * 60]];
+};
+const along = (pts: [number, number][], k: number): [number, number] => {
+  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
+  let d = clamp01(k) * seg.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) {
+      const f = seg[i] ? Math.min(1, d / seg[i]) : 0;
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+    }
+    d -= seg[i];
+  }
+  return pts[pts.length - 1];
+};
+type Spark = {x: number; y: number; r: number; o: number; out: boolean};
+/** deterministic particles for any t: inhale air flows in (bright), exhale air flows out (soft, grey) */
+const sparks = (t: number): Spark[] => {
+  const res: Spark[] = [];
+  const base = t - (((t % SECONDS) + SECONDS) % SECONDS);
+  for (const b of [base - SECONDS, base]) {
+    for (let r = 0; r < 3; r++) {
+      const s = b + REST + r * 9;
+      const emit = (t0: number, i: number, dur: number, out: boolean) => {
+        const k = (t - t0) / dur;
+        if (k < 0 || k > 1) return;
+        const pts = pathFor(i);
+        const [x, y] = along(out ? [...pts].reverse().concat([[pts[0][0], pts[0][1] - 160]]) : pts, easeIO(k));
+        const o = Math.min(1, k / 0.15) * (1 - clamp01((k - 0.7) / 0.3));
+        res.push({x, y, r: out ? 9 + 6 * rnd(i) : 10 + 9 * rnd(i), o: o * (out ? 0.8 : 0.95), out});
+      };
+      // inhale 1: steady stream (2 s), inhale 2: a short extra burst (1 s)
+      for (let i = 0; i < 26; i++) emit(s + (i / 26) * 1.9, r * 100 + i, 1.25, false);
+      for (let i = 0; i < 18; i++) emit(s + 2 + (i / 18) * 0.8, r * 100 + 40 + i, 1.0, false);
+      // exhale: air leaves up the trachea, thinning out over the first 4.5 s
+      for (let i = 0; i < 22; i++) emit(s + 3 + Math.pow(i / 22, 1.4) * 4.3, r * 100 + 70 + i, 1.5, true);
+    }
+  }
+  return res;
+};
+
 const Lungs: React.FC<{t: number}> = ({t}) => {
-  const lv = level(t);
-  const s = 0.85 + 0.15 * lv; // synced 1:1 with the curve
+  const st = lungState(t);
+  const sp = sparks(t);
   return (
     <>
-      <div style={{position: 'absolute', left: CX, top: LUNGS_CY, width: 760, height: 760, transform: `translate(-50%, -50%) scale(${0.7 + 0.35 * lv})`, borderRadius: '50%', background: `radial-gradient(circle, rgba(181,255,58,${0.06 + 0.26 * lv}) 0%, rgba(46,139,31,${0.04 + 0.1 * lv}) 42%, rgba(246,243,236,0) 68%)`}} />
-      <Img src={staticFile('reel-12/lungs.png')} style={{position: 'absolute', left: CX, top: LUNGS_CY, width: LUNGS_W, height: LUNGS_W, transform: `translate(-50%, -50%) scale(${s})`}} />
+      {/* the green glow behind the lungs: gone when empty, strongest at the top */}
+      <div style={{position: 'absolute', left: CX, top: LUNGS_CY, width: 780, height: 780, transform: `translate(-50%, -50%) scale(${0.7 + 0.35 * st.glow})`, borderRadius: '50%', opacity: st.glow, background: 'radial-gradient(circle, rgba(181,255,58,0.34) 0%, rgba(46,139,31,0.15) 42%, rgba(246,243,236,0) 68%)'}} />
+      <div style={{position: 'absolute', left: CX - LUNGS_W / 2, top: LUNGS_CY - LUNGS_W / 2, width: LUNGS_W, height: LUNGS_W, transform: `scale(${st.sx}, ${st.sy})`, transformOrigin: '50% 12%'}}>
+        <Img src={staticFile('reel-12/lungs.png')} style={{position: 'absolute', inset: 0, width: LUNGS_W, height: LUNGS_W, filter: `saturate(${st.saturate.toFixed(3)}) brightness(${st.bright.toFixed(3)}) grayscale(${st.grey.toFixed(3)})`}} />
+        <svg viewBox={`0 0 ${IMG} ${IMG}`} width={LUNGS_W} height={LUNGS_W} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+          <defs>
+            <radialGradient id="air-in">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
+              <stop offset="0.45" stopColor={C.lime} stopOpacity="0.75" />
+              <stop offset="1" stopColor={C.lime} stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="air-out">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.9" />
+              <stop offset="0.45" stopColor="#a9b1a6" stopOpacity="0.7" />
+              <stop offset="1" stopColor="#8f998c" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {sp.map((p, i) => (
+            <circle key={i} cx={p.x} cy={p.y} r={p.r * 2.2} fill={`url(#${p.out ? 'air-out' : 'air-in'})`} opacity={p.o} />
+          ))}
+        </svg>
+      </div>
     </>
   );
 };
@@ -167,13 +270,10 @@ const TEXT: Record<Kind, [string, string]> = {
   out: ['breathe out slowly', 'through your mouth'],
 };
 const Instruction: React.FC<{t: number}> = ({t}) => {
-  const p = phaseAt(t);
-  const u = t - Math.floor(t / SECONDS) * SECONDS;
-  let k: number;
-  if (p.kind === 'rest') k = 1 - ACC(lin(u, REST - OUT_D, REST)); // the hook: on at frame 0, leaves as round 1 starts
-  else if (p.kind === 'out' && p.round === 2) k = beat(t, p.start, p.end - IN_D); // makes room for the hook again (loop)
-  else k = beat(t, p.start, p.end);
-  const hookBack = u >= SECONDS - IN_D ? EMPH(lin(u, SECONDS - IN_D, SECONDS)) : 0;
+  // each text leads its phase by IN_D, so it is fully on screen the moment the phase starts (and the hook
+  // comes back by itself in the last IN_D of the loop)
+  const p = phaseAt(t + IN_D);
+  const k = beat(t, p.start - IN_D, p.end - IN_D);
   const block = (kind: Kind, kk: number) =>
     kk <= 0.001 ? null : (
       <div key={kind} style={{position: 'absolute', left: CX - 410, width: 820, top: 1404, textAlign: 'center', opacity: kk, transform: `translateY(${(1 - kk) * 16}px)`}}>
@@ -192,7 +292,6 @@ const Instruction: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       {block(p.kind, k)}
-      {p.kind !== 'rest' ? block('rest', hookBack) : null}
     </>
   );
 };
