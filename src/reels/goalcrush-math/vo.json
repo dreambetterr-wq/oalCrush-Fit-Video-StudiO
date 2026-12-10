@@ -1186,9 +1186,9 @@
  "E06": [
   {
    "file": "audio/goalcrush-math/vo/E06-01.wav",
-   "text": "How far do you have to run to burn one Big Mac meal?",
+   "text": "How far do you have to run to burn this meal?",
    "start": 0.15,
-   "duration": 1.96,
+   "duration": 1.56,
    "words": [
     {
      "text": "How",
@@ -1196,98 +1196,74 @@
     },
     {
      "text": "far",
-     "start": 0.091
+     "start": 0.08
     },
     {
      "text": "do",
-     "start": 0.292
+     "start": 0.258
     },
     {
      "text": "you",
-     "start": 0.359
+     "start": 0.325
     },
     {
      "text": "have",
-     "start": 0.437
+     "start": 0.403
     },
     {
      "text": "to",
-     "start": 0.593
+     "start": 0.571
     },
     {
      "text": "run",
-     "start": 0.682
+     "start": 0.66
     },
     {
      "text": "to",
-     "start": 0.839
+     "start": 0.816
     },
     {
      "text": "burn",
-     "start": 0.906
+     "start": 0.883
     },
     {
-     "text": "one",
+     "text": "this",
      "start": 1.129
     },
     {
-     "text": "Big",
-     "start": 1.296
-    },
-    {
-     "text": "Mac",
-     "start": 1.475
-    },
-    {
      "text": "meal",
-     "start": 1.687
+     "start": 1.296
     }
    ]
   },
   {
    "file": "audio/goalcrush-math/vo/E06-02.wav",
-   "text": "One Big Mac meal is about 1,170 calories.",
-   "start": 3.288,
-   "duration": 3.17,
+   "text": "That's about 1,170 calories.",
+   "start": 3.675,
+   "duration": 2.29,
    "words": [
     {
-     "text": "One",
+     "text": "That's",
      "start": 0
     },
     {
-     "text": "Big",
-     "start": 0.158
-    },
-    {
-     "text": "Mac",
-     "start": 0.336
-    },
-    {
-     "text": "meal",
-     "start": 0.582
-    },
-    {
-     "text": "is",
-     "start": 0.783
-    },
-    {
      "text": "about",
-     "start": 0.906
+     "start": 0.091
     },
     {
      "text": "1,170",
-     "start": 1.162
+     "start": 0.325
     },
     {
      "text": "calories",
-     "start": 2.546
+     "start": 1.676
     }
    ]
   },
   {
    "file": "audio/goalcrush-math/vo/E06-03.wav",
    "text": "A 70 kilo runner burns about 70 calories per kilometre.",
-   "start": 9.05,
+   "start": 6.4,
    "duration": 3.16,
    "words": [
     {
@@ -1335,7 +1311,7 @@
   {
    "file": "audio/goalcrush-math/vo/E06-04.wav",
    "text": "So how far is that?",
-   "start": 13.0,
+   "start": 10.0,
    "duration": 0.91,
    "words": [
     {
@@ -1363,7 +1339,7 @@
   {
    "file": "audio/goalcrush-math/vo/E06-05.wav",
    "text": "About 16.7 kilometres.",
-   "start": 15.3,
+   "start": 12.3,
    "duration": 1.88,
    "words": [
     {
@@ -1382,92 +1358,44 @@
   },
   {
    "file": "audio/goalcrush-math/vo/E06-06.wav",
-   "text": "That's about 40 percent of a marathon,",
-   "start": 21.15,
-   "duration": 1.72,
+   "text": "40 percent of a marathon, for one lunch.",
+   "start": 14.65,
+   "duration": 2.07,
    "words": [
     {
-     "text": "That's",
+     "text": "40 percent",
      "start": 0
     },
     {
-     "text": "about",
-     "start": 0.091
-    },
-    {
-     "text": "40 percent",
-     "start": 0.325
-    },
-    {
      "text": "of",
-     "start": 1.006
+     "start": 0.494
     },
     {
      "text": "a",
-     "start": 1.073
+     "start": 0.561
     },
     {
      "text": "marathon",
-     "start": 1.129
+     "start": 0.617
+    },
+    {
+     "text": "for",
+     "start": 1.309
+    },
+    {
+     "text": "one",
+     "start": 1.443
+    },
+    {
+     "text": "lunch",
+     "start": 1.643
     }
    ]
   },
   {
    "file": "audio/goalcrush-math/vo/E06-07.wav",
-   "text": "for one lunch.",
-   "start": 23.05,
-   "duration": 0.74,
-   "words": [
-    {
-     "text": "for",
-     "start": 0
-    },
-    {
-     "text": "one",
-     "start": 0.106
-    },
-    {
-     "text": "lunch",
-     "start": 0.284
-    }
-   ]
-  },
-  {
-   "file": "audio/goalcrush-math/vo/E06-08.wav",
-   "text": "Enjoy it. Just know the numbers.",
-   "start": 24.05,
-   "duration": 1.76,
-   "words": [
-    {
-     "text": "Enjoy",
-     "start": 0
-    },
-    {
-     "text": "it",
-     "start": 0.303
-    },
-    {
-     "text": "Just",
-     "start": 0.744
-    },
-    {
-     "text": "know",
-     "start": 1.023
-    },
-    {
-     "text": "the",
-     "start": 1.146
-    },
-    {
-     "text": "numbers",
-     "start": 1.224
-    }
-   ]
-  },
-  {
-   "file": "audio/goalcrush-math/vo/E06-09.wav",
    "text": "Which food next? Comment it below.",
-   "start": 26.15,
+   "start": 17.65,
    "duration": 1.86,
    "words": [
     {

@@ -25,7 +25,13 @@ export type Episode = {
   nextPhoto?: string;
   fixedKcal?: boolean;
   burnCard?: boolean;
+  /** E06 re-cut: its own (shorter) length and beats, a question-only frame 0, the series tag from this second */
+  seconds?: number;
+  beats?: Beats;
+  hook?: {q: string; emoji: string};
+  tagAt?: number;
 };
+export type Beats = {kcal: number; run: number; reveal: number; twist: number; tease: number; end: number};
 
 const RUN = 'Running: ~1 kcal per kg per km (estimate)';
 export const EPISODES: Episode[] = [
@@ -92,6 +98,11 @@ export const EPISODES: Episode[] = [
     twist: 'marathon',
     tease: {line: 'Which food next?', emoji: '', sub: 'Comment it 👇'},
     source: `Big Mac meal: McDonald's USA nutrition · ${RUN}`,
+    // 21 s cut: question only at frame 0, 16.7 km at 12 s, end card at 17.5 s
+    seconds: 21,
+    beats: {kcal: 3, run: 5.5, reveal: 12, twist: 14.5, tease: 17.5, end: 21},
+    hook: {q: 'THIS MEAL?', emoji: '🍔🍟🥤'},
+    tagAt: 3,
   },
 ];
 export const episode = (id: Episode['id']) => EPISODES.find((e) => e.id === id)!;
@@ -99,4 +110,6 @@ export const episode = (id: Episode['id']) => EPISODES.find((e) => e.id === id)!
 /** 29 s per episode (brief: 25–30 s) */
 export const SECONDS = 29;
 /** the beats (brief §3), in seconds */
-export const B = {kcal: 3, run: 7, reveal: 15, twist: 21, tease: 26, end: SECONDS} as const;
+export const B: Beats = {kcal: 3, run: 7, reveal: 15, twist: 21, tease: 26, end: SECONDS};
+export const beatsOf = (ep: Episode): Beats => ep.beats ?? B;
+export const secondsOf = (ep: Episode) => ep.seconds ?? SECONDS;

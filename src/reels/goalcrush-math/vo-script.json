@@ -126,28 +126,43 @@
       "tease": "Final episode: the Big Mac meal. Follow."
     },
     "E06": {
-      "hook": "How far do you have to run to burn one Big Mac meal?",
+      "hook": "How far do you have to run to burn this meal?",
       "kcal": {
-        "text": "One Big Mac meal is about 1,170 calories.",
-        "key": "1,170"
+        "text": "That's about 1,170 calories.",
+        "key": "1,170",
+        "keyAt": 4.0
       },
       "reveal": "About 16.7 kilometres.",
       "twist": [
         {
-          "text": "That's about 40 percent of a marathon,",
-          "at": 21.15
-        },
-        {
-          "text": "for one lunch.",
-          "at": 23.05
-        },
-        {
-          "text": "Enjoy it. Just know the numbers.",
-          "at": 24.05,
-          "by": 25.95
+          "text": "40 percent of a marathon, for one lunch.",
+          "at": 14.65,
+          "by": 17.4
         }
       ],
-      "tease": "Which food next? Comment it below."
+      "tease": "Which food next? Comment it below.",
+      "timing": {
+        "kcal": {
+          "at": 3.2,
+          "by": 6.3
+        },
+        "run": {
+          "at": 6.4,
+          "by": 9.9
+        },
+        "so": {
+          "at": 10.0,
+          "by": 11.9
+        },
+        "reveal": {
+          "at": 12.3,
+          "by": 14.4
+        },
+        "tease": {
+          "at": 17.65,
+          "by": 20.9
+        }
+      }
     }
   }
 }

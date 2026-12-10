@@ -13,7 +13,7 @@ import {RUN} from '../../coach/gait';
 import {setupRig} from '../reel06/Reel06';
 import {PoseCoach} from '../which-one/PoseCoach';
 import {ACC, bez, C, EMPH, INOUT, lerp, lin} from '../reel10v2/story';
-import {B, SECONDS} from './episodes';
+import {B as B29, type Beats, SECONDS as S29} from './episodes';
 
 const BOUNCE = bez(0.175, 0.885, 0.32, 1.275);
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -21,11 +21,11 @@ const TARGET = v3(0, 1.4, 0);
 
 /** camera keys: time, distance, azimuth (deg, 0 = in front of him, 90 = his left side, 180 = behind), height */
 type Key = [number, number, number, number];
-const KEYS: Key[] = [
+const keys = (B: Beats, SECONDS: number): Key[] => [
   [0, 10, 0, 0.3],
   [B.kcal, 9.2, 0, 0.3],
   [B.run - 0.2, 7.4, -18, 0.26],
-  [11, 8.6, 62, 0.18], // his side: the road streams past
+  [B.run + (B.reveal - B.run) * 0.5, 8.6, 62, 0.18], // his side: the road streams past
   [B.reveal - 0.3, 10, 150, 0.32], // behind him, the road ahead
   [B.reveal + 1.6, 46, 12, 0.55], // the reveal: pull way back, the km posts behind him
   [B.twist - 0.4, 40, 4, 0.5],
@@ -33,7 +33,8 @@ const KEYS: Key[] = [
   [B.tease, 13, 0, 0.3],
   [SECONDS, 10, 0, 0.3], // = frame 0 (loop)
 ];
-export const camAt = (t: number) => {
+export const camAt = (t: number, B: Beats = B29, SECONDS = S29) => {
+  const KEYS = keys(B, SECONDS);
   let i = 0;
   while (i < KEYS.length - 2 && t >= KEYS[i + 1][0]) i++;
   const [ta, da, aa, ha] = KEYS[i];
@@ -43,10 +44,10 @@ export const camAt = (t: number) => {
   return {d: Math.exp(lerp(Math.log(da), Math.log(db), k)), a: lerp(aa, ab, k), h: lerp(ha, hb, k)};
 };
 
-const CameraRig: React.FC<{t: number}> = ({t}) => {
+const CameraRig: React.FC<{t: number; B: Beats; S: number}> = ({t, B, S}) => {
   const {camera, scene: sc} = useThree();
   const place = () => {
-    const {d, a, h} = camAt(t);
+    const {d, a, h} = camAt(t, B, S);
     const r = (a * Math.PI) / 180;
     const dir = v3(Math.cos(r), h, -Math.sin(r)).normalize();
     const cam = camera as THREE.PerspectiveCamera;
@@ -80,7 +81,7 @@ const Env: React.FC = () => {
 
 const DASH = 2.4;
 /** posts: one per km (rounded up), rising one after another with the reveal */
-const Road: React.FC<{t: number; km: number}> = ({t, km}) => {
+const Road: React.FC<{t: number; km: number; B: Beats}> = ({t, km, B}) => {
   const dist = t * RUN.speed;
   const off = dist % DASH;
   const dashes = useMemo(() => Array.from({length: 170}, (_, i) => i), []);
@@ -190,10 +191,10 @@ const Runner: React.FC<{t: number}> = ({t}) => (
 );
 
 /** the 3D steps back (dims) while the twist and the tease are read */
-export const dim3D = (t: number) => 1 - 0.62 * EMPH(lin(t, B.twist, B.twist + 0.5)) * (1 - EMPH(lin(t, SECONDS - 1.2, SECONDS - 0.2)));
+export const dim3D = (t: number, B: Beats = B29, SECONDS = S29) => 1 - 0.62 * EMPH(lin(t, B.twist, B.twist + 0.5)) * (1 - EMPH(lin(t, SECONDS - 1.2, SECONDS - 0.2)));
 
-export const Track3D: React.FC<{t: number; km: number}> = ({t, km}) => (
-  <div style={{position: 'absolute', inset: 0, opacity: dim3D(t)}}>
+export const Track3D: React.FC<{t: number; km: number; B?: Beats; S?: number}> = ({t, km, B = B29, S = S29}) => (
+  <div style={{position: 'absolute', inset: 0, opacity: dim3D(t, B, S)}}>
     <ThreeCanvas
       linear
       width={1080}
@@ -209,9 +210,9 @@ export const Track3D: React.FC<{t: number; km: number}> = ({t, km}) => (
       }}
     >
       <Env />
-      <CameraRig t={t} />
+      <CameraRig t={t} B={B} S={S} />
       <Lights />
-      <Road t={t} km={km} />
+      <Road t={t} km={km} B={B} />
       <Runner t={t} />
     </ThreeCanvas>
   </div>

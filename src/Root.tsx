@@ -17,7 +17,8 @@ import {Reel07, Reel07Darija, REEL07_SECONDS} from './reels/reel07/Reel07';
 import {Reel08, REEL08_SECONDS} from './reels/reel08/Reel08';
 import {Reel10v2, Reel10v2Darija, REEL10V2_SECONDS} from './reels/reel10v2/Reel10v2';
 import {Reel12, REEL12_SECONDS} from './reels/reel12/Reel12';
-import {GoalCrushMath, MATH_SECONDS} from './reels/goalcrush-math/GoalCrushMath';
+import {GoalCrushMath} from './reels/goalcrush-math/GoalCrushMath';
+import {episode as mathEpisode, secondsOf as mathSeconds} from './reels/goalcrush-math/episodes';
 import {Reel10, REEL10_SECONDS} from './reels/reel10/Reel10';
 import {Reel09, REEL09_SECONDS} from './reels/reel09/Reel09';
 import {DocumentaryVideo} from './videos/DocumentaryVideo';
@@ -67,7 +68,7 @@ export const Root: React.FC = () => (
       <Composition id="GCF-12-CyclicSigh" component={Reel12} durationInFrames={REEL12_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{cover: false, sound: true}} />
       <Folder name="GoalCrush-Math">
         {(['E02', 'E03', 'E04', 'E05', 'E06'] as const).map((ep) => (
-          <Composition key={ep} id={`GCF-Math-${ep}`} component={GoalCrushMath} durationInFrames={MATH_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{ep, sound: true}} />
+          <Composition key={ep} id={`GCF-Math-${ep}`} component={GoalCrushMath} durationInFrames={Math.round(mathSeconds(mathEpisode(ep)) * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{ep, sound: true}} />
         ))}
       </Folder>
     </Folder>

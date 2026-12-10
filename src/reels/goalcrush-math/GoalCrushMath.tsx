@@ -10,7 +10,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Logo} from '../kit';
 import {ACC, backOut, bez, C, clamp01, EMPH, IN, lin, OUT} from '../reel10v2/story';
-import {B, episode, type Episode, SECONDS} from './episodes';
+import {B as B29, type Beats, beatsOf, episode, type Episode, SECONDS, secondsOf} from './episodes';
 import {Track3D} from './Track3D';
 import vo from './vo.json';
 
@@ -104,7 +104,8 @@ const Food: React.FC<{ep: Episode; size: number}> = ({ep, size}) =>
 
 /** series tag, top-left, from 1 s (not on frame 0) */
 const Tag: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
-  const k = EMPH(lin(t, 1, 1 + IN));
+  const at = ep.tagAt ?? 1;
+  const k = EMPH(lin(t, at, at + IN));
   return k <= 0.001 ? null : (
     <div style={{position: 'absolute', left: 70, top: 76, opacity: k, transform: `translateX(${(1 - k) * -24}px)`, padding: '8px 20px 10px', borderRadius: 12, background: 'rgba(181,255,58,0.12)', border: `3px solid ${C.lime}`, color: C.lime, font: `700 42px/1 ${C.font}`, whiteSpace: 'nowrap'}}>
       GoalCrush Math · {ep.id}
@@ -115,9 +116,29 @@ const Tag: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
 // ── beats ──
 const HEAD_Y = 170;
 const Hook: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
+  const B = beatsOf(ep);
   const k = beat(t, -1, B.kcal);
   const pulse = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 0.9);
   const bob = Math.sin((2 * Math.PI * t) / 1.5) * 8;
+  if (ep.hook)
+    // question only (E06 re-cut): the headline with the food, and a big "? KM" box — no kcal, no km
+    return (
+      <>
+        <Txt k={k} y={HEAD_Y} size={96} upper>
+          How far to run to burn
+          <br />
+          <Lime>{ep.hook.q}</Lime>
+        </Txt>
+        {k > 0.001 ? (
+          <div style={{position: 'absolute', left: 70, width: 860, top: 470 + bob, textAlign: 'center', opacity: k, fontFamily: EMOJI, fontSize: 150, lineHeight: 1, filter: 'drop-shadow(0 10px 28px rgba(0,0,0,0.6))'}}>
+            {ep.hook.emoji}
+          </div>
+        ) : null}
+        <Chip k={k} x={500} y={800} size={150} pulse={pulse}>
+          ? KM
+        </Chip>
+      </>
+    );
   return (
     <>
       <Txt k={k} y={HEAD_Y} size={92} upper>
@@ -138,6 +159,7 @@ const Hook: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
 };
 
 const KcalBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
+  const B = beatsOf(ep);
   const a = B.kcal, b = B.run;
   const k = beat(t, a, b);
   const v = ep.fixedKcal || t >= a + 1.4 ? ep.kcal : Math.round(ep.kcal * (1 - Math.pow(1 - lin(t, a + 0.15, a + 1.4), 4)));
@@ -167,8 +189,9 @@ const KcalBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
 
 /** the KM counter climbs through the run (gentle start, steady climb) and only reaches its number on the
  *  reveal frame: values are floored to 0.1 until then, so the answer is never shown early */
-const kmAt = (t: number, km: number) => (t >= B.reveal ? km : Math.floor(km * Math.pow(lin(t, B.run + 0.6, B.reveal), 1.35) * 10 + 1e-6) / 10);
+const kmAt = (t: number, km: number, B: Beats = B29) => (t >= B.reveal ? km : Math.floor(km * Math.pow(lin(t, B.run + 0.6, B.reveal), 1.35) * 10 + 1e-6) / 10);
 const RunBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
+  const B = beatsOf(ep);
   const a = B.run, b = B.reveal;
   const k = beat(t, a, b);
   return (
@@ -177,7 +200,7 @@ const RunBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
         <Digits text={fmt(ep.kcal)} /> kcal ÷ 70 =
       </Txt>
       <Txt k={k} y={HEAD_Y + 100} size={170} color={C.lime}>
-        <Digits text={kmAt(t, ep.km).toFixed(1)} />
+        <Digits text={kmAt(t, ep.km, B).toFixed(1)} />
         <span style={{fontSize: 64, color: C.white, marginLeft: 16, letterSpacing: 0}}>km</span>
       </Txt>
       <Txt k={beat(t, a + 2, b)} y={HEAD_Y + 310} size={46} weight={600} color={C.white}>
@@ -188,6 +211,7 @@ const RunBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
 };
 
 const Reveal: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
+  const B = beatsOf(ep);
   const a = B.reveal, b = B.twist;
   const k = beat(t, a, b);
   const hit = 1 - EMPH(lin(t, a, a + 0.5));
@@ -218,6 +242,7 @@ const Drop: React.FC<{t: number; at: number; x: number; y: number; children: Rea
 };
 
 const Twist: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
+  const B = beatsOf(ep);
   const a = B.twist, b = B.tease;
   const k = beat(t, a, b);
   const big = (at: number, node: React.ReactNode, y = 900) => <Txt k={beat(t, at, b)} y={y} size={150} color={C.lime} pop={0.1 * (1 - EMPH(lin(t, at, at + 0.5)))}>{node}</Txt>;
@@ -305,8 +330,10 @@ const Twist: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
         </>
       );
     case 'marathon': {
-      const fill = EMPH(lin(t, a + 0.9, a + 2.4)) * 0.4;
-      const bk = beat(t, a + 0.5, b);
+      // the short cut has 3 s for the twist (29 s cut: 5 s)
+      const q = b - a < 4 ? 0.6 : 1;
+      const fill = EMPH(lin(t, a + 0.9 * q, a + 2.4 * q)) * 0.4;
+      const bk = beat(t, a + 0.5 * q, b);
       return (
         <>
           <Txt k={k} y={HEAD_Y + 20} size={92} upper>
@@ -323,8 +350,8 @@ const Twist: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
               </div>
             </div>
           ) : null}
-          {line(a + 2.0, 860, <>for one lunch.</>, C.white, 72)}
-          {line(a + 3.0, 980, <>
+          {line(a + 2.0 * q, 860, <>for one lunch.</>, C.white, 72)}
+          {line(a + 3.0 * q, 980, <>
               Enjoy it —<br />
               just know the numbers.
             </>, C.lime, 52)}
@@ -343,7 +370,8 @@ const KcalBadge: React.FC<{ep: Episode}> = ({ep}) => (
 
 /** E02 end card (3 s): large, bold, centred — the full distance — then the next episode with its photo */
 const BurnCard: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
-  const a = B.tease, end = SECONDS + 1;
+  const B = beatsOf(ep);
+  const a = B.tease, end = secondsOf(ep) + 1;
   const bg = EMPH(lin(t, a, a + 0.35));
   const n = ep.tease.line.split(': ');
   const pk = beat(t, a + 0.8, end);
@@ -370,7 +398,8 @@ const BurnCard: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
 };
 
 const Tease: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
-  const a = B.tease, end = SECONDS + 1;
+  const B = beatsOf(ep);
+  const a = B.tease, end = secondsOf(ep) + 1;
   const sub = ep.tease.sub === 'follow' || ep.tease.sub.startsWith('follow') ? null : ep.tease.sub;
   const chip = ep.id === 'E02' ? 'FOLLOW FOR E03' : 'FOLLOW';
   return (
@@ -407,6 +436,7 @@ const Tease: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
 };
 
 const Source: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
+  const B = beatsOf(ep);
   const k = EMPH(lin(t, B.tease + 0.6, B.tease + 0.6 + IN));
   return k <= 0.001 ? null : (
     <div style={{position: 'absolute', left: 60, width: 880, top: 1430, opacity: k, color: C.dim, font: `500 30px/1.25 ${C.font}`, textAlign: 'center', padding: '10px 16px', borderRadius: 14, background: 'rgba(10,11,12,0.8)', boxSizing: 'border-box'}}>
@@ -418,6 +448,7 @@ const Source: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
 /** sound: the E01 music bed + local SFX (tick, whoosh, riser, hit, sting from the project) */
 const SFX: React.FC<{ep: Episode}> = ({ep}) => {
   const {fps} = useVideoConfig();
+  const B = beatsOf(ep);
   const at = (s: number, file: string, vol: number, key: string) => (
     <Sequence key={key} from={Math.round(s * fps)} durationInFrames={Math.round(3 * fps)}>
       <Audio src={staticFile(`audio/reel-1230/${file}.wav`)} volume={vol} />
@@ -455,16 +486,19 @@ const musicVol = (ep: Episode, t: number) => {
   let d = 9;
   for (const l of VO[ep.id]) d = Math.min(d, t < l.start ? l.start - t : t > l.start + l.duration ? t - l.start - l.duration : 0);
   const k = clamp01(d / 0.25);
-  return 0.16 + (0.4 - 0.16) * k;
+  // a shorter cut than the 29 s music bed: fade it out over the last second
+  const tail = ep.seconds ? clamp01((ep.seconds - t) / 1.0) : 1;
+  return (0.16 + (0.4 - 0.16) * k) * tail;
 };
 
 export const GoalCrushMath: React.FC<{ep: Episode['id']; sound?: boolean}> = ({ep: id, sound = true}) => {
   const ep = episode(id);
+  const B = beatsOf(ep);
   const frame = useCurrentFrame();
   const t = frame / 30;
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 30%, ${C.bg2} 0%, ${C.bg} 60%, #0c0d0e 100%)`, overflow: 'hidden'}}>
-      <Track3D t={t} km={ep.km} />
+      <Track3D t={t} km={ep.km} B={B} S={secondsOf(ep)} />
       {/* a soft dark band under the text so it reads over the road */}
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 760, background: 'linear-gradient(180deg, rgba(12,13,14,0.72) 0%, rgba(12,13,14,0.45) 60%, rgba(12,13,14,0) 100%)'}} />
       <Tag t={t} ep={ep} />

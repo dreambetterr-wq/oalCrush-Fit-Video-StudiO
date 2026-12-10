@@ -54,6 +54,13 @@ DAYS (30 cans drop in) · ≈ 60 km · Coke Zero ≈ 0 km · Small swaps > long 
 → ≈ 16.7 KM → ≈ 40% OF A MARATHON (bar fills to 40 %) · for one lunch. · Enjoy it — just know the
 numbers. → Which food next? · Comment it 👇 · FOLLOW.
 
+**E06 re-cut (21 s, user notes).** Frame 0 is the question only: HOW FAR TO RUN TO BURN THIS MEAL? 🍔🍟🥤
+plus a big "? KM" box — no kcal, no km. The "GoalCrush Math · E06" tag comes in at 3 s. Beats: 0 question ·
+3 ≈ 1,170 kcal · 5.5 the run (counter climbs) · **12 ≈ 16.7 KM** · 14.5 ≈ 40% of a marathon · for one
+lunch · Enjoy it — just know the numbers · **17.5 end card** (Which food next? · Comment it 👇 · FOLLOW ·
+logo · source) · 21 end, camera back on the frame-0 shot (loop); music fades over the last second.
+Timing lives in `episodes.ts` (`seconds`, `beats`, `hook`, `tagAt`); the other episodes keep 29 s.
+
 ## Numbers (brief §4, unchanged)
 
 km = kcal ÷ 70: 272 → 3.9 · 580 → 8.3 · 139 → 2.0 · 231 → 3.3 · 1,170 → 16.7. Twists: 8 × 272 = 2,176 →

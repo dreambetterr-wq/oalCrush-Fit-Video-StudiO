@@ -51,7 +51,9 @@ async def synth(text):
 
 
 def lines_for(ep):
-    c, e = SPEC['common'], SPEC['episodes'][ep]
+    e = SPEC['episodes'][ep]
+    # an episode with its own cut (E06, 21 s) overrides the common at/by times per line
+    c = {k: {**v, **e.get('timing', {}).get(k, {})} for k, v in SPEC['common'].items() if k != '_'}
     ls = [
         {'text': e['hook'], **c['hook']},
         {**c['kcal'], 'keyAt': 4.45, **e['kcal']},
