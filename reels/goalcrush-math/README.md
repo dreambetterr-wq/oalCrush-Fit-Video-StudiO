@@ -4,7 +4,10 @@ One recurring series built on E01 ("How far to run to burn 1 kg of fat?", Reel 1
 mannequin runner, same dark road with neon-lime edges, same Poppins 800 headlines with lime key words,
 same lime chips, same music style (the E01 generator, 29 s cut), SFX from the project (tick, whoosh,
 riser, hit, sting). No faces, no women, no stock footage, no AI photos: food = Noto emoji icons, the
-Coke can is the drawn E01 can. No voice-over: the on-screen text carries the whole story.
+Coke can is the drawn E01 can. English voice-over with the E01 voice (free edge-tts, script
+`scripts/build-voice-goalcrush-math.py`, lines in `src/reels/goalcrush-math/vo-script.json`); every number is
+said only after it is on screen, and the on-screen text still carries the whole story without sound.
+Instagram captions: `GCF-Math-E0X-caption.txt`.
 
 Source: `src/reels/goalcrush-math/` (`episodes.ts` = all numbers, `GoalCrushMath.tsx` = the edit,
 `Track3D.tsx` = runner, road and camera). Compositions `GCF-Math-E02` … `GCF-Math-E06` (29 s,
@@ -72,4 +75,5 @@ McDonald's USA nutrition; Coke 330 ml 139 kcal — Coca-Cola official; running ~
 | 6. Duration / size | 29.1 s, 1080×1920, 30 fps, H.264 + AAC, ~9.5 MB |
 | 7. No faces, women, stock, AI photos, watermark | mannequin only, emoji + drawn can |
 | 8. Different ending, teases the next | yes, E06 asks for comments |
-| Audio | E01-style music + project SFX, leveled to −15 LUFS |
+| Audio | voice + E01-style music (ducks under the voice) + project SFX, leveled to ≈ −15 LUFS |
+| KM counter | climbs through the run, reaches its number only on the 15 s reveal hit |
