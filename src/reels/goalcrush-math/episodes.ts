@@ -20,6 +20,11 @@ export type Episode = {
   twist: TwistKind;
   tease: {line: string; emoji: string; sub: string};
   source: string;
+  /** E02 fix: the user's food photos instead of emoji, a fixed kcal label, the "to burn it fully" end card */
+  photo?: string;
+  nextPhoto?: string;
+  fixedKcal?: boolean;
+  burnCard?: boolean;
 };
 
 const RUN = 'Running: ~1 kcal per kg per km (estimate)';
@@ -35,6 +40,10 @@ export const EPISODES: Episode[] = [
     twist: 'pizza',
     tease: {line: 'NEXT: THE BIG MAC', emoji: '🍔', sub: 'follow for E03'},
     source: `Pizza: USDA FoodData Central · ${RUN}`,
+    photo: 'goalcrush-math/pizza.png',
+    nextPhoto: 'goalcrush-math/bigmac.png',
+    fixedKcal: true,
+    burnCard: true,
   },
   {
     id: 'E03',

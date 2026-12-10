@@ -7,7 +7,7 @@
  * Text ≥ 42 px (source line 30 px), inside x < 950 and y < 1536.
  */
 import React from 'react';
-import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Logo} from '../kit';
 import {ACC, backOut, bez, C, clamp01, EMPH, IN, lin, OUT} from '../reel10v2/story';
 import {B, episode, type Episode, SECONDS} from './episodes';
@@ -98,7 +98,9 @@ const Can: React.FC<{s?: number}> = ({s = 1}) => (
 const EMO: Record<Episode['food'], string> = {pizza: '🍕', bigmac: '🍔', coke: '', croissant: '🥐', meal: '🍔🍟🥤'};
 /** the food icon, same style in every episode (Noto emoji, the drawn can for Coke) */
 const Food: React.FC<{ep: Episode; size: number}> = ({ep, size}) =>
-  ep.food === 'coke' ? <Can s={size / 250} /> : <div style={{fontFamily: EMOJI, fontSize: ep.food === 'meal' ? size * 0.52 : size, lineHeight: 1, whiteSpace: 'nowrap'}}>{EMO[ep.food]}</div>;
+  ep.photo ? (
+    <Img src={staticFile(ep.photo)} style={{display: 'block', width: size * 1.7}} />
+  ) : ep.food === 'coke' ? <Can s={size / 250} /> : <div style={{fontFamily: EMOJI, fontSize: ep.food === 'meal' ? size * 0.52 : size, lineHeight: 1, whiteSpace: 'nowrap'}}>{EMO[ep.food]}</div>;
 
 /** series tag, top-left, from 1 s (not on frame 0) */
 const Tag: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
@@ -138,8 +140,8 @@ const Hook: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
 const KcalBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
   const a = B.kcal, b = B.run;
   const k = beat(t, a, b);
-  const v = t >= a + 1.4 ? ep.kcal : Math.round(ep.kcal * (1 - Math.pow(1 - lin(t, a + 0.15, a + 1.4), 4)));
-  const land = EMPH(lin(t, a + 1.4, a + 1.6)) * (1 - lin(t, a + 1.6, a + 2.0));
+  const v = ep.fixedKcal || t >= a + 1.4 ? ep.kcal : Math.round(ep.kcal * (1 - Math.pow(1 - lin(t, a + 0.15, a + 1.4), 4)));
+  const land = ep.fixedKcal ? 0 : EMPH(lin(t, a + 1.4, a + 1.6)) * (1 - lin(t, a + 1.6, a + 2.0));
   const fk = beat(t, a + 0.1, b);
   return (
     <>
@@ -147,7 +149,8 @@ const KcalBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
         {ep.name}
       </Txt>
       <Txt k={k} y={HEAD_Y + 110} size={150} color={C.lime} pop={0.06 * land}>
-        ≈ <Digits text={fmt(v)} />
+        {ep.fixedKcal ? null : <>≈ </>}
+        <Digits text={fmt(v)} />
         <span style={{fontSize: 60, color: C.white, marginLeft: 16, letterSpacing: 0}}>kcal</span>
       </Txt>
       <Txt k={beat(t, a + 1.6, b)} y={HEAD_Y + 300} size={46} weight={600} color={C.dim}>
@@ -234,9 +237,13 @@ const Twist: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
           </Txt>
           {Array.from({length: 8}, (_, i) => (
             <Drop key={i} t={t} at={a + 0.4 + i * 0.12} x={175 + (i % 4) * 200} y={600 + Math.floor(i / 4) * 160} out={b}>
-              <div style={{fontSize: 130}}>
-                <Emo>🍕</Emo>
-              </div>
+              {ep.photo ? (
+                <Img src={staticFile(ep.photo)} style={{display: 'block', width: 190}} />
+              ) : (
+                <div style={{fontSize: 130}}>
+                  <Emo>🍕</Emo>
+                </div>
+              )}
             </Drop>
           ))}
           {big(a + 1.7, <>≈ <Digits text="31" /> <span style={{fontSize: 64, color: C.white}}>km</span></>)}
@@ -325,6 +332,41 @@ const Twist: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
       );
     }
   }
+};
+
+/** E02: "272 kcal", fixed, top-right, on screen for the whole video (frame 0 included) */
+const KcalBadge: React.FC<{ep: Episode}> = ({ep}) => (
+  <div style={{position: 'absolute', right: 140, top: 70, padding: '10px 22px 12px', borderRadius: 14, background: 'rgba(18,19,21,0.88)', border: `3px solid ${C.lime}`, color: C.white, font: `800 46px/1 ${C.font}`, whiteSpace: 'nowrap'}}>
+    <span style={{color: C.lime}}>{fmt(ep.kcal)}</span> kcal
+  </div>
+);
+
+/** E02 end card (3 s): large, bold, centred — the full distance — then the next episode with its photo */
+const BurnCard: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
+  const a = B.tease, end = SECONDS + 1;
+  const bg = EMPH(lin(t, a, a + 0.35));
+  const n = ep.tease.line.split(': ');
+  const pk = beat(t, a + 0.8, end);
+  return (
+    <>
+      <div style={{position: 'absolute', inset: 0, background: 'rgba(12,13,14,0.72)', opacity: bg}} />
+      <Txt k={beat(t, a, end)} x={70} w={860} y={470} size={76} align="center" upper>
+        To burn it fully:
+      </Txt>
+      <Txt k={beat(t, a + 0.25, end)} x={70} w={860} y={580} size={230} align="center" color={C.lime} pop={0.12 * (1 - EMPH(lin(t, a + 0.25, a + 0.75)))}>
+        <Digits text={ep.km.toFixed(1)} />
+        <span style={{fontSize: 110, letterSpacing: 0}}> KM</span>
+      </Txt>
+      <Txt k={beat(t, a + 0.7, end)} x={70} w={860} y={930} size={46} weight={700} align="center" color={C.white}>
+        {n[0]}: <Lime>{n[1]}</Lime> <span style={{color: C.dim, fontWeight: 600}}>— {ep.tease.sub}</span>
+      </Txt>
+      {ep.nextPhoto && pk > 0.001 ? (
+        <div style={{position: 'absolute', left: 500, top: 1180, transform: `translate(-50%, -50%) scale(${0.85 + 0.15 * pk}) translateY(${Math.sin((2 * Math.PI * t) / 1.5) * 6}px)`, opacity: pk, filter: 'drop-shadow(0 10px 28px rgba(0,0,0,0.6))'}}>
+          <Img src={staticFile(ep.nextPhoto)} style={{display: 'block', width: 330}} />
+        </div>
+      ) : null}
+    </>
+  );
 };
 
 const Tease: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
@@ -431,7 +473,8 @@ export const GoalCrushMath: React.FC<{ep: Episode['id']; sound?: boolean}> = ({e
       {t >= B.run && t < B.reveal ? <RunBeat t={t} ep={ep} /> : null}
       {t >= B.reveal && t < B.twist ? <Reveal t={t} ep={ep} /> : null}
       {t >= B.twist && t < B.tease ? <Twist t={t} ep={ep} /> : null}
-      {t >= B.tease ? <Tease t={t} ep={ep} /> : null}
+      {t >= B.tease ? ep.burnCard ? <BurnCard t={t} ep={ep} /> : <Tease t={t} ep={ep} /> : null}
+      {ep.fixedKcal ? <KcalBadge ep={ep} /> : null}
       <Source t={t} ep={ep} />
       {sound ? <SFX ep={ep} /> : null}
     </AbsoluteFill>
