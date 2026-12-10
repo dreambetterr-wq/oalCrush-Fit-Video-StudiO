@@ -1,0 +1,153 @@
+{
+  "_": "GoalCrush Math voice-over. at = earliest start (s), by = latest end (s); key/keyAt = this word must not be spoken before keyAt (its number is on screen by then).",
+  "common": {
+    "hook": {
+      "at": 0.15,
+      "by": 2.95
+    },
+    "kcal": {
+      "at": 3.2,
+      "by": 6.9
+    },
+    "run": {
+      "text": "A 70 kilo runner burns about 70 calories per kilometre.",
+      "at": 9.05,
+      "by": 12.8
+    },
+    "so": {
+      "text": "So how far is that?",
+      "at": 13.0,
+      "by": 14.85
+    },
+    "reveal": {
+      "at": 15.3,
+      "by": 18.0
+    },
+    "tease": {
+      "at": 26.15,
+      "by": 28.97
+    }
+  },
+  "episodes": {
+    "E02": {
+      "hook": "How far do you have to run to burn one slice of pizza?",
+      "kcal": {
+        "text": "One slice of pizza is about 272 calories.",
+        "key": "272"
+      },
+      "reveal": "About 3.9 kilometres.",
+      "twist": [
+        {
+          "text": "The whole pizza?",
+          "at": 21.15
+        },
+        {
+          "text": "About 31 kilometres!",
+          "at": 22.5,
+          "key": "31",
+          "keyAt": 22.75
+        },
+        {
+          "text": "Share it with your pizza friend.",
+          "at": 24.35,
+          "by": 25.95
+        }
+      ],
+      "tease": "Next: the Big Mac. Follow for episode 3."
+    },
+    "E03": {
+      "hook": "How far do you have to run to burn one Big Mac?",
+      "kcal": {
+        "text": "One Big Mac is about 580 calories.",
+        "key": "580"
+      },
+      "reveal": "About 8.3 kilometres.",
+      "twist": [
+        {
+          "text": "Make it a meal: medium fries and a Coke.",
+          "at": 21.15
+        },
+        {
+          "text": "That's about 16.7 kilometres.",
+          "at": 23.65,
+          "by": 25.95
+        }
+      ],
+      "tease": "Next: one can of Coke. You'll be surprised."
+    },
+    "E04": {
+      "hook": "How far do you have to run to burn one can of Coke?",
+      "kcal": {
+        "text": "One can of Coke is about 139 calories.",
+        "key": "139"
+      },
+      "reveal": "About 2 kilometres.",
+      "twist": [
+        {
+          "text": "One can a day for 30 days?",
+          "at": 21.15
+        },
+        {
+          "text": "About 60 kilometres.",
+          "at": 22.4,
+          "key": "60",
+          "keyAt": 22.85
+        },
+        {
+          "text": "Small swaps beat long runs.",
+          "at": 24.45,
+          "by": 25.95
+        }
+      ],
+      "tease": "Next: the croissant. Follow."
+    },
+    "E05": {
+      "hook": "How far do you have to run to burn one croissant?",
+      "kcal": {
+        "text": "One butter croissant is about 231 calories.",
+        "key": "231"
+      },
+      "reveal": "About 3.3 kilometres.",
+      "twist": [
+        {
+          "text": "Two croissants?",
+          "at": 21.15
+        },
+        {
+          "text": "About 6.6 kilometres...",
+          "at": 22.45
+        },
+        {
+          "text": "before 9 AM.",
+          "at": 23.45,
+          "by": 25.95
+        }
+      ],
+      "tease": "Final episode: the Big Mac meal. Follow."
+    },
+    "E06": {
+      "hook": "How far do you have to run to burn one Big Mac meal?",
+      "kcal": {
+        "text": "One Big Mac meal is about 1,170 calories.",
+        "key": "1,170"
+      },
+      "reveal": "About 16.7 kilometres.",
+      "twist": [
+        {
+          "text": "That's about 40 percent of a marathon,",
+          "at": 21.15
+        },
+        {
+          "text": "for one lunch.",
+          "at": 23.05
+        },
+        {
+          "text": "Enjoy it. Just know the numbers.",
+          "at": 24.05,
+          "by": 25.95
+        }
+      ],
+      "tease": "Which food next? Comment it below."
+    }
+  }
+}

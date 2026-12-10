@@ -9,9 +9,13 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Logo} from '../kit';
-import {ACC, backOut, bez, C, clamp01, EMPH, IN, INOUT, lin, OUT} from '../reel10v2/story';
+import {ACC, backOut, bez, C, clamp01, EMPH, IN, lin, OUT} from '../reel10v2/story';
 import {B, episode, type Episode, SECONDS} from './episodes';
 import {Track3D} from './Track3D';
+import vo from './vo.json';
+
+type VoLine = {file: string; text: string; start: number; duration: number};
+const VO = vo as unknown as Record<Episode['id'], VoLine[]>;
 
 const W = 1080;
 const BOUNCE = bez(0.175, 0.885, 0.32, 1.275);
@@ -158,8 +162,9 @@ const KcalBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
   );
 };
 
-/** the KM counter climbs through the run and lands exactly on the reveal */
-const kmAt = (t: number, km: number) => km * INOUT(lin(t, B.run + 0.6, B.reveal));
+/** the KM counter climbs through the run (gentle start, steady climb) and only reaches its number on the
+ *  reveal frame: values are floored to 0.1 until then, so the answer is never shown early */
+const kmAt = (t: number, km: number) => (t >= B.reveal ? km : Math.floor(km * Math.pow(lin(t, B.run + 0.6, B.reveal), 1.35) * 10 + 1e-6) / 10);
 const RunBeat: React.FC<{t: number; ep: Episode}> = ({t, ep}) => {
   const a = B.run, b = B.reveal;
   const k = beat(t, a, b);
@@ -392,9 +397,23 @@ const SFX: React.FC<{ep: Episode}> = ({ep}) => {
       {at(B.reveal + 0.02, 'sting', 0.5, 's')}
       {Array.from({length: drops}, (_, i) => at(B.twist + 0.35 + i * dropGap + 0.1, 'tick', 0.3, `d${i}`))}
       {at(B.twist + twistBig, 'hit', 0.6, 'th')}
-      <Audio src={staticFile('audio/goalcrush-math/music.wav')} volume={0.42} />
+      {VO[ep.id].map((l) => (
+        <Sequence key={l.file} from={Math.round(l.start * fps)} durationInFrames={Math.ceil((l.duration + 0.2) * fps)}>
+          <Audio src={staticFile(l.file)} volume={1} />
+        </Sequence>
+      ))}
+      {/* the music steps back under the voice (as in E01), up again in the gaps */}
+      <Audio src={staticFile('audio/goalcrush-math/music.wav')} volume={(f) => musicVol(ep, f / fps)} />
     </>
   );
+};
+
+const musicVol = (ep: Episode, t: number) => {
+  // distance (s) to the nearest voice line, smoothed over 0.25 s so the duck never clicks
+  let d = 9;
+  for (const l of VO[ep.id]) d = Math.min(d, t < l.start ? l.start - t : t > l.start + l.duration ? t - l.start - l.duration : 0);
+  const k = clamp01(d / 0.25);
+  return 0.16 + (0.4 - 0.16) * k;
 };
 
 export const GoalCrushMath: React.FC<{ep: Episode['id']; sound?: boolean}> = ({ep: id, sound = true}) => {

@@ -1,0 +1,1500 @@
+{
+ "E02": [
+  {
+   "file": "audio/goalcrush-math/vo/E02-01.wav",
+   "text": "How far do you have to run to burn one slice of pizza?",
+   "start": 0.15,
+   "duration": 2.26,
+   "words": [
+    {
+     "text": "How",
+     "start": 0
+    },
+    {
+     "text": "far",
+     "start": 0.102
+    },
+    {
+     "text": "do",
+     "start": 0.314
+    },
+    {
+     "text": "you",
+     "start": 0.392
+    },
+    {
+     "text": "have",
+     "start": 0.482
+    },
+    {
+     "text": "to",
+     "start": 0.66
+    },
+    {
+     "text": "run",
+     "start": 0.749
+    },
+    {
+     "text": "to",
+     "start": 0.917
+    },
+    {
+     "text": "burn",
+     "start": 0.984
+    },
+    {
+     "text": "one",
+     "start": 1.207
+    },
+    {
+     "text": "slice",
+     "start": 1.352
+    },
+    {
+     "text": "of",
+     "start": 1.653
+    },
+    {
+     "text": "pizza",
+     "start": 1.732
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E02-02.wav",
+   "text": "One slice of pizza is about 272 calories.",
+   "start": 3.2,
+   "duration": 3.15,
+   "words": [
+    {
+     "text": "One",
+     "start": 0
+    },
+    {
+     "text": "slice",
+     "start": 0.136
+    },
+    {
+     "text": "of",
+     "start": 0.482
+    },
+    {
+     "text": "pizza",
+     "start": 0.593
+    },
+    {
+     "text": "is",
+     "start": 1.051
+    },
+    {
+     "text": "about",
+     "start": 1.174
+    },
+    {
+     "text": "272",
+     "start": 1.419
+    },
+    {
+     "text": "calories",
+     "start": 2.546
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E02-03.wav",
+   "text": "A 70 kilo runner burns about 70 calories per kilometre.",
+   "start": 9.05,
+   "duration": 3.16,
+   "words": [
+    {
+     "text": "A",
+     "start": 0
+    },
+    {
+     "text": "70",
+     "start": 0.057
+    },
+    {
+     "text": "kilo",
+     "start": 0.459
+    },
+    {
+     "text": "runner",
+     "start": 0.816
+    },
+    {
+     "text": "burns",
+     "start": 1.095
+    },
+    {
+     "text": "about",
+     "start": 1.352
+    },
+    {
+     "text": "70",
+     "start": 1.598
+    },
+    {
+     "text": "calories",
+     "start": 2.033
+    },
+    {
+     "text": "per",
+     "start": 2.502
+    },
+    {
+     "text": "kilometre",
+     "start": 2.636
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E02-04.wav",
+   "text": "So how far is that?",
+   "start": 13.0,
+   "duration": 0.91,
+   "words": [
+    {
+     "text": "So",
+     "start": 0
+    },
+    {
+     "text": "how",
+     "start": 0.102
+    },
+    {
+     "text": "far",
+     "start": 0.303
+    },
+    {
+     "text": "is",
+     "start": 0.515
+    },
+    {
+     "text": "that",
+     "start": 0.615
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E02-05.wav",
+   "text": "About 3.9 kilometres.",
+   "start": 15.3,
+   "duration": 1.69,
+   "words": [
+    {
+     "text": "About",
+     "start": 0
+    },
+    {
+     "text": "3.9",
+     "start": 0.214
+    },
+    {
+     "text": "kilometres",
+     "start": 1.017
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E02-06.wav",
+   "text": "The whole pizza?",
+   "start": 21.15,
+   "duration": 0.69,
+   "words": [
+    {
+     "text": "The",
+     "start": 0
+    },
+    {
+     "text": "whole",
+     "start": 0.036
+    },
+    {
+     "text": "pizza",
+     "start": 0.248
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E02-07.wav",
+   "text": "About 31 kilometres!",
+   "start": 22.559,
+   "duration": 1.31,
+   "words": [
+    {
+     "text": "About",
+     "start": 0
+    },
+    {
+     "text": "31",
+     "start": 0.191
+    },
+    {
+     "text": "kilometres",
+     "start": 0.615
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E02-08.wav",
+   "text": "Share it with your pizza friend.",
+   "start": 24.35,
+   "duration": 1.15,
+   "words": [
+    {
+     "text": "Share",
+     "start": 0
+    },
+    {
+     "text": "it",
+     "start": 0.191
+    },
+    {
+     "text": "with",
+     "start": 0.258
+    },
+    {
+     "text": "your",
+     "start": 0.359
+    },
+    {
+     "text": "pizza",
+     "start": 0.459
+    },
+    {
+     "text": "friend",
+     "start": 0.772
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E02-09.wav",
+   "text": "Next: the Big Mac. Follow for episode 3.",
+   "start": 26.15,
+   "duration": 2.76,
+   "words": [
+    {
+     "text": "Next",
+     "start": 0
+    },
+    {
+     "text": "the",
+     "start": 0.515
+    },
+    {
+     "text": "Big",
+     "start": 0.593
+    },
+    {
+     "text": "Mac",
+     "start": 0.783
+    },
+    {
+     "text": "Follow",
+     "start": 1.414
+    },
+    {
+     "text": "for",
+     "start": 1.793
+    },
+    {
+     "text": "episode",
+     "start": 1.961
+    },
+    {
+     "text": "3",
+     "start": 2.385
+    }
+   ]
+  }
+ ],
+ "E03": [
+  {
+   "file": "audio/goalcrush-math/vo/E03-01.wav",
+   "text": "How far do you have to run to burn one Big Mac?",
+   "start": 0.15,
+   "duration": 1.87,
+   "words": [
+    {
+     "text": "How",
+     "start": 0
+    },
+    {
+     "text": "far",
+     "start": 0.08
+    },
+    {
+     "text": "do",
+     "start": 0.281
+    },
+    {
+     "text": "you",
+     "start": 0.348
+    },
+    {
+     "text": "have",
+     "start": 0.426
+    },
+    {
+     "text": "to",
+     "start": 0.593
+    },
+    {
+     "text": "run",
+     "start": 0.682
+    },
+    {
+     "text": "to",
+     "start": 0.839
+    },
+    {
+     "text": "burn",
+     "start": 0.906
+    },
+    {
+     "text": "one",
+     "start": 1.14
+    },
+    {
+     "text": "Big",
+     "start": 1.307
+    },
+    {
+     "text": "Mac",
+     "start": 1.519
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E03-02.wav",
+   "text": "One Big Mac is about 580 calories.",
+   "start": 3.433,
+   "duration": 2.46,
+   "words": [
+    {
+     "text": "One",
+     "start": 0
+    },
+    {
+     "text": "Big",
+     "start": 0.158
+    },
+    {
+     "text": "Mac",
+     "start": 0.348
+    },
+    {
+     "text": "is",
+     "start": 0.671
+    },
+    {
+     "text": "about",
+     "start": 0.783
+    },
+    {
+     "text": "580",
+     "start": 1.017
+    },
+    {
+     "text": "calories",
+     "start": 1.821
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E03-03.wav",
+   "text": "A 70 kilo runner burns about 70 calories per kilometre.",
+   "start": 9.05,
+   "duration": 3.16,
+   "words": [
+    {
+     "text": "A",
+     "start": 0
+    },
+    {
+     "text": "70",
+     "start": 0.057
+    },
+    {
+     "text": "kilo",
+     "start": 0.459
+    },
+    {
+     "text": "runner",
+     "start": 0.816
+    },
+    {
+     "text": "burns",
+     "start": 1.095
+    },
+    {
+     "text": "about",
+     "start": 1.352
+    },
+    {
+     "text": "70",
+     "start": 1.598
+    },
+    {
+     "text": "calories",
+     "start": 2.033
+    },
+    {
+     "text": "per",
+     "start": 2.502
+    },
+    {
+     "text": "kilometre",
+     "start": 2.636
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E03-04.wav",
+   "text": "So how far is that?",
+   "start": 13.0,
+   "duration": 0.91,
+   "words": [
+    {
+     "text": "So",
+     "start": 0
+    },
+    {
+     "text": "how",
+     "start": 0.102
+    },
+    {
+     "text": "far",
+     "start": 0.303
+    },
+    {
+     "text": "is",
+     "start": 0.515
+    },
+    {
+     "text": "that",
+     "start": 0.615
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E03-05.wav",
+   "text": "About 8.3 kilometres.",
+   "start": 15.3,
+   "duration": 1.6,
+   "words": [
+    {
+     "text": "About",
+     "start": 0
+    },
+    {
+     "text": "8.3",
+     "start": 0.258
+    },
+    {
+     "text": "kilometres",
+     "start": 0.906
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E03-06.wav",
+   "text": "Make it a meal: medium fries and a Coke.",
+   "start": 21.15,
+   "duration": 2.15,
+   "words": [
+    {
+     "text": "Make",
+     "start": 0
+    },
+    {
+     "text": "it",
+     "start": 0.136
+    },
+    {
+     "text": "a",
+     "start": 0.202
+    },
+    {
+     "text": "meal",
+     "start": 0.247
+    },
+    {
+     "text": "medium",
+     "start": 0.872
+    },
+    {
+     "text": "fries",
+     "start": 1.207
+    },
+    {
+     "text": "and",
+     "start": 1.586
+    },
+    {
+     "text": "a",
+     "start": 1.687
+    },
+    {
+     "text": "Coke",
+     "start": 1.743
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E03-07.wav",
+   "text": "That's about 16.7 kilometres.",
+   "start": 23.65,
+   "duration": 2.07,
+   "words": [
+    {
+     "text": "That's",
+     "start": 0
+    },
+    {
+     "text": "about",
+     "start": 0.113
+    },
+    {
+     "text": "16.7",
+     "start": 0.336
+    },
+    {
+     "text": "kilometres",
+     "start": 1.397
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E03-08.wav",
+   "text": "Next: one can of Coke. You'll be surprised.",
+   "start": 26.15,
+   "duration": 2.66,
+   "words": [
+    {
+     "text": "Next",
+     "start": 0
+    },
+    {
+     "text": "one",
+     "start": 0.615
+    },
+    {
+     "text": "can",
+     "start": 0.794
+    },
+    {
+     "text": "of",
+     "start": 0.95
+    },
+    {
+     "text": "Coke",
+     "start": 1.04
+    },
+    {
+     "text": "You'll",
+     "start": 1.693
+    },
+    {
+     "text": "be",
+     "start": 1.894
+    },
+    {
+     "text": "surprised",
+     "start": 2.005
+    }
+   ]
+  }
+ ],
+ "E04": [
+  {
+   "file": "audio/goalcrush-math/vo/E04-01.wav",
+   "text": "How far do you have to run to burn one can of Coke?",
+   "start": 0.15,
+   "duration": 1.97,
+   "words": [
+    {
+     "text": "How",
+     "start": 0
+    },
+    {
+     "text": "far",
+     "start": 0.091
+    },
+    {
+     "text": "do",
+     "start": 0.292
+    },
+    {
+     "text": "you",
+     "start": 0.359
+    },
+    {
+     "text": "have",
+     "start": 0.437
+    },
+    {
+     "text": "to",
+     "start": 0.604
+    },
+    {
+     "text": "run",
+     "start": 0.694
+    },
+    {
+     "text": "to",
+     "start": 0.828
+    },
+    {
+     "text": "burn",
+     "start": 0.894
+    },
+    {
+     "text": "one",
+     "start": 1.14
+    },
+    {
+     "text": "can",
+     "start": 1.296
+    },
+    {
+     "text": "of",
+     "start": 1.486
+    },
+    {
+     "text": "Coke",
+     "start": 1.575
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E04-02.wav",
+   "text": "One can of Coke is about 139 calories.",
+   "start": 3.399,
+   "duration": 2.66,
+   "words": [
+    {
+     "text": "One",
+     "start": 0
+    },
+    {
+     "text": "can",
+     "start": 0.124
+    },
+    {
+     "text": "of",
+     "start": 0.269
+    },
+    {
+     "text": "Coke",
+     "start": 0.37
+    },
+    {
+     "text": "is",
+     "start": 0.694
+    },
+    {
+     "text": "about",
+     "start": 0.805
+    },
+    {
+     "text": "139",
+     "start": 1.051
+    },
+    {
+     "text": "calories",
+     "start": 2.055
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E04-03.wav",
+   "text": "A 70 kilo runner burns about 70 calories per kilometre.",
+   "start": 9.05,
+   "duration": 3.16,
+   "words": [
+    {
+     "text": "A",
+     "start": 0
+    },
+    {
+     "text": "70",
+     "start": 0.057
+    },
+    {
+     "text": "kilo",
+     "start": 0.459
+    },
+    {
+     "text": "runner",
+     "start": 0.816
+    },
+    {
+     "text": "burns",
+     "start": 1.095
+    },
+    {
+     "text": "about",
+     "start": 1.352
+    },
+    {
+     "text": "70",
+     "start": 1.598
+    },
+    {
+     "text": "calories",
+     "start": 2.033
+    },
+    {
+     "text": "per",
+     "start": 2.502
+    },
+    {
+     "text": "kilometre",
+     "start": 2.636
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E04-04.wav",
+   "text": "So how far is that?",
+   "start": 13.0,
+   "duration": 0.91,
+   "words": [
+    {
+     "text": "So",
+     "start": 0
+    },
+    {
+     "text": "how",
+     "start": 0.102
+    },
+    {
+     "text": "far",
+     "start": 0.303
+    },
+    {
+     "text": "is",
+     "start": 0.515
+    },
+    {
+     "text": "that",
+     "start": 0.615
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E04-05.wav",
+   "text": "About 2 kilometres.",
+   "start": 15.3,
+   "duration": 1.04,
+   "words": [
+    {
+     "text": "About",
+     "start": 0
+    },
+    {
+     "text": "2",
+     "start": 0.202
+    },
+    {
+     "text": "kilometres",
+     "start": 0.381
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E04-06.wav",
+   "text": "One can a day for 30 days?",
+   "start": 21.15,
+   "duration": 1.24,
+   "words": [
+    {
+     "text": "One",
+     "start": 0
+    },
+    {
+     "text": "can",
+     "start": 0.113
+    },
+    {
+     "text": "a",
+     "start": 0.236
+    },
+    {
+     "text": "day",
+     "start": 0.314
+    },
+    {
+     "text": "for",
+     "start": 0.47
+    },
+    {
+     "text": "30 days",
+     "start": 0.593
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E04-07.wav",
+   "text": "About 60 kilometres.",
+   "start": 22.659,
+   "duration": 1.24,
+   "words": [
+    {
+     "text": "About",
+     "start": 0
+    },
+    {
+     "text": "60",
+     "start": 0.191
+    },
+    {
+     "text": "kilometres",
+     "start": 0.56
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E04-08.wav",
+   "text": "Small swaps beat long runs.",
+   "start": 24.45,
+   "duration": 1.49,
+   "words": [
+    {
+     "text": "Small",
+     "start": 0
+    },
+    {
+     "text": "swaps",
+     "start": 0.247
+    },
+    {
+     "text": "beat",
+     "start": 0.571
+    },
+    {
+     "text": "long",
+     "start": 0.749
+    },
+    {
+     "text": "runs",
+     "start": 1.04
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E04-09.wav",
+   "text": "Next: the croissant. Follow.",
+   "start": 26.15,
+   "duration": 1.87,
+   "words": [
+    {
+     "text": "Next",
+     "start": 0
+    },
+    {
+     "text": "the",
+     "start": 0.47
+    },
+    {
+     "text": "croissant",
+     "start": 0.548
+    },
+    {
+     "text": "Follow",
+     "start": 1.313
+    }
+   ]
+  }
+ ],
+ "E05": [
+  {
+   "file": "audio/goalcrush-math/vo/E05-01.wav",
+   "text": "How far do you have to run to burn one croissant?",
+   "start": 0.15,
+   "duration": 1.83,
+   "words": [
+    {
+     "text": "How",
+     "start": 0
+    },
+    {
+     "text": "far",
+     "start": 0.101
+    },
+    {
+     "text": "do",
+     "start": 0.313
+    },
+    {
+     "text": "you",
+     "start": 0.391
+    },
+    {
+     "text": "have",
+     "start": 0.469
+    },
+    {
+     "text": "to",
+     "start": 0.648
+    },
+    {
+     "text": "run",
+     "start": 0.737
+    },
+    {
+     "text": "to",
+     "start": 0.893
+    },
+    {
+     "text": "burn",
+     "start": 0.96
+    },
+    {
+     "text": "one",
+     "start": 1.195
+    },
+    {
+     "text": "croissant",
+     "start": 1.329
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E05-02.wav",
+   "text": "One butter croissant is about 231 calories.",
+   "start": 3.221,
+   "duration": 2.91,
+   "words": [
+    {
+     "text": "One",
+     "start": 0
+    },
+    {
+     "text": "butter",
+     "start": 0.158
+    },
+    {
+     "text": "croissant",
+     "start": 0.381
+    },
+    {
+     "text": "is",
+     "start": 0.861
+    },
+    {
+     "text": "about",
+     "start": 0.973
+    },
+    {
+     "text": "231",
+     "start": 1.229
+    },
+    {
+     "text": "calories",
+     "start": 2.312
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E05-03.wav",
+   "text": "A 70 kilo runner burns about 70 calories per kilometre.",
+   "start": 9.05,
+   "duration": 3.16,
+   "words": [
+    {
+     "text": "A",
+     "start": 0
+    },
+    {
+     "text": "70",
+     "start": 0.057
+    },
+    {
+     "text": "kilo",
+     "start": 0.459
+    },
+    {
+     "text": "runner",
+     "start": 0.816
+    },
+    {
+     "text": "burns",
+     "start": 1.095
+    },
+    {
+     "text": "about",
+     "start": 1.352
+    },
+    {
+     "text": "70",
+     "start": 1.598
+    },
+    {
+     "text": "calories",
+     "start": 2.033
+    },
+    {
+     "text": "per",
+     "start": 2.502
+    },
+    {
+     "text": "kilometre",
+     "start": 2.636
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E05-04.wav",
+   "text": "So how far is that?",
+   "start": 13.0,
+   "duration": 0.91,
+   "words": [
+    {
+     "text": "So",
+     "start": 0
+    },
+    {
+     "text": "how",
+     "start": 0.102
+    },
+    {
+     "text": "far",
+     "start": 0.303
+    },
+    {
+     "text": "is",
+     "start": 0.515
+    },
+    {
+     "text": "that",
+     "start": 0.615
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E05-05.wav",
+   "text": "About 3.3 kilometres.",
+   "start": 15.3,
+   "duration": 1.71,
+   "words": [
+    {
+     "text": "About",
+     "start": 0
+    },
+    {
+     "text": "3.3",
+     "start": 0.225
+    },
+    {
+     "text": "kilometres",
+     "start": 1.006
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E05-06.wav",
+   "text": "Two croissants?",
+   "start": 21.15,
+   "duration": 0.8,
+   "words": [
+    {
+     "text": "Two",
+     "start": 0
+    },
+    {
+     "text": "croissants",
+     "start": 0.102
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E05-07.wav",
+   "text": "About 6.6 kilometres...",
+   "start": 22.45,
+   "duration": 1.65,
+   "words": [
+    {
+     "text": "About",
+     "start": 0
+    },
+    {
+     "text": "6.6",
+     "start": 0.191
+    },
+    {
+     "text": "kilometres",
+     "start": 0.973
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E05-08.wav",
+   "text": "before 9 AM.",
+   "start": 24.22,
+   "duration": 0.87,
+   "words": [
+    {
+     "text": "before",
+     "start": 0
+    },
+    {
+     "text": "9 AM",
+     "start": 0.214
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E05-09.wav",
+   "text": "Final episode: the Big Mac meal. Follow.",
+   "start": 26.15,
+   "duration": 2.57,
+   "words": [
+    {
+     "text": "Final",
+     "start": 0
+    },
+    {
+     "text": "episode",
+     "start": 0.271
+    },
+    {
+     "text": "the",
+     "start": 0.951
+    },
+    {
+     "text": "Big",
+     "start": 1.041
+    },
+    {
+     "text": "Mac",
+     "start": 1.253
+    },
+    {
+     "text": "meal",
+     "start": 1.487
+    },
+    {
+     "text": "Follow",
+     "start": 2.017
+    }
+   ]
+  }
+ ],
+ "E06": [
+  {
+   "file": "audio/goalcrush-math/vo/E06-01.wav",
+   "text": "How far do you have to run to burn one Big Mac meal?",
+   "start": 0.15,
+   "duration": 1.96,
+   "words": [
+    {
+     "text": "How",
+     "start": 0
+    },
+    {
+     "text": "far",
+     "start": 0.091
+    },
+    {
+     "text": "do",
+     "start": 0.292
+    },
+    {
+     "text": "you",
+     "start": 0.359
+    },
+    {
+     "text": "have",
+     "start": 0.437
+    },
+    {
+     "text": "to",
+     "start": 0.593
+    },
+    {
+     "text": "run",
+     "start": 0.682
+    },
+    {
+     "text": "to",
+     "start": 0.839
+    },
+    {
+     "text": "burn",
+     "start": 0.906
+    },
+    {
+     "text": "one",
+     "start": 1.129
+    },
+    {
+     "text": "Big",
+     "start": 1.296
+    },
+    {
+     "text": "Mac",
+     "start": 1.475
+    },
+    {
+     "text": "meal",
+     "start": 1.687
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E06-02.wav",
+   "text": "One Big Mac meal is about 1,170 calories.",
+   "start": 3.288,
+   "duration": 3.17,
+   "words": [
+    {
+     "text": "One",
+     "start": 0
+    },
+    {
+     "text": "Big",
+     "start": 0.158
+    },
+    {
+     "text": "Mac",
+     "start": 0.336
+    },
+    {
+     "text": "meal",
+     "start": 0.582
+    },
+    {
+     "text": "is",
+     "start": 0.783
+    },
+    {
+     "text": "about",
+     "start": 0.906
+    },
+    {
+     "text": "1,170",
+     "start": 1.162
+    },
+    {
+     "text": "calories",
+     "start": 2.546
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E06-03.wav",
+   "text": "A 70 kilo runner burns about 70 calories per kilometre.",
+   "start": 9.05,
+   "duration": 3.16,
+   "words": [
+    {
+     "text": "A",
+     "start": 0
+    },
+    {
+     "text": "70",
+     "start": 0.057
+    },
+    {
+     "text": "kilo",
+     "start": 0.459
+    },
+    {
+     "text": "runner",
+     "start": 0.816
+    },
+    {
+     "text": "burns",
+     "start": 1.095
+    },
+    {
+     "text": "about",
+     "start": 1.352
+    },
+    {
+     "text": "70",
+     "start": 1.598
+    },
+    {
+     "text": "calories",
+     "start": 2.033
+    },
+    {
+     "text": "per",
+     "start": 2.502
+    },
+    {
+     "text": "kilometre",
+     "start": 2.636
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E06-04.wav",
+   "text": "So how far is that?",
+   "start": 13.0,
+   "duration": 0.91,
+   "words": [
+    {
+     "text": "So",
+     "start": 0
+    },
+    {
+     "text": "how",
+     "start": 0.102
+    },
+    {
+     "text": "far",
+     "start": 0.303
+    },
+    {
+     "text": "is",
+     "start": 0.515
+    },
+    {
+     "text": "that",
+     "start": 0.615
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E06-05.wav",
+   "text": "About 16.7 kilometres.",
+   "start": 15.3,
+   "duration": 1.88,
+   "words": [
+    {
+     "text": "About",
+     "start": 0
+    },
+    {
+     "text": "16.7",
+     "start": 0.18
+    },
+    {
+     "text": "kilometres",
+     "start": 1.218
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E06-06.wav",
+   "text": "That's about 40 percent of a marathon,",
+   "start": 21.15,
+   "duration": 1.72,
+   "words": [
+    {
+     "text": "That's",
+     "start": 0
+    },
+    {
+     "text": "about",
+     "start": 0.091
+    },
+    {
+     "text": "40 percent",
+     "start": 0.325
+    },
+    {
+     "text": "of",
+     "start": 1.006
+    },
+    {
+     "text": "a",
+     "start": 1.073
+    },
+    {
+     "text": "marathon",
+     "start": 1.129
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E06-07.wav",
+   "text": "for one lunch.",
+   "start": 23.05,
+   "duration": 0.74,
+   "words": [
+    {
+     "text": "for",
+     "start": 0
+    },
+    {
+     "text": "one",
+     "start": 0.106
+    },
+    {
+     "text": "lunch",
+     "start": 0.284
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E06-08.wav",
+   "text": "Enjoy it. Just know the numbers.",
+   "start": 24.05,
+   "duration": 1.76,
+   "words": [
+    {
+     "text": "Enjoy",
+     "start": 0
+    },
+    {
+     "text": "it",
+     "start": 0.303
+    },
+    {
+     "text": "Just",
+     "start": 0.744
+    },
+    {
+     "text": "know",
+     "start": 1.023
+    },
+    {
+     "text": "the",
+     "start": 1.146
+    },
+    {
+     "text": "numbers",
+     "start": 1.224
+    }
+   ]
+  },
+  {
+   "file": "audio/goalcrush-math/vo/E06-09.wav",
+   "text": "Which food next? Comment it below.",
+   "start": 26.15,
+   "duration": 1.86,
+   "words": [
+    {
+     "text": "Which",
+     "start": 0
+    },
+    {
+     "text": "food",
+     "start": 0.103
+    },
+    {
+     "text": "next",
+     "start": 0.315
+    },
+    {
+     "text": "Comment",
+     "start": 1.024
+    },
+    {
+     "text": "it",
+     "start": 1.415
+    },
+    {
+     "text": "below",
+     "start": 1.459
+    }
+   ]
+  }
+ ]
+}
