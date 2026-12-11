@@ -74,8 +74,9 @@ export const Root: React.FC = () => (
         ))}
         {/* E03 on: the MathCut template (beat-cut stills + runner), config in episodes/E0X.json */}
         <Composition id="GCF-Math-E03-v2" component={MathCut} durationInFrames={Math.round(cutSeconds('E03') * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{ep: 'E03'}} />
-        {/* E03 cinematic Darija cut (35 s, voice-over driven) */}
-        <Composition id="GCF-Math-E03" component={E03Cinema} durationInFrames={E03C_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true}} />
+        {/* E03 cinematic cut (35 s, voice-over driven): English main, Darija alternate */}
+        <Composition id="GCF-Math-E03" component={E03Cinema} durationInFrames={E03C_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true, lang: 'en' as const}} />
+        <Composition id="GCF-Math-E03-darija" component={E03Cinema} durationInFrames={E03C_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true, lang: 'ar' as const}} />
       </Folder>
     </Folder>
     <Folder name="Dev">

@@ -1,7 +1,7 @@
-"""GoalCrush Math E03 (cinematic cut): Moroccan Darija voice-over, Microsoft Edge neural TTS (ar-MA-JamalNeural)
-via edge-tts. One trimmed WAV per line + a manifest with start times and word timings (for the subtitles).
+"""GoalCrush Math E03 (cinematic cut): voice-over via Microsoft Edge neural TTS (edge-tts).
+Language arg: ar (Moroccan Darija, ar-MA-JamalNeural; default) or en (English, voice set in vo-script-en.json). One trimmed WAV per line + a manifest with start times and word timings (for the subtitles).
 
-    SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /opt/edgetts/bin/python scripts/build-voice-e03-darija.py
+    SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /opt/edgetts/bin/python scripts/build-voice-e03.py [ar|en]
 
 Placement: a line starts at its `at`, later if the previous one is still playing (+0.15 s); the build stops if
 a line would end after its `by`.
@@ -13,8 +13,11 @@ import numpy as np
 
 SR = 24000
 D = Path('src/reels/goalcrush-math/e03c')
-SPEC = json.loads((D / 'vo-script.json').read_text())
-OUT = Path('public/audio/goalcrush-math/e03c')
+LANG = sys.argv[1] if len(sys.argv) > 1 else 'ar'
+SUF = '' if LANG == 'ar' else '-' + LANG
+SPEC = json.loads((D / f'vo-script{SUF}.json').read_text())
+SUB = 'e03c' if LANG == 'ar' else 'e03c/' + LANG
+OUT = Path('public/audio/goalcrush-math') / SUB
 proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
 
 
@@ -52,7 +55,7 @@ async def main():
                 print('  retry', attempt + 1, type(ex).__name__); await asyncio.sleep(2 + attempt)
         else:
             sys.exit('failed: ' + l['id'])
-        file = f"audio/goalcrush-math/e03c/{l['id']}.wav"
+        file = f"audio/goalcrush-math/{SUB}/{l['id']}.wav"
         pcm = (np.clip(x / (np.abs(x).max() + 1e-9) * 0.89, -1, 1) * 32767).astype('<i2')
         with wave.open(str(Path('public', file)), 'wb') as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
@@ -63,7 +66,7 @@ async def main():
         print(f"{l['id']:7s} {start:6.2f}–{end:6.2f} ({dur:.2f}s, {len(words)} words){flag}")
         man.append({'id': l['id'], 'file': file, 'cap': l['cap'], 'start': start, 'duration': dur, 'words': words})
         prev = end
-    (D / 'vo.json').write_text(json.dumps(man, ensure_ascii=False, indent=1))
+    (D / f'vo{SUF}.json').write_text(json.dumps(man, ensure_ascii=False, indent=1))
     if bad: sys.exit(f'lines too long: {bad}')
     print('ok')
 

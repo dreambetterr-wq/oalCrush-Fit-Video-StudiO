@@ -1,0 +1,592 @@
+[
+ {
+  "id": "q",
+  "file": "audio/goalcrush-math/e03c/en/q.wav",
+  "cap": "How far do you have to run to burn off one Big Mac?",
+  "start": 0.15,
+  "duration": 2.13,
+  "words": [
+   {
+    "text": "How",
+    "start": 0,
+    "end": 0.075
+   },
+   {
+    "text": "far",
+    "start": 0.087,
+    "end": 0.284
+   },
+   {
+    "text": "do",
+    "start": 0.295,
+    "end": 0.353
+   },
+   {
+    "text": "you",
+    "start": 0.365,
+    "end": 0.434
+   },
+   {
+    "text": "have",
+    "start": 0.446,
+    "end": 0.619
+   },
+   {
+    "text": "to",
+    "start": 0.631,
+    "end": 0.712
+   },
+   {
+    "text": "run",
+    "start": 0.723,
+    "end": 0.874
+   },
+   {
+    "text": "to",
+    "start": 0.885,
+    "end": 0.943
+   },
+   {
+    "text": "burn",
+    "start": 0.955,
+    "end": 1.163
+   },
+   {
+    "text": "off",
+    "start": 1.175,
+    "end": 1.383
+   },
+   {
+    "text": "one",
+    "start": 1.395,
+    "end": 1.534
+   },
+   {
+    "text": "Big",
+    "start": 1.545,
+    "end": 1.742
+   },
+   {
+    "text": "Mac",
+    "start": 1.753,
+    "end": 2.066
+   }
+  ]
+ },
+ {
+  "id": "kcal",
+  "file": "audio/goalcrush-math/e03c/en/kcal.wav",
+  "cap": "One Big Mac has about 580 calories.",
+  "start": 3.1,
+  "duration": 2.54,
+  "words": [
+   {
+    "text": "One",
+    "start": 0,
+    "end": 0.156
+   },
+   {
+    "text": "Big",
+    "start": 0.168,
+    "end": 0.353
+   },
+   {
+    "text": "Mac",
+    "start": 0.365,
+    "end": 0.642
+   },
+   {
+    "text": "has",
+    "start": 0.654,
+    "end": 0.804
+   },
+   {
+    "text": "about",
+    "start": 0.816,
+    "end": 1.047
+   },
+   {
+    "text": "five",
+    "start": 1.059,
+    "end": 1.383
+   },
+   {
+    "text": "hundred",
+    "start": 1.395,
+    "end": 1.672
+   },
+   {
+    "text": "eighty",
+    "start": 1.696,
+    "end": 1.881
+   },
+   {
+    "text": "calories",
+    "start": 1.892,
+    "end": 2.483
+   }
+  ]
+ },
+ {
+  "id": "run1",
+  "file": "audio/goalcrush-math/e03c/en/run1.wav",
+  "cap": "If you weigh 70 kg, you burn about 70 calories per kilometer.",
+  "start": 6.4,
+  "duration": 3.5,
+  "words": [
+   {
+    "text": "If",
+    "start": 0,
+    "end": 0.064
+   },
+   {
+    "text": "you",
+    "start": 0.075,
+    "end": 0.156
+   },
+   {
+    "text": "weigh",
+    "start": 0.168,
+    "end": 0.307
+   },
+   {
+    "text": "seventy",
+    "start": 0.318,
+    "end": 0.712
+   },
+   {
+    "text": "kilos",
+    "start": 0.723,
+    "end": 1.14
+   },
+   {
+    "text": "you",
+    "start": 1.314,
+    "end": 1.395
+   },
+   {
+    "text": "burn",
+    "start": 1.406,
+    "end": 1.615
+   },
+   {
+    "text": "about",
+    "start": 1.626,
+    "end": 1.846
+   },
+   {
+    "text": "seventy",
+    "start": 1.858,
+    "end": 2.286
+   },
+   {
+    "text": "calories",
+    "start": 2.297,
+    "end": 2.737
+   },
+   {
+    "text": "per",
+    "start": 2.749,
+    "end": 2.888
+   },
+   {
+    "text": "kilometer",
+    "start": 2.899,
+    "end": 3.455
+   }
+  ]
+ },
+ {
+  "id": "run2",
+  "file": "audio/goalcrush-math/e03c/en/run2.wav",
+  "cap": "That's an estimate. It changes with your weight and pace.",
+  "start": 10.05,
+  "duration": 2.62,
+  "words": [
+   {
+    "text": "That's",
+    "start": 0,
+    "end": 0.098
+   },
+   {
+    "text": "an",
+    "start": 0.11,
+    "end": 0.179
+   },
+   {
+    "text": "estimate",
+    "start": 0.191,
+    "end": 0.573
+   },
+   {
+    "text": "It",
+    "start": 0.905,
+    "end": 1.067
+   },
+   {
+    "text": "changes",
+    "start": 1.078,
+    "end": 1.449
+   },
+   {
+    "text": "with",
+    "start": 1.46,
+    "end": 1.576
+   },
+   {
+    "text": "your",
+    "start": 1.588,
+    "end": 1.703
+   },
+   {
+    "text": "weight",
+    "start": 1.715,
+    "end": 1.981
+   },
+   {
+    "text": "and",
+    "start": 2.004,
+    "end": 2.085
+   },
+   {
+    "text": "pace",
+    "start": 2.097,
+    "end": 2.56
+   }
+  ]
+ },
+ {
+  "id": "km",
+  "file": "audio/goalcrush-math/e03c/en/km.wav",
+  "cap": "So, about 8.3 km. 1 hour and 2 minutes of easy jogging.",
+  "start": 14.0,
+  "duration": 4.38,
+  "words": [
+   {
+    "text": "So",
+    "start": 0,
+    "end": 0.285
+   },
+   {
+    "text": "about",
+    "start": 0.389,
+    "end": 0.632
+   },
+   {
+    "text": "eight",
+    "start": 0.667,
+    "end": 0.829
+   },
+   {
+    "text": "point",
+    "start": 0.841,
+    "end": 1.118
+   },
+   {
+    "text": "three",
+    "start": 1.13,
+    "end": 1.315
+   },
+   {
+    "text": "kilometers",
+    "start": 1.327,
+    "end": 1.952
+   },
+   {
+    "text": "One",
+    "start": 2.284,
+    "end": 2.504
+   },
+   {
+    "text": "hour",
+    "start": 2.515,
+    "end": 2.874
+   },
+   {
+    "text": "and",
+    "start": 2.909,
+    "end": 3.001
+   },
+   {
+    "text": "two",
+    "start": 3.013,
+    "end": 3.256
+   },
+   {
+    "text": "minutes",
+    "start": 3.267,
+    "end": 3.557
+   },
+   {
+    "text": "of",
+    "start": 3.568,
+    "end": 3.649
+   },
+   {
+    "text": "easy",
+    "start": 3.661,
+    "end": 3.881
+   },
+   {
+    "text": "jogging",
+    "start": 3.892,
+    "end": 4.309
+   }
+  ]
+ },
+ {
+  "id": "fries",
+  "file": "audio/goalcrush-math/e03c/en/fries.wav",
+  "cap": "Add medium fries: 320 calories.",
+  "start": 18.6,
+  "duration": 2.14,
+  "words": [
+   {
+    "text": "Add",
+    "start": 0,
+    "end": 0.112
+   },
+   {
+    "text": "medium",
+    "start": 0.123,
+    "end": 0.505
+   },
+   {
+    "text": "fries",
+    "start": 0.517,
+    "end": 0.945
+   },
+   {
+    "text": "three",
+    "start": 1.199,
+    "end": 1.396
+   },
+   {
+    "text": "hundred",
+    "start": 1.408,
+    "end": 1.686
+   },
+   {
+    "text": "twenty",
+    "start": 1.697,
+    "end": 2.068
+   }
+  ]
+ },
+ {
+  "id": "coke",
+  "file": "audio/goalcrush-math/e03c/en/coke.wav",
+  "cap": "And a medium Coke: 270 calories.",
+  "start": 21.6,
+  "duration": 2.12,
+  "words": [
+   {
+    "text": "And",
+    "start": 0,
+    "end": 0.065
+   },
+   {
+    "text": "a",
+    "start": 0.077,
+    "end": 0.088
+   },
+   {
+    "text": "medium",
+    "start": 0.1,
+    "end": 0.493
+   },
+   {
+    "text": "Coke",
+    "start": 0.505,
+    "end": 0.841
+   },
+   {
+    "text": "two",
+    "start": 1.072,
+    "end": 1.257
+   },
+   {
+    "text": "hundred",
+    "start": 1.269,
+    "end": 1.57
+   },
+   {
+    "text": "seventy",
+    "start": 1.581,
+    "end": 2.056
+   }
+  ]
+ },
+ {
+  "id": "meal",
+  "file": "audio/goalcrush-math/e03c/en/meal.wav",
+  "cap": "The full meal: 1,170 calories. 16.7 km.",
+  "start": 24.45,
+  "duration": 4.64,
+  "words": [
+   {
+    "text": "The",
+    "start": 0,
+    "end": 0.052
+   },
+   {
+    "text": "full",
+    "start": 0.064,
+    "end": 0.33
+   },
+   {
+    "text": "meal",
+    "start": 0.341,
+    "end": 0.631
+   },
+   {
+    "text": "eleven",
+    "start": 0.943,
+    "end": 1.209
+   },
+   {
+    "text": "hundred",
+    "start": 1.221,
+    "end": 1.51
+   },
+   {
+    "text": "seventy",
+    "start": 1.522,
+    "end": 1.892
+   },
+   {
+    "text": "calories",
+    "start": 1.904,
+    "end": 2.494
+   },
+   {
+    "text": "Sixteen",
+    "start": 2.826,
+    "end": 3.382
+   },
+   {
+    "text": "point",
+    "start": 3.393,
+    "end": 3.648
+   },
+   {
+    "text": "seven",
+    "start": 3.659,
+    "end": 3.926
+   },
+   {
+    "text": "kilometers",
+    "start": 3.937,
+    "end": 4.574
+   }
+  ]
+ },
+ {
+  "id": "save",
+  "file": "audio/goalcrush-math/e03c/en/save.wav",
+  "cap": "Take the burger alone, and save 590 calories.",
+  "start": 29.24,
+  "duration": 3.23,
+  "words": [
+   {
+    "text": "Take",
+    "start": 0,
+    "end": 0.122
+   },
+   {
+    "text": "the",
+    "start": 0.133,
+    "end": 0.214
+   },
+   {
+    "text": "burger",
+    "start": 0.226,
+    "end": 0.538
+   },
+   {
+    "text": "alone",
+    "start": 0.55,
+    "end": 0.943
+   },
+   {
+    "text": "and",
+    "start": 1.314,
+    "end": 1.372
+   },
+   {
+    "text": "save",
+    "start": 1.383,
+    "end": 1.626
+   },
+   {
+    "text": "five",
+    "start": 1.638,
+    "end": 1.927
+   },
+   {
+    "text": "hundred",
+    "start": 1.939,
+    "end": 2.251
+   },
+   {
+    "text": "ninety",
+    "start": 2.263,
+    "end": 2.54
+   },
+   {
+    "text": "calories",
+    "start": 2.552,
+    "end": 3.165
+   }
+  ]
+ },
+ {
+  "id": "follow",
+  "file": "audio/goalcrush-math/e03c/en/follow.wav",
+  "cap": "Follow, so you don't miss the next episode.",
+  "start": 32.62,
+  "duration": 2.25,
+  "words": [
+   {
+    "text": "Follow",
+    "start": 0,
+    "end": 0.346
+   },
+   {
+    "text": "so",
+    "start": 0.67,
+    "end": 0.763
+   },
+   {
+    "text": "you",
+    "start": 0.774,
+    "end": 0.855
+   },
+   {
+    "text": "don't",
+    "start": 0.867,
+    "end": 1.087
+   },
+   {
+    "text": "miss",
+    "start": 1.098,
+    "end": 1.284
+   },
+   {
+    "text": "the",
+    "start": 1.295,
+    "end": 1.376
+   },
+   {
+    "text": "next",
+    "start": 1.388,
+    "end": 1.677
+   },
+   {
+    "text": "episode",
+    "start": 1.689,
+    "end": 2.186
+   }
+  ]
+ }
+]

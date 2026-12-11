@@ -21,6 +21,7 @@ import {B as B29} from '../episodes';
 import {Flash, Grade, impact} from '../fx';
 import {Track3D} from '../Track3D';
 import vo from './vo.json';
+import voEn from './vo-en.json';
 
 export const E03C_SECONDS = 35;
 const A = '#8CF24A';
@@ -30,7 +31,10 @@ const IMG = (n: number) => `goalcrush-math/e03/burger-${n}.jpg`;
 const CUT = (n: number) => `goalcrush-math/e03/cut/burger-${n}.png`;
 
 type Line = {id: string; file: string; cap: string; start: number; duration: number; words: {text: string; start: number}[]};
-const VO = vo as Line[];
+export type Lang = 'ar' | 'en';
+let LANG: Lang = 'ar';
+let EN = false;
+let VO = vo as Line[];
 const line = (id: string) => VO.find((l) => l.id === id)!;
 /** time the word containing `sub` is spoken in line `id` (n-th match) */
 const wt = (id: string, sub: string, n = 0) => {
@@ -42,28 +46,46 @@ const wt = (id: string, sub: string, n = 0) => {
 // scene bounds (s)
 const S = {kcal: 3.0, run: 6.3, dist: 13.8, items: 18.8, cmp: 24.4, brand: 32.4, end: E03C_SECONDS};
 // reveal times, on the words
-const R = {
-  kcal: wt('kcal', 'خمسمية'),
-  w70: wt('run1', 'سبعين', 0),
-  k70: wt('run1', 'سبعين', 1),
+// reveal keywords per language (the spoken word that carries each number)
+const KEYS = {
+  ar: {kcal: 'خمسمية', w70: 'سبعين', k70: 'سبعين', km: 'تمنية', time: 'ساعة', fries: 'تلتمية', coke: 'ميتين', m1170: 'ألف', m167: 'سطاش', save: 'خمسمية'},
+  en: {kcal: 'five', w70: 'seventy', k70: 'seventy', km: 'eight', time: 'hour', fries: 'three', coke: 'two', m1170: 'eleven', m167: 'Sixteen', save: 'five'},
+};
+const reveals = () => {
+  const K = KEYS[LANG];
+  return {
+  kcal: wt('kcal', K.kcal),
+  w70: wt('run1', K.w70, 0),
+  k70: wt('run1', K.k70, 1),
   est: line('run2').start,
-  km: wt('km', 'تمنية'),
-  time: wt('km', 'ساعة'),
+  km: wt('km', K.km),
+  time: wt('km', K.time),
   burger: S.items + 0.1,
   fries: line('fries').start,
-  fries320: wt('fries', 'تلتمية'),
+  fries320: wt('fries', K.fries),
   coke: line('coke').start,
-  coke270: wt('coke', 'ميتين'),
+  coke270: wt('coke', K.coke),
   meal: line('meal').start,
-  meal1170: wt('meal', 'ألف'),
-  meal167: wt('meal', 'سطاش'),
+  meal1170: wt('meal', K.m1170),
+  meal167: wt('meal', K.m167),
   alone: line('save').start,
-  save: wt('save', 'خمسمية'),
+  save: wt('save', K.save),
   follow: line('follow').start,
+  };
+};
+let R = reveals();
+const setLang = (l: Lang) => {
+  if (l === LANG) return;
+  LANG = l;
+  EN = l === 'en';
+  VO = (EN ? voEn : vo) as Line[];
+  R = reveals();
 };
 
 // ── text ──
-const Txt: React.FC<{t: number; at: number; until: number; y: number; size: number; color?: string; weight?: number; x?: number; w?: number; align?: 'right' | 'center' | 'left'; scale?: number; glow?: number; dir?: 'rtl' | 'ltr'; children: React.ReactNode}> = ({t, at, until, y, size, color = C.white, weight = 800, x = 70, w = 880, align = 'right', scale = 1, glow = 0, dir = 'rtl', children}) => {
+const Txt: React.FC<{t: number; at: number; until: number; y: number; size: number; color?: string; weight?: number; x?: number; w?: number; align?: 'right' | 'center' | 'left'; scale?: number; glow?: number; dir?: 'rtl' | 'ltr'; children: React.ReactNode}> = ({t, at, until, y, size, color = C.white, weight = 800, x = 70, w = 880, align, scale = 1, glow = 0, dir, children}) => {
+  align = align ?? (EN ? 'left' : 'right');
+  dir = dir ?? (EN ? 'ltr' : 'rtl');
   if (t >= until || (at >= 0 && t < at)) return null;
   const e = at < 0 ? 1 : EMPH(lin(t, at, at + 0.35));
   const o = Math.min(e, 1 - ACC(lin(t, until - 0.25, until)));
@@ -98,7 +120,7 @@ const Chip: React.FC<{t: number; at: number; until: number; x: number; y: number
   const o = Math.min(e, 1 - ACC(lin(t, until - 0.25, until)));
   const pulse = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.2);
   return (
-    <div dir="rtl" style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${(0.8 + 0.2 * e) * (1 + 0.03 * pulse)})`, opacity: o, padding: '16px 36px 18px', borderRadius: 24, border: `5px solid ${A}`, background: solid ? A : 'rgba(8,9,10,0.84)', color: solid ? '#0b0c0d' : A, font: `800 ${size}px/1.05 ${AR}`, whiteSpace: 'nowrap', boxShadow: `0 0 40px ${A}55`}}>
+    <div dir={EN ? 'ltr' : 'rtl'} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${(0.8 + 0.2 * e) * (1 + 0.03 * pulse)})`, opacity: o, padding: '16px 36px 18px', borderRadius: 24, border: `5px solid ${A}`, background: solid ? A : 'rgba(8,9,10,0.84)', color: solid ? '#0b0c0d' : A, font: `800 ${size}px/1.05 ${AR}`, whiteSpace: 'nowrap', boxShadow: `0 0 40px ${A}55`}}>
       {children}
     </div>
   );
@@ -210,7 +232,7 @@ const Ruler: React.FC<{t: number; at: number; until: number; p: number; hit: num
 const Subs: React.FC<{t: number; hideFrom: number}> = ({t, hideFrom}) => {
   for (const l of VO) {
     if (t < l.start - 0.05 || t > l.start + l.duration + 0.25 || t >= hideFrom) continue;
-    const parts = l.cap.split(/(?<=[،:؟])\s+/);
+    const parts = l.cap.split(EN ? /(?<=[,:.?])\s+/ : /(?<=[،:؟])\s+/);
     const total = parts.reduce((s, p) => s + p.length, 0);
     let acc = 0;
     let cur = parts[0];
@@ -220,7 +242,7 @@ const Subs: React.FC<{t: number; hideFrom: number}> = ({t, hideFrom}) => {
     }
     const e = EMPH(lin(t, l.start - 0.05, l.start + 0.15));
     return (
-      <div dir="rtl" style={{position: 'absolute', left: 40, width: 870, top: 1395, display: 'flex', justifyContent: 'center', opacity: e}}>
+      <div dir={EN ? 'ltr' : 'rtl'} style={{position: 'absolute', left: 40, width: 870, top: 1395, display: 'flex', justifyContent: 'center', opacity: e}}>
         <div style={{padding: '12px 26px 16px', borderRadius: 18, background: 'rgba(0,0,0,0.72)', color: C.white, font: `700 46px/1.3 ${AR}`, textAlign: 'center', maxWidth: 870, boxSizing: 'border-box'}}>{cur}</div>
       </div>
     );
@@ -228,7 +250,8 @@ const Subs: React.FC<{t: number; hideFrom: number}> = ({t, hideFrom}) => {
   return null;
 };
 
-export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
+export const E03Cinema: React.FC<{sound?: boolean; lang?: Lang}> = ({sound = true, lang = 'en'}) => {
+  setLang(lang);
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
@@ -383,25 +406,25 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
 
       {/* 1 · hook (frame 0: question + "? KM" below it) */}
       <Txt t={t} at={-1} until={S.kcal} y={150} size={92}>
-        شحال خاصك تجري
+        {EN ? 'HOW FAR TO RUN' : 'شحال خاصك تجري'}
       </Txt>
-      <Txt t={t} at={-1} until={S.kcal} y={268} size={84} color={A} glow={0.35}>
-        باش تحرق بيگ ماك واحد؟
+      <Txt t={t} at={-1} until={S.kcal} y={268} size={EN ? 70 : 84} color={A} glow={0.35}>
+        {EN ? 'TO BURN ONE BIG MAC?' : 'باش تحرق بيگ ماك واحد؟'}
       </Txt>
-      <Chip t={t} at={-1} until={S.kcal} x={720} y={480} size={84}>
+      <Chip t={t} at={-1} until={S.kcal} x={EN ? 230 : 720} y={480} size={84}>
         <Ltr>? KM</Ltr>
       </Chip>
 
       {/* 2 · kcal: the bar fills (no number), then 580 lands at its final value */}
-      <Txt t={t} at={S.kcal + 0.1} until={S.run} y={170} size={72}>
-        بيگ ماك واحد فيه تقريبا
+      <Txt t={t} at={S.kcal + 0.1} until={S.run} y={170} size={EN ? 62 : 72}>
+        {EN ? 'ONE BIG MAC HAS ABOUT' : 'بيگ ماك واحد فيه تقريبا'}
       </Txt>
       {t >= S.kcal + 0.2 && t < S.run ? (
-        <div style={{position: 'absolute', left: 130, width: 820, top: 300, height: 16, borderRadius: 8, background: 'rgba(255,255,255,0.15)', opacity: 1 - ACC(lin(t, S.run - 0.25, S.run))}}>
-          <div style={{position: 'absolute', right: 0, top: 0, height: 16, borderRadius: 8, width: `${100 * EMPH(lin(t, S.kcal + 0.3, R.kcal))}%`, background: A, boxShadow: `0 0 22px ${A}`}} />
+        <div style={{position: 'absolute', left: EN ? 70 : 130, width: 820, top: 300, height: 16, borderRadius: 8, background: 'rgba(255,255,255,0.15)', opacity: 1 - ACC(lin(t, S.run - 0.25, S.run))}}>
+          <div style={{position: 'absolute', [EN ? 'left' : 'right']: 0, top: 0, height: 16, borderRadius: 8, width: `${100 * EMPH(lin(t, S.kcal + 0.3, R.kcal))}%`, background: A, boxShadow: `0 0 22px ${A}`}} />
         </div>
       ) : null}
-      <Txt t={t} at={R.kcal} until={S.run} y={330} size={230} color={A} scale={kImp.scale} glow={0.3 + 0.7 * kImp.glow} align="right" dir="ltr" x={60} w={890}>
+      <Txt t={t} at={R.kcal} until={S.run} y={330} size={230} color={A} scale={kImp.scale} glow={0.3 + 0.7 * kImp.glow} align={EN ? 'left' : 'right'} dir="ltr" x={60} w={890}>
         <span style={{display: 'inline-block', transform: `translate(${kImp.x}px, ${kImp.y}px)`}}>
           580<span style={{fontSize: 84, color: C.white, marginLeft: 18}}>kcal</span>
         </span>
@@ -410,13 +433,13 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
 
       {/* 3 · run: the assumptions (estimates) */}
       <Txt t={t} at={R.w70 - 0.15} until={S.dist} y={150} size={64}>
-        إلا كان وزنك <Ltr>70 kg</Ltr>
+        {EN ? 'IF YOU WEIGH 70 kg' : <>إلا كان وزنك <Ltr>70 kg</Ltr></>}
       </Txt>
       <Txt t={t} at={R.k70 - 0.15} until={S.dist} y={245} size={76} color={A} glow={0.25}>
-        <Ltr>≈ 70 kcal</Ltr> فكل كيلومتر
+        {EN ? '≈ 70 kcal PER KM' : <><Ltr>≈ 70 kcal</Ltr> فكل كيلومتر</>}
       </Txt>
-      <Txt t={t} at={R.est} until={S.dist} y={355} size={48} weight={700} color="rgba(255,255,255,0.82)">
-        تقدير · كيتبدل حسب الوزن والسرعة
+      <Txt t={t} at={R.est} until={S.dist} y={355} size={EN ? 44 : 48} weight={700} color="rgba(255,255,255,0.82)">
+        {EN ? 'Estimate · varies with weight and pace' : 'تقدير · كيتبدل حسب الوزن والسرعة'}
       </Txt>
       <Ruler t={t} at={S.run + 0.5} until={S.items} p={rpFinal} hit={R.km} />
 
@@ -431,7 +454,7 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
             ≈ 1h 02min
           </Txt>
           <Txt t={t} at={R.time + 0.4} until={S.items} y={915} size={52} weight={700} align="center" x={40} w={870} color={A}>
-            جري خفيف · <Ltr>~7.5 min/km</Ltr> · تقدير
+            {EN ? 'easy jog · ~7.5 min/km · estimate' : <>جري خفيف · <Ltr>~7.5 min/km</Ltr> · تقدير</>}
           </Txt>
         </div>
       ) : null}
@@ -439,13 +462,13 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
 
       {/* 5 · items: hero label, then the running row of numbers */}
       <Txt t={t} at={R.burger + 0.2} until={R.fries} y={1180} size={64} align="center" x={40} w={870}>
-        البرگر · <Ltr><span style={{color: A}}>580 kcal</span></Ltr>
+        {EN ? 'BIG MAC' : 'البرگر'} · <Ltr><span style={{color: A}}>580 kcal</span></Ltr>
       </Txt>
       <Txt t={t} at={R.fries320 - 0.1} until={R.coke - 0.1} y={1180} size={64} align="center" x={40} w={870}>
-        الفريت المتوسطة · <Ltr><span style={{color: A}}>+320 kcal</span></Ltr>
+        {EN ? 'MEDIUM FRIES' : 'الفريت المتوسطة'} · <Ltr><span style={{color: A}}>+320 kcal</span></Ltr>
       </Txt>
       <Txt t={t} at={R.coke270 - 0.1} until={S.cmp - 0.3} y={1180} size={64} align="center" x={40} w={870}>
-        الكوكا المتوسطة · <Ltr><span style={{color: A}}>+270 kcal</span></Ltr>
+        {EN ? 'MEDIUM COKE' : 'الكوكا المتوسطة'} · <Ltr><span style={{color: A}}>+270 kcal</span></Ltr>
       </Txt>
       {[
         {at: R.burger + 0.4, x: 210, v: '580'},
@@ -461,18 +484,18 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
       {t >= R.fries + 0.4 && t < S.cmp ? <div style={{position: 'absolute', left: 318, top: 360, color: C.white, font: `800 64px/1 ${C.font}`, opacity: 1 - ACC(lin(t, S.cmp - 0.25, S.cmp))}}>+</div> : null}
       {t >= R.coke + 0.4 && t < S.cmp ? <div style={{position: 'absolute', left: 585, top: 360, color: C.white, font: `800 64px/1 ${C.font}`, opacity: 1 - ACC(lin(t, S.cmp - 0.25, S.cmp))}}>+</div> : null}
       <Txt t={t} at={S.items + 0.2} until={S.cmp} y={150} size={70}>
-        والوجبة كاملة؟
+        {EN ? 'AND THE FULL MEAL?' : 'والوجبة كاملة؟'}
       </Txt>
 
       {/* 6 · compare: full meal vs burger alone */}
-      <Txt t={t} at={S.cmp + 0.1} until={S.brand} y={150} size={70}>
-        الوجبة كاملة ولا البرگر بوحدو؟
+      <Txt t={t} at={S.cmp + 0.1} until={S.brand} y={150} size={EN ? 54 : 70}>
+        {EN ? 'FULL MEAL OR BURGER ALONE?' : 'الوجبة كاملة ولا البرگر بوحدو؟'}
       </Txt>
       {t >= S.cmp && t < S.brand ? (
         <>
           {[
-            {x: mealX, h: mealH, label: 'الوجبة كاملة', kcal: '1,170 kcal', km: '≈ 16.7 km', time: '≈ 2h 05min', a: R.meal1170, b: R.meal167, dim: false},
-            {x: burgX, h: burgH, label: 'البرگر بوحدو', kcal: '580 kcal', km: '≈ 8.3 km', time: '≈ 1h 02min', a: R.alone + 0.3, b: R.alone + 0.6, dim: false},
+            {x: mealX, h: mealH, label: EN ? 'Full meal' : 'الوجبة كاملة', kcal: '1,170 kcal', km: '≈ 16.7 km', time: '≈ 2h 05min', a: R.meal1170, b: R.meal167, dim: false},
+            {x: burgX, h: burgH, label: EN ? 'Burger alone' : 'البرگر بوحدو', kcal: '580 kcal', km: '≈ 8.3 km', time: '≈ 1h 02min', a: R.alone + 0.3, b: R.alone + 0.6, dim: false},
           ].map((c) => {
             const o = 1 - ACC(lin(t, S.brand - 0.3, S.brand));
             const top = base - c.h;
@@ -486,7 +509,7 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
                     <div style={{color: C.white, fontSize: 44, fontWeight: 600}}>{c.time}</div>
                   </div>
                 ) : null}
-                <div dir="rtl" style={{position: 'absolute', left: c.x - 190, width: 380, top: base + 18, textAlign: 'center', opacity: o * (c.h > 4 ? 1 : 0), color: C.white, font: `700 50px/1.2 ${AR}`, textShadow: SH}}>{c.label}</div>
+                <div dir={EN ? 'ltr' : 'rtl'} style={{position: 'absolute', left: c.x - 190, width: 380, top: base + 18, textAlign: 'center', opacity: o * (c.h > 4 ? 1 : 0), color: C.white, font: `700 50px/1.2 ${AR}`, textShadow: SH}}>{c.label}</div>
               </React.Fragment>
             );
           })}
@@ -495,8 +518,8 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
       ) : null}
       {t >= R.save && t < S.brand ? (
         <div style={{position: 'absolute', inset: 0, transform: `translate(${saveImp.x}px, ${saveImp.y}px)`}}>
-          <Chip t={t} at={R.save} until={S.brand} x={290} y={420} size={66} solid>
-            وفّر <Ltr>590 kcal</Ltr>
+          <Chip t={t} at={R.save} until={S.brand} x={EN ? 265 : 290} y={420} size={EN ? 52 : 66} solid>
+            {EN ? 'SAVE 590 kcal' : <>وفّر <Ltr>590 kcal</Ltr></>}
           </Chip>
         </div>
       ) : null}
@@ -504,15 +527,15 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
 
       {/* 7 · brand */}
       {t >= S.brand ? <Logo x={475} y={560} k={lin(t, S.brand, S.brand + 1.6)} scale={0.62} /> : null}
-      <Txt t={t} at={R.follow} until={S.end + 1} y={850} size={66} align="center" x={40} w={870}>
-        تابعنا باش ما تفوتكش <Ltr>E04</Ltr>
+      <Txt t={t} at={R.follow} until={S.end + 1} y={850} size={EN ? 56 : 66} align="center" x={40} w={870}>
+        {EN ? "Follow so you don't miss E04" : <>تابعنا باش ما تفوتكش <Ltr>E04</Ltr></>}
       </Txt>
       <Chip t={t} at={R.follow + 0.4} until={S.end + 1} x={475} y={1030} size={74} solid>
         <Ltr>FOLLOW</Ltr>
       </Chip>
       {t >= S.brand + 0.8 ? (
-        <div dir="rtl" style={{position: 'absolute', left: 45, width: 860, top: 1170, opacity: EMPH(lin(t, S.brand + 0.8, S.brand + 1.2)), color: 'rgba(255,255,255,0.72)', font: `600 30px/1.35 ${AR}`, textAlign: 'center', padding: '10px 16px', borderRadius: 14, background: 'rgba(0,0,0,0.6)', boxSizing: 'border-box'}}>
-          المصدر: <Ltr>McDonald&apos;s USA</Ltr> · أرقام الجري تقديرية: عدّاء <Ltr>70 kg</Ltr>، <Ltr>~7.5 min/km</Ltr>
+        <div dir={EN ? 'ltr' : 'rtl'} style={{position: 'absolute', left: 45, width: 860, top: 1170, opacity: EMPH(lin(t, S.brand + 0.8, S.brand + 1.2)), color: 'rgba(255,255,255,0.72)', font: `600 30px/1.35 ${AR}`, textAlign: 'center', padding: '10px 16px', borderRadius: 14, background: 'rgba(0,0,0,0.6)', boxSizing: 'border-box'}}>
+          {EN ? "Source: McDonald's USA nutrition · running figures are estimates: 70 kg runner, ~7.5 min/km" : <>المصدر: <Ltr>McDonald&apos;s USA</Ltr> · أرقام الجري تقديرية: عدّاء <Ltr>70 kg</Ltr>، <Ltr>~7.5 min/km</Ltr></>}
         </div>
       ) : null}
 

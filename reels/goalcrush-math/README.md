@@ -103,3 +103,8 @@ writes the WAVs + `e03c/vo.json` with word timings; every on-screen reveal is ke
 Food cut-outs: `public/goalcrush-math/e03/cut/`. Music: `build-music-reel10v2.py 35`, ducked under the voice.
 Calories confirmed by the owner from McDonald's USA official pages: Big Mac 580 · medium Coca-Cola 270 ·
 Big Mac Meal (medium fries + medium Coke) 1,170 → medium fries 320 (derived). Running figures stay labelled as estimates.
+
+### E03 English (main) + Darija alternate
+`GCF-Math-E03` renders English (lang 'en', voice en-US-AndrewNeural, script `e03c/vo-script-en.json`);
+`GCF-Math-E03-darija` renders the Darija cut (lang 'ar'). Voice build: `scripts/build-voice-e03.py en|ar`.
+Files: GCF-Math-E03.mp4 (English), GCF-Math-E03-darija.mp4. The 580 kcal shot uses burger-11 (exploded layers).
