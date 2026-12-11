@@ -101,3 +101,5 @@ The breakdown runs from 15.8 to 20.2 s using burger-1, burger-8 and burger-9. Th
 Voice-over: `python3 scripts/build-voice-e03-darija.py` (script in `e03c/vo-script.json`, Microsoft neural TTS ar-MA-JamalNeural)
 writes the WAVs + `e03c/vo.json` with word timings; every on-screen reveal is keyed to the word that says it.
 Food cut-outs: `public/goalcrush-math/e03/cut/`. Music: `build-music-reel10v2.py 35`, ducked under the voice.
+Calories confirmed by the owner from McDonald's USA official pages: Big Mac 580 · medium Coca-Cola 270 ·
+Big Mac Meal (medium fries + medium Coke) 1,170 → medium fries 320 (derived). Running figures stay labelled as estimates.
