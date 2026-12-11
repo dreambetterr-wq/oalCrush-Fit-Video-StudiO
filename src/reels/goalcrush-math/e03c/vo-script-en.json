@@ -3,15 +3,75 @@
  "voice": "en-US-AndrewNeural",
  "rate": "+8%",
  "lines": [
-  {"id": "q", "at": 0.15, "by": 3.0, "text": "How far do you have to run to burn off one Big Mac?", "cap": "How far do you have to run to burn off one Big Mac?"},
-  {"id": "kcal", "at": 3.1, "by": 7.0, "text": "One Big Mac has about five hundred eighty calories.", "cap": "One Big Mac has about 580 calories."},
-  {"id": "run1", "at": 6.4, "by": 11.0, "text": "If you weigh seventy kilos, you burn about seventy calories per kilometer.", "cap": "If you weigh 70 kg, you burn about 70 calories per kilometer."},
-  {"id": "run2", "at": 10.0, "by": 14.0, "text": "That's an estimate. It changes with your weight and pace.", "cap": "That's an estimate. It changes with your weight and pace."},
-  {"id": "km", "at": 14.0, "by": 19.0, "text": "So, about eight point three kilometers. One hour and two minutes of easy jogging.", "cap": "So, about 8.3 km. 1 hour and 2 minutes of easy jogging."},
-  {"id": "fries", "at": 18.6, "by": 22.4, "text": "Add medium fries: three hundred twenty.", "cap": "Add medium fries: 320 calories."},
-  {"id": "coke", "at": 21.6, "by": 25.2, "text": "And a medium Coke: two hundred seventy.", "cap": "And a medium Coke: 270 calories."},
-  {"id": "meal", "at": 24.45, "by": 30.0, "text": "The full meal: eleven hundred seventy calories. Sixteen point seven kilometers.", "cap": "The full meal: 1,170 calories. 16.7 km."},
-  {"id": "save", "at": 29.15, "by": 33.2, "text": "Take the burger alone, and save five hundred ninety calories.", "cap": "Take the burger alone, and save 590 calories."},
-  {"id": "follow", "at": 32.5, "by": 34.95, "text": "Follow, so you don't miss the next episode.", "cap": "Follow, so you don't miss the next episode."}
+  {
+   "id": "q",
+   "at": 0.15,
+   "by": 3.0,
+   "text": "How far do you have to run to burn off one Big Mac?",
+   "cap": "How far do you have to run to burn off one Big Mac?"
+  },
+  {
+   "id": "kcal",
+   "at": 3.1,
+   "by": 5.9,
+   "text": "One Big Mac has about five hundred eighty calories.",
+   "cap": "One Big Mac has about 580 calories."
+  },
+  {
+   "id": "run1",
+   "at": 5.9,
+   "by": 9.5,
+   "text": "If you weigh seventy kilos, you burn about seventy calories per kilometer.",
+   "cap": "If you weigh 70 kg, you burn about 70 calories per kilometer."
+  },
+  {
+   "id": "run2",
+   "at": 9.55,
+   "by": 12.3,
+   "text": "That's an estimate. It changes with your weight and pace.",
+   "cap": "That's an estimate. It changes with your weight and pace."
+  },
+  {
+   "id": "km",
+   "at": 12.4,
+   "by": 17.2,
+   "text": "So, about eight point three kilometers. One hour and two minutes of easy jogging.",
+   "cap": "So, about 8.3 km. 1 hour and 2 minutes of easy jogging."
+  },
+  {
+   "id": "fries",
+   "at": 17.7,
+   "by": 19.95,
+   "text": "Add medium fries: three hundred twenty.",
+   "cap": "Add medium fries: 320 calories."
+  },
+  {
+   "id": "coke",
+   "at": 20.0,
+   "by": 22.4,
+   "text": "And a medium Coke: two hundred seventy.",
+   "cap": "And a medium Coke: 270 calories."
+  },
+  {
+   "id": "meal",
+   "at": 23.2,
+   "by": 28.0,
+   "text": "The full meal: eleven hundred seventy calories. Sixteen point seven kilometers.",
+   "cap": "The full meal: 1,170 calories. 16.7 km."
+  },
+  {
+   "id": "save",
+   "at": 27.95,
+   "by": 31.3,
+   "text": "Take the burger alone, and save five hundred ninety calories.",
+   "cap": "Take the burger alone, and save 590 calories."
+  },
+  {
+   "id": "follow",
+   "at": 31.3,
+   "by": 35.9,
+   "text": "Next episode: one can of Coke. Follow, so you don't miss it.",
+   "cap": "Next episode: one can of Coke. Follow, so you don't miss it."
+  }
  ]
 }

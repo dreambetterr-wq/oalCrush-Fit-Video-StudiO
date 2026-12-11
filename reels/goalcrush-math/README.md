@@ -108,3 +108,6 @@ Big Mac Meal (medium fries + medium Coke) 1,170 → medium fries 320 (derived). 
 `GCF-Math-E03` renders English (lang 'en', voice en-US-AndrewNeural, script `e03c/vo-script-en.json`);
 `GCF-Math-E03-darija` renders the Darija cut (lang 'ar'). Voice build: `scripts/build-voice-e03.py en|ar`.
 Files: GCF-Math-E03.mp4 (English), GCF-Math-E03-darija.mp4. The 580 kcal shot uses burger-11 (exploded layers).
+Final tweaks (English): 36.5 s. End card 31.3–36.5 s, one by one: NEXT: ONE CAN OF COKE → FOLLOW line + button →
+source line; no fade at the end. Every on-screen text (and subtitle chunk) is held ≥ 1.5 s before the next appears
+(`GAP` / `textTimes()` in E03Cinema.tsx). Darija composition unchanged in length (35 s).

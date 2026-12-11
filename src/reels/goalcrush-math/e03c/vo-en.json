@@ -131,7 +131,7 @@
   "id": "run1",
   "file": "audio/goalcrush-math/e03c/en/run1.wav",
   "cap": "If you weigh 70 kg, you burn about 70 calories per kilometer.",
-  "start": 6.4,
+  "start": 5.9,
   "duration": 3.5,
   "words": [
    {
@@ -200,7 +200,7 @@
   "id": "run2",
   "file": "audio/goalcrush-math/e03c/en/run2.wav",
   "cap": "That's an estimate. It changes with your weight and pace.",
-  "start": 10.05,
+  "start": 9.55,
   "duration": 2.62,
   "words": [
    {
@@ -259,7 +259,7 @@
   "id": "km",
   "file": "audio/goalcrush-math/e03c/en/km.wav",
   "cap": "So, about 8.3 km. 1 hour and 2 minutes of easy jogging.",
-  "start": 14.0,
+  "start": 12.4,
   "duration": 4.38,
   "words": [
    {
@@ -338,7 +338,7 @@
   "id": "fries",
   "file": "audio/goalcrush-math/e03c/en/fries.wav",
   "cap": "Add medium fries: 320 calories.",
-  "start": 18.6,
+  "start": 17.7,
   "duration": 2.14,
   "words": [
    {
@@ -377,7 +377,7 @@
   "id": "coke",
   "file": "audio/goalcrush-math/e03c/en/coke.wav",
   "cap": "And a medium Coke: 270 calories.",
-  "start": 21.6,
+  "start": 20.0,
   "duration": 2.12,
   "words": [
    {
@@ -421,7 +421,7 @@
   "id": "meal",
   "file": "audio/goalcrush-math/e03c/en/meal.wav",
   "cap": "The full meal: 1,170 calories. 16.7 km.",
-  "start": 24.45,
+  "start": 23.2,
   "duration": 4.64,
   "words": [
    {
@@ -485,7 +485,7 @@
   "id": "save",
   "file": "audio/goalcrush-math/e03c/en/save.wav",
   "cap": "Take the burger alone, and save 590 calories.",
-  "start": 29.24,
+  "start": 27.99,
   "duration": 3.23,
   "words": [
    {
@@ -543,49 +543,69 @@
  {
   "id": "follow",
   "file": "audio/goalcrush-math/e03c/en/follow.wav",
-  "cap": "Follow, so you don't miss the next episode.",
-  "start": 32.62,
-  "duration": 2.25,
+  "cap": "Next episode: one can of Coke. Follow, so you don't miss it.",
+  "start": 31.37,
+  "duration": 3.86,
   "words": [
    {
-    "text": "Follow",
+    "text": "Next",
     "start": 0,
-    "end": 0.346
-   },
-   {
-    "text": "so",
-    "start": 0.67,
-    "end": 0.763
-   },
-   {
-    "text": "you",
-    "start": 0.774,
-    "end": 0.855
-   },
-   {
-    "text": "don't",
-    "start": 0.867,
-    "end": 1.087
-   },
-   {
-    "text": "miss",
-    "start": 1.098,
-    "end": 1.284
-   },
-   {
-    "text": "the",
-    "start": 1.295,
-    "end": 1.376
-   },
-   {
-    "text": "next",
-    "start": 1.388,
-    "end": 1.677
+    "end": 0.239
    },
    {
     "text": "episode",
-    "start": 1.689,
-    "end": 2.186
+    "start": 0.25,
+    "end": 0.679
+   },
+   {
+    "text": "one",
+    "start": 1.003,
+    "end": 1.165
+   },
+   {
+    "text": "can",
+    "start": 1.176,
+    "end": 1.35
+   },
+   {
+    "text": "of",
+    "start": 1.362,
+    "end": 1.454
+   },
+   {
+    "text": "Coke",
+    "start": 1.466,
+    "end": 1.836
+   },
+   {
+    "text": "Follow",
+    "start": 2.168,
+    "end": 2.666
+   },
+   {
+    "text": "so",
+    "start": 3.001,
+    "end": 3.105
+   },
+   {
+    "text": "you",
+    "start": 3.117,
+    "end": 3.198
+   },
+   {
+    "text": "don't",
+    "start": 3.21,
+    "end": 3.406
+   },
+   {
+    "text": "miss",
+    "start": 3.418,
+    "end": 3.649
+   },
+   {
+    "text": "it",
+    "start": 3.661,
+    "end": 3.8
    }
   ]
  }
