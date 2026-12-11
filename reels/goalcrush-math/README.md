@@ -84,3 +84,7 @@ McDonald's USA nutrition; Coke 330 ml 139 kcal — Coca-Cola official; running ~
 | 8. Different ending, teases the next | yes, E06 asks for comments |
 | Audio | voice + E01-style music (ducks under the voice) + project SFX, leveled to ≈ −15 LUFS |
 | KM counter | climbs through the run, reaches its number only on the 15 s reveal hit |
+
+## E03 (MathCut template, 21 s, no audio)
+
+E03 was rebuilt from the E03 master brief with your 9 stills, a beat-cut edit at 125 BPM and the series runner. The edit and how to make E04 are in [TEMPLATE.md](TEMPLATE.md). The old 29 s version is still available as the composition `GCF-Math-E03-v1`.

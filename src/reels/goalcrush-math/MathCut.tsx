@@ -232,6 +232,8 @@ export const MathCut: React.FC<{ep: string}> = ({ep: id}) => {
       {/* impact: ≈ km, centre */}
       {t >= iA && t < b(L.impact.end) ? (
         <div style={{position: 'absolute', inset: 0, transform: `translate(${iImp.x}px, ${iImp.y}px)`}}>
+          {/* dark backing: the 3D km posts must never sit behind the number (a post behind "." reads as ":") */}
+          <div style={{position: 'absolute', left: 0, top: 470, width: W, height: 520, opacity: EMPH(lin(t, iA, iA + 0.2)), background: 'radial-gradient(ellipse 52% 50% at 47% 50%, rgba(6,7,8,0.92) 0%, rgba(6,7,8,0.75) 55%, rgba(6,7,8,0) 100%)'}} />
           <T t={t} at={iA} until={b(L.impact.end)} x={60} w={880} y={560} size={250} color={A} align="center" scale={iImp.scale} glow={0.35 + 0.65 * iImp.glow} accent={A}>
             ≈ <Digits text={N.km.toFixed(1)} />
             <span style={{fontSize: 110, color: C.white, letterSpacing: 0}}> KM</span>
