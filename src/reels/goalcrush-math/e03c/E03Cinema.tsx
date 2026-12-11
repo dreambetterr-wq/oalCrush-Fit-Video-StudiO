@@ -154,6 +154,31 @@ const Dust: React.FC<{t: number; n?: number; seed?: number; opacity?: number}> =
   </AbsoluteFill>
 );
 
+/** burger-11 (exploded burger) cut into its ingredient layers (source px rows, 2048 tall) */
+const CUTS = [0, 345, 482, 785, 965, 1125, 1365, 1592, 1722, 2048];
+const F = 28; // feather (px): soft layer edges, no hard seams
+const mask = (a: number, b: number) => `linear-gradient(180deg, transparent ${a - F}px, #000 ${a + F}px, #000 ${b - F}px, transparent ${b + F}px)`;
+const Layers: React.FC<{t: number; k: number; burst: number}> = ({t, k, burst}) => {
+  const sc = 1080 / 1152;
+  const zoom = 1.16 - 0.12 * k;
+  return (
+    <AbsoluteFill style={{background: '#000', overflow: 'hidden', transform: `scale(${zoom})`, transformOrigin: '50% 52%'}}>
+      {CUTS.slice(0, -1).map((y0, i) => {
+        const y1 = CUTS[i + 1];
+        const c = (y0 + y1) / 2 / 2048 - 0.5;
+        const dy = c * (40 + 150 * burst) + Math.sin(t * 1.3 + i) * 4;
+        const dx = Math.sin(i * 2.1) * 10 * burst;
+        const rot = Math.sin(i * 1.7) * 1.6 * burst;
+        return (
+          <div key={i} style={{position: 'absolute', inset: 0, transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, transformOrigin: `50% ${((y0 + y1) / 2) * sc}px`, WebkitMaskImage: mask(y0 * sc, y1 * sc), maskImage: mask(y0 * sc, y1 * sc)}}>
+            <Img src={staticFile(IMG(11))} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920}} />
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
 const STAGE = `radial-gradient(ellipse 70% 45% at 50% 58%, #22262a 0%, #121416 55%, #070809 100%)`;
 
 /** the km ruler (moving distance marker): 0…9 km, lime fill + head. Labels are the scale, not results. */
@@ -234,11 +259,8 @@ export const E03Cinema: React.FC<{sound?: boolean}> = ({sound = true}) => {
       <>
         {pic}
         <AbsoluteFill style={{opacity: inK * (1 - out), transform: `translate(${im.x}px, ${im.y}px) scale(${im.scale})`}}>
-          {/* depth of field: blurred plate + sharp centre (radial mask), slow pull-out */}
-          <Soft src={IMG(2)} scale={1.32 - 0.16 * k} blur={14} dark={0.25} origin="50% 62%" />
-          <AbsoluteFill style={{WebkitMaskImage: 'radial-gradient(ellipse 46% 36% at 50% 62%, #000 55%, transparent 100%)', maskImage: 'radial-gradient(ellipse 46% 36% at 50% 62%, #000 55%, transparent 100%)'}}>
-            <Soft src={IMG(2)} scale={1.32 - 0.16 * k} blur={0} dark={0} origin="50% 62%" />
-          </AbsoluteFill>
+          {/* the exploded burger: each ingredient layer drifts apart, wider when 580 lands; slow pull-out */}
+          <Layers t={t} k={k} burst={EMPH(lin(t, R.kcal - 0.2, R.kcal + 0.6))} />
           <Dust t={t} seed={2} opacity={0.7} />
         </AbsoluteFill>
       </>
