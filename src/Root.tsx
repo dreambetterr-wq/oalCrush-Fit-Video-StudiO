@@ -1,3 +1,4 @@
+import {E03Cinema, E03C_SECONDS} from './reels/goalcrush-math/e03c/E03Cinema';
 import React from 'react';
 import {Composition, Folder} from 'remotion';
 import {ensureFonts} from './brand/fonts';
@@ -72,7 +73,9 @@ export const Root: React.FC = () => (
           <Composition key={ep} id={ep === 'E03' ? 'GCF-Math-E03-v1' : `GCF-Math-${ep}`} component={GoalCrushMath} durationInFrames={Math.round(mathSeconds(mathEpisode(ep)) * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{ep, sound: true}} />
         ))}
         {/* E03 on: the MathCut template (beat-cut stills + runner), config in episodes/E0X.json */}
-        <Composition id="GCF-Math-E03" component={MathCut} durationInFrames={Math.round(cutSeconds('E03') * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{ep: 'E03'}} />
+        <Composition id="GCF-Math-E03-v2" component={MathCut} durationInFrames={Math.round(cutSeconds('E03') * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{ep: 'E03'}} />
+        {/* E03 cinematic Darija cut (35 s, voice-over driven) */}
+        <Composition id="GCF-Math-E03" component={E03Cinema} durationInFrames={E03C_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true}} />
       </Folder>
     </Folder>
     <Folder name="Dev">

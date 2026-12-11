@@ -95,3 +95,9 @@ E03 was rebuilt from the E03 master brief with your 9 stills, a beat-cut edit at
 - assumption: 70 kg runner, easy jog ~7.5 min/km
 
 The breakdown runs from 15.8 to 20.2 s using burger-1, burger-8 and burger-9. The solution end card starts at 25 s: take the burger alone, skip fries + Coke, save 590 kcal, then FOLLOW. There are no emojis.
+
+## E03 — cinematic Darija cut (35 s)
+`GCF-Math-E03` = `src/reels/goalcrush-math/e03c/E03Cinema.tsx` (previous 28 s cut kept as `GCF-Math-E03-v2`).
+Voice-over: `python3 scripts/build-voice-e03-darija.py` (script in `e03c/vo-script.json`, Microsoft neural TTS ar-MA-JamalNeural)
+writes the WAVs + `e03c/vo.json` with word timings; every on-screen reveal is keyed to the word that says it.
+Food cut-outs: `public/goalcrush-math/e03/cut/`. Music: `build-music-reel10v2.py 35`, ducked under the voice.
