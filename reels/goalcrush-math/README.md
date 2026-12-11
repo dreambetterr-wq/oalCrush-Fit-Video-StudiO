@@ -88,3 +88,10 @@ McDonald's USA nutrition; Coke 330 ml 139 kcal — Coca-Cola official; running ~
 ## E03 (MathCut template, 21 s, no audio)
 
 E03 was rebuilt from the E03 master brief with your 9 stills, a beat-cut edit at 125 BPM and the series runner. The edit and how to make E04 are in [TEMPLATE.md](TEMPLATE.md). The old 29 s version is still available as the composition `GCF-Math-E03-v1`.
+
+**E03 fix (28 s, with the series music).** Every number appears directly at its final value; there are no counters. The numbers are:
+- 1 Big Mac = 580 kcal → ≈ 8.3 km ≈ 1h 02min
+- breakdown: 580 + 320 (medium fries) + 270 (medium Coke) = 1,170 kcal → ≈ 16.7 km ≈ 2h 05min
+- assumption: 70 kg runner, easy jog ~7.5 min/km
+
+The breakdown runs from 15.8 to 20.2 s using burger-1, burger-8 and burger-9. The solution end card starts at 25 s: take the burger alone, skip fries + Coke, save 590 kcal, then FOLLOW. There are no emojis.

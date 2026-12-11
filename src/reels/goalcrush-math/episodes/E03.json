@@ -1,21 +1,21 @@
 {
-  "_": "GoalCrush Math episode config (MathCut template). Times are in BEATS on the grid below (125 BPM: 1 beat = 0.48 s), except seconds/tagFrom. Numbers come from the brief only.",
+  "_": "GoalCrush Math episode config (MathCut template). Times are in BEATS on the grid below (125 BPM: 1 beat = 0.48 s), except seconds/tagFrom. Numbers: only the user's list (E03 fix); every number appears at its final value, never counted.",
   "id": "E03",
-  "seconds": 21,
-  "beat": {"bpm": 125, "offset": 0},
+  "seconds": 28,
+  "beat": {
+    "bpm": 125,
+    "offset": 0
+  },
   "accent": "#8CF24A",
   "tagFrom": 3,
-
-  "numbers": {"kcal": 580, "km": 8.3, "twistKcal": 1170, "twistKm": 16.7},
-
+  "music": "audio/goalcrush-math/music.wav",
   "images": {
     "hero": "goalcrush-math/e03/burger-1.jpg",
     "kcal": "goalcrush-math/e03/burger-2.jpg",
     "layers": "goalcrush-math/e03/burger-3.jpg",
     "meal": "goalcrush-math/e03/burger-4.jpg",
     "track": "goalcrush-math/e03/burger-6.jpg",
-    "quick": ["goalcrush-math/e03/burger-8.jpg", "goalcrush-math/e03/burger-9.jpg"],
-    "end": "goalcrush-math/e03/burger-10.jpg",
+    "solution": "goalcrush-math/e03/burger-1.jpg",
     "strips": [
       "goalcrush-math/e03/burger-3.jpg",
       "goalcrush-math/e03/burger-1.jpg",
@@ -24,43 +24,160 @@
       "goalcrush-math/e03/burger-1.jpg"
     ]
   },
-
   "text": {
     "q1": "How far do you have to run to burn",
     "q2": "ONE BIG MAC?",
-    "kcalLabel": "1 BIG MAC ≈",
-    "runLine": "70 kg runner ≈ 70 kcal per km",
-    "revealSub": "to burn ONE Big Mac",
-    "twist1": "FULL MEAL",
-    "twist2": "(fries + Coke)?",
-    "twistEmoji": "😳",
-    "next1": "NEXT:",
-    "next2": "ONE CAN OF COKE",
-    "nextEmoji": "🥤",
+    "kcalLabel": "1 BIG MAC =",
+    "kcal": "580",
+    "runLines": [
+      "70 kg runner ≈ 70 kcal per km",
+      "easy jog ~7.5 min/km"
+    ],
+    "km": "8.3",
+    "time": "1h 02min",
+    "kmSub": "to burn the Big Mac alone",
+    "breakdownHead": "THE FULL MEAL?",
+    "items": [
+      {
+        "img": "goalcrush-math/e03/burger-1.jpg",
+        "name": "Big Mac",
+        "kcal": "580",
+        "focus": [
+          0.5,
+          0.52
+        ],
+        "zoom": 1.25
+      },
+      {
+        "img": "goalcrush-math/e03/burger-8.jpg",
+        "name": "Medium\nfries",
+        "kcal": "320",
+        "focus": [
+          0.5,
+          0.6
+        ],
+        "zoom": 1.25
+      },
+      {
+        "img": "goalcrush-math/e03/burger-9.jpg",
+        "name": "Medium\nCoke",
+        "kcal": "270",
+        "focus": [
+          0.5,
+          0.52
+        ],
+        "zoom": 1.2
+      }
+    ],
+    "total": "1,170",
+    "mealHead": "to burn the full meal",
+    "mealKm": "16.7",
+    "mealTime": "2h 05min",
+    "sol1": "Take the burger alone",
+    "sol2": "skip fries + Coke",
+    "sol3": "SAVE 590 kcal",
     "follow": "FOLLOW",
     "followSub": "so you don't miss E04",
-    "source": "McDonald's USA nutrition · 70 kg ≈ 1 kcal/kg/km (estimate)"
+    "source": "McDonald's USA nutrition · 70 kg runner, ~7.5 min/km (estimates)"
   },
-
   "timeline": {
-    "_": "beat numbers. hook 0–4 · kcal 4–10 · bridge 10–12 · run 12–24 · impact 24–29 · twist 29–35 · end 35–seconds",
-    "hook": {"lands": [0, 0.5, 1, 1.5, 2], "merge": 3, "end": 4},
-    "kcal": {"start": 4, "countFrom": 4.5, "land": 9, "end": 10},
-    "bridge": {"start": 10, "wipe": 11, "wipeBeats": 0.75, "end": 12},
-    "run": {"start": 12, "cuts": [12, 16, 20], "countFrom": 12.5, "end": 24},
-    "impact": {"start": 24, "end": 29},
-    "twist": {"start": 29, "quickEvery": 1, "split": 31, "full": 33, "countFrom": 31.5, "countTo": 32.75, "km": 33, "end": 35},
-    "end": {"start": 35, "pops": [36, 37, 38, 39]}
+    "_": "beat numbers. hook 0–4 · kcal 4–10 · bridge 10–12 · run 12–24 · impact 24–33 · breakdown 33–42 · meal 42–52 · solution 52–end",
+    "hook": {
+      "lands": [
+        0,
+        0.5,
+        1,
+        1.5,
+        2
+      ],
+      "merge": 3,
+      "end": 4
+    },
+    "kcal": {
+      "start": 4,
+      "land": 4.5,
+      "end": 10
+    },
+    "bridge": {
+      "start": 10,
+      "wipe": 11,
+      "wipeBeats": 0.75,
+      "end": 12
+    },
+    "run": {
+      "start": 12,
+      "cuts": [
+        12,
+        16,
+        20
+      ],
+      "end": 24
+    },
+    "impact": {
+      "start": 24,
+      "time": 24.5,
+      "end": 33
+    },
+    "breakdown": {
+      "start": 33,
+      "items": [
+        34,
+        35,
+        36
+      ],
+      "total": 37.5,
+      "end": 42
+    },
+    "meal": {
+      "start": 42,
+      "km": 42.5,
+      "time": 44,
+      "full": 46,
+      "end": 52
+    },
+    "solution": {
+      "start": 52,
+      "pops": [
+        52.2,
+        52.7,
+        53.3,
+        53.9,
+        54.5
+      ]
+    }
   },
-
   "cameras": {
     "_": "run shots, one per cut: d = distance, a = azimuth (0 front, 90 side, 180 behind), h = height; drift = azimuth change over the shot",
     "shots": [
-      {"d": 6.2, "a": -16, "h": 0.2, "drift": 10},
-      {"d": 7.4, "a": 78, "h": 0.06, "drift": -8},
-      {"d": 9.5, "a": 158, "h": 0.36, "drift": 6}
+      {
+        "d": 6.2,
+        "a": -16,
+        "h": 0.2,
+        "drift": 10
+      },
+      {
+        "d": 7.4,
+        "a": 78,
+        "h": 0.06,
+        "drift": -8
+      },
+      {
+        "d": 9.5,
+        "a": 158,
+        "h": 0.36,
+        "drift": 6
+      }
     ],
-    "impact": {"from": 12, "to": 44, "a": 10, "h": 0.52},
-    "split": {"d": 8.5, "a": 0, "h": 0.28}
+    "impact": {
+      "from": 12,
+      "to": 44,
+      "a": 10,
+      "h": 0.52
+    },
+    "split": {
+      "d": 8.5,
+      "a": 0,
+      "h": 0.28
+    }
   }
 }
