@@ -44,10 +44,11 @@ export const camAt = (t: number, B: Beats = B29, SECONDS = S29) => {
   return {d: Math.exp(lerp(Math.log(da), Math.log(db), k)), a: lerp(aa, ab, k), h: lerp(ha, hb, k)};
 };
 
-const CameraRig: React.FC<{t: number; B: Beats; S: number}> = ({t, B, S}) => {
+export type Cam = {d: number; a: number; h: number};
+const CameraRig: React.FC<{t: number; B: Beats; S: number; cam?: Cam}> = ({t, B, S, cam: fixed}) => {
   const {camera, scene: sc} = useThree();
   const place = () => {
-    const {d, a, h} = camAt(t, B, S);
+    const {d, a, h} = fixed ?? camAt(t, B, S);
     const r = (a * Math.PI) / 180;
     const dir = v3(Math.cos(r), h, -Math.sin(r)).normalize();
     const cam = camera as THREE.PerspectiveCamera;
@@ -81,16 +82,17 @@ const Env: React.FC = () => {
 
 const DASH = 2.4;
 /** posts: one per km (rounded up), rising one after another with the reveal */
-const Road: React.FC<{t: number; km: number; B: Beats}> = ({t, km, B}) => {
+const Road: React.FC<{t: number; km: number; B: Beats; accent: string; postT?: number}> = ({t, km, B, accent, postT}) => {
+  const pt = postT ?? t;
   const dist = t * RUN.speed;
   const off = dist % DASH;
   const dashes = useMemo(() => Array.from({length: 170}, (_, i) => i), []);
   const n = Math.ceil(km - 1e-6);
   const gap = Math.min(7, 84 / n);
   const r0 = B.reveal + 0.15;
-  const postsK = (i: number) => BOUNCE(lin(t, r0 + (i * 1.2) / n, r0 + (i * 1.2) / n + 0.4)) * (1 - ACC(lin(t, B.twist + 0.2, B.twist + 0.6)));
+  const postsK = (i: number) => BOUNCE(lin(pt, r0 + (i * 1.2) / n, r0 + (i * 1.2) / n + 0.4)) * (1 - ACC(lin(pt, B.twist + 0.2, B.twist + 0.6)));
   // the distance lights up lime behind him at the reveal
-  const stripK = EMPH(lin(t, r0, r0 + 1.4)) * (1 - ACC(lin(t, B.twist + 0.2, B.twist + 0.6)));
+  const stripK = EMPH(lin(pt, r0, r0 + 1.4)) * (1 - ACC(lin(pt, B.twist + 0.2, B.twist + 0.6)));
   const len = n * gap;
   return (
     <group>
@@ -105,7 +107,7 @@ const Road: React.FC<{t: number; km: number; B: Beats}> = ({t, km, B}) => {
       {[-1.25, 1.25].map((z) => (
         <mesh key={z} rotation={[-Math.PI / 2, 0, 0]} position={[-60, 0.003, z]}>
           <planeGeometry args={[360, 0.06]} />
-          <meshBasicMaterial color={C.lime} toneMapped={false} />
+          <meshBasicMaterial color={accent} toneMapped={false} />
         </mesh>
       ))}
       {dashes.map((i) => (
@@ -117,7 +119,7 @@ const Road: React.FC<{t: number; km: number; B: Beats}> = ({t, km, B}) => {
       {stripK > 0.001 ? (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.6 - (len * stripK) / 2, 0.006, 0]}>
           <planeGeometry args={[len * stripK, 1.6]} />
-          <meshBasicMaterial color={C.lime} transparent opacity={0.3} toneMapped={false} />
+          <meshBasicMaterial color={accent} transparent opacity={0.3} toneMapped={false} />
         </mesh>
       ) : null}
       {Array.from({length: n}, (_, i) => {
@@ -132,7 +134,7 @@ const Road: React.FC<{t: number; km: number; B: Beats}> = ({t, km, B}) => {
             </mesh>
             <mesh position={[0, 1.86, 0]}>
               <boxGeometry args={[0.24, 0.16, 0.24]} />
-              <meshBasicMaterial color={C.lime} toneMapped={false} />
+              <meshBasicMaterial color={accent} toneMapped={false} />
             </mesh>
           </group>
         ));
@@ -168,9 +170,9 @@ const Lights: React.FC = () => {
 };
 
 /** the E01 runner (same shirt, shorts, logo, gait) */
-const Runner: React.FC<{t: number}> = ({t}) => (
+const Runner: React.FC<{t: number; accent: string}> = ({t, accent}) => (
   <PoseCoach
-    accent={C.lime}
+    accent={accent}
     rim={0.55}
     rimClothes={false}
     position={[0, 0, 0]}
@@ -193,7 +195,8 @@ const Runner: React.FC<{t: number}> = ({t}) => (
 /** the 3D steps back (dims) while the twist and the tease are read */
 export const dim3D = (t: number, B: Beats = B29, SECONDS = S29) => 1 - 0.62 * EMPH(lin(t, B.twist, B.twist + 0.5)) * (1 - EMPH(lin(t, SECONDS - 1.2, SECONDS - 0.2)));
 
-export const Track3D: React.FC<{t: number; km: number; B?: Beats; S?: number}> = ({t, km, B = B29, S = S29}) => (
+/** cam: a fixed camera (the template's beat-cut angles) instead of the series' camera path; accent: lime tone */
+export const Track3D: React.FC<{t: number; km: number; B?: Beats; S?: number; cam?: Cam; accent?: string; postT?: number}> = ({t, km, B = B29, S = S29, cam, accent = C.lime, postT}) => (
   <div style={{position: 'absolute', inset: 0, opacity: dim3D(t, B, S)}}>
     <ThreeCanvas
       linear
@@ -210,10 +213,10 @@ export const Track3D: React.FC<{t: number; km: number; B?: Beats; S?: number}> =
       }}
     >
       <Env />
-      <CameraRig t={t} B={B} S={S} />
+      <CameraRig t={t} B={B} S={S} cam={cam} />
       <Lights />
-      <Road t={t} km={km} B={B} />
-      <Runner t={t} />
+      <Road t={t} km={km} B={B} accent={accent} postT={postT} />
+      <Runner t={t} accent={accent} />
     </ThreeCanvas>
   </div>
 );
