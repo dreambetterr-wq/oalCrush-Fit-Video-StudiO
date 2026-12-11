@@ -111,3 +111,6 @@ Files: GCF-Math-E03.mp4 (English), GCF-Math-E03-darija.mp4. The 580 kcal shot us
 Final tweaks (English): 36.5 s. End card 31.3–36.5 s, one by one: NEXT: ONE CAN OF COKE → FOLLOW line + button →
 source line; no fade at the end. Every on-screen text (and subtitle chunk) is held ≥ 1.5 s before the next appears
 (`GAP` / `textTimes()` in E03Cinema.tsx). Darija composition unchanged in length (35 s).
+Opening shot: cover-english.jpg / cover-darija.jpg full screen 0–1.5 s (push-in 1.00→1.06), then vertical-strip
+transition into the burger hook (no repeated question title). Exports: GCF-Math-E03-english.mp4 (36.5 s, Instagram),
+GCF-Math-E03-darija.mp4 (37 s, TikTok), each with its own cover JPG.
