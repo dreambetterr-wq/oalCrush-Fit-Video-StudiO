@@ -25,7 +25,7 @@ import voEn from './vo-en.json';
 
 /** length per language: English has the long end card (NEXT → FOLLOW → source, each held ≥ 1.5 s) */
 export const E03C_SECONDS = 36.5;
-export const E03C_SECONDS_AR = 35;
+export const E03C_SECONDS_AR = 37;
 const A = '#8CF24A';
 const AR = '"Poppins", "IBM Plex Sans Arabic", "Cairo", sans-serif';
 const SH = '0 4px 26px rgba(0,0,0,0.92), 0 0 2px rgba(0,0,0,0.9)';
@@ -46,7 +46,7 @@ const wt = (id: string, sub: string, n = 0) => {
 };
 
 // scene bounds (s), per language (they follow each language's voice-over)
-const S_AR = {kcal: 3.0, run: 6.3, dist: 13.8, items: 18.8, cmp: 24.4, brand: 32.4, end: E03C_SECONDS_AR};
+const S_AR = {kcal: 3.0, run: 6.3, dist: 13.8, items: 18.8, cmp: 24.4, brand: 32.5, end: E03C_SECONDS_AR};
 const S_EN = {kcal: 3.0, run: 5.8, dist: 12.2, items: 17.2, cmp: 22.5, brand: 31.3, end: E03C_SECONDS};
 let S = S_AR;
 /** every new on-screen text is held ≥ GAP s before the next one appears */
@@ -232,6 +232,38 @@ const Layers: React.FC<{t: number; k: number; burst: number}> = ({t, k, burst}) 
   );
 };
 
+/**
+ * Cover — the episode cover (question already printed on it) full screen 0–1.5 s with a slow push-in 1.00 → 1.06
+ * (centred: the logo on the mannequin's chest stays well inside the frame), then it leaves in vertical strips,
+ * alternately up and down, revealing the burger hook shot underneath.
+ */
+const COVER_HOLD = 1.5;
+const COVER_WIPE = 0.55;
+const Cover: React.FC<{t: number}> = ({t}) => {
+  if (t >= COVER_HOLD + COVER_WIPE) return null;
+  const zoom = 1 + 0.06 * Math.min(1, t / COVER_HOLD) + 0.02 * EMPH(lin(t, COVER_HOLD, COVER_HOLD + COVER_WIPE));
+  const img = <Img src={staticFile(`goalcrush-math/e03/cover-${EN ? 'english' : 'darija'}.jpg`)} style={{position: 'absolute', inset: 0, width: 1080, height: 1920, transform: `scale(${zoom})`, transformOrigin: '50% 50%'}} />;
+  if (t < COVER_HOLD) return <AbsoluteFill style={{background: '#000'}}>{img}</AbsoluteFill>;
+  const n = 6;
+  const sw = 1080 / n;
+  const each = COVER_WIPE * 0.6;
+  return (
+    <AbsoluteFill>
+      {Array.from({length: n}, (_, i) => {
+        const a = COVER_HOLD + (i * (COVER_WIPE - each)) / (n - 1);
+        const e = EMPH(lin(t, a, a + each));
+        if (e >= 0.999) return null;
+        const up = i % 2 === 0;
+        return (
+          <div key={i} style={{position: 'absolute', left: i * sw, top: 0, width: Math.ceil(sw) + 1, height: 1920, overflow: 'hidden', clipPath: up ? `inset(0 0 ${e * 100}% 0)` : `inset(${e * 100}% 0 0 0)`, background: '#000'}}>
+            <div style={{position: 'absolute', left: -i * sw, top: 0, width: 1080, height: 1920}}>{img}</div>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
 const STAGE = `radial-gradient(ellipse 70% 45% at 50% 58%, #22262a 0%, #121416 55%, #070809 100%)`;
 
 /** the km ruler (moving distance marker): 0…9 km, lime fill + head. Labels are the scale, not results. */
@@ -262,6 +294,7 @@ const Ruler: React.FC<{t: number; at: number; until: number; p: number; hit: num
 /** Darija subtitles: each line split at its commas/colons, each chunk shown for its share of the spoken line */
 const Subs: React.FC<{t: number; hideFrom: number}> = ({t, hideFrom}) => {
   for (const l of VO) {
+    if (l.id === 'q') continue; // the question is printed on the cover
     if (t < l.start - 0.05 || t > l.start + l.duration + 0.25 || t >= hideFrom) continue;
     const raw = l.cap.split(EN ? /(?<=[,:.?])\s+/ : /(?<=[،:؟])\s+/);
     const total = raw.reduce((n, p) => n + p.length, 0);
@@ -450,16 +483,7 @@ export const E03Cinema: React.FC<{sound?: boolean; lang?: Lang}> = ({sound = tru
       {/* top shade for readability on photo scenes */}
       {t < S.run + 0.3 || (t >= S.cmp && t < S.brand) ? <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 760, background: 'linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0) 100%)'}} /> : null}
 
-      {/* 1 · hook (frame 0: question + "? KM" below it) */}
-      <Txt t={t} at={-1} until={S.kcal} y={150} size={92}>
-        {EN ? 'HOW FAR TO RUN' : 'شحال خاصك تجري'}
-      </Txt>
-      <Txt t={t} at={-1} until={S.kcal} y={268} size={EN ? 70 : 84} color={A} glow={0.35}>
-        {EN ? 'TO BURN ONE BIG MAC?' : 'باش تحرق بيگ ماك واحد؟'}
-      </Txt>
-      <Chip t={t} at={-1} until={S.kcal} x={EN ? 230 : 720} y={480} size={84}>
-        <Ltr>? KM</Ltr>
-      </Chip>
+      {/* 1 · hook: the question is on the cover (0–1.5 s), no title repeated here */}
 
       {/* 2 · kcal: the bar fills (no number), then 580 lands at its final value */}
       <Txt t={t} at={R.kcal} until={S.run} y={170} size={EN ? 62 : 72}>
@@ -597,6 +621,8 @@ export const E03Cinema: React.FC<{sound?: boolean; lang?: Lang}> = ({sound = tru
       ) : null}
 
       <Subs t={t} hideFrom={S.brand} />
+
+      <Cover t={t} />
 
       {sound ? <Sound /> : null}
     </AbsoluteFill>
