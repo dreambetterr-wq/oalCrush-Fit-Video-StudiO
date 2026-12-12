@@ -16,7 +16,7 @@ import vo from './vo.json';
 
 export const MUSCLE_SCENE = 8;
 export const MUSCLE_SECONDS = 12 * MUSCLE_SCENE;
-const XF = 0.6; // cross-fade (s)
+const XF = 0.4; // cross-fade (s)
 const A = '#8CF24A';
 const FONT = `"Poppins", sans-serif`;
 
@@ -37,27 +37,29 @@ type Rig = {
 
 const RIGS: Rig[] = [
   {title: 'HOW A MUSCLE GETS BUILT', skin: '#ffd3b0', eyes: [[490, 375, 12, 12], [560, 375, 12, 12]], head: {cx: 475, cy: 380, rx: 165, ry: 205, px: 480, py: 545}},
-  {title: 'DAY 1: YOU SHOWED UP', head: {cx: 680, cy: 610, rx: 150, ry: 170, px: 680, py: 770}},
-  {title: 'START LIGHT, LIFT CLEAN', skin: '#fcbc96', eyes: [[456, 568, 15, 17], [540, 544, 16, 17]], head: {cx: 530, cy: 500, rx: 185, ry: 185, px: 560, py: 660}, arm: {cx: 265, cy: 790, rx: 175, ry: 250, px: 340, py: 1000, dir: -1}},
-  {title: 'TOO HEAVY, TOO SOON', head: {cx: 480, cy: 450, rx: 200, ry: 230, px: 520, py: 690}, },
-  {title: "STUCK? DON'T QUIT", skin: '#fdbd93', eyes: [[344, 518, 22, 22], [470, 494, 23, 22]], head: {cx: 440, cy: 440, rx: 240, ry: 260, px: 470, py: 650}, },
-  {title: 'PROGRESSIVE OVERLOAD', skin: '#fbd0ad', eyes: [[545, 444, 14, 13]], head: {cx: 520, cy: 420, rx: 180, ry: 190, px: 540, py: 590}, arm: {cx: 830, cy: 690, rx: 200, ry: 250, px: 720, py: 880, dir: 1}},
-  {title: 'ADD REPS, THEN WEIGHT', skin: '#fad1b1', eyes: [[371, 329, 9, 10]], head: {cx: 310, cy: 330, rx: 130, ry: 150, px: 320, py: 470}},
-  {title: '1–2 REPS LEFT IN THE TANK', head: {cx: 520, cy: 380, rx: 190, ry: 210, px: 560, py: 580}, arm: {cx: 225, cy: 720, rx: 185, ry: 250, px: 240, py: 940, dir: -1}},
-  {title: '~10 HARD SETS PER WEEK', skin: '#fbd4b0', eyes: [[501, 584, 13, 12], [575, 580, 13, 13]], head: {cx: 540, cy: 570, rx: 160, ry: 180, px: 540, py: 730}, arm: {cx: 280, cy: 760, rx: 150, ry: 175, px: 300, py: 880, dir: -1}},
-  {title: 'SLEEP 7–9 HOURS', head: {cx: 630, cy: 850, rx: 140, ry: 160, px: 640, py: 1000, amp: 1}},
-  {title: 'PROTEIN ≈ 1.6 g/kg A DAY', skin: '#fbd0ae', eyes: [[658, 668, 13, 8], [734, 681, 11, 8]], head: {cx: 640, cy: 600, rx: 190, ry: 220, px: 650, py: 790}},
-  {title: 'STOP GUESSING', skin: '#ffc396', eyes: [[442, 695, 21, 25], [555, 695, 21, 25]], head: {cx: 505, cy: 620, rx: 185, ry: 215, px: 520, py: 830}},
+  {title: 'THE SIGNAL TO GROW', head: {cx: 680, cy: 610, rx: 150, ry: 170, px: 680, py: 770}},
+  {title: '10 LB: 8 → 10 → 12 REPS', skin: '#fcbc96', eyes: [[456, 568, 15, 17], [540, 544, 16, 17]], head: {cx: 530, cy: 500, rx: 185, ry: 185, px: 560, py: 660}, arm: {cx: 265, cy: 790, rx: 175, ry: 250, px: 340, py: 1000, dir: -1}},
+  {title: '45 LB? TOO MUCH, TOO FAST', head: {cx: 480, cy: 450, rx: 200, ry: 230, px: 520, py: 690}, },
+  {title: 'STUCK: YOU SKIPPED STEPS', skin: '#fdbd93', eyes: [[344, 518, 22, 22], [470, 494, 23, 22]], head: {cx: 440, cy: 440, rx: 240, ry: 260, px: 470, py: 650}, },
+  {title: 'THE FIX: DOUBLE PROGRESSION', skin: '#fbd0ad', eyes: [[545, 444, 14, 13]], head: {cx: 520, cy: 420, rx: 180, ry: 190, px: 540, py: 590}, arm: {cx: 830, cy: 690, rx: 200, ry: 250, px: 720, py: 880, dir: 1}},
+  {title: '12 REPS? ADD 2.5 LB', skin: '#fad1b1', eyes: [[371, 329, 9, 10]], head: {cx: 310, cy: 330, rx: 130, ry: 150, px: 320, py: 470}},
+  {title: 'RIR 2: STOP 2 REPS EARLY', head: {cx: 520, cy: 380, rx: 190, ry: 210, px: 560, py: 580}, arm: {cx: 225, cy: 720, rx: 185, ry: 250, px: 240, py: 940, dir: -1}},
+  {title: '3–4 SETS / MUSCLE / WEEK', skin: '#fbd4b0', eyes: [[501, 584, 13, 12], [575, 580, 13, 13]], head: {cx: 540, cy: 570, rx: 160, ry: 180, px: 540, py: 730}, arm: {cx: 280, cy: 760, rx: 150, ry: 175, px: 300, py: 880, dir: -1}},
+  {title: 'MUSCLE GROWS WHEN YOU SLEEP', head: {cx: 630, cy: 850, rx: 140, ry: 160, px: 640, py: 1000, amp: 1.5}},
+  {title: 'PROTEIN = THE BRICKS', skin: '#fbd0ae', eyes: [[658, 668, 13, 8], [734, 681, 11, 8]], head: {cx: 640, cy: 600, rx: 190, ry: 220, px: 650, py: 790}},
+  {title: 'TRAIN · SLEEP · EAT · 90 DAYS', skin: '#ffc396', eyes: [[442, 695, 21, 25], [555, 695, 21, 25]], head: {cx: 505, cy: 620, rx: 185, ry: 215, px: 520, py: 830}},
 ];
 
 const img = (i: number) => staticFile(`muscle/s${String(i + 1).padStart(2, '0')}.jpg`);
 const feather = (cx: number, cy: number, rx: number, ry: number) => `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, #000 72%, transparent 100%)`;
+/** head mask: the whole head sits in the solid part, so its outline moves as one piece (no ghost edge) */
+const featherHead = (cx: number, cy: number, rx: number, ry: number) => `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, #000 80%, transparent 100%)`;
 const full: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: 1080, height: 1920};
 
 /** 0…1…0 over a blink at time b (≈0.2 s) */
 const blinkK = (t: number, b: number) => {
-  const u = (t - b) / 0.09;
-  return u < 0 || u > 2 ? 0 : u < 1 ? u : 2 - u;
+  const u = (t - b) / 0.12;
+  return 0.9 * (u < 0 || u > 2 ? 0 : u < 1 ? u : 2 - u);
 };
 
 const Scene: React.FC<{i: number; t: number}> = ({i, t}) => {
@@ -65,20 +67,20 @@ const Scene: React.FC<{i: number; t: number}> = ({i, t}) => {
   const src = img(i);
   // head: slow sway + small nod
   const ph = i * 1.7;
-  const amp = r.head.amp ?? 1.8;
+  const amp = r.head.amp ?? 3;
   const ha = amp * Math.sin((2 * Math.PI * t) / 3.4 + ph);
-  const hy = 3 * Math.sin((2 * Math.PI * t) / 2.3 + ph);
+  const hy = 8 * Math.sin((2 * Math.PI * t) / 2.3 + ph);
   // blink times in this scene (scene-local seconds)
-  const blinks = [1.4 + (i % 3) * 0.4, 4.3 + (i % 2) * 0.5, 6.9];
+  const blinks = [1.2, 4.2, 7.2]; // every 3 s
   const closed = Math.max(...blinks.map((b) => blinkK(t, b)));
   // arm curl loop: lowers and curls back every 1.8 s
   const curl = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.8);
   const head = (
-    <div style={{...full, transformOrigin: `${r.head.px}px ${r.head.py}px`, transform: `translateY(${hy}px) rotate(${ha}deg) scale(1.015)`, WebkitMaskImage: feather(r.head.cx, r.head.cy, r.head.rx, r.head.ry), maskImage: feather(r.head.cx, r.head.cy, r.head.rx, r.head.ry)}}>
+    <div style={{...full, transformOrigin: `${r.head.px}px ${r.head.py}px`, transform: `translateY(${hy}px) rotate(${ha}deg) scale(1.03)`, WebkitMaskImage: featherHead(r.head.cx, r.head.cy, r.head.rx * 1.25, r.head.ry * 1.2), maskImage: featherHead(r.head.cx, r.head.cy, r.head.rx * 1.25, r.head.ry * 1.2)}}>
       <Img src={src} style={full} />
       {r.eyes && closed > 0
         ? r.eyes.map(([x, y, rx, ry], k) => (
-            <div key={k} style={{position: 'absolute', left: x - rx - 3, top: y - ry - 3, width: 2 * rx + 6, height: (2 * ry + 6) * closed, borderRadius: `${rx + 3}px ${rx + 3}px ${rx + 3}px ${rx + 3}px / ${ry + 3}px ${ry + 3}px ${(ry + 3) * 0.6}px ${(ry + 3) * 0.6}px`, background: r.skin, borderBottom: closed > 0.6 ? `${Math.max(2, rx / 5)}px solid #2b1a12` : undefined, boxSizing: 'border-box'}} />
+            <div key={k} style={{position: 'absolute', left: x - rx - 3, top: y - ry - 3, width: 2 * rx + 6, height: (2 * ry + 6) * closed, borderRadius: `${rx + 3}px ${rx + 3}px ${rx + 3}px ${rx + 3}px / ${ry + 3}px ${ry + 3}px ${(ry + 3) * 0.6}px ${(ry + 3) * 0.6}px`, background: r.skin, borderBottom: closed > 0.55 ? `${Math.max(2, rx / 5)}px solid #2b1a12` : undefined, boxSizing: 'border-box'}} />
           ))
         : null}
     </div>
@@ -109,17 +111,25 @@ const outline = (w: number) =>
 const SUB_SHADOW = outline(5);
 
 /** spoken word → on-screen form (numbers as digits) */
-const NUM: Record<string, string> = {ten: '10', seven: '7', nine: '9'};
+const NUM: Record<string, string> = {one: '1', two: '2', three: '3', four: '4', five: '5', seven: '7', eight: '8', nine: '9', ten: '10', twelve: '12', 'forty-five': '45', 'thirty-five': '35', ninety: '90'};
 const subWords = (l: Line) => {
   const out: Word[] = [];
   const w = l.words;
   for (let k = 0; k < w.length; k++) {
-    if (w[k].text === 'one' && w[k + 1]?.text === 'point' && w[k + 2]?.text === 'six') {
-      out.push({text: '1.6', start: w[k].start, end: w[k + 2].end});
+    const n = (x?: Word) => (x ? NUM[x.text.toLowerCase()] : undefined);
+    // "two point five" → 2.5
+    if (n(w[k]) && w[k + 1]?.text === 'point' && n(w[k + 2])) {
+      out.push({text: `${n(w[k])}.${n(w[k + 2])}`, start: w[k].start, end: w[k + 2].end});
       k += 2;
       continue;
     }
-    out.push({...w[k], text: NUM[w[k].text] ?? w[k].text});
+    // "R I R" → RIR
+    if (w[k].text === 'R' && w[k + 1]?.text === 'I' && w[k + 2]?.text === 'R') {
+      out.push({text: 'RIR', start: w[k].start, end: w[k + 2].end});
+      k += 2;
+      continue;
+    }
+    out.push({...w[k], text: n(w[k]) ?? w[k].text});
   }
   return out;
 };
