@@ -1,0 +1,91 @@
+{
+ "_": "How a muscle gets built: English VO, one line per 8 s scene.",
+ "voice": "en-US-AndrewNeural",
+ "rate": "+6%",
+ "lines": [
+  {
+   "id": "s01",
+   "at": 0.35,
+   "by": 7.75,
+   "text": "This is how a muscle actually gets built. It starts on day one, with a plan and a bottle of water.",
+   "cap": "This is how a muscle actually gets built. It starts on day one, with a plan and a bottle of water."
+  },
+  {
+   "id": "s02",
+   "at": 8.35,
+   "by": 15.75,
+   "text": "First workout done. Congrats! That's the hardest rep of all: showing up.",
+   "cap": "First workout done. Congrats! That's the hardest rep of all: showing up."
+  },
+  {
+   "id": "s03",
+   "at": 16.35,
+   "by": 23.75,
+   "text": "Start with a weight you can control for clean, full reps. Light is fine. Form comes first.",
+   "cap": "Start with a weight you can control for clean, full reps. Light is fine. Form comes first."
+  },
+  {
+   "id": "s04",
+   "at": 24.35,
+   "by": 31.75,
+   "text": "Jumping to a weight you can't control won't build more muscle. It just breaks your form.",
+   "cap": "Jumping to a weight you can't control won't build more muscle. It just breaks your form."
+  },
+  {
+   "id": "s05",
+   "at": 32.35,
+   "by": 39.75,
+   "text": "And when the same weight feels the same for weeks, most people quit. Don't.",
+   "cap": "And when the same weight feels the same for weeks, most people quit. Don't."
+  },
+  {
+   "id": "s06",
+   "at": 40.35,
+   "by": 47.75,
+   "text": "The secret is progressive overload: do a little more over time. One more rep, or a bit more weight.",
+   "cap": "The secret is progressive overload: do a little more over time. One more rep, or a bit more weight."
+  },
+  {
+   "id": "s07",
+   "at": 48.35,
+   "by": 55.75,
+   "text": "Add reps first. At the top of your rep range, add weight and start again. Progress zigzags up.",
+   "cap": "Add reps first. At the top of your rep range, add weight and start again. Progress zigzags up."
+  },
+  {
+   "id": "s08",
+   "at": 56.35,
+   "by": 63.75,
+   "text": "Train close to failure. End each set with only one or two reps left in the tank.",
+   "cap": "Train close to failure. End each set with only one or two reps left in the tank."
+  },
+  {
+   "id": "s09",
+   "at": 64.35,
+   "by": 71.75,
+   "text": "About ten hard sets per muscle, every week, is a great place to start.",
+   "cap": "About 10 hard sets per muscle, every week, is a great place to start."
+  },
+  {
+   "id": "s10",
+   "at": 72.35,
+   "by": 79.75,
+   "text": "Then recover. Muscle grows while you sleep, so put the phone down and aim for seven to nine hours.",
+   "cap": "Then recover. Muscle grows while you sleep, so put the phone down and aim for 7 to 9 hours."
+  },
+  {
+   "id": "s11",
+   "at": 80.35,
+   "by": 87.75,
+   "text": "And eat enough protein: about one point six grams per kilo of body weight, every day.",
+   "cap": "And eat enough protein: about 1.6 grams per kilo of body weight, every day."
+  },
+  {
+   "id": "s12",
+   "at": 88.35,
+   "by": 95.75,
+   "text": "Weights, reps, sets, sleep, protein. Too much to track? Follow GoalCrush Fit for simple plans.",
+   "cap": "Weights, reps, sets, sleep, protein. Too much to track? Follow GoalCrush Fit for simple plans."
+  }
+ ]
+}
