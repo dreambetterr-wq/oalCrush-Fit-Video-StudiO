@@ -81,7 +81,8 @@ export const Root: React.FC = () => (
         <Composition id="GCF-Muscle-Built" component={MuscleBuilt} durationInFrames={MUSCLE_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true}} />
         <Composition id="GCF-Coach-CurlTest" component={CurlTest} durationInFrames={CURL_TEST_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
         <Composition id="GCF-Coach-CurlXray" component={CurlXray} durationInFrames={CURL_XRAY_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
-        <Composition id="GCF-Ep01-Rest" component={Ep01} durationInFrames={EP01_FRAMES} fps={format.fps} width={format.width} height={format.height} />
+        <Composition id="GCF-Ep01-Rest" component={Ep01} durationInFrames={EP01_FRAMES} fps={format.fps} width={format.width} height={format.height} defaultProps={{lang: 'en' as const}} />
+        <Composition id="GCF-Ep01-Rest-darija" component={Ep01} durationInFrames={EP01_FRAMES} fps={format.fps} width={format.width} height={format.height} defaultProps={{lang: 'ar' as const}} />
         {/* E03 cinematic cut (35 s, voice-over driven): English main, Darija alternate */}
         <Composition id="GCF-Math-E03" component={E03Cinema} durationInFrames={Math.round(E03C_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true, lang: 'en' as const}} />
         <Composition id="GCF-Math-E03-darija" component={E03Cinema} durationInFrames={E03C_SECONDS_AR * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true, lang: 'ar' as const}} />

@@ -1,0 +1,133 @@
+{
+ "_": "GoalCrush Fit Ep01 — English VO (en-US-AndrewNeural). Lines split so key words land on the visual beats.",
+ "voice": "en-US-AndrewNeural",
+ "rate": "+8%",
+ "lines": [
+  {
+   "id": "l01",
+   "at": 0.15,
+   "by": 2.95,
+   "text": "Do your muscles grow… when you rest?",
+   "cap": "Do your muscles grow… when you rest?"
+  },
+  {
+   "id": "l02",
+   "at": 3.1,
+   "by": 5.45,
+   "text": "Lift, and the biceps shortens and thickens.",
+   "cap": "Lift, and the biceps shortens and thickens."
+  },
+  {
+   "id": "l02b",
+   "at": 5.3,
+   "by": 6.9,
+   "text": "That's mechanical tension.",
+   "cap": "That's mechanical tension."
+  },
+  {
+   "id": "l03",
+   "at": 7.2,
+   "by": 9.3,
+   "text": "Every controlled rep sends a signal.",
+   "cap": "Every controlled rep sends a signal."
+  },
+  {
+   "id": "l03b",
+   "at": 9.35,
+   "by": 11.9,
+   "text": "Training is the stimulus, not the growth.",
+   "cap": "Training is the stimulus, not the growth."
+  },
+  {
+   "id": "l04",
+   "at": 12.2,
+   "by": 14.8,
+   "text": "After training, your body rebuilds for hours.",
+   "cap": "After training, your body rebuilds for hours."
+  },
+  {
+   "id": "l04b",
+   "at": 14.85,
+   "by": 16.9,
+   "text": "And good sleep helps.",
+   "cap": "And good sleep helps."
+  },
+  {
+   "id": "l05",
+   "at": 17.2,
+   "by": 19.7,
+   "text": "Protein is broken down into amino acids.",
+   "cap": "Protein is broken down into amino acids."
+  },
+  {
+   "id": "l05b",
+   "at": 19.75,
+   "by": 21.65,
+   "text": "Your muscle builds new proteins with them.",
+   "cap": "Your muscle builds new proteins with them."
+  },
+  {
+   "id": "l05c",
+   "at": 21.7,
+   "by": 22.95,
+   "text": "Slowly.",
+   "cap": "Slowly."
+  },
+  {
+   "id": "l06",
+   "at": 23.2,
+   "by": 23.75,
+   "text": "Train.",
+   "cap": "Train."
+  },
+  {
+   "id": "l06b",
+   "at": 23.78,
+   "by": 24.4,
+   "text": "Recover.",
+   "cap": "Recover."
+  },
+  {
+   "id": "l06c",
+   "at": 24.42,
+   "by": 25.1,
+   "text": "Train.",
+   "cap": "Train."
+  },
+  {
+   "id": "l06d",
+   "at": 25.12,
+   "by": 25.9,
+   "text": "Recover.",
+   "cap": "Recover."
+  },
+  {
+   "id": "l06e",
+   "at": 26.3,
+   "by": 28.9,
+   "text": "And over the weeks, your muscles get stronger.",
+   "cap": "And over the weeks, your muscles get stronger."
+  },
+  {
+   "id": "l07",
+   "at": 28.97,
+   "by": 31.9,
+   "text": "Train smarter. Recover well. Build stronger.",
+   "cap": "Train smarter. Recover well. Build stronger."
+  },
+  {
+   "id": "l08",
+   "at": 32.0,
+   "by": 33.5,
+   "text": "Do you give your muscles enough rest?",
+   "cap": "Do you give your muscles enough rest?"
+  },
+  {
+   "id": "l09",
+   "at": 33.55,
+   "by": 34.95,
+   "text": "Tell us in the comments.",
+   "cap": "Tell us in the comments."
+  }
+ ]
+}

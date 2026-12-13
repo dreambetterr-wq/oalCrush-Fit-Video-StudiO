@@ -1,8 +1,30 @@
 # GoalCrush Fit — Episode 01: Why your muscles grow when you rest
 
-**Final:** `GCF-Ep01-Rest-darija.mp4`, 35.000 s, **1050 frames**, 1080×1920, 30 fps, H.264 High yuv420p, AAC 48 kHz, −15.4 LUFS.
-**Voiceover:** `GCF-Ep01-Rest-voiceover-darija.wav`, Moroccan Darija (ar-MA-JamalNeural, +20 %), every line placed on the 35 s timeline.
-**Remotion composition:** `GCF-Ep01-Rest` (`src/reels/coach/ep01/Ep01.tsx`).
+**Final (English):** `GCF-Ep01-Rest-english.mp4`, 35.000 s, **1050 frames**, 1080×1920, 30 fps, H.264 High yuv420p, AAC 48 kHz, −15.3 LUFS.
+**Voiceover:** `GCF-Ep01-Rest-voiceover-english.wav` (en-US-AndrewNeural, +8 %), every line placed on the 35 s timeline.
+**Remotion compositions:** `GCF-Ep01-Rest` (English, default) · `GCF-Ep01-Rest-darija` (older Darija cut, kept as an alternate) — both from `src/reels/coach/ep01/Ep01.tsx` (`lang` prop).
+
+## English voiceover → visual sync
+
+| Line | Time (s) | Spoken | Synced visual |
+|---|---|---|---|
+| l01 | 0.15–1.85 | Do your muscles grow… when you rest? | hook title, punch-in + x-ray |
+| l02 | 3.10–5.36 | Lift, and the biceps shortens and thickens. | biceps / fibers / tendon cards, contraction |
+| l02b | 5.51–6.59 | That's mechanical tension. | MECHANICAL TENSION + bar (5.3) |
+| l03 | 7.20–8.76 | Every controlled rep sends a signal. | x-ray lens, signal rings |
+| l03b | 9.35–11.38 | Training is the stimulus, not the growth. | TRAINING = STIMULUS · NOT GROWTH… YET (10.55) |
+| l04 | 12.20–14.44 | After training, your body rebuilds for hours. | RECOVERY MATTERS · REBUILDS FOR 24–48 H (13.7) |
+| l04b | 14.85–15.87 | And good sleep helps. | asleep, dawn starts 14.9 |
+| l05 | 17.20–19.55 | Protein is broken down into amino acids. | protein comes apart · AMINO ACIDS (18.5) |
+| l05b | 19.75–21.42 | Your muscle builds new proteins with them. | MPS card, chain on the ribosome |
+| l05c | 21.70–22.17 | Slowly. | SLOW: TAKES HOURS |
+| l06–l06d | 23.20 / 23.78 / 24.42 / 25.12 | Train. Recover. Train. Recover. | TRAIN / RECOVER pills, growth steps |
+| l06e | 26.30–28.39 | And over the weeks, your muscles get stronger. | WEEK 1→12, GROW., WEEK 1 vs WEEK 12 |
+| l07 | 28.97–31.87 | Train smarter. Recover well. Build stronger. | payoff curl |
+| l08 | 32.02–33.30 | Do you give your muscles enough rest? | CTA question |
+| l09 | 33.55–34.56 | Tell us in the comments. | COMMENT / SHARE chips |
+
+English rebuild: `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /opt/edgetts/bin/python scripts/build-voice-coach-ep01.py en` then render `GCF-Ep01-Rest`.
 
 ## Scene timing
 
@@ -19,7 +41,7 @@
 
 The CTA starts at 32.0 s, 1 s earlier than in the brief, so the question card lands on the spoken question.
 
-## Voiceover (Darija) → visual sync
+## Alternate: Darija voiceover (GCF-Ep01-Rest-darija)
 
 | Line | Time (s) | Spoken |
 |---|---|---|

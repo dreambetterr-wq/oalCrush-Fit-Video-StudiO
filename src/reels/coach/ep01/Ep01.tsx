@@ -1,6 +1,6 @@
 /**
  * GoalCrush Fit — Episode 01: WHY YOUR MUSCLES GROW WHEN YOU REST (35.0 s, 1050 frames, 1080×1920, 30 fps).
- * Moroccan Darija VO (vo.json, ar-MA-JamalNeural) · English keywords · built on the coach rig + x-ray anatomy.
+ * English VO by default (vo-en.json, en-US-AndrewNeural); lang='ar' = Moroccan Darija (vo.json) · English keywords · built on the coach rig + x-ray anatomy.
  *
  * Scenes (s)                                    VO line (start–end)
  *   01 HOOK        0.0–3.0   curl → punch-in, x-ray reveal          l01 0.15–2.10
@@ -24,7 +24,8 @@ import {BrandBug, Card, FONT, Keyword, LIME, NAVY, Tag, vis} from '../ui';
 import {V, add, armGeom, lerpV, mul} from '../rig';
 import {StripWipe} from '../../goalcrush-math/fx';
 import {Logo} from '../../kit';
-import vo from './vo.json';
+import voAr from './vo.json';
+import voEn from './vo-en.json';
 
 export const EP01_FRAMES = 1050;
 const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -252,6 +253,8 @@ const SceneRest: React.FC<{t: number}> = ({t}) => {
 };
 
 /** scene 05 */
+/** when "amino acids" is spoken (EN 18.55 · Darija 18.11) */
+let AMINO_AT = 18.5;
 const SceneProtein: React.FC<{t: number}> = ({t}) => {
   const lt = t - 17.0;
   const z = 1 + 0.035 * r01(t, 17, 23);
@@ -261,8 +264,8 @@ const SceneProtein: React.FC<{t: number}> = ({t}) => {
       <AbsoluteFill style={{transform: `scale(${z})`, transformOrigin: '540px 900px'}}>
         <ProteinSynthesis lt={lt} />
       </AbsoluteFill>
-      <Keyword t={t} a={17.25} b={23.2} y={130} size={60} lines={[{text: 'PROTEIN +'}, {text: 'AMINO ACIDS', color: LIME, at: 18.1}]} />
-      <Tag t={t} a={18.15} b={20.6} x={560} y={620} w={380} text="AMINO ACID" color={LIME} to={am} from="left" />
+      <Keyword t={t} a={17.25} b={23.2} y={130} size={60} lines={[{text: 'PROTEIN +'}, {text: 'AMINO ACIDS', color: LIME, at: AMINO_AT}]} />
+      <Tag t={t} a={AMINO_AT + 0.05} b={20.6} x={560} y={620} w={380} text="AMINO ACID" color={LIME} to={am} from="left" />
       <Card t={t} a={19.75} b={23.2} x={60} y={1250} w={860} title="MUSCLE PROTEIN" sub="SYNTHESIS (MPS)" color="#B9AEFF" lane={96} to={{x: PS.ribosome.x - 92, y: PS.ribosome.y - 20}} />
       <Tag t={t} a={20.6} b={23.2} x={560} y={620} w={380} text="NEW PROTEIN" color="#E9F7FF" to={psChainTip(lt)} from="bottom" />
       <Tag t={t} a={21.7} b={23.2} x={240} y={1420} w={600} text="SLOW: TAKES HOURS" color={HL} />
@@ -453,7 +456,9 @@ const SFX: [number, string, number][] = [
 ];
 const sfxSrc = (n: string) => (n === 'clink' ? 'audio/coach-ep01/clink.wav' : `audio/reel-1230/${n}.wav`);
 
-export const Ep01: React.FC = () => {
+export const Ep01: React.FC<{lang?: 'en' | 'ar'}> = ({lang = 'en'}) => {
+  const vo = lang === 'ar' ? voAr : voEn;
+  AMINO_AT = lang === 'ar' ? 18.1 : 18.5;
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;

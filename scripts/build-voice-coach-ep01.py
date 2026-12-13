@@ -1,7 +1,7 @@
 """GoalCrush Fit Ep01 (muscles grow when you rest): Moroccan Darija voice-over via edge-tts. Usage: build-voice-muscle.py
 Language arg: ar (Moroccan Darija, ar-MA-JamalNeural; default) or en (English, voice set in vo-script-en.json). One trimmed WAV per line + a manifest with start times and word timings (for the subtitles).
 
-    SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /opt/edgetts/bin/python scripts/build-voice-e03.py [ar|en]
+    SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /opt/edgetts/bin/python scripts/build-voice-coach-ep01.py [ar|en]
 
 Placement: a line starts at its `at`, later if the previous one is still playing (+0.15 s); the build stops if
 a line would end after its `by`.
@@ -14,7 +14,7 @@ import numpy as np
 SR = 24000
 D = Path('src/reels/coach/ep01')
 LANG = sys.argv[1] if len(sys.argv) > 1 else 'ar'
-SUF = ''
+SUF = '-en' if LANG == 'en' else ''
 SPEC = json.loads((D / f'vo-script{SUF}.json').read_text())
 SUB = 'coach-ep01'
 OUT = Path('public/audio') / SUB
@@ -55,7 +55,7 @@ async def main():
                 print('  retry', attempt + 1, type(ex).__name__); await asyncio.sleep(2 + attempt)
         else:
             sys.exit('failed: ' + l['id'])
-        file = f"audio/{SUB}/{l['id']}.wav"
+        file = f"audio/{SUB}/{'en-' if LANG == 'en' else ''}{l['id']}.wav"
         pcm = (np.clip(x / (np.abs(x).max() + 1e-9) * 0.89, -1, 1) * 32767).astype('<i2')
         with wave.open(str(Path('public', file)), 'wb') as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())

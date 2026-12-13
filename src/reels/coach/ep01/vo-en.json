@@ -1,0 +1,594 @@
+[
+ {
+  "id": "l01",
+  "file": "audio/coach-ep01/en-l01.wav",
+  "cap": "Do your muscles grow… when you rest?",
+  "start": 0.15,
+  "duration": 1.7,
+  "words": [
+   {
+    "text": "Do",
+    "start": 0,
+    "end": 0.029
+   },
+   {
+    "text": "your",
+    "start": 0.04,
+    "end": 0.121
+   },
+   {
+    "text": "muscles",
+    "start": 0.133,
+    "end": 0.434
+   },
+   {
+    "text": "grow",
+    "start": 0.446,
+    "end": 0.689
+   },
+   {
+    "text": "when",
+    "start": 1.047,
+    "end": 1.163
+   },
+   {
+    "text": "you",
+    "start": 1.175,
+    "end": 1.267
+   },
+   {
+    "text": "rest",
+    "start": 1.279,
+    "end": 1.649
+   }
+  ]
+ },
+ {
+  "id": "l02",
+  "file": "audio/coach-ep01/en-l02.wav",
+  "cap": "Lift, and the biceps shortens and thickens.",
+  "start": 3.1,
+  "duration": 2.26,
+  "words": [
+   {
+    "text": "Lift",
+    "start": 0,
+    "end": 0.284
+   },
+   {
+    "text": "and",
+    "start": 0.492,
+    "end": 0.538
+   },
+   {
+    "text": "the",
+    "start": 0.55,
+    "end": 0.631
+   },
+   {
+    "text": "biceps",
+    "start": 0.642,
+    "end": 1.14
+   },
+   {
+    "text": "shortens",
+    "start": 1.152,
+    "end": 1.545
+   },
+   {
+    "text": "and",
+    "start": 1.557,
+    "end": 1.638
+   },
+   {
+    "text": "thickens",
+    "start": 1.649,
+    "end": 2.193
+   }
+  ]
+ },
+ {
+  "id": "l02b",
+  "file": "audio/coach-ep01/en-l02b.wav",
+  "cap": "That's mechanical tension.",
+  "start": 5.51,
+  "duration": 1.08,
+  "words": [
+   {
+    "text": "That's",
+    "start": 0,
+    "end": 0.11
+   },
+   {
+    "text": "mechanical",
+    "start": 0.122,
+    "end": 0.608
+   },
+   {
+    "text": "tension",
+    "start": 0.619,
+    "end": 1.001
+   }
+  ]
+ },
+ {
+  "id": "l03",
+  "file": "audio/coach-ep01/en-l03.wav",
+  "cap": "Every controlled rep sends a signal.",
+  "start": 7.2,
+  "duration": 1.56,
+  "words": [
+   {
+    "text": "Every",
+    "start": 0,
+    "end": 0.168
+   },
+   {
+    "text": "controlled",
+    "start": 0.179,
+    "end": 0.573
+   },
+   {
+    "text": "rep",
+    "start": 0.584,
+    "end": 0.793
+   },
+   {
+    "text": "sends",
+    "start": 0.804,
+    "end": 1.013
+   },
+   {
+    "text": "a",
+    "start": 1.024,
+    "end": 1.059
+   },
+   {
+    "text": "signal",
+    "start": 1.071,
+    "end": 1.499
+   }
+  ]
+ },
+ {
+  "id": "l03b",
+  "file": "audio/coach-ep01/en-l03b.wav",
+  "cap": "Training is the stimulus, not the growth.",
+  "start": 9.35,
+  "duration": 2.03,
+  "words": [
+   {
+    "text": "Training",
+    "start": 0,
+    "end": 0.341
+   },
+   {
+    "text": "is",
+    "start": 0.353,
+    "end": 0.422
+   },
+   {
+    "text": "the",
+    "start": 0.434,
+    "end": 0.515
+   },
+   {
+    "text": "stimulus",
+    "start": 0.527,
+    "end": 1.175
+   },
+   {
+    "text": "not",
+    "start": 1.29,
+    "end": 1.476
+   },
+   {
+    "text": "the",
+    "start": 1.487,
+    "end": 1.557
+   },
+   {
+    "text": "growth",
+    "start": 1.568,
+    "end": 1.973
+   }
+  ]
+ },
+ {
+  "id": "l04",
+  "file": "audio/coach-ep01/en-l04.wav",
+  "cap": "After training, your body rebuilds for hours.",
+  "start": 12.2,
+  "duration": 2.24,
+  "words": [
+   {
+    "text": "After",
+    "start": 0,
+    "end": 0.202
+   },
+   {
+    "text": "training",
+    "start": 0.214,
+    "end": 0.642
+   },
+   {
+    "text": "your",
+    "start": 0.735,
+    "end": 0.851
+   },
+   {
+    "text": "body",
+    "start": 0.862,
+    "end": 1.198
+   },
+   {
+    "text": "rebuilds",
+    "start": 1.209,
+    "end": 1.615
+   },
+   {
+    "text": "for",
+    "start": 1.626,
+    "end": 1.753
+   },
+   {
+    "text": "hours",
+    "start": 1.765,
+    "end": 2.17
+   }
+  ]
+ },
+ {
+  "id": "l04b",
+  "file": "audio/coach-ep01/en-l04b.wav",
+  "cap": "And good sleep helps.",
+  "start": 14.85,
+  "duration": 1.02,
+  "words": [
+   {
+    "text": "And",
+    "start": 0,
+    "end": 0.054
+   },
+   {
+    "text": "good",
+    "start": 0.065,
+    "end": 0.25
+   },
+   {
+    "text": "sleep",
+    "start": 0.262,
+    "end": 0.563
+   },
+   {
+    "text": "helps",
+    "start": 0.574,
+    "end": 0.956
+   }
+  ]
+ },
+ {
+  "id": "l05",
+  "file": "audio/coach-ep01/en-l05.wav",
+  "cap": "Protein is broken down into amino acids.",
+  "start": 17.2,
+  "duration": 2.35,
+  "words": [
+   {
+    "text": "Protein",
+    "start": 0,
+    "end": 0.399
+   },
+   {
+    "text": "is",
+    "start": 0.411,
+    "end": 0.503
+   },
+   {
+    "text": "broken",
+    "start": 0.515,
+    "end": 0.862
+   },
+   {
+    "text": "down",
+    "start": 0.874,
+    "end": 1.105
+   },
+   {
+    "text": "into",
+    "start": 1.117,
+    "end": 1.337
+   },
+   {
+    "text": "amino",
+    "start": 1.348,
+    "end": 1.742
+   },
+   {
+    "text": "acids",
+    "start": 1.753,
+    "end": 2.286
+   }
+  ]
+ },
+ {
+  "id": "l05b",
+  "file": "audio/coach-ep01/en-l05b.wav",
+  "cap": "Your muscle builds new proteins with them.",
+  "start": 19.75,
+  "duration": 1.67,
+  "words": [
+   {
+    "text": "Your",
+    "start": 0,
+    "end": 0.088
+   },
+   {
+    "text": "muscle",
+    "start": 0.1,
+    "end": 0.366
+   },
+   {
+    "text": "builds",
+    "start": 0.378,
+    "end": 0.655
+   },
+   {
+    "text": "new",
+    "start": 0.667,
+    "end": 0.864
+   },
+   {
+    "text": "proteins",
+    "start": 0.875,
+    "end": 1.28
+   },
+   {
+    "text": "with",
+    "start": 1.292,
+    "end": 1.419
+   },
+   {
+    "text": "them",
+    "start": 1.431,
+    "end": 1.593
+   }
+  ]
+ },
+ {
+  "id": "l05c",
+  "file": "audio/coach-ep01/en-l05c.wav",
+  "cap": "Slowly.",
+  "start": 21.7,
+  "duration": 0.47,
+  "words": [
+   {
+    "text": "Slowly",
+    "start": 0,
+    "end": 0.412
+   }
+  ]
+ },
+ {
+  "id": "l06",
+  "file": "audio/coach-ep01/en-l06.wav",
+  "cap": "Train.",
+  "start": 23.2,
+  "duration": 0.4,
+  "words": [
+   {
+    "text": "Train",
+    "start": 0,
+    "end": 0.318
+   }
+  ]
+ },
+ {
+  "id": "l06b",
+  "file": "audio/coach-ep01/en-l06b.wav",
+  "cap": "Recover.",
+  "start": 23.78,
+  "duration": 0.48,
+  "words": [
+   {
+    "text": "Recover",
+    "start": 0,
+    "end": 0.436
+   }
+  ]
+ },
+ {
+  "id": "l06c",
+  "file": "audio/coach-ep01/en-l06c.wav",
+  "cap": "Train.",
+  "start": 24.42,
+  "duration": 0.4,
+  "words": [
+   {
+    "text": "Train",
+    "start": 0,
+    "end": 0.318
+   }
+  ]
+ },
+ {
+  "id": "l06d",
+  "file": "audio/coach-ep01/en-l06d.wav",
+  "cap": "Recover.",
+  "start": 25.12,
+  "duration": 0.48,
+  "words": [
+   {
+    "text": "Recover",
+    "start": 0,
+    "end": 0.436
+   }
+  ]
+ },
+ {
+  "id": "l06e",
+  "file": "audio/coach-ep01/en-l06e.wav",
+  "cap": "And over the weeks, your muscles get stronger.",
+  "start": 26.3,
+  "duration": 2.09,
+  "words": [
+   {
+    "text": "And",
+    "start": 0,
+    "end": 0.087
+   },
+   {
+    "text": "over",
+    "start": 0.098,
+    "end": 0.237
+   },
+   {
+    "text": "the",
+    "start": 0.249,
+    "end": 0.33
+   },
+   {
+    "text": "weeks",
+    "start": 0.341,
+    "end": 0.712
+   },
+   {
+    "text": "your",
+    "start": 0.909,
+    "end": 0.99
+   },
+   {
+    "text": "muscles",
+    "start": 1.001,
+    "end": 1.36
+   },
+   {
+    "text": "get",
+    "start": 1.372,
+    "end": 1.51
+   },
+   {
+    "text": "stronger",
+    "start": 1.522,
+    "end": 2.02
+   }
+  ]
+ },
+ {
+  "id": "l07",
+  "file": "audio/coach-ep01/en-l07.wav",
+  "cap": "Train smarter. Recover well. Build stronger.",
+  "start": 28.97,
+  "duration": 2.9,
+  "words": [
+   {
+    "text": "Train",
+    "start": 0,
+    "end": 0.26
+   },
+   {
+    "text": "smarter",
+    "start": 0.272,
+    "end": 0.677
+   },
+   {
+    "text": "Recover",
+    "start": 1.009,
+    "end": 1.437
+   },
+   {
+    "text": "well",
+    "start": 1.449,
+    "end": 1.692
+   },
+   {
+    "text": "Build",
+    "start": 2.027,
+    "end": 2.305
+   },
+   {
+    "text": "stronger",
+    "start": 2.317,
+    "end": 2.849
+   }
+  ]
+ },
+ {
+  "id": "l08",
+  "file": "audio/coach-ep01/en-l08.wav",
+  "cap": "Do you give your muscles enough rest?",
+  "start": 32.02,
+  "duration": 1.28,
+  "words": [
+   {
+    "text": "Do",
+    "start": 0,
+    "end": 0.03
+   },
+   {
+    "text": "you",
+    "start": 0.042,
+    "end": 0.111
+   },
+   {
+    "text": "give",
+    "start": 0.123,
+    "end": 0.239
+   },
+   {
+    "text": "your",
+    "start": 0.25,
+    "end": 0.331
+   },
+   {
+    "text": "muscles",
+    "start": 0.343,
+    "end": 0.632
+   },
+   {
+    "text": "enough",
+    "start": 0.644,
+    "end": 0.875
+   },
+   {
+    "text": "rest",
+    "start": 0.887,
+    "end": 1.234
+   }
+  ]
+ },
+ {
+  "id": "l09",
+  "file": "audio/coach-ep01/en-l09.wav",
+  "cap": "Tell us in the comments.",
+  "start": 33.55,
+  "duration": 1.01,
+  "words": [
+   {
+    "text": "Tell",
+    "start": 0,
+    "end": 0.112
+   },
+   {
+    "text": "us",
+    "start": 0.123,
+    "end": 0.216
+   },
+   {
+    "text": "in",
+    "start": 0.227,
+    "end": 0.285
+   },
+   {
+    "text": "the",
+    "start": 0.297,
+    "end": 0.366
+   },
+   {
+    "text": "comments",
+    "start": 0.378,
+    "end": 0.945
+   }
+  ]
+ }
+]
