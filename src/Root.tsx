@@ -39,6 +39,13 @@ ensureFonts();
  * src/videos/<topic>/episode.ts and register it below (or render any JSON
  * episode with `npm run render -- --props=episode.json`).
  */
+/*
+ * Studio folders (IDs are what the render scripts use; folders only group them):
+ *   Episodes      data-driven documentaries
+ *   Reels         production reels and their language alternates (see COMPOSITIONS.md)
+ *   Experimental  proofs of concept / look tests, not published
+ *   Dev           QC labs, never published
+ */
 const episodes = [{id: 'GCF-01-FatLoss', episode: fatLossEpisode}];
 
 export const Root: React.FC = () => (
@@ -80,16 +87,20 @@ export const Root: React.FC = () => (
         {/* E03 on: the MathCut template (beat-cut stills + runner), config in episodes/E0X.json */}
         <Composition id="GCF-Math-E03-v2" component={MathCut} durationInFrames={Math.round(cutSeconds('E03') * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{ep: 'E03'}} />
         <Composition id="GCF-Muscle-Built" component={MuscleBuilt} durationInFrames={MUSCLE_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true}} />
-        <Composition id="GCF-Coach-CurlTest" component={CurlTest} durationInFrames={CURL_TEST_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
-        <Composition id="GCF-Coach-CurlXray" component={CurlXray} durationInFrames={CURL_XRAY_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
         <Composition id="GCF-Ep01-Rest" component={Ep01} durationInFrames={EP01_FRAMES} fps={format.fps} width={format.width} height={format.height} defaultProps={{lang: 'en' as const}} />
-        <Composition id="GCF-Coach-YouLook" component={YouLook} durationInFrames={30} fps={format.fps} width={format.width} height={format.height} />
         <Composition id="GCF-Ep01-Rest-darija" component={Ep01} durationInFrames={EP01_FRAMES} fps={format.fps} width={format.width} height={format.height} defaultProps={{lang: 'ar' as const}} />
         {/* E03 cinematic cut (35 s, voice-over driven): English main, Darija alternate */}
         <Composition id="GCF-Math-E03" component={E03Cinema} durationInFrames={Math.round(E03C_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true, lang: 'en' as const}} />
         <Composition id="GCF-Math-E03-darija" component={E03Cinema} durationInFrames={E03C_SECONDS_AR * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true, lang: 'ar' as const}} />
       </Folder>
     </Folder>
+    {/* Experimental: proofs of concept and look tests. Not published reels; IDs unchanged. */}
+    <Folder name="Experimental">
+    <Composition id="GCF-Coach-CurlTest" component={CurlTest} durationInFrames={CURL_TEST_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
+    <Composition id="GCF-Coach-CurlXray" component={CurlXray} durationInFrames={CURL_XRAY_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
+    <Composition id="GCF-Coach-YouLook" component={YouLook} durationInFrames={30} fps={format.fps} width={format.width} height={format.height} />
+    </Folder>
+    {/* Dev: QC labs (rig, hands, collisions, anatomy). Never published. */}
     <Folder name="Dev">
       <Composition id="R6QC-Wide" component={Reel06QC} durationInFrames={3} fps={30} width={1920} height={1080} defaultProps={{mode: 'cast' as 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands' | 'eat'}} />
       <Composition id="R6QC-Clip" component={Reel06QC} durationInFrames={180} fps={30} width={1080} height={1080} defaultProps={{mode: 'pull' as 'cast' | 'stages' | 'losers' | 'pull' | 'tread' | 'hands' | 'eat'}} />

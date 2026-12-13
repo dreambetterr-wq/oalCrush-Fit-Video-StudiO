@@ -6,3 +6,26 @@ out/
 
 # personal reference footage (look/motion reference only, never in the video)
 refs/youssef/*.mov
+
+# raw reference / footage video anywhere under refs/ (any case); documented assets go through the registry
+refs/**/*.mov
+refs/**/*.MOV
+refs/**/*.mp4
+refs/**/*.MP4
+
+# local secrets / environment files
+.env
+.env.*
+
+# Python caches and local virtualenvs
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# editor / OS / tool scratch
+*.swp
+*~
+Thumbs.db
+*.blend1
+*.tsbuildinfo
