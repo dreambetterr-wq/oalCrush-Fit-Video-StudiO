@@ -17,8 +17,8 @@ const io = Easing.inOut(Easing.cubic);
 // timeline (s)
 const T = {up0: 0.4, up1: 1.4, down0: 2.4, down1: 4.4};
 
-const Set: React.FC = () => (
-  <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+export const SetShapes: React.FC = () => (
+  <g>
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#BFE6F7" />
@@ -48,6 +48,11 @@ const Set: React.FC = () => (
     {[340, 720].map((x) => (
       <rect key={x} x={x} y={1090} width={26} height={300} rx={6} fill="#25384A" stroke="#1E2A33" strokeWidth={6} />
     ))}
+  </g>
+);
+const Set: React.FC = () => (
+  <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+    <SetShapes />
   </svg>
 );
 
@@ -58,7 +63,7 @@ export const CurlTest: React.FC = () => {
   const lift = interpolate(t, [T.up0, T.up1, T.down0, T.down1], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: io});
   // squeeze: a tiny extra contraction during the hold
   const squeeze = t > T.up1 && t < T.down0 ? 3 * Math.sin(((t - T.up1) / (T.down0 - T.up1)) * Math.PI) : 0;
-  const elbow = 140 - 100 * lift - squeeze;
+  const elbow = 180 - 1.05 * (100 * lift + squeeze);
   // blink every 3 s (120 ms close + 120 ms open)
   const blinkAt = [1.0, 4.0];
   const blink = Math.max(...blinkAt.map((b) => {
