@@ -6,7 +6,7 @@
  *     along a myofibril. The fiber itself does not change size: synthesis is slow and cumulative, never instant growth.
  *
  *   FiberBundle — muscle cross-section (fascicle): polygon-ish fibers with peripheral nuclei inside a perimysium.
- *     `grow` 0…1 enlarges each fiber (+12 % diameter ≈ +25 % cross-sectional area at 1, a realistic multi-week gain) — hypertrophy over weeks.
+ *     `grow` 0…1 enlarges each fiber's cross-sectional area (~+22 % diameter at 1) — hypertrophy over weeks.
  *     `stress` 0…1 is the transient training signal (a flash), which never changes size by itself.
  */
 import React from 'react';
@@ -103,8 +103,7 @@ export const ProteinSynthesis: React.FC<{lt: number}> = ({lt}) => {
     const arr = sm((lt - arriveAt(j)) / 0.18);
     if (lt < leaveAt(j)) free.push(<Bead key={j} p={capPos(j, lt)} c={c} o={sm((lt - 0.05) / 0.3)} />);
     else if (arr < 1) free.push(<Bead key={j} p={lerpV(travelPos(j, lt), onChain(0), arr)} c={c} />);
-    const sArc = (n - 1 - j) * 32;
-    if (arr > 0) chain.push({p: onChain(sArc), c, o: 1 - sm((sArc - FIBER_AT - 40) / 80)});
+    if (arr > 0) chain.push({p: onChain((n - 1 - j) * 32), c, o: 1});
   }
   // ribosome "working" pulse whenever a bead is joining
   let busy = 0;
@@ -130,6 +129,12 @@ export const ProteinSynthesis: React.FC<{lt: number}> = ({lt}) => {
         </filter>
       </defs>
       <rect width={1080} height={1920} fill="url(#ps-bg)" />
+      {/* drifting particles (depth) */}
+      {Array.from({length: 26}, (_, i) => {
+        const x = (random(`pp-x${i}`) * 1200 - 60 + drift * (0.4 + random(`pp-s${i}`))) % 1140;
+        const y = 300 + random(`pp-y${i}`) * 1300 + 10 * Math.sin(lt + i);
+        return <circle key={i} cx={x} cy={y} r={2 + random(`pp-r${i}`) * 5} fill="#9FD8FF" opacity={0.12 + 0.12 * random(`pp-o${i}`)} filter="url(#ps-soft)" />;
+      })}
       {/* capillary with red blood cells */}
       <rect x={-20} y={420} width={1120} height={150} rx={60} fill="url(#ps-cap)" opacity={0.85} />
       <rect x={-20} y={420} width={1120} height={150} rx={60} fill="none" stroke="#E7A0AE" strokeOpacity={0.5} strokeWidth={6} strokeDasharray="22 14" />
@@ -146,29 +151,13 @@ export const ProteinSynthesis: React.FC<{lt: number}> = ({lt}) => {
       {[1150, 1220, 1290, 1360].map((y) => (
         <line key={y} x1={-20} y1={y} x2={1100} y2={y} stroke="#3E0F15" strokeOpacity={0.55} strokeWidth={5} />
       ))}
-      {/* newly made protein incorporated into the myofibril: a new filament inside the fiber */}
-      {fibLen > 0 ? (
-        <g>
-          <line x1={850} y1={1112} x2={850 + fibLen} y2={1112} stroke="#8CF24A" strokeWidth={16} strokeLinecap="round" opacity={0.35} filter="url(#ps-soft)" />
-          <line x1={850} y1={1112} x2={850 + fibLen} y2={1112} stroke="#B8FF7A" strokeWidth={7} strokeLinecap="round" />
-          <path d={`M 836 1074 Q 846 1100 852 1112`} stroke="#B8FF7A" strokeWidth={7} fill="none" strokeLinecap="round" />
-        </g>
-      ) : null}
-      {/* dietary protein = amino acids held together by bonds, which break apart (digestion) */}
-      {lt < PS.split[1] + 0.1 ? (
-        <g>
-          <polyline points={Array.from({length: N}, (_, j) => capPos(j, lt)).map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#E9F7FF" strokeWidth={6} strokeOpacity={0.9 * (1 - sm((lt - PS.split[0]) / 0.25))} />
-          {Array.from({length: N - 1}, (_, j) => {
-            const u = (lt - PS.split[0] - j * 0.02) / 0.25;
-            if (u < 0 || u > 1) return null;
-            const p = lerpV(capPos(j, lt), capPos(j + 1, lt), 0.5);
-            return <circle key={j} cx={p.x} cy={p.y} r={6 + 18 * u} fill="none" stroke="#FFF6B0" strokeWidth={3} opacity={1 - u} />;
-          })}
-        </g>
-      ) : null}
+      {/* newly made protein laid along the myofibril */}
+      {fibLen > 0 ? <line x1={850} y1={1074} x2={850 + fibLen} y2={1074} stroke="#8CF24A" strokeWidth={8} strokeLinecap="round" opacity={0.35} filter="url(#ps-soft)" /> : null}
       {/* chain bonds */}
-      {chain.length > 1 ? <polyline points={chain.filter((c) => c.o > 0.02).map((c) => `${c.p.x},${c.p.y}`).join(' ')} fill="none" stroke="#E9F7FF" strokeWidth={6} strokeOpacity={0.85} /> : null}
-      {chain.map((c, i) => (c.o > 0.02 ? <Bead key={i} p={c.p} c={c.c} r={15} o={c.o} /> : null))}
+      {chain.length > 1 ? <polyline points={chain.map((c) => `${c.p.x},${c.p.y}`).join(' ')} fill="none" stroke="#E9F7FF" strokeWidth={6} strokeOpacity={0.85} /> : null}
+      {chain.map((c, i) => (
+        <Bead key={i} p={c.p} c={c.c} r={15} />
+      ))}
       {/* ribosome (large + small subunit) */}
       <g transform={`translate(${PS.ribosome.x} ${PS.ribosome.y}) scale(${1 + 0.05 * busy})`}>
         <ellipse cx={0} cy={-26} rx={92} ry={62} fill="#8D7BF0" stroke="#251A5E" strokeWidth={5} />
@@ -207,7 +196,7 @@ const blob = (f: Fib, k: number) => {
   return pts.join(' ');
 };
 export const FiberBundle: React.FC<{cx: number; cy: number; scale: number; grow: number; stress?: number; ghost?: boolean; t: number}> = ({cx, cy, scale, grow, stress = 0, ghost = false, t}) => {
-  const k = 1 + 0.12 * grow;
+  const k = 1 + 0.22 * grow;
   const R = 262 * k;
   return (
     <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
@@ -234,8 +223,5 @@ export const FiberBundle: React.FC<{cx: number; cy: number; scale: number; grow:
     </g>
   );
 };
-export const fiberRadius = (grow: number) => (262 * (1 + 0.12 * grow) + 18);
+export const fiberRadius = (grow: number) => (262 * (1 + 0.22 * grow) + 18);
 void mul;
-
-/** arrival time (local s) of each amino acid at the ribosome — used for sound cues */
-export const psArrivals = () => Array.from({length: N}, (_, j) => arriveAt(j));

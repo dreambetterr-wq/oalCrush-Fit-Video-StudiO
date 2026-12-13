@@ -15,10 +15,10 @@
  */
 import React from 'react';
 import {AbsoluteFill, Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Coach, CoachPose, bodyPoint} from '../Coach';
+import {Coach, CoachPose} from '../Coach';
 import {SetShapes} from '../CurlTest';
 import {BedroomSet, Duvet, HomeLight} from '../sets';
-import {FiberBundle, ProteinSynthesis, aminoAnchor, psArrivals, psChainTip, PS} from '../micro';
+import {FiberBundle, ProteinSynthesis, aminoAnchor, psChainTip, PS} from '../micro';
 import {anatomyGeo, HL, FIB} from '../Anatomy';
 import {BrandBug, Card, FONT, Keyword, LIME, NAVY, Tag, vis} from '../ui';
 import {V, add, armGeom, lerpV, mul} from '../rig';
@@ -26,6 +26,7 @@ import {StripWipe} from '../../goalcrush-math/fx';
 import {Logo} from '../../kit';
 import voAr from './vo.json';
 import voEn from './vo-en.json';
+import curlRef from './curl-ref.json';
 
 export const EP01_FRAMES = 1050;
 const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -36,20 +37,51 @@ const sm = (x: number) => {
 };
 const r01 = (t: number, a: number, b: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 
-// ── reps: [up0, up1 (top), down0, down1] ──
+// ── reps: [up0, up1 (top), down0, down1] (hook, inside, payoff — timed to the VO) ──
 const REPS: [number, number, number, number][] = [
   [-0.25, 1.1, 1.5, 2.7],
   [3.4, 4.6, 5.8, 6.9],
-  [7.4, 8.4, 8.8, 9.8],
-  [10.0, 11.0, 11.3, 12.2],
   [29.35, 30.35, 30.85, 31.85],
 ];
-const liftAt = (t: number) => Math.max(0, ...REPS.map((r) => interpolate(t, r, [0, 1, 1, 0], {...cl, easing: io})));
-const actAt = (t: number) =>
+const liftKey = (t: number) => Math.max(0, ...REPS.map((r) => interpolate(t, r, [0, 1, 1, 0], {...cl, easing: io})));
+const actKey = (t: number) =>
   Math.max(
     0,
     ...REPS.map(([u0, , d0, d1]) => (t < u0 || t > d1 + 0.3 ? 0 : t < d0 ? r01(t, u0, u0 + 0.35) : interpolate(t, [d0, d0 + 0.3, d1, d1 + 0.3], [1, 0.65, 0.65, 0], cl))),
   );
+
+// ── scene 03 curl = Youssef's real curl (refs/youssef/IMG_4777.mov, MediaPipe Pose elbow angle, scripts/curl-curve.py) ──
+// the reference plays at its real speed; its first rep top lands at REF_TOP_AT
+const REF_TOP_AT = 8.0;
+const REF_OFF = curlRef.tops[0] - REF_TOP_AT;
+const REF_A = 6.8; // blend in from the scene-02 rep
+const REF_B = 12.5;
+const ELB_DOWN = 172;
+const ELB_TOP = 50;
+const refAngle = (rt: number) => {
+  const x = Math.max(0, Math.min(curlRef.angle.length - 1.001, rt * curlRef.fps));
+  const i = Math.floor(x);
+  return curlRef.angle[i] + (curlRef.angle[i + 1] - curlRef.angle[i]) * (x - i);
+};
+/** scene times of the reference rep tops / lift starts */
+const REF_TOPS = curlRef.tops.map((x) => x - REF_OFF).filter((x) => x > REF_A && x < REF_B);
+const REF_STARTS = curlRef.starts.map((x) => x - REF_OFF).filter((x) => x > REF_A - 0.5 && x < REF_B);
+const refLift = (t: number) => Math.max(0, Math.min(1, (ELB_DOWN - Math.max(ELB_TOP, Math.min(ELB_DOWN, refAngle(t + REF_OFF)))) / (ELB_DOWN - ELB_TOP)));
+const refAct = (t: number) => {
+  const l = refLift(t);
+  const rising = refLift(t + 0.05) >= l - 0.002;
+  return Math.min(1, rising ? sm(l * 1.6) : 0.65 * sm(l * 1.6) + 0.35 * l);
+};
+const refK = (t: number) => sm(r01(t, REF_A, REF_A + 0.35)) * (1 - sm(r01(t, REF_B - 0.2, REF_B)));
+const liftAt = (t: number) => {
+  const k = refK(t);
+  return k <= 0 ? liftKey(t) : (1 - k) * liftKey(t) + k * refLift(t);
+};
+const actAt = (t: number) => {
+  const k = refK(t);
+  return k <= 0 ? actKey(t) : (1 - k) * actKey(t) + k * refAct(t);
+};
+const topNear = (t: number) => REPS.find((r) => t > r[1] && t < r[2]);
 const blinkAt = (t: number, at: number[]) =>
   Math.max(
     0,
@@ -73,8 +105,10 @@ const toScreen = (c: Cam, p: V): V => add(c.a, mul({x: p.x - c.f.x, y: p.y - c.f
 const camT = (c: Cam) => `translate(${c.a.x} ${c.a.y}) scale(${c.s}) translate(${-c.f.x} ${-c.f.y})`;
 const M: Cam = {s: 1, f: {x: 540, y: 960}, a: {x: 540, y: 960}};
 const CAM_A = [
-  {t: 0, c: {s: 2.85, f: {x: 668, y: 830}, a: {x: 610, y: 650}}},
-  {t: 2.7, c: {s: 3.0, f: {x: 670, y: 825}, a: {x: 605, y: 660}}, e: (x: number) => x},
+  {t: 0, c: M},
+  {t: 0.45, c: {...M, s: 1.04}},
+  {t: 1.0, c: {s: 2.6, f: {x: 680, y: 830}, a: {x: 640, y: 780}}, e: Easing.out(Easing.exp)},
+  {t: 3.0, c: {s: 2.75, f: {x: 680, y: 830}, a: {x: 640, y: 780}}, e: (x: number) => x},
   {t: 3.7, c: {s: 3.2, f: {x: 672, y: 800}, a: {x: 600, y: 650}}},
   {t: 6.75, c: {s: 3.35, f: {x: 672, y: 800}, a: {x: 600, y: 650}}, e: (x: number) => x},
   {t: 7.7, c: {s: 1.12, f: {x: 500, y: 980}, a: {x: 540, y: 1010}}},
@@ -95,14 +129,14 @@ const LENS = {c: {x: 250, y: 560}, r: 190, cam: {s: 2.2, f: {x: 660, y: 830}, a:
 const poseA = (t: number, uid = 'c'): CoachPose => {
   const lift = liftAt(t);
   const act = actAt(t);
-  const top = REPS.find((r) => t > r[1] && t < r[2]);
+  const top = refK(t) > 0.5 ? undefined : topNear(t);
   const squeeze = top ? 3 * Math.sin(r01(t, top[1], top[2]) * Math.PI) : 0;
   return {
-    elbow: 172 - 122 * lift - squeeze,
+    look: 'youssef',
+    elbow: ELB_DOWN - (ELB_DOWN - ELB_TOP) * lift - squeeze,
     shoulder: 5 * lift,
     blink: blinkAt(t, [2.0, 5.1, 9.0, 11.6]),
-    tilt: 1.5 * Math.sin((2 * Math.PI * t) / 5) + 0.7 * Math.sin((2 * Math.PI * t) / 1.7 + 1) - 1.5 * act,
-    lean: -1.2 * lift + 0.4 * Math.sin((2 * Math.PI * t) / 4.3),
+    tilt: 1.5 * Math.sin((2 * Math.PI * t) / 5) - 1.5 * act,
     bob: 3 * Math.sin((2 * Math.PI * t) / 2.5),
     effort: Math.min(act, sm(lift * 1.4)),
     breath: 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / 2.5),
@@ -111,10 +145,7 @@ const poseA = (t: number, uid = 'c'): CoachPose => {
     uid,
   };
 };
-const xrayA = (t: number) => interpolate(t, [0.15, 0.7, 6.8, 7.6], [0, 1, 1, 0], {...cl, easing: io});
-/** hook: training stress (hot) until "rest" (1.43 s), then a recovery wave cools the muscle */
-const heatA = (t: number) => Math.min(sm(r01(t, 0.3, 0.9)), 1 - sm(r01(t, 1.43, 1.9)));
-const coolA = (t: number) => Math.min(r01(t, 1.43, 2.4), 1 - sm(r01(t, 2.9, 3.4)));
+const xrayA = (t: number) => interpolate(t, [0.55, 1.15, 6.8, 7.6], [0, 1, 1, 0], {...cl, easing: io});
 
 // ═════════ scene renderers ═════════
 const ParkWorld: React.FC<{cam: Cam; pose: CoachPose; children?: React.ReactNode}> = ({cam, pose, children}) => (
@@ -131,38 +162,40 @@ const ParkWorld: React.FC<{cam: Cam; pose: CoachPose; children?: React.ReactNode
 const SceneTrain: React.FC<{t: number}> = ({t}) => {
   const cam = keyCam(t, CAM_A);
   const xr = xrayA(t);
-  const pose = {...poseA(t), xray: xr, dim: 0.5 * xr, heat: heatA(t), cool: coolA(t)};
+  const pose = {...poseA(t), xray: xr, dim: 0.5 * xr};
   const g = armGeom(-6 + (pose.shoulder ?? 0), 180 - pose.elbow);
   const geo = anatomyGeo(g, pose.act ?? 0);
   const bicMid = add(lerpV(geo.bic.A, geo.bic.B, 0.5), mul(geo.bic.nrm, geo.bic.hA * 0.9));
   const fibPt = add(lerpV(geo.bic.A, geo.bic.B, 0.38), mul(geo.bic.nrm, -geo.bic.hP * 0.2));
   const tenPt = lerpV(geo.bic.B, geo.bicI, 0.5);
+  const flash = Math.max(0, 1 - Math.abs(t - 0.98) / 0.12);
   // lens (scene 03)
   const lensK = Math.min(interpolate(t, [8.0, 8.45], [0, 1], {...cl, easing: Easing.out(Easing.back(1.4))}), interpolate(t, [11.55, 11.85], [1, 0], cl));
   const lensPose = {...poseA(t, 'lens'), xray: 1, dim: 0.5};
   const rings: React.ReactNode[] = [];
-  REPS.slice(2, 4).forEach((r, i) => {
+  REF_TOPS.forEach((top, i) => {
     for (let k = 0; k < 2; k++) {
-      const u = r01(t, r[1] - 0.35 + k * 0.3, r[1] + 0.75 + k * 0.3);
+      const u = r01(t, top - 0.35 + k * 0.3, top + 0.75 + k * 0.3);
       if (u > 0 && u < 1) rings.push(<circle key={`${i}${k}`} cx={bicMid.x} cy={bicMid.y} r={24 + 120 * u} fill="none" stroke={LIME} strokeWidth={6} opacity={1 - u} />);
     }
   });
-  const armScreen = toScreen(cam, bodyPoint(bicMid, pose));
-  const reps = t >= REPS[3][1] ? 2 : t >= REPS[2][1] ? 1 : 0;
-  const repPop = 1 + 0.25 * Math.max(0, 1 - Math.min(Math.abs(t - REPS[2][1]), Math.abs(t - REPS[3][1])) / 0.3);
+  const armScreen = toScreen(cam, bicMid);
+  const reps = REF_TOPS.filter((x) => t >= x).length;
+  const repPop = 1 + 0.25 * Math.max(0, 1 - Math.min(...REF_TOPS.map((x) => Math.abs(t - x))) / 0.3);
   return (
     <AbsoluteFill style={{background: '#DCF1F9'}}>
       <ParkWorld cam={cam} pose={pose} />
+      {flash > 0 ? <AbsoluteFill style={{background: '#EFFFE0', opacity: 0.45 * flash}} /> : null}
       {/* ── 01 hook ── */}
-      <Keyword t={t} a={0.15} b={2.9} y={150} size={96} kicker="YOUR MUSCLES GROW" lines={[{text: 'WHEN YOU', at: 1.2}, {text: 'REST?', color: LIME, at: 1.43}]} />
+      <Keyword t={t} a={0.1} b={2.95} y={150} size={70} lines={[{text: 'YOUR MUSCLES GROW'}, {text: 'WHEN YOU REST?', color: LIME}]} />
       {/* ── 02 inside the muscle ── */}
-      <Card t={t} a={3.74} b={6.9} x={60} y={1110} w={860} title="BICEPS BRACHII" sub="SHORTENS + THICKENS" color={HL} lane={96} to={toScreen(cam, bodyPoint(bicMid, pose))} />
-      <Card t={t} a={4.25} b={6.9} x={60} y={1254} w={860} title="MUSCLE FIBERS" sub="CONTRACT" color={FIB} lane={124} to={toScreen(cam, bodyPoint(fibPt, pose))} />
-      <Card t={t} a={4.75} b={6.9} x={60} y={1398} w={860} title="TENDON" sub="PULLS THE FOREARM" color="#F1EBDD" lane={152} to={toScreen(cam, bodyPoint(tenPt, pose))} />
-      <Keyword t={t} a={5.55} b={7.1} y={150} size={70} lines={[{text: 'MECHANICAL'}, {text: 'TENSION', color: HL, at: 6.1}]} />
-      {t > 5.55 && t < 7.35 ? (
-        <div style={{position: 'absolute', left: 190, top: 372, width: 700, height: 22, borderRadius: 11, background: 'rgba(8,16,24,0.85)', border: `2px solid ${HL}`, overflow: 'hidden', opacity: vis(t, 5.55, 7.1)}}>
-          <div style={{width: `${100 * Math.min(pose.act ?? 0, r01(t, 5.6, 6.2))}%`, height: '100%', background: `linear-gradient(90deg, ${LIME}, ${HL})`}} />
+      <Card t={t} a={3.15} b={6.85} x={60} y={1110} w={860} title="BICEPS BRACHII" sub="SHORTENS + THICKENS" color={HL} lane={96} to={toScreen(cam, bicMid)} />
+      <Card t={t} a={3.75} b={6.85} x={60} y={1254} w={860} title="MUSCLE FIBERS" sub="CONTRACT" color={FIB} lane={124} to={toScreen(cam, fibPt)} />
+      <Card t={t} a={4.25} b={6.85} x={60} y={1398} w={860} title="TENDON" sub="PULLS THE FOREARM" color="#F1EBDD" lane={152} to={toScreen(cam, tenPt)} />
+      <Keyword t={t} a={5.3} b={6.85} y={150} size={64} lines={[{text: 'MECHANICAL TENSION', color: HL}]} />
+      {t > 5.3 && t < 7.05 ? (
+        <div style={{position: 'absolute', left: 190, top: 268, width: 700, height: 22, borderRadius: 11, background: 'rgba(12,24,34,0.85)', border: `3px solid ${HL}`, overflow: 'hidden', opacity: vis(t, 5.3, 6.85)}}>
+          <div style={{width: `${100 * Math.min(pose.act ?? 0, r01(t, 5.35, 5.9))}%`, height: '100%', background: `linear-gradient(90deg, ${LIME}, ${HL})`}} />
         </div>
       ) : null}
       {/* ── 03 stimulus: x-ray lens synced to the external reps ── */}
@@ -186,8 +219,8 @@ const SceneTrain: React.FC<{t: number}> = ({t}) => {
           <Tag t={t} a={8.3} b={11.55} x={LENS.c.x - 150} y={LENS.c.y + LENS.r + 22} w={300} text="X-RAY VIEW" color={LIME} />
         </>
       ) : null}
-      <Keyword t={t} a={9.35} b={12.3} y={150} size={66} lines={[{text: 'TRAINING ='}, {text: 'STIMULUS', color: LIME, at: 9.88}]} />
-      <Tag t={t} a={10.64} b={12.3} x={240} y={1420} w={600} text="NOT GROWTH… YET" color={HL} />
+      <Keyword t={t} a={8.2} b={12.3} y={150} size={60} lines={[{text: 'TRAINING = STIMULUS', color: '#fff'}]} />
+      <Tag t={t} a={10.55} b={12.3} x={240} y={1420} w={600} text="NOT GROWTH… YET" color={HL} />
       {t > 8.3 && t < 12.3 ? (
         <div style={{position: 'absolute', left: 780, top: 300, width: 160, height: 160, borderRadius: 26, background: 'rgba(12,24,34,0.9)', border: `5px solid ${LIME}`, textAlign: 'center', opacity: vis(t, 8.3, 12.3)}}>
           <div style={{font: `800 42px/1 ${FONT}`, color: '#fff', marginTop: 16, letterSpacing: 2}}>REPS</div>
@@ -199,37 +232,6 @@ const SceneTrain: React.FC<{t: number}> = ({t}) => {
 };
 
 /** scene 04 */
-/** muscle rebuilding after one session (schematic: rises for hours, back to baseline by ~48 h). Night shaded. */
-const RebuildChart: React.FC<{t: number; a: number; b: number; hours: number}> = ({t, a, b, hours}) => {
-  const o = vis(t, a, b);
-  if (o <= 0) return null;
-  const X = (h: number) => 40 + (h / 48) * 790;
-  const f = (h: number) => (h / 10) * Math.exp(1 - h / 10);
-  const Y = (h: number) => 150 - 112 * f(h);
-  const draw = sm(r01(t, a, a + 0.6));
-  const pts = (to: number) => Array.from({length: 97}, (_, i) => (i / 96) * to).map((h) => `${X(h).toFixed(1)},${Y(h).toFixed(1)}`);
-  const now = Math.min(48, hours);
-  return (
-    <div style={{position: 'absolute', left: 70, top: 1196, width: 870, height: 318, borderRadius: 26, background: 'rgba(8,16,24,0.82)', backdropFilter: 'blur(10px)', opacity: o, boxShadow: '0 16px 44px rgba(0,0,0,0.3)'}}>
-      <div style={{position: 'absolute', left: 32, top: 20, font: `900 46px/1 ${FONT}`, color: '#fff', letterSpacing: 0.5}}>MUSCLE REBUILDING</div>
-      <div style={{position: 'absolute', right: 32, top: 20, font: `900 46px/1 ${FONT}`, color: LIME}}>24–48 H</div>
-      <svg viewBox="0 0 870 240" width={870} height={240} style={{position: 'absolute', left: 0, top: 78}}>
-        <rect x={X(4)} y={18} width={X(12) - X(4)} height={132} fill="#1B2A55" opacity={0.85} />
-        <path d="M 0 -12 A 12 12 0 1 0 10 8 A 9 9 0 1 1 0 -12 Z" transform={`translate(${(X(4) + X(12)) / 2} 40)`} fill="#E9F3D9" />
-        <line x1={40} y1={150} x2={830} y2={150} stroke="rgba(255,255,255,0.5)" strokeWidth={3} />
-        <polyline points={pts(48 * draw).join(' ')} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={5} strokeLinecap="round" />
-        <polygon points={`${X(0)},150 ${pts(now).join(' ')} ${X(now)},150`} fill={LIME} opacity={0.3} />
-        <polyline points={pts(now).join(' ')} fill="none" stroke={LIME} strokeWidth={6} strokeLinecap="round" />
-        <line x1={X(now)} y1={18} x2={X(now)} y2={150} stroke="#fff" strokeWidth={3} strokeDasharray="6 6" />
-        <circle cx={X(now)} cy={Y(now)} r={11} fill={LIME} stroke={NAVY} strokeWidth={4} />
-        <text x={40} y={206} fill="#fff" style={{font: `800 42px ${FONT}`}}>0 H</text>
-        <text x={435} y={206} fill="#fff" textAnchor="middle" style={{font: `800 42px ${FONT}`}}>24 H</text>
-        <text x={830} y={206} fill="#fff" textAnchor="end" style={{font: `800 42px ${FONT}`}}>48 H</text>
-      </svg>
-    </div>
-  );
-};
-
 /** scene 04 — asleep in bed (night → morning), wakes at 15.6 */
 const SceneRest: React.FC<{t: number}> = ({t}) => {
   const cam = keyCam(t, CAM_H);
@@ -247,10 +249,12 @@ const SceneRest: React.FC<{t: number}> = ({t}) => {
     confident: 0.6 * sm(r01(t, 15.8, 16.3)),
     uid: 'home',
     legs: false,
+    look: 'youssef',
   };
   pose.underArms = <Duvet day={day} breath={pose.breath} />;
   const g = armGeom(-6, 180 - pose.elbow);
   const bic = lerpV(g.U(80, -26), g.U(130, -26), 0.5);
+  const repair = vis(t, 12.6, 16.9);
   const zs = [0, 1, 2].map((i) => {
     const u = ((t - 12.2) * 0.45 + i / 3) % 1;
     return {x: 680 + 60 * u + 12 * Math.sin(u * 7), y: 440 - 140 * u, o: Math.sin(Math.PI * u) * (1 - awake), sz: 40 + 26 * u};
@@ -259,9 +263,19 @@ const SceneRest: React.FC<{t: number}> = ({t}) => {
     <AbsoluteFill style={{background: '#2A3556'}}>
       <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
         <g transform={camT(cam)}>
-          <BedroomSet day={day} hours={hours} time={t} />
+          <BedroomSet day={day} hours={hours} time={t} zellige />
           <Coach pose={pose} />
           <HomeLight day={day} />
+          {/* repair keeps going for hours after training (glow on the trained biceps) */}
+          {repair > 0 ? (
+            <g opacity={repair}>
+              <ellipse cx={bic.x} cy={bic.y} rx={44} ry={70} fill={LIME} opacity={0.14 + 0.1 * Math.sin(t * 3)} />
+              {[0, 1, 2, 3].map((i) => {
+                const u = ((t - 12.6) * 0.7 + i / 4) % 1;
+                return <circle key={i} cx={bic.x - 20 + i * 14} cy={bic.y + 40 - 90 * u} r={5} fill={LIME} opacity={Math.sin(Math.PI * u) * 0.9} />;
+              })}
+            </g>
+          ) : null}
           {zs.map((z, i) => (
             <text key={i} x={z.x} y={z.y} fill="#fff" opacity={z.o} style={{font: `900 ${z.sz}px ${FONT}`}}>
               Z
@@ -269,8 +283,8 @@ const SceneRest: React.FC<{t: number}> = ({t}) => {
           ))}
         </g>
       </svg>
-      <Keyword t={t} a={12.2} b={17.2} y={150} size={68} kicker="AFTER TRAINING" lines={[{text: 'RECOVERY MATTERS'}]} />
-      <RebuildChart t={t} a={13.41} b={17.0} hours={4 + 8 * sm(r01(t, 12.1, 16.4)) + Math.max(0, t - 16.4)} />
+      <Keyword t={t} a={12.35} b={17.2} y={150} size={64} lines={[{text: 'RECOVERY MATTERS', color: LIME}]} />
+      <Tag t={t} a={13.7} b={17.0} x={90} y={1420} w={700} text="REBUILDS FOR 24–48 H" color={LIME} to={toScreen(cam, bic)} from="top" />
     </AbsoluteFill>
   );
 };
@@ -288,11 +302,9 @@ const SceneProtein: React.FC<{t: number}> = ({t}) => {
         <ProteinSynthesis lt={lt} />
       </AbsoluteFill>
       <Keyword t={t} a={17.25} b={23.2} y={130} size={60} lines={[{text: 'PROTEIN +'}, {text: 'AMINO ACIDS', color: LIME, at: AMINO_AT}]} />
-      <Tag t={t} a={17.35} b={19.5} x={60} y={590} w={420} text="BLOOD VESSEL" color="#E7A0AE" />
-      <Tag t={t} a={17.6} b={19.6} x={60} y={986} w={420} text="MUSCLE FIBER" color="#E06A70" />
-      <Tag t={t} a={AMINO_AT + 0.05} b={20.35} x={560} y={620} w={380} text="AMINO ACID" color={LIME} to={am} from="left" />
-      <Card t={t} a={19.85} b={23.2} x={60} y={1250} w={860} title="MUSCLE PROTEIN" sub="SYNTHESIS (MPS)" color="#B9AEFF" lane={96} to={{x: PS.ribosome.x - 92, y: PS.ribosome.y - 20}} />
-      <Tag t={t} a={20.42} b={23.2} x={560} y={620} w={380} text="NEW PROTEIN" color="#E9F7FF" to={psChainTip(lt)} from="bottom" />
+      <Tag t={t} a={AMINO_AT + 0.05} b={20.6} x={560} y={620} w={380} text="AMINO ACID" color={LIME} to={am} from="left" />
+      <Card t={t} a={19.75} b={23.2} x={60} y={1250} w={860} title="MUSCLE PROTEIN" sub="SYNTHESIS (MPS)" color="#B9AEFF" lane={96} to={{x: PS.ribosome.x - 92, y: PS.ribosome.y - 20}} />
+      <Tag t={t} a={20.6} b={23.2} x={560} y={620} w={380} text="NEW PROTEIN" color="#E9F7FF" to={psChainTip(lt)} from="bottom" />
       <Tag t={t} a={21.7} b={23.2} x={240} y={1420} w={600} text="SLOW: TAKES HOURS" color={HL} />
     </AbsoluteFill>
   );
@@ -344,7 +356,7 @@ const SceneAdapt: React.FC<{t: number}> = ({t}) => {
           </g>
         ) : null}
       </svg>
-      <Keyword t={t} a={23.1} b={29.4} y={110} size={58} lines={[{text: 'RECOVER.', at: 23.75}, {text: 'ADAPT.', at: 25.1}, {text: 'GROW.', color: LIME, at: 27.7}]} />
+      <Keyword t={t} a={23.1} b={29.4} y={110} size={58} lines={[{text: 'RECOVER.', at: 23.75}, {text: 'ADAPT.', at: 25.1}, {text: 'GROW.', color: LIME, at: 26.55}]} />
       {on ? (
         <div style={{opacity: vis(t, 23.15, 26.9)}}>
           {pill('TRAIN', phase === 'T', 120, dbIcon(phase === 'T' ? NAVY : 'rgba(255,255,255,0.6)'))}
@@ -370,7 +382,7 @@ const ScenePayoff: React.FC<{t: number}> = ({t}) => {
   return (
     <AbsoluteFill style={{background: '#DCF1F9'}}>
       <ParkWorld cam={cam} pose={pose} />
-      <Keyword t={t} a={28.97} b={32.45} y={1215} size={62} lines={[{text: 'TRAIN SMARTER.'}, {text: 'RECOVER WELL.', at: 29.98}, {text: 'BUILD STRONGER.', color: LIME, at: 31.0}]} />
+      <Keyword t={t} a={29.1} b={32.45} y={1300} size={62} lines={[{text: 'TRAIN SMARTER.'}, {text: 'BUILD STRONGER.', color: LIME, at: 30.3}]} />
     </AbsoluteFill>
   );
 };
@@ -389,6 +401,7 @@ const SceneCTA: React.FC<{t: number}> = ({t}) => {
     confident: 1,
     muscle: 1,
     uid: 'cta',
+    look: 'youssef',
   };
   const rise = Easing.out(Easing.back(1.3))(r01(lt, 0.15, 0.7));
   const chip = (x: number, label: string, icon: React.ReactNode, a: number) => {
@@ -441,52 +454,42 @@ const Iris: React.FC<{c: V; r: number; children: React.ReactNode}> = ({c, r, chi
 );
 
 const SFX: [number, string, number][] = [
-  // hook: rep under load → x-ray scan → stress peak → recovery wave on "rest"
   [0.02, 'clink', 0.45],
-  [0.15, 'swish', 0.4],
-  [1.1, 'hit', 0.3],
-  [1.43, 'chime', 0.35],
+  [0.42, 'whoosh', 0.5],
+  [0.55, 'swish', 0.35],
+  [0.92, 'hit', 0.5],
   [2.68, 'clink', 0.3],
-  [3.05, 'swish', 0.3],
+  [3.05, 'swish', 0.35],
   [3.4, 'clink', 0.3],
-  [5.6, 'hit', 0.28],
+  [5.3, 'hit', 0.3],
   [6.75, 'whoosh', 0.35],
-  [7.4, 'clink', 0.35],
-  [8.0, 'swish', 0.35],
-  [8.4, 'tick', 0.45],
-  [9.8, 'clink', 0.3],
-  [10.0, 'clink', 0.3],
-  [11.0, 'tick', 0.45],
-  [11.85, 'whoosh', 0.45],
-  // bedroom clock while the hours pass
-  ...Array.from({length: 10}, (_, i) => [12.4 + i * 0.5, 'clocktick', 0.16] as [number, string, number]),
-  [13.41, 'tick', 0.3],
-  [15.55, 'chime', 0.22],
-  [16.75, 'whoosh', 0.45],
-  // protein: bonds break, each amino acid clicks into the new chain
-  [17.75, 'snap', 0.3],
-  ...psArrivals().map((a) => [17.0 + a, 'pop', 0.16] as [number, string, number]),
-  [19.85, 'tick', 0.3],
-  [22.95, 'whoosh', 0.4],
-  // adaptation: train = stress tick, recover = growth chime
-  [23.2, 'tick', 0.4],
-  [23.78, 'chime', 0.25],
-  [24.42, 'tick', 0.4],
-  [25.12, 'chime', 0.25],
-  [25.95, 'tick', 0.25],
-  [26.31, 'tick', 0.25],
-  [26.67, 'tick', 0.25],
-  [27.0, 'swish', 0.35],
-  [28.8, 'whoosh', 0.4],
+  [8.0, 'swish', 0.4],
+  ...REF_TOPS.map((x) => [x, 'tick', 0.5] as [number, string, number]),
+  ...REF_STARTS.map((x) => [x, 'clink', 0.3] as [number, string, number]),
+  [11.85, 'whoosh', 0.5],
+  [13.7, 'tick', 0.35],
+  [15.9, 'riser', 0.25],
+  [16.75, 'whoosh', 0.5],
+  [18.1, 'tick', 0.35],
+  [19.75, 'tick', 0.35],
+  [22.95, 'whoosh', 0.45],
+  [23.2, 'tick', 0.45],
+  [23.78, 'tick', 0.45],
+  [24.42, 'tick', 0.45],
+  [25.12, 'tick', 0.45],
+  [25.95, 'tick', 0.3],
+  [26.31, 'tick', 0.3],
+  [26.67, 'tick', 0.3],
+  [27.0, 'swish', 0.4],
+  [28.8, 'whoosh', 0.45],
   [29.35, 'clink', 0.4],
   [31.85, 'clink', 0.3],
-  [31.95, 'whoosh', 0.4],
-  [32.25, 'sting', 0.35],
-  [33.35, 'tick', 0.45],
-  [33.6, 'tick', 0.45],
+  [31.95, 'whoosh', 0.45],
+  [32.25, 'sting', 0.4],
+  [33.35, 'tick', 0.5],
+  [33.6, 'tick', 0.5],
 ];
-const OWN = ['clink', 'chime', 'pop', 'snap', 'clocktick'];
-const sfxSrc = (n: string) => (OWN.includes(n) ? `audio/coach-ep01/${n}.wav` : `audio/reel-1230/${n}.wav`);
+const sfxSrc = (n: string) => (n === 'clink' ? 'audio/coach-ep01/clink.wav' : `audio/reel-1230/${n}.wav`);
 
 export const Ep01: React.FC<{lang?: 'en' | 'ar'}> = ({lang = 'en'}) => {
   const vo = lang === 'ar' ? voAr : voEn;
@@ -556,7 +559,7 @@ export const Ep01: React.FC<{lang?: 'en' | 'ar'}> = ({lang = 'en'}) => {
   return (
     <AbsoluteFill style={{background: NAVY, overflow: 'hidden'}}>
       {body}
-      {t < 32.0 ? <BrandBug light={light} o={sm(r01(t, 2.6, 3.0))} /> : null}
+      {t < 32.0 ? <BrandBug light={light} o={t < 0.35 || t > 1.25 ? 1 : Math.max(0, 1 - Math.min(t - 0.35, 1.25 - t) / 0.12)} /> : null}
       {/* audio */}
       {vo.map((l) => (
         <Sequence key={l.id} from={Math.round(l.start * fps)}>

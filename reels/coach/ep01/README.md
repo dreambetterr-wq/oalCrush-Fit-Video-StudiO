@@ -152,3 +152,14 @@ ffmpeg -i raw.mp4 -t 35 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c
 - This is a stylized 2D medical illustration, and the curl is drawn in the picture plane (front view).
 - The Darija alternate (`GCF-Ep01-Rest-darija`) shares the v2 visuals, but its on-screen text timings now follow the English VO; its MP4 is still the v1-era render.
 - The Darija voice is edge-tts JamalNeural. Its Moroccan pronunciation is decent but not a human voice actor.
+
+## Youssef character version (review render)
+
+`GCF-Ep01-Rest-youssef.mp4` — v1 scenes, texts, timing, colours and audio, with the coach replaced by a flat cartoon of Youssef (`look: 'youssef'` in `Coach.tsx`; the classic coach stays the default for the other coach reels).
+
+- Black fitted tee (crew neck, short sleeves, small grey "GCF" hem logo, small lime "G" on the chest), sand cargo joggers with side pockets and ribbed ankle cuffs, light grey slides, black smartwatch on his LEFT wrist (the working arm), medium build with a slightly soft belly, short dark hair and a neat short dark beard.
+- Dumbbell: stacked black round plates.
+- Scene 03 curl (7.0–12.0 s) is driven by Youssef's real elbow angle: `scripts/extract-curl-angle.py` (MediaPipe Pose, heavy model) on `refs/youssef/IMG_4777.mov` → `curl-ref-raw.json` → `scripts/curl-curve.py` (2 glitch frames removed, 50 ms smoothing, 30 fps) → `curl-ref.json`. Played at real speed; rep tops at 8.0 s and 11.4 s (REPS counter, signal rings and tick SFX follow them). Chart: `GCF-Ep01-curl-curve.png`.
+- Bedroom wall: flat zellige tiles (`BedroomSet zellige`).
+- Review: `GCF-Ep01-Rest-youssef-contact-sheet.jpg` (12 frames), `GCF-Coach-Youssef-standing.jpg` (composition `GCF-Coach-YouLook`).
+- The reference videos are look/motion references only and are git-ignored; no real footage is used in the video.

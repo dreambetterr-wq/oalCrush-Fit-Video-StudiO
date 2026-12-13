@@ -127,7 +127,47 @@ export const HomeLight: React.FC<{day: number}> = ({day}) => (
  * wall + window (night → morning), headboard, pillow, mattress, nightstand with lamp, water, alarm clock and a
  * phone lying face-down (no scrolling). Draw `Coach` with legs={false} and underArms={<Duvet …/>} on top.
  */
-export const BedroomSet: React.FC<{day: number; hours: number; time: number}> = ({day, hours, time}) => {
+/** 8-point zellige star, centred in a 96 px tile */
+const ZSTAR = Array.from({length: 16}, (_, k) => {
+  const r = k % 2 ? 21 : 34;
+  const a = (k * Math.PI) / 8 - Math.PI / 2;
+  return `${(48 + r * Math.cos(a)).toFixed(1)},${(48 + r * Math.sin(a)).toFixed(1)}`;
+}).join(' ');
+const ZOCT = Array.from({length: 8}, (_, k) => {
+  const a = (k * Math.PI) / 4 + Math.PI / 8;
+  return `${(48 + 12 * Math.cos(a)).toFixed(1)},${(48 + 12 * Math.sin(a)).toFixed(1)}`;
+}).join(' ');
+
+/** flat Moroccan zellige wall (blue / white / sand), darkened at night through `day` */
+const Zellige: React.FC<{day: number}> = ({day}) => {
+  const ground = ramp3('#232D4C', '#8E8288', '#E4D8C4', day);
+  const blue = ramp3('#18223F', '#4D5D86', '#3F6EA5', day);
+  const white = ramp3('#2C3656', '#B4B2B6', '#F4F1EA', day);
+  const grey = ramp3('#1E2846', '#6E7486', '#8FA0B4', day);
+  const line = ramp3('#141B33', '#5C5866', '#9C8E78', day);
+  return (
+    <>
+      <defs>
+        <pattern id="bs-zel" width={96} height={96} patternUnits="userSpaceOnUse">
+          <rect width={96} height={96} fill={ground} />
+          {[[0, 0], [96, 0], [0, 96], [96, 96]].map(([x, y]) => (
+            <polygon key={`${x}${y}`} points={`${x},${y - 15} ${x + 15},${y} ${x},${y + 15} ${x - 15},${y}`} fill={grey} stroke={line} strokeWidth={2} />
+          ))}
+          <polygon points={ZSTAR} fill={blue} stroke={line} strokeWidth={2.5} strokeLinejoin="round" />
+          <polygon points={ZOCT} fill={white} stroke={line} strokeWidth={2} />
+          <circle cx={48} cy={48} r={4} fill={blue} />
+          {[0, 1, 2, 3].map((k) => {
+            const a = (k * Math.PI) / 2;
+            return <circle key={k} cx={48 + 41 * Math.cos(a + Math.PI / 4)} cy={48 + 41 * Math.sin(a + Math.PI / 4)} r={3.5} fill={white} />;
+          })}
+        </pattern>
+      </defs>
+      <rect width={1080} height={1920} fill="url(#bs-zel)" />
+    </>
+  );
+};
+
+export const BedroomSet: React.FC<{day: number; hours: number; time: number; zellige?: boolean}> = ({day, hours, time, zellige = false}) => {
   const skyTop = ramp3('#0A1430', '#5D6FB8', '#86CDF2', day);
   const skyBot = ramp3('#1C2B57', '#F6A97A', '#DDF2FB', day);
   const wall = ramp3('#232D4C', '#8E7F86', '#E6DCCB', day);
@@ -161,6 +201,7 @@ export const BedroomSet: React.FC<{day: number; hours: number; time: number}> = 
         </clipPath>
       </defs>
       <rect width={1080} height={1920} fill={wall} />
+      {zellige ? <Zellige day={day} /> : null}
       {/* window (right, cut by the frame) */}
       <g clipPath="url(#bs-win)">
         <rect x={800} y={170} width={280} height={420} fill="url(#bs-sky)" />

@@ -3,3 +3,6 @@ out/
 .remotion/
 *.log
 .DS_Store
+
+# personal reference footage (look/motion reference only, never in the video)
+refs/youssef/*.mov
