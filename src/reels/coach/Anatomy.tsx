@@ -112,7 +112,21 @@ const MuscleShape: React.FC<{m: Muscle; fill: string; fibers: number; bands: num
   );
 };
 
-export const AnatomyArm: React.FC<{g: ArmGeom; act: number; time: number}> = ({g, act, time}) => {
+const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mixC = (a: string, b: string, k: number) => {
+  const A = hex(a);
+  const B = hex(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, k)))).join(',')})`;
+};
+export const HEAT = '#FF5A36';
+export const COOL = '#5FE0FF';
+
+/**
+ * heat 0…1  = training stress (highlight turns from yellow to hot orange-red)
+ * cool 0…1  = recovery wave: a cool band travels insertion → origin and leaves the muscle calm (cyan)
+ */
+export const AnatomyArm: React.FC<{g: ArmGeom; act: number; time: number; heat?: number; cool?: number; uid?: string}> = ({g, act, time, heat = 0, cool = 0, uid = 'c'}) => {
+  const hl = mixC(mixC(HL, HEAT, heat), COOL, cool);
   const {U, F} = g;
   const geo = anatomyGeo(g, act);
   const {bic, tri, bra, bicO, bicI} = geo;
@@ -164,11 +178,28 @@ export const AnatomyArm: React.FC<{g: ArmGeom; act: number; time: number}> = ({g
       <Tendon a={tri.B} b={ATT(g, TRI_I, true)} w={14} />
       <Tendon a={ATT(g, TRI_O, false)} b={tri.A} w={8} />
       {/* biceps brachii (prime mover) */}
-      {act > 0 ? <path d={lensPath(bic, 3)} fill="none" stroke={HL} strokeWidth={12} strokeOpacity={0.75 * act} filter="url(#an-blur)" /> : null}
+      {act + heat + cool > 0 ? <path d={lensPath(bic, 3)} fill="none" stroke={hl} strokeWidth={12 + 12 * heat} strokeOpacity={0.75 * Math.max(act, heat, cool * 0.8)} filter="url(#an-blur)" /> : null}
       <Tendon a={bicO} b={bic.A} w={7} glow={act} />
       <Tendon a={bic.B} b={bicI} w={10} glow={act} />
       <MuscleShape m={bic} fill={MUS} fibers={7} bands={12} act={act} />
-      {act > 0 ? <path d={lensPath(bic)} fill="none" stroke={HL} strokeOpacity={0.9 * act} strokeWidth={3} /> : null}
+      {heat > 0 ? <path d={lensPath(bic)} fill={HEAT} fillOpacity={0.4 * heat} /> : null}
+      {cool > 0 ? (
+        <g>
+          <defs>
+            <clipPath id={`${uid}-bic`}>
+              <path d={lensPath(bic)} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${uid}-bic)`}>
+            <path d={lensPath(bic)} fill={COOL} fillOpacity={0.22 * cool} />
+            {(() => {
+              const c = lerpV(bic.B, bic.A, Math.min(1, cool * 1.15));
+              return <circle cx={c.x} cy={c.y} r={bic.hA * 2.2} fill={COOL} opacity={0.45 * Math.sin(Math.PI * Math.min(1, cool * 1.15))} filter="url(#an-blur)" />;
+            })()}
+          </g>
+        </g>
+      ) : null}
+      {act + heat + cool > 0 ? <path d={lensPath(bic)} fill="none" stroke={hl} strokeOpacity={0.9 * Math.max(act, heat, cool)} strokeWidth={3} /> : null}
       {pulses}
       {act > 0.05 ? (
         <path d={`M ${P(tip)} L ${P(add(back, mul(side, 10)))} L ${P(add(back, mul(side, -10)))} Z`} fill={HL} opacity={act} stroke={MUS_LN} strokeWidth={1.5} />

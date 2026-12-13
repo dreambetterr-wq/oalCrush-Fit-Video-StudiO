@@ -45,17 +45,81 @@ export type CoachPose = {
   legs?: boolean;
   /** layer drawn over the body but under the arms (e.g. a duvet) */
   underArms?: React.ReactNode;
+  /** upper-body lean, degrees, about the hips (+ = leans back / to the viewer's right) */
+  lean?: number;
+  /** x-ray biceps colouring: training stress 0…1, recovery wave 0…1 */
+  heat?: number;
+  cool?: number;
 };
+
+/** where a world point on the upper body ends up after breathing + lean (for label anchors) */
+export const bodyPoint = (p: {x: number; y: number}, pose: Pick<CoachPose, 'breath' | 'lean'>) => {
+  const dy = -3 * (pose.breath ?? 0);
+  const a = ((pose.lean ?? 0) * Math.PI) / 180;
+  const x = p.x - HIP.x;
+  const y = p.y + dy - HIP.y;
+  return {x: HIP.x + x * Math.cos(a) - y * Math.sin(a), y: HIP.y + x * Math.sin(a) + y * Math.cos(a)};
+};
+const HIP = {x: 540, y: 1010};
 
 import {FORE, K, LW, NECK, P, SH_L, SH_R, UPPER, armGeom} from './rig';
 import {AnatomyArm} from './Anatomy';
 export {NECK};
 
-/** a limb segment drawn from (0,0) straight down to (0,len): outline + fill, rounded ends */
-const Seg: React.FC<{len: number; w: number; fill: string}> = ({len, w, fill}) => (
+/** shape list for one limb segment; `mode` o = outline pass, f = fill pass (so overlapping shapes merge cleanly) */
+type Mode = 'o' | 'f';
+const sh = (mode: Mode, fill = K.skin) => (mode === 'o' ? {fill: K.line, stroke: K.line, strokeWidth: LW * 2, strokeLinejoin: 'round' as const} : {fill});
+
+/** upper arm, local frame: shoulder at (0,0), elbow at (0,UPPER); side = +1 if anterior is −x (viewer-right arm), −1 mirrored */
+const UpperArm: React.FC<{mode: Mode; side: number; bicep: number}> = ({mode, side, bicep}) => (
   <>
-    <line x1={0} y1={0} x2={0} y2={len} stroke={K.line} strokeWidth={w + LW * 2} strokeLinecap="round" />
-    <line x1={0} y1={0} x2={0} y2={len} stroke={fill} strokeWidth={w} strokeLinecap="round" />
+    <circle cx={0} cy={8} r={40} {...sh(mode)} />
+    <polygon points={`-36,22 36,22 29,${UPPER} -29,${UPPER}`} {...sh(mode)} />
+    <ellipse cx={-12 * side} cy={UPPER * 0.5} rx={24 * bicep} ry={60} {...sh(mode)} />
+    <ellipse cx={11 * side} cy={UPPER * 0.4} rx={21} ry={62} {...sh(mode)} />
+    <circle cx={0} cy={UPPER} r={29} {...sh(mode)} />
+    {mode === 'f' ? (
+      <>
+        <ellipse cx={-16 * side} cy={UPPER * 0.46} rx={9 * bicep} ry={30} fill="#fff" opacity={0.18} />
+        <path d={`M ${22 * side} ${UPPER * 0.2} Q ${30 * side} ${UPPER * 0.55} ${22 * side} ${UPPER * 0.85}`} stroke={K.skinShade} strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.8} />
+      </>
+    ) : null}
+  </>
+);
+/** forearm, local frame: elbow at (0,0), wrist at (0,FORE) */
+const ForeArm: React.FC<{mode: Mode; side: number}> = ({mode, side}) => (
+  <>
+    <circle cx={0} cy={0} r={31} {...sh(mode)} />
+    <polygon points={`-31,12 31,12 20,${FORE - 6} -20,${FORE - 6}`} {...sh(mode)} />
+    <ellipse cx={-8 * side} cy={54} rx={30} ry={58} {...sh(mode)} />
+    <circle cx={0} cy={FORE - 6} r={20} {...sh(mode)} />
+    {mode === 'f' ? <path d={`M ${18 * side} 30 Q ${24 * side} 90 ${14 * side} ${FORE - 20}`} stroke={K.skinShade} strokeWidth={7} fill="none" strokeLinecap="round" opacity={0.75} /> : null}
+  </>
+);
+/** relaxed open hand continuing the forearm (local frame of the forearm) */
+const RelaxedHand: React.FC<{mode: Mode; side: number}> = ({mode, side}) => (
+  <>
+    <ellipse cx={0} cy={FORE + 22} rx={26} ry={30} {...sh(mode)} />
+    {[-18, -6, 6, 18].map((x, i) => (
+      <rect key={x} x={x - 6} y={FORE + 34} width={12} height={i === 0 || i === 3 ? 22 : 28} rx={6} {...sh(mode)} />
+    ))}
+    <ellipse cx={-26 * side} cy={FORE + 14} rx={9} ry={19} transform={`rotate(${-25 * side} ${-26 * side} ${FORE + 14})`} {...sh(mode)} />
+    {mode === 'f' ? <path d={`M -12 ${FORE + 36} v 14 M 0 ${FORE + 36} v 16 M 12 ${FORE + 36} v 14`} stroke={K.skinShade} strokeWidth={3} strokeLinecap="round" /> : null}
+  </>
+);
+/** fist wrapped round a dumbbell handle (level, world-aligned) */
+const Fist: React.FC<{mode: Mode}> = ({mode}) => (
+  <>
+    <rect x={-31} y={-34} width={62} height={68} rx={22} {...sh(mode)} />
+    <ellipse cx={-25} cy={-12} rx={13} ry={19} {...sh(mode)} />
+    {mode === 'f' ? (
+      <>
+        {[-14, 0, 14].map((y) => (
+          <path key={y} d={`M -10 ${y} Q 8 ${y + 4} 26 ${y}`} stroke={K.skinShade} strokeWidth={4} fill="none" strokeLinecap="round" />
+        ))}
+        <path d="M -32 -20 Q -24 -26 -16 -20" stroke={K.skinShade} strokeWidth={3} fill="none" strokeLinecap="round" />
+      </>
+    ) : null}
   </>
 );
 
@@ -98,17 +162,31 @@ const Head: React.FC<{blink: number; effort: number; confident?: number}> = ({bl
         <path d={`M 470 ${432 + (effort > 0 ? -4 * effort : 0)} Q 492 418 518 ${430 + 6 * effort}`} fill="none" stroke={K.hairShade} strokeWidth={13} strokeLinecap="round" />
         <path d={`M 562 ${430 + 6 * effort} Q 588 418 610 ${432 - 4 * effort}`} fill="none" stroke={K.hairShade} strokeWidth={13} strokeLinecap="round" />
       </g>
-      {/* eyes (blink = scaleY 1 → 0.1 around the eye centre) */}
-      {[495, 585].map((x) => (
-        <g key={x} transform={`translate(${x} ${ey}) scale(1 ${eyeOpen}) translate(${-x} ${-ey})`}>
-          <ellipse cx={x} cy={ey} rx={13} ry={17} fill="#2A1A12" />
-          <circle cx={x + 4} cy={ey - 6} r={4.5} fill="#fff" />
-        </g>
+      {/* cheeks */}
+      {[478, 602].map((x) => (
+        <ellipse key={x} cx={x} cy={528} rx={22} ry={11} fill="#E58F74" opacity={0.2} />
       ))}
+      {/* eyes: open (blink = scaleY 1 → 0.1) or, when shut, soft closed lids */}
+      {[495, 585].map((x) =>
+        blink < 0.85 ? (
+          <g key={x}>
+            <g transform={`translate(${x} ${ey}) scale(1 ${eyeOpen}) translate(${-x} ${-ey})`}>
+              <ellipse cx={x} cy={ey} rx={13} ry={17} fill="#2A1A12" />
+              <circle cx={x + 4} cy={ey - 6} r={4.5} fill="#fff" />
+            </g>
+            <path d={`M ${x - 17} ${ey - 20 + 14 * blink} Q ${x} ${ey - 30 + 14 * blink} ${x + 17} ${ey - 20 + 14 * blink}`} stroke={K.line} strokeOpacity={0.55} strokeWidth={4} fill="none" strokeLinecap="round" />
+          </g>
+        ) : (
+          <path key={x} d={`M ${x - 16} ${ey + 1} Q ${x} ${ey + 11} ${x + 16} ${ey + 1}`} stroke={K.line} strokeWidth={5.5} fill="none" strokeLinecap="round" />
+        ),
+      )}
       {/* nose */}
       <path d="M 542 480 Q 556 520 538 528" fill="none" stroke={K.skinShade} strokeWidth={6} strokeLinecap="round" />
+      <path d="M 526 527 q 6 4 12 1 M 548 528 q 6 3 12 -1" fill="none" stroke={K.skinShade} strokeWidth={3.5} strokeLinecap="round" />
       {/* mouth: smile → gritted effort */}
-      {effort < 0.5 ? (
+      {blink >= 0.85 && effort < 0.2 && confident < 0.3 ? (
+        <path d="M 522 566 Q 540 573 558 566" fill="none" stroke={K.line} strokeWidth={5} strokeLinecap="round" />
+      ) : effort < 0.5 ? (
         <path d={`M ${505 - 8 * confident} ${560 - 4 * effort - 4 * confident} Q 540 ${585 - 30 * effort + 10 * confident} ${575 + 8 * confident} ${560 - 4 * effort - 4 * confident}`} fill="none" stroke={K.line} strokeWidth={6} strokeLinecap="round" />
       ) : (
         <g>
@@ -121,7 +199,7 @@ const Head: React.FC<{blink: number; effort: number; confident?: number}> = ({bl
 };
 
 export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
-  const {elbow, shoulder = 0, blink = 0, tilt = 0, bob = 0, effort = 0, breath = 0, xray = 0, dim = 0, act = 0, time = 0, dumbbell = true, confident = 0, muscle = 0, uid = 'c', legs = true, underArms = null} = pose;
+  const {elbow, shoulder = 0, blink = 0, tilt = 0, bob = 0, effort = 0, breath = 0, xray = 0, dim = 0, act = 0, time = 0, dumbbell = true, confident = 0, muscle = 0, uid = 'c', legs = true, underArms = null, lean = 0, heat = 0, cool = 0} = pose;
   const upperRot = -6 + shoulder;
   const foreRot = 180 - elbow; // true interior elbow angle: 180 = straight, 40 = fully flexed
   const g = armGeom(upperRot, foreRot);
@@ -179,6 +257,8 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
         ))}
       </g>
 
+      {/* upper body breathes (shoulders rise) and can lean about the hips */}
+      <g transform={`rotate(${lean} ${HIP.x} ${HIP.y}) translate(0 ${-3 * breath})`}>
       {/* ── torso ── */}
       <g transform={`translate(540 1010) scale(${chest} ${chest}) translate(-540 -1010)`}>
         {[SH_L, SH_R].map((p, k) => (
@@ -189,40 +269,41 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
         <path d="M 478 640 Q 500 700 540 702 Q 580 700 602 640" fill="none" stroke={K.tankShade} strokeWidth={10} />
       </g>
 
-      {/* ── head ── */}
-      <g transform={`translate(0 ${bob}) rotate(${tilt} ${NECK.x} ${NECK.y})`}>
+      {/* ── head (slightly smaller than v1 for adult proportions) ── */}
+      <g transform={`translate(0 ${bob - 1.5 * breath}) rotate(${tilt} ${NECK.x} ${NECK.y}) translate(540 640) scale(0.93) translate(-540 -640)`}>
         <Head blink={blink} effort={effort} confident={confident} />
       </g>
 
       {underArms}
       {/* ── left arm (resting on the knee) ── */}
-      <g transform={`translate(${SH_L.x} ${SH_L.y}) rotate(14)`}>
-        <Seg len={UPPER} w={64} fill={K.skin} />
-        <g transform={`translate(0 ${UPPER}) rotate(-62)`}>
-          <Seg len={FORE - 10} w={56} fill={K.skin} />
-          <ellipse cx={0} cy={FORE + 8} rx={34} ry={30} fill={K.skin} stroke={K.line} strokeWidth={LW} />
+      {(['o', 'f'] as Mode[]).map((m) => (
+        <g key={m} transform={`translate(${SH_L.x} ${SH_L.y}) rotate(14)`}>
+          <UpperArm mode={m} side={-1} bicep={1} />
+          <g transform={`translate(0 ${UPPER}) rotate(-62)`}>
+            <ForeArm mode={m} side={-1} />
+            <RelaxedHand mode={m} side={-1} />
+          </g>
         </g>
-      </g>
+      ))}
 
       {/* cutaway dim: everything except the working arm */}
       {dim > 0 ? <rect x={-2000} y={-2000} width={5000} height={6000} fill="#0C1822" opacity={dim} /> : null}
 
       {/* ── working arm skin: shoulder → elbow → wrist (ghosted where the x-ray has passed) ── */}
       <g mask={xr ? `url(#${uid}-sk)` : undefined}>
-        <g transform={`translate(${SH_R.x} ${SH_R.y}) rotate(${upperRot})`}>
-          <Seg len={UPPER} w={68} fill={K.skin} />
-          <ellipse cx={-14} cy={UPPER * 0.48} rx={30 * bicep} ry={58} fill={K.skin} stroke={K.line} strokeWidth={LW} />
-          <ellipse cx={-6} cy={UPPER * 0.48} rx={30 * bicep - 4} ry={70} fill={K.skin} />
-          <circle cx={0} cy={UPPER} r={34} fill={K.skin} />
-          <g transform={`translate(0 ${UPPER}) rotate(${foreRot})`}>
-            <Seg len={FORE} w={58} fill={K.skin} />
-            <circle cx={0} cy={0} r={30} fill={K.skin} />
+        {(['o', 'f'] as Mode[]).map((m) => (
+          <g key={m} transform={`translate(${SH_R.x} ${SH_R.y}) rotate(${upperRot})`}>
+            <UpperArm mode={m} side={1} bicep={bicep} />
+            <g transform={`translate(0 ${UPPER}) rotate(${foreRot})`}>
+              <ForeArm mode={m} side={1} />
+              {dumbbell ? null : <RelaxedHand mode={m} side={1} />}
+            </g>
           </g>
-        </g>
+        ))}
       </g>
       {xr ? (
         <g mask={`url(#${uid}-an)`}>
-          <AnatomyArm g={g} act={act} time={time} />
+          <AnatomyArm g={g} act={act} time={time} heat={heat} cool={cool} uid={uid} />
         </g>
       ) : null}
       {/* scan line across the arm while the x-ray is moving */}
@@ -232,11 +313,14 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
           <rect x={300} y={sweepY - 14} width={600} height={28} fill="#8CF24A" opacity={0.35} />
         </g>
       ) : null}
-      {/* hand + dumbbell stay solid and level */}
-      <g transform={`translate(${hand.x.toFixed(2)} ${hand.y.toFixed(2)})`}>
-        {dumbbell ? <Dumbbell /> : null}
-        <ellipse cx={0} cy={0} rx={30} ry={36} fill={K.skin} stroke={K.line} strokeWidth={LW} />
-        <path d="M -18 -12 h 36 M -18 4 h 36" stroke={K.skinShade} strokeWidth={4} strokeLinecap="round" />
+      {/* fist + dumbbell stay solid and level */}
+      {dumbbell ? (
+        <g transform={`translate(${hand.x.toFixed(2)} ${hand.y.toFixed(2)})`}>
+          <Dumbbell />
+          <Fist mode="o" />
+          <Fist mode="f" />
+        </g>
+      ) : null}
       </g>
     </g>
   );

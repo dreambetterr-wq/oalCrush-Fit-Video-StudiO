@@ -19,19 +19,27 @@ const back = Easing.out(Easing.back(1.7));
 export const vis = (t: number, a: number, b: number) => Math.min(interpolate(t, [a, a + 0.25], [0, 1], cl), interpolate(t, [b, b + 0.2], [1, 0], cl));
 
 export type KwLine = {text: string; color?: string; at?: number};
-export const Keyword: React.FC<{t: number; a: number; b: number; lines: KwLine[]; y: number; size?: number; dark?: boolean}> = ({t, a, b, lines, y, size = 64, dark = true}) => {
+/**
+ * Headline plate: optional lime kicker (small, tracked) above big lines. Frosted dark plate, lime accent bar,
+ * no heavy border. A line with `at` grows in when it is spoken (no empty space reserved before that).
+ */
+export const Keyword: React.FC<{t: number; a: number; b: number; lines: KwLine[]; y: number; size?: number; dark?: boolean; kicker?: string}> = ({t, a, b, lines, y, size = 64, kicker}) => {
   const o = vis(t, a, b);
   if (o <= 0) return null;
-  const sc = interpolate(t, [a, a + 0.35], [0.7, 1], {...cl, easing: back});
+  const sc = interpolate(t, [a, a + 0.35], [0.9, 1], {...cl, easing: back});
+  const lh = size * 1.1;
   return (
     <div style={{position: 'absolute', left: 70, width: 870, top: y, display: 'flex', justifyContent: 'center', opacity: o}}>
-      <div style={{padding: '18px 34px 22px', borderRadius: 30, background: dark ? 'rgba(12,24,34,0.9)' : '#fff', border: `5px solid ${LIME}`, textAlign: 'center', transform: `scale(${sc})`, boxShadow: '0 14px 40px rgba(0,0,0,0.28)'}}>
+      <div style={{position: 'relative', padding: '22px 38px 24px', borderRadius: 26, background: 'rgba(8,16,24,0.8)', backdropFilter: 'blur(10px)', textAlign: 'center', transform: `scale(${sc})`, boxShadow: '0 16px 44px rgba(0,0,0,0.32)'}}>
+        <div style={{position: 'absolute', left: '50%', top: 0, width: 84, height: 7, marginLeft: -42, borderRadius: '0 0 4px 4px', background: LIME}} />
+        {kicker ? <div style={{font: `800 42px/1.25 ${FONT}`, letterSpacing: 4, color: LIME, marginBottom: 2, whiteSpace: 'nowrap'}}>{kicker}</div> : null}
         {lines.map((l, i) => {
-          const lo = l.at === undefined ? 1 : interpolate(t, [l.at, l.at + 0.2], [0, 1], cl);
-          const ly = l.at === undefined ? 0 : interpolate(t, [l.at, l.at + 0.3], [18, 0], {...cl, easing: back});
+          const lo = l.at === undefined ? 1 : Easing.out(Easing.cubic)(interpolate(t, [l.at, l.at + 0.25], [0, 1], cl));
           return (
-            <div key={i} style={{font: `900 ${size}px/1.12 ${FONT}`, letterSpacing: 1, color: l.color ?? (dark ? '#fff' : NAVY), opacity: lo, transform: `translateY(${ly}px)`, whiteSpace: 'nowrap'}}>
-              {l.text}
+            <div key={i} style={{height: lh * lo, overflow: 'hidden'}}>
+              <div style={{font: `900 ${size}px/${lh}px ${FONT}`, letterSpacing: 0.5, color: l.color ?? '#fff', opacity: lo, transform: `translateY(${(1 - lo) * 24}px)`, whiteSpace: 'nowrap'}}>
+                {l.text}
+              </div>
             </div>
           );
         })}
@@ -58,7 +66,7 @@ export const Tag: React.FC<{t: number; a: number; b: number; x: number; y: numbe
           <circle cx={to.x} cy={to.y} r={10 + 16 * ((t * 1.4) % 1)} fill="none" stroke={color} strokeWidth={3} opacity={grow * (1 - ((t * 1.4) % 1))} />
         </svg>
       ) : null}
-      <div style={{position: 'absolute', left: x, top: y, width, height: H, boxSizing: 'border-box', borderRadius: 38, background: 'rgba(12,24,34,0.92)', border: `4px solid ${color}`, color: '#fff', font: `800 44px/68px ${FONT}`, letterSpacing: 1, textAlign: 'center', whiteSpace: 'nowrap', opacity: o, transform: `scale(${interpolate(t, [a, a + 0.3], [0.8, 1], {...cl, easing: back})})`}}>
+      <div style={{position: 'absolute', left: x, top: y, width, height: H, boxSizing: 'border-box', borderRadius: 38, background: 'rgba(8,16,24,0.85)', backdropFilter: 'blur(8px)', border: `3px solid ${color}`, color: '#fff', font: `800 44px/68px ${FONT}`, letterSpacing: 1, textAlign: 'center', whiteSpace: 'nowrap', opacity: o, transform: `scale(${interpolate(t, [a, a + 0.3], [0.8, 1], {...cl, easing: back})})`}}>
         {text}
       </div>
     </>
@@ -84,7 +92,7 @@ export const Card: React.FC<{t: number; a: number; b: number; x: number; y: numb
           <circle cx={to.x} cy={to.y} r={10 + 16 * ((t * 1.4) % 1)} fill="none" stroke={color} strokeWidth={3} opacity={grow * (1 - ((t * 1.4) % 1))} />
         </svg>
       ) : null}
-      <div style={{position: 'absolute', left: x, top: y, width: w, height: H, boxSizing: 'border-box', padding: '16px 26px 0 80px', borderRadius: 24, background: 'rgba(12,24,34,0.92)', border: `3px solid ${color}`, opacity: o, transform: `translateX(${dx}px)`}}>
+      <div style={{position: 'absolute', left: x, top: y, width: w, height: H, boxSizing: 'border-box', padding: '16px 26px 0 80px', borderRadius: 24, background: 'rgba(8,16,24,0.85)', backdropFilter: 'blur(8px)', border: `2px solid ${color}`, opacity: o, transform: `translateX(${dx}px)`}}>
         <div style={{position: 'absolute', left: lx - x - 14, top: H / 2 - 17, width: 28, height: 28, borderRadius: 14, background: color}} />
         <div style={{font: `900 48px/1.05 ${FONT}`, color: '#fff', letterSpacing: 1, whiteSpace: 'nowrap'}}>{title}</div>
         <div style={{font: `700 42px/1.25 ${FONT}`, color, letterSpacing: 1, whiteSpace: 'nowrap'}}>{sub}</div>

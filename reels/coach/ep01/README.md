@@ -1,6 +1,22 @@
 # GoalCrush Fit — Episode 01: Why your muscles grow when you rest
 
-**Final (English):** `GCF-Ep01-Rest-english.mp4`, 35.000 s, **1050 frames**, 1080×1920, 30 fps, H.264 High yuv420p, AAC 48 kHz, −15.3 LUFS.
+**Final (English, v2 premium upgrade):** `GCF-Ep01-Rest-english.mp4`, 35.000 s, **1050 frames**, 1080×1920, 30 fps, H.264 High yuv420p, AAC 48 kHz, −15.2 LUFS, peak −1.57 dB.
+**Backup of v1:** `v1-backup/` (v1 MP4 + source tarball; v1 source is also commit `be91dd4`).
+
+## v2 upgrade (what changed, what was kept)
+
+Kept unchanged: the English VO (same WAVs, same timings), the storyboard and all 8 scenes, palette, typography family, coach design, 35 s duration.
+
+| Area | v1 | v2 |
+|---|---|---|
+| Hook 0–3 s | Wide shot, punch-in at 0.45 s with a white flash | Opens directly on a **biceps close-up mid-curl**; x-ray from 0.15 s; the biceps glows warm (stress) while lifting, then a **cool recovery wave** runs through it on "rest" (1.43 s). No flash. Headline builds with the VO: kicker YOUR MUSCLES GROW → WHEN YOU → **REST?** (lime). Brand mark hidden until 2.6 s |
+| Character rig | Stick limbs, ball hands | Tapered upper arm/forearm with deltoid, biceps/triceps and brachioradialis volume, highlight + shade; real fist around the dumbbell, open relaxed hand with fingers; cheeks, lid creases, nostrils, closed-eye arcs and a relaxed sleeping mouth; breathing lifts the chest/head; subtle lean and two-frequency head motion so reps don't loop identically. Same design in every scene |
+| Recovery scene | Clock + decorative biceps glow | Glow removed. New **MUSCLE REBUILDING 24–48 H** panel: schematic curve with the night band and a playhead that moves with the alarm clock (explicitly schematic, no numbers on the y-axis) |
+| Protein / MPS | Floating decorative particles | Particles removed. Peptide bonds drawn and visibly **snap** (rings) as the protein splits; each amino acid is tagged and pops on arrival at the ribosome; the new chain turns into a lime filament inside the myofibril. Labels BLOOD VESSEL / MUSCLE FIBER / AMINO ACID |
+| Adaptation | Week 12 ≈ +22 % fiber diameter | **+12 %** (more realistic for 12 weeks) |
+| Typography | Solid pills, reserved empty lines | Frosted navy plates with a lime accent bar, kicker lines, lines appear exactly on their VO word and the plate grows with them |
+| SFX | Library whooshes/hits | Added subtle synthesized cues (`build-sfx-coach.py`): chime on "rest"/"recover", clock ticks in the night, bond snap, amino-acid pops. Music/SFX stay under the VO |
+
 **Voiceover:** `GCF-Ep01-Rest-voiceover-english.wav` (en-US-AndrewNeural, +8 %), every line placed on the 35 s timeline.
 **Remotion compositions:** `GCF-Ep01-Rest` (English, default) · `GCF-Ep01-Rest-darija` (older Darija cut, kept as an alternate) — both from `src/reels/coach/ep01/Ep01.tsx` (`lang` prop).
 
@@ -8,7 +24,7 @@
 
 | Line | Time (s) | Spoken | Synced visual |
 |---|---|---|---|
-| l01 | 0.15–1.85 | Do your muscles grow… when you rest? | hook title, punch-in + x-ray |
+| l01 | 0.15–1.85 | Do your muscles grow… when you rest? | biceps close-up + x-ray, heat → cool wave on "rest" (1.43), headline builds |
 | l02 | 3.10–5.36 | Lift, and the biceps shortens and thickens. | biceps / fibers / tendon cards, contraction |
 | l02b | 5.51–6.59 | That's mechanical tension. | MECHANICAL TENSION + bar (5.3) |
 | l03 | 7.20–8.76 | Every controlled rep sends a signal. | x-ray lens, signal rings |
@@ -30,13 +46,13 @@ English rebuild: `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /opt/edgetts/bin/python
 
 | # | Scene | Time (s) | Visual | On-screen (EN) |
 |---|---|---|---|---|
-| 01 | Hook | 0.0–3.0 | Coach mid-curl. At 0.45–1.0 s the camera punches in on the arm (flash + hit). An x-ray scan sweeps down the arm at 0.55–1.15 s and the biceps appears. | YOUR MUSCLES GROW / WHEN YOU REST? |
+| 01 | Hook | 0.0–3.0 | Opens on the biceps close-up mid-curl, x-ray from 0.15 s. The biceps heats up (stress) while lifting; on "rest" a cool recovery wave runs from insertion to origin. Slow push, then pull-out at 3.0 s. | YOUR MUSCLES GROW / WHEN YOU / REST? |
 | 02 | Inside the muscle | 3.0–7.0 | Biceps close-up: one rep. The biceps belly shortens and thickens, the fiber bands crowd together, the tendon glows with force pulses, the elbow bends, and the triceps lengthens on the other side. | BICEPS BRACHII / MUSCLE FIBERS / TENDON cards. MECHANICAL TENSION + tension bar at 5.3 s |
 | 03 | Stimulus | 7.0–12.0 | Pull-out to the full coach while the x-ray fades. At 8.0 s an x-ray lens opens and shows the same arm's anatomy in sync with 2 external reps. Signal rings fire at the top of each rep. | TRAINING = STIMULUS · REPS 1 → 2 · NOT GROWTH… YET |
-| 04 | Recovery | 12.0–17.0 | Strip wipe to the bedroom. The coach sleeps in bed on his back, head on the pillow, under the duvet (phone face-down on the nightstand, no scrolling). The alarm clock runs 23:00 → 07:00. Night → dawn → morning: moon, stars, lamp off, sun, light beam. He wakes at 15.6 s. A repair glow stays on the trained biceps the whole time. | RECOVERY MATTERS · REBUILDS FOR 24–48 H |
+| 04 | Recovery | 12.0–17.0 | Strip wipe to the bedroom. The coach sleeps in bed on his back, head on the pillow, under the duvet (phone face-down on the nightstand, no scrolling). The alarm clock runs 23:00 → 07:00. Night → dawn → morning: moon, stars, lamp off, sun, light beam. He wakes at 15.6 s. A MUSCLE REBUILDING 24–48 H panel shows a schematic rebuilding curve with the night band; its playhead follows the clock. | AFTER TRAINING / RECOVERY MATTERS · MUSCLE REBUILDING 24–48 H |
 | 05 | Protein + MPS | 17.0–23.0 | Iris into the biceps. Inside a muscle fiber, a protein arrives in a capillary and comes apart into amino acids. They leave the blood one by one, reach a ribosome and are linked into a new protein chain, which is laid along a myofibril. The fiber does not change size. | PROTEIN + AMINO ACIDS · AMINO ACID · MUSCLE PROTEIN SYNTHESIS (MPS) · NEW PROTEIN · SLOW: TAKES HOURS |
-| 06 | Adaptation | 23.0–29.0 | Fiber cross-section. TRAIN = a stress flash, no size change. RECOVER = a small growth step. A dashed ring marks the starting size, weeks run 1 → 12, then a WEEK 1 vs WEEK 12 comparison (~+22 % fiber diameter). | RECOVER. ADAPT. GROW. · TRAIN / RECOVER · WEEK n · FIBER CROSS-SECTION |
-| 07 | Payoff | 29.0–32.0 | Iris out of the fibers into the coach's biceps. A confident curl (brows up, smile, slightly fuller biceps) with a slow push-in. | TRAIN SMARTER. / BUILD STRONGER. |
+| 06 | Adaptation | 23.0–29.0 | Fiber cross-section. TRAIN = a stress flash, no size change. RECOVER = a small growth step. A dashed ring marks the starting size, weeks run 1 → 12, then a WEEK 1 vs WEEK 12 comparison (~+12 % fiber diameter). | RECOVER. ADAPT. GROW. · TRAIN / RECOVER · WEEK n · FIBER CROSS-SECTION |
+| 07 | Payoff | 29.0–32.0 | Iris out of the fibers into the coach's biceps. A confident curl (brows up, smile, slightly fuller biceps) with a slow push-in. | TRAIN SMARTER. / RECOVER WELL. / BUILD STRONGER. (each on its VO word) |
 | 08 | CTA | 32.0–35.0 | Strip wipe. The logo builds and the coach rises into frame. The question appears with COMMENT and SHARE chips. The card stays fully visible to the last frame, with no fade. | DO YOU GIVE YOUR MUSCLES ENOUGH REST? · COMMENT · SHARE |
 
 The CTA starts at 32.0 s, 1 s earlier than in the brief, so the question card lands on the spoken question.
@@ -90,9 +106,9 @@ Key sync points (word time → visual):
 | File | What |
 |---|---|
 | `rig.ts` | Rig constants + `armGeom()` (joint frames; anterior/posterior) |
-| `Coach.tsx` | Jointed coach. Pose props: elbow, shoulder, blink, tilt, bob, effort, confident, breath, xray, dim, act, muscle, dumbbell, uid |
+| `Coach.tsx` | Jointed coach. Pose props: elbow, shoulder, blink, tilt, bob, effort, confident, breath, lean, heat, cool, xray, dim, act, muscle, dumbbell, uid, legs. `bodyPoint()` maps label anchors through breathing/lean |
 | `Anatomy.tsx` | `AnatomyArm`: bones, muscles and tendons computed from joint geometry every frame (fibers, sarcomere bands, glow, force pulses) |
-| `sets.tsx` | `HomeSet` (day 0…1, clock, lamp, window, sofa) + `HomeLight` |
+| `sets.tsx` | `BedroomSet` + `Duvet` (scene 04), `HomeSet` (unused), `HomeLight` |
 | `micro.tsx` | `ProteinSynthesis` (capillary → amino acids → ribosome → chain on a myofibril), `FiberBundle` (cross-section with growth / stress) |
 | `ui.tsx` | `Keyword`, `Tag`, `Card` (live leader lines), `BrandBug` |
 | `CurlTest.tsx` / `CurlXray.tsx` | 5 s reference tests (`SetShapes` park background) |
@@ -105,7 +121,7 @@ Key sync points (word time → visual):
 | VO | `scripts/build-voice-coach-ep01.py` → `public/audio/coach-ep01/l01–l09.wav` + `src/reels/coach/ep01/vo.json` | full |
 | Music | `scripts/build-music-reel10v2.py 35` | 0.12 under the VO, 0.22 on the CTA |
 | Gym ambience + dumbbell clink | synthesized by `scripts/build-sfx-coach.py` | ambience only in the training scenes |
-| Transition / impact SFX | `public/audio/reel-1230` (whoosh, swish, hit, tick, riser, sting) | 37 cues, listed in `Ep01.tsx` |
+| Transition / impact SFX | `public/audio/reel-1230` (whoosh, swish, hit, tick, riser, sting) + synthesized chime, pop, snap, clocktick | cue list in `Ep01.tsx` |
 
 ## Rebuild
 
@@ -115,7 +131,7 @@ python3 scripts/build-sfx-coach.py public/audio/coach-ep01
 python3 scripts/build-music-reel10v2.py 35 public/audio/coach-ep01/music.wav
 node scripts/render.mjs --comp=GCF-Ep01-Rest --out=raw.mp4 --concurrency=3
 ffmpeg -i raw.mp4 -t 35 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 17 -profile:v high \
-  -color_range tv -af "loudnorm=I=-15:TP=-1.5:LRA=11,atrim=0:35" -ar 48000 -c:a aac -b:a 192k -movflags +faststart GCF-Ep01-Rest-darija.mp4
+  -color_range tv -af "loudnorm=I=-15:TP=-1.5:LRA=11,atrim=0:35" -ar 48000 -c:a aac -b:a 192k -movflags +faststart GCF-Ep01-Rest-english.mp4
 ```
 
 ## Render quality report
@@ -125,8 +141,8 @@ ffmpeg -i raw.mp4 -t 35 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c
 | Duration / frames | 35.000 s · **1050** video frames (counted by decoding) · audio 35.000 s |
 | Format | 1080×1920, 30/1 fps, H.264 High, yuv420p (TV range), faststart |
 | Decode | full decode with ffmpeg: no errors |
-| Loudness | −15.4 LUFS integrated, true peak ≈ −1.5 dBFS |
-| Beginning / middle / end | Checked at 0.0, 0.7, 1.5, 3.3, 5.0, 6.3, 8.3, 10, 11.5, 12.5, 14, 15.7, 16.8, 18, 19, 20, 21.7, 23, 24, 25, 25.3, 26.7, 27.7, 29.0, 29.1, 30.3, 30.6, 31.7, 33.0 and the last frame (`GCF-Ep01-Rest-qc-frames.jpg`) |
+| Loudness | −15.2 LUFS integrated, peak −1.57 dBFS |
+| Beginning / middle / end | Checked at 0.0, 0.7, 1.5, 3.3, 5.0, 6.3, 8.3, 10, 11.5, 12.5, 14, 15.7, 16.8, 18, 19, 20, 21.7, 23, 24, 25, 25.3, 26.7, 27.7, 29.0, 29.1, 30.3, 30.6, 31.7, 33.0 and the last frame (`GCF-Ep01-Rest-qc-frames.jpg`, v1). v2: 0.0, 0.5, 1.0, 1.6, 2.3, 3.2, 6.3, 9.9, 14.2, 17.8, 20.8, 25.5, 28.2, 31.3, 34.9 (`GCF-Ep01-Rest-qc-frames-v2.jpg`) plus per-scene stills sheets during the upgrade |
 | Character consistency | The same rig in every coach scene (park, x-ray lens, home, payoff, CTA): face, green tank, black shorts, white sneakers |
 | Anatomy placement | Biceps on the flexor side, brachialis deep to it, triceps posterior. Tendon insertions follow the bones as the elbow bends |
 | Text | All English keywords proofread. Every text is ≥42 px, inside x<950 and y<1536, and held ≥1.5 s |
@@ -134,4 +150,5 @@ ffmpeg -i raw.mp4 -t 35 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c
 
 **Known limits**
 - This is a stylized 2D medical illustration, and the curl is drawn in the picture plane (front view).
+- The Darija alternate (`GCF-Ep01-Rest-darija`) shares the v2 visuals, but its on-screen text timings now follow the English VO; its MP4 is still the v1-era render.
 - The Darija voice is edge-tts JamalNeural. Its Moroccan pronunciation is decent but not a human voice actor.
