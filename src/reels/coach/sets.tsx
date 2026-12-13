@@ -121,3 +121,121 @@ export const HomeSet: React.FC<{day: number; hours: number; time: number}> = ({d
 export const HomeLight: React.FC<{day: number}> = ({day}) => (
   <rect x={-2000} y={-2000} width={5000} height={6000} fill="#0A1430" opacity={0.38 * Math.max(0, 1 - day * 1.5)} />
 );
+
+/**
+ * BedroomSet — the coach asleep in bed, seen from the foot of the bed (same front view as the rig):
+ * wall + window (night → morning), headboard, pillow, mattress, nightstand with lamp, water, alarm clock and a
+ * phone lying face-down (no scrolling). Draw `Coach` with legs={false} and underArms={<Duvet …/>} on top.
+ */
+export const BedroomSet: React.FC<{day: number; hours: number; time: number}> = ({day, hours, time}) => {
+  const skyTop = ramp3('#0A1430', '#5D6FB8', '#86CDF2', day);
+  const skyBot = ramp3('#1C2B57', '#F6A97A', '#DDF2FB', day);
+  const wall = ramp3('#232D4C', '#8E7F86', '#E6DCCB', day);
+  const wood = ramp3('#2B2232', '#6A4C3D', '#9C6E4C', day);
+  const woodHi = ramp3('#3A2E42', '#80604C', '#B5855E', day);
+  const sheet = ramp3('#3E4A73', '#8C96B8', '#C9D3EA', day);
+  const pillow = ramp3('#4A5680', '#A3ABC6', '#EEF1F8', day);
+  const starA = Math.max(0, 1 - day * 2.2);
+  const lamp = Math.max(0, 1 - day * 1.8);
+  const h = Math.floor(hours) % 24;
+  const m = Math.floor((hours % 1) * 60);
+  const clock = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  const sunK = Math.min(1, Math.max(0, (day - 0.3) * 3));
+  return (
+    <g>
+      <defs>
+        <linearGradient id="bs-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={skyTop} />
+          <stop offset="1" stopColor={skyBot} />
+        </linearGradient>
+        <radialGradient id="bs-lamp" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFD58A" stopOpacity={0.6} />
+          <stop offset="1" stopColor="#FFD58A" stopOpacity={0} />
+        </radialGradient>
+        <linearGradient id="bs-beam" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFF4D6" stopOpacity={0.45} />
+          <stop offset="1" stopColor="#FFF4D6" stopOpacity={0} />
+        </linearGradient>
+        <clipPath id="bs-win">
+          <rect x={800} y={170} width={280} height={420} />
+        </clipPath>
+      </defs>
+      <rect width={1080} height={1920} fill={wall} />
+      {/* window (right, cut by the frame) */}
+      <g clipPath="url(#bs-win)">
+        <rect x={800} y={170} width={280} height={420} fill="url(#bs-sky)" />
+        {Array.from({length: 10}, (_, i) => (
+          <circle key={i} cx={815 + ((i * 89) % 250)} cy={190 + ((i * 61) % 330)} r={i % 3 === 0 ? 3.5 : 2.2} fill="#fff" opacity={starA * (0.6 + 0.4 * Math.sin(time * 5 + i * 1.7))} />
+        ))}
+        <g opacity={Math.max(0, 1 - day * 1.6)}>
+          <circle cx={900} cy={260 + 240 * day} r={40} fill="#E9F3D9" />
+          <circle cx={917} cy={250 + 240 * day} r={38} fill={skyTop} />
+        </g>
+        <circle cx={1000} cy={620 - 330 * Math.max(0, (day - 0.35) / 0.65)} r={54} fill="#FFD866" opacity={sunK} />
+        <circle cx={1000} cy={620 - 330 * Math.max(0, (day - 0.35) / 0.65)} r={88} fill="#FFE9A0" opacity={0.35 * sunK} />
+        <path d="M 800 540 Q 850 500 900 530 Q 960 490 1020 525 Q 1060 505 1080 520 L 1080 590 L 800 590 Z" fill={ramp3('#0E1630', '#3E4670', '#6E9A78', day)} />
+      </g>
+      <rect x={792} y={162} width={300} height={436} fill="none" stroke={woodHi} strokeWidth={16} />
+      <line x1={940} y1={170} x2={940} y2={590} stroke={woodHi} strokeWidth={10} />
+      <line x1={800} y1={380} x2={1080} y2={380} stroke={woodHi} strokeWidth={10} />
+      {/* morning light across the bed */}
+      <path d="M 800 590 L 1080 590 L 760 1920 L 200 1920 Z" fill="url(#bs-beam)" opacity={Math.max(0, (day - 0.55) / 0.45)} />
+      {/* headboard */}
+      <rect x={250} y={400} width={580} height={330} rx={26} fill={wood} stroke={K.line} strokeWidth={6} />
+      <rect x={280} y={430} width={520} height={60} rx={14} fill={woodHi} opacity={0.6} />
+      {/* mattress / sheet in perspective */}
+      <path d="M 250 640 L 830 640 L 1000 1920 L 80 1920 Z" fill={sheet} stroke={K.line} strokeWidth={6} strokeLinejoin="round" />
+      {/* pillow (head rests on it) */}
+      <path d="M 330 450 Q 540 405 750 450 Q 790 560 750 670 Q 540 700 330 670 Q 290 560 330 450 Z" fill={pillow} stroke={K.line} strokeWidth={6} strokeLinejoin="round" />
+      <path d="M 360 640 Q 540 665 720 640" fill="none" stroke={K.line} strokeOpacity={0.25} strokeWidth={5} />
+      {/* nightstand (left) */}
+      <g>
+        <circle cx={120} cy={600} r={300} fill="url(#bs-lamp)" opacity={lamp} />
+        <rect x={0} y={760} width={240} height={330} rx={10} fill={wood} stroke={K.line} strokeWidth={6} />
+        <rect x={-10} y={740} width={260} height={34} rx={8} fill={woodHi} stroke={K.line} strokeWidth={6} />
+        <rect x={30} y={830} width={180} height={10} rx={4} fill={K.line} opacity={0.4} />
+        <circle cx={120} cy={930} r={9} fill={K.line} opacity={0.6} />
+        {/* lamp */}
+        <rect x={60} y={660} width={14} height={82} fill="#2B3440" />
+        <path d="M 20 670 L 114 670 L 96 590 L 38 590 Z" fill={lamp > 0.1 ? '#FFE3A6' : '#E8DCC2'} stroke={K.line} strokeWidth={5} strokeLinejoin="round" />
+        {/* glass of water */}
+        <path d="M 130 672 L 170 672 L 165 740 L 135 740 Z" fill="#BFE6F7" fillOpacity={0.55} stroke={K.line} strokeWidth={4} />
+        <path d="M 133 695 L 167 695 L 165 740 L 135 740 Z" fill="#7FC8EE" fillOpacity={0.55} />
+        {/* alarm clock */}
+        <rect x={172} y={688} width={70} height={52} rx={10} fill="#1C232B" stroke={K.line} strokeWidth={4} />
+        <text x={207} y={724} textAnchor="middle" fill="#FF5A5A" style={{font: '700 24px "Poppins", sans-serif'}}>
+          {clock}
+        </text>
+        {/* phone face-down */}
+        <rect x={30} y={748} width={70} height={18} rx={5} fill="#1C232B" transform="rotate(-6 65 757)" />
+      </g>
+    </g>
+  );
+};
+
+/** duvet pulled up to the chest, with soft folds and knee bumps */
+export const Duvet: React.FC<{day: number; breath?: number}> = ({day, breath = 0}) => {
+  const c = ramp3('#2C3A66', '#6E7FB0', '#7F9BD6', day);
+  const hi = ramp3('#3A4A7E', '#8494C4', '#9DB4E6', day);
+  const fold = ramp3('#4A5680', '#B5BCD6', '#F2F4FA', day);
+  const y = 880 - 6 * breath;
+  return (
+    <g>
+      <path d={`M 230 ${y} Q 540 ${y - 22} 850 ${y} L 1040 1940 L 40 1940 Z`} fill={c} stroke={K.line} strokeWidth={6} strokeLinejoin="round" />
+      {/* folded-back sheet */}
+      <path d={`M 224 ${y - 4} Q 540 ${y - 28} 856 ${y - 4} L 862 ${y + 58} Q 540 ${y + 36} 218 ${y + 58} Z`} fill={fold} stroke={K.line} strokeWidth={6} strokeLinejoin="round" />
+      {/* knees under the duvet */}
+      <ellipse cx={440} cy={1420} rx={120} ry={80} fill={hi} opacity={0.7} />
+      <ellipse cx={650} cy={1430} rx={120} ry={80} fill={hi} opacity={0.7} />
+      {[
+        'M 300 1080 Q 380 1180 360 1320',
+        'M 770 1100 Q 700 1210 730 1330',
+        'M 545 1200 Q 560 1450 540 1700',
+        'M 220 1500 Q 300 1600 260 1800',
+        'M 860 1520 Q 800 1640 840 1820',
+      ].map((d, i) => (
+        <path key={i} d={d} fill="none" stroke={K.line} strokeOpacity={0.28} strokeWidth={6} strokeLinecap="round" />
+      ))}
+    </g>
+  );
+};

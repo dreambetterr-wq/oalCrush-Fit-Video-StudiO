@@ -41,6 +41,10 @@ export type CoachPose = {
   muscle?: number;
   /** unique id prefix when several coaches share one document */
   uid?: string;
+  /** draw legs + sneakers (false when covered, e.g. lying under a duvet) */
+  legs?: boolean;
+  /** layer drawn over the body but under the arms (e.g. a duvet) */
+  underArms?: React.ReactNode;
 };
 
 import {FORE, K, LW, NECK, P, SH_L, SH_R, UPPER, armGeom} from './rig';
@@ -117,7 +121,7 @@ const Head: React.FC<{blink: number; effort: number; confident?: number}> = ({bl
 };
 
 export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
-  const {elbow, shoulder = 0, blink = 0, tilt = 0, bob = 0, effort = 0, breath = 0, xray = 0, dim = 0, act = 0, time = 0, dumbbell = true, confident = 0, muscle = 0, uid = 'c'} = pose;
+  const {elbow, shoulder = 0, blink = 0, tilt = 0, bob = 0, effort = 0, breath = 0, xray = 0, dim = 0, act = 0, time = 0, dumbbell = true, confident = 0, muscle = 0, uid = 'c', legs = true, underArms = null} = pose;
   const upperRot = -6 + shoulder;
   const foreRot = 180 - elbow; // true interior elbow angle: 180 = straight, 40 = fully flexed
   const g = armGeom(upperRot, foreRot);
@@ -152,7 +156,7 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
         </defs>
       ) : null}
       {/* ── legs (behind torso) ── */}
-      <g>
+      <g display={legs ? undefined : 'none'}>
         {[
           {x1: 455, x2: 440},
           {x1: 625, x2: 640},
@@ -190,6 +194,7 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
         <Head blink={blink} effort={effort} confident={confident} />
       </g>
 
+      {underArms}
       {/* ── left arm (resting on the knee) ── */}
       <g transform={`translate(${SH_L.x} ${SH_L.y}) rotate(14)`}>
         <Seg len={UPPER} w={64} fill={K.skin} />

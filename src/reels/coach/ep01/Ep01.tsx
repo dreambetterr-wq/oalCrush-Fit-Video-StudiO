@@ -17,7 +17,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Coach, CoachPose} from '../Coach';
 import {SetShapes} from '../CurlTest';
-import {HomeSet, HomeLight} from '../sets';
+import {BedroomSet, Duvet, HomeLight} from '../sets';
 import {FiberBundle, ProteinSynthesis, aminoAnchor, psChainTip, PS} from '../micro';
 import {anatomyGeo, HL, FIB} from '../Anatomy';
 import {BrandBug, Card, FONT, Keyword, LIME, NAVY, Tag, vis} from '../ui';
@@ -199,6 +199,7 @@ const SceneTrain: React.FC<{t: number}> = ({t}) => {
 };
 
 /** scene 04 */
+/** scene 04 — asleep in bed (night → morning), wakes at 15.6 */
 const SceneRest: React.FC<{t: number}> = ({t}) => {
   const cam = keyCam(t, CAM_H);
   const day = sm(r01(t, 14.9, 16.4));
@@ -208,25 +209,27 @@ const SceneRest: React.FC<{t: number}> = ({t}) => {
     elbow: 158,
     shoulder: 0,
     blink: Math.max(1 - awake, blinkAt(t, [16.5])),
-    tilt: 9 * (1 - sm(r01(t, 15.5, 16.0))),
-    bob: 2 * Math.sin((2 * Math.PI * t) / 3.4),
+    tilt: 7 * (1 - sm(r01(t, 15.5, 16.0))),
+    bob: 1.2 * Math.sin((2 * Math.PI * t) / 3.4),
     breath: 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / (awake > 0.5 ? 2.5 : 3.4)),
     dumbbell: false,
     confident: 0.6 * sm(r01(t, 15.8, 16.3)),
     uid: 'home',
+    legs: false,
   };
+  pose.underArms = <Duvet day={day} breath={pose.breath} />;
   const g = armGeom(-6, 180 - pose.elbow);
   const bic = lerpV(g.U(80, -26), g.U(130, -26), 0.5);
   const repair = vis(t, 12.6, 16.9);
   const zs = [0, 1, 2].map((i) => {
     const u = ((t - 12.2) * 0.45 + i / 3) % 1;
-    return {x: 640 + 60 * u + 12 * Math.sin(u * 7), y: 360 - 170 * u, o: Math.sin(Math.PI * u) * (1 - awake), sz: 40 + 26 * u};
+    return {x: 680 + 60 * u + 12 * Math.sin(u * 7), y: 440 - 140 * u, o: Math.sin(Math.PI * u) * (1 - awake), sz: 40 + 26 * u};
   });
   return (
     <AbsoluteFill style={{background: '#2A3556'}}>
       <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
         <g transform={camT(cam)}>
-          <HomeSet day={day} hours={hours} time={t} />
+          <BedroomSet day={day} hours={hours} time={t} />
           <Coach pose={pose} />
           <HomeLight day={day} />
           {/* repair keeps going for hours after training (glow on the trained biceps) */}
@@ -515,7 +518,7 @@ export const Ep01: React.FC<{lang?: 'en' | 'ar'}> = ({lang = 'en'}) => {
     body = <StripWipe t={t} a={31.95} dur={0.5} n={6} A={<ScenePayoff t={t} />} B={<SceneCTA t={t} />} />;
   }
   // brand bug colour follows the background: navy on the bright park / morning room, white elsewhere
-  const light = t < 11.85 ? xrayA(t) > 0.5 : t < 16.9 ? sm(r01(t, 14.9, 16.4)) < 0.6 : t < 29.2;
+  const light = t < 11.85 ? xrayA(t) > 0.5 : t < 17.15 ? sm(r01(t, 14.9, 16.4)) < 0.6 : t < 29.2;
   const vol = (fr: number) => {
     const s = fr / fps;
     // gym ambience only where the coach trains
