@@ -33,6 +33,14 @@ export type CoachPose = {
   act?: number;
   /** seconds, for the force pulses */
   time?: number;
+  /** draw the dumbbell in the working hand (default true) */
+  dumbbell?: boolean;
+  /** 0…1 confident look: brows up, wider smile */
+  confident?: number;
+  /** long-term adaptation 0…1: slightly fuller biceps (never used within a single rep) */
+  muscle?: number;
+  /** unique id prefix when several coaches share one document */
+  uid?: string;
 };
 
 import {FORE, K, LW, NECK, P, SH_L, SH_R, UPPER, armGeom} from './rig';
@@ -59,10 +67,10 @@ const Dumbbell: React.FC = () => (
   </g>
 );
 
-const Head: React.FC<{blink: number; effort: number}> = ({blink, effort}) => {
+const Head: React.FC<{blink: number; effort: number; confident?: number}> = ({blink, effort, confident = 0}) => {
   const ey = 470;
   const eyeOpen = 1 - 0.9 * blink; // blink: scale Y 1 → 0.1
-  const browDrop = 10 * effort;
+  const browDrop = 10 * effort - 7 * confident;
   return (
     <g>
       {/* neck */}
@@ -97,7 +105,7 @@ const Head: React.FC<{blink: number; effort: number}> = ({blink, effort}) => {
       <path d="M 542 480 Q 556 520 538 528" fill="none" stroke={K.skinShade} strokeWidth={6} strokeLinecap="round" />
       {/* mouth: smile → gritted effort */}
       {effort < 0.5 ? (
-        <path d={`M 505 ${560 - 4 * effort} Q 540 ${585 - 30 * effort} 575 ${560 - 4 * effort}`} fill="none" stroke={K.line} strokeWidth={6} strokeLinecap="round" />
+        <path d={`M ${505 - 8 * confident} ${560 - 4 * effort - 4 * confident} Q 540 ${585 - 30 * effort + 10 * confident} ${575 + 8 * confident} ${560 - 4 * effort - 4 * confident}`} fill="none" stroke={K.line} strokeWidth={6} strokeLinecap="round" />
       ) : (
         <g>
           <rect x={508} y={548} width={64} height={24} rx={10} fill="#fff" stroke={K.line} strokeWidth={5} />
@@ -109,11 +117,11 @@ const Head: React.FC<{blink: number; effort: number}> = ({blink, effort}) => {
 };
 
 export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
-  const {elbow, shoulder = 0, blink = 0, tilt = 0, bob = 0, effort = 0, breath = 0, xray = 0, dim = 0, act = 0, time = 0} = pose;
+  const {elbow, shoulder = 0, blink = 0, tilt = 0, bob = 0, effort = 0, breath = 0, xray = 0, dim = 0, act = 0, time = 0, dumbbell = true, confident = 0, muscle = 0, uid = 'c'} = pose;
   const upperRot = -6 + shoulder;
   const foreRot = 180 - elbow; // true interior elbow angle: 180 = straight, 40 = fully flexed
   const g = armGeom(upperRot, foreRot);
-  const bicep = 1 + 0.22 * Math.max(0, Math.min(1, (170 - elbow) / 120));
+  const bicep = (1 + 0.22 * Math.max(0, Math.min(1, (170 - elbow) / 120))) * (1 + 0.1 * muscle);
   const chest = 1 + 0.012 * breath;
   const hand = {x: g.E.x + g.fd.x * (FORE + 10), y: g.E.y + g.fd.y * (FORE + 10)};
   // x-ray sweep runs down the arm (world y 600 → 1230)
@@ -123,21 +131,21 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
     <g>
       {xr ? (
         <defs>
-          <linearGradient id="cx-grad-an" gradientUnits="userSpaceOnUse" x1={0} y1={sweepY - 28} x2={0} y2={sweepY + 4}>
+          <linearGradient id={`${uid}-grad-an`} gradientUnits="userSpaceOnUse" x1={0} y1={sweepY - 28} x2={0} y2={sweepY + 4}>
             <stop offset="0" stopColor="#fff" />
             <stop offset="1" stopColor="#000" />
           </linearGradient>
-          <linearGradient id="cx-grad-sk" gradientUnits="userSpaceOnUse" x1={0} y1={sweepY - 28} x2={0} y2={sweepY + 4}>
+          <linearGradient id={`${uid}-grad-sk`} gradientUnits="userSpaceOnUse" x1={0} y1={sweepY - 28} x2={0} y2={sweepY + 4}>
             <stop offset="0" stopColor="#3a3a3a" />
             <stop offset="1" stopColor="#fff" />
           </linearGradient>
-          <mask id="cx-an" maskUnits="userSpaceOnUse" x={-2000} y={-2000} width={5000} height={6000}>
-            <rect x={-2000} y={-2000} width={5000} height={6000} fill="url(#cx-grad-an)" />
+          <mask id={`${uid}-an`} maskUnits="userSpaceOnUse" x={-2000} y={-2000} width={5000} height={6000}>
+            <rect x={-2000} y={-2000} width={5000} height={6000} fill={`url(#${uid}-grad-an)`} />
           </mask>
-          <mask id="cx-sk" maskUnits="userSpaceOnUse" x={-2000} y={-2000} width={5000} height={6000}>
-            <rect x={-2000} y={-2000} width={5000} height={6000} fill="url(#cx-grad-sk)" />
+          <mask id={`${uid}-sk`} maskUnits="userSpaceOnUse" x={-2000} y={-2000} width={5000} height={6000}>
+            <rect x={-2000} y={-2000} width={5000} height={6000} fill={`url(#${uid}-grad-sk)`} />
           </mask>
-          <mask id="cx-arm" maskUnits="userSpaceOnUse" x={-2000} y={-2000} width={5000} height={6000}>
+          <mask id={`${uid}-arm`} maskUnits="userSpaceOnUse" x={-2000} y={-2000} width={5000} height={6000}>
             <line x1={g.S.x} y1={g.S.y} x2={g.E.x} y2={g.E.y} stroke="#fff" strokeWidth={84} strokeLinecap="round" />
             <line x1={g.E.x} y1={g.E.y} x2={g.W.x} y2={g.W.y} stroke="#fff" strokeWidth={74} strokeLinecap="round" />
           </mask>
@@ -179,7 +187,7 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
 
       {/* ── head ── */}
       <g transform={`translate(0 ${bob}) rotate(${tilt} ${NECK.x} ${NECK.y})`}>
-        <Head blink={blink} effort={effort} />
+        <Head blink={blink} effort={effort} confident={confident} />
       </g>
 
       {/* ── left arm (resting on the knee) ── */}
@@ -195,7 +203,7 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
       {dim > 0 ? <rect x={-2000} y={-2000} width={5000} height={6000} fill="#0C1822" opacity={dim} /> : null}
 
       {/* ── working arm skin: shoulder → elbow → wrist (ghosted where the x-ray has passed) ── */}
-      <g mask={xr ? 'url(#cx-sk)' : undefined}>
+      <g mask={xr ? `url(#${uid}-sk)` : undefined}>
         <g transform={`translate(${SH_R.x} ${SH_R.y}) rotate(${upperRot})`}>
           <Seg len={UPPER} w={68} fill={K.skin} />
           <ellipse cx={-14} cy={UPPER * 0.48} rx={30 * bicep} ry={58} fill={K.skin} stroke={K.line} strokeWidth={LW} />
@@ -208,20 +216,20 @@ export const Coach: React.FC<{pose: CoachPose}> = ({pose}) => {
         </g>
       </g>
       {xr ? (
-        <g mask="url(#cx-an)">
+        <g mask={`url(#${uid}-an)`}>
           <AnatomyArm g={g} act={act} time={time} />
         </g>
       ) : null}
       {/* scan line across the arm while the x-ray is moving */}
       {xray > 0.02 && xray < 0.98 ? (
-        <g mask="url(#cx-arm)">
+        <g mask={`url(#${uid}-arm)`}>
           <rect x={300} y={sweepY - 3} width={600} height={6} fill="#B8FF7A" />
           <rect x={300} y={sweepY - 14} width={600} height={28} fill="#8CF24A" opacity={0.35} />
         </g>
       ) : null}
       {/* hand + dumbbell stay solid and level */}
       <g transform={`translate(${hand.x.toFixed(2)} ${hand.y.toFixed(2)})`}>
-        <Dumbbell />
+        {dumbbell ? <Dumbbell /> : null}
         <ellipse cx={0} cy={0} rx={30} ry={36} fill={K.skin} stroke={K.line} strokeWidth={LW} />
         <path d="M -18 -12 h 36 M -18 4 h 36" stroke={K.skinShade} strokeWidth={4} strokeLinecap="round" />
       </g>

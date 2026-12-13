@@ -1,6 +1,7 @@
 import {MuscleBuilt, MUSCLE_SECONDS} from './reels/muscle/MuscleBuilt';
 import {CurlTest, CURL_TEST_SECONDS} from './reels/coach/CurlTest';
 import {CurlXray, CURL_XRAY_SECONDS} from './reels/coach/CurlXray';
+import {Ep01, EP01_FRAMES} from './reels/coach/ep01/Ep01';
 import {E03Cinema, E03C_SECONDS, E03C_SECONDS_AR} from './reels/goalcrush-math/e03c/E03Cinema';
 import React from 'react';
 import {Composition, Folder} from 'remotion';
@@ -80,6 +81,7 @@ export const Root: React.FC = () => (
         <Composition id="GCF-Muscle-Built" component={MuscleBuilt} durationInFrames={MUSCLE_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true}} />
         <Composition id="GCF-Coach-CurlTest" component={CurlTest} durationInFrames={CURL_TEST_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
         <Composition id="GCF-Coach-CurlXray" component={CurlXray} durationInFrames={CURL_XRAY_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
+        <Composition id="GCF-Ep01-Rest" component={Ep01} durationInFrames={EP01_FRAMES} fps={format.fps} width={format.width} height={format.height} />
         {/* E03 cinematic cut (35 s, voice-over driven): English main, Darija alternate */}
         <Composition id="GCF-Math-E03" component={E03Cinema} durationInFrames={Math.round(E03C_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true, lang: 'en' as const}} />
         <Composition id="GCF-Math-E03-darija" component={E03Cinema} durationInFrames={E03C_SECONDS_AR * format.fps} fps={format.fps} width={format.width} height={format.height} defaultProps={{sound: true, lang: 'ar' as const}} />

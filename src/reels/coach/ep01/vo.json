@@ -1,0 +1,373 @@
+[
+ {
+  "id": "l01",
+  "file": "audio/coach-ep01/l01.wav",
+  "cap": "hook",
+  "start": 0.15,
+  "duration": 1.95,
+  "words": [
+   {
+    "text": "واش",
+    "start": 0,
+    "end": 0.267
+   },
+   {
+    "text": "العضلات",
+    "start": 0.277,
+    "end": 0.773
+   },
+   {
+    "text": "كيكبرو",
+    "start": 0.783,
+    "end": 1.12
+   },
+   {
+    "text": "ملي",
+    "start": 1.13,
+    "end": 1.319
+   },
+   {
+    "text": "كترتاح",
+    "start": 1.328,
+    "end": 1.934
+   }
+  ]
+ },
+ {
+  "id": "l02",
+  "file": "audio/coach-ep01/l02.wav",
+  "cap": "tension",
+  "start": 3.1,
+  "duration": 3.27,
+  "words": [
+   {
+    "text": "البايسيبس",
+    "start": 0,
+    "end": 0.525
+   },
+   {
+    "text": "كيتقاد",
+    "start": 0.535,
+    "end": 0.961
+   },
+   {
+    "text": "وكيغلاض",
+    "start": 0.971,
+    "end": 1.696
+   },
+   {
+    "text": "هادا",
+    "start": 1.904,
+    "end": 2.241
+   },
+   {
+    "text": "شد",
+    "start": 2.251,
+    "end": 2.549
+   },
+   {
+    "text": "ميكانيكي",
+    "start": 2.559,
+    "end": 3.273
+   }
+  ]
+ },
+ {
+  "id": "l03",
+  "file": "audio/coach-ep01/l03.wav",
+  "cap": "stimulus",
+  "start": 7.2,
+  "duration": 4.18,
+  "words": [
+   {
+    "text": "كل",
+    "start": 0,
+    "end": 0.128
+   },
+   {
+    "text": "تكرار",
+    "start": 0.138,
+    "end": 0.594
+   },
+   {
+    "text": "كيعطي",
+    "start": 0.604,
+    "end": 1.021
+   },
+   {
+    "text": "إشارة",
+    "start": 1.031,
+    "end": 1.497
+   },
+   {
+    "text": "التمرين",
+    "start": 2.181,
+    "end": 2.707
+   },
+   {
+    "text": "إشارة",
+    "start": 2.717,
+    "end": 3.223
+   },
+   {
+    "text": "ماشي",
+    "start": 3.372,
+    "end": 3.778
+   },
+   {
+    "text": "نمو",
+    "start": 3.788,
+    "end": 4.165
+   }
+  ]
+ },
+ {
+  "id": "l04",
+  "file": "audio/coach-ep01/l04.wav",
+  "cap": "recovery",
+  "start": 12.2,
+  "duration": 3.66,
+  "words": [
+   {
+    "text": "من",
+    "start": 0,
+    "end": 0.108
+   },
+   {
+    "text": "بعد",
+    "start": 0.118,
+    "end": 0.307
+   },
+   {
+    "text": "التمرين",
+    "start": 0.317,
+    "end": 0.882
+   },
+   {
+    "text": "الجسم",
+    "start": 1.021,
+    "end": 1.457
+   },
+   {
+    "text": "كيبني",
+    "start": 1.467,
+    "end": 1.775
+   },
+   {
+    "text": "لساعات",
+    "start": 1.785,
+    "end": 2.479
+   },
+   {
+    "text": "والنعاس",
+    "start": 2.638,
+    "end": 3.174
+   },
+   {
+    "text": "كيعاون",
+    "start": 3.184,
+    "end": 3.67
+   }
+  ]
+ },
+ {
+  "id": "l05",
+  "file": "audio/coach-ep01/l05.wav",
+  "cap": "mps",
+  "start": 17.2,
+  "duration": 5.21,
+  "words": [
+   {
+    "text": "البروتين",
+    "start": 0,
+    "end": 0.505
+   },
+   {
+    "text": "كيولي",
+    "start": 0.515,
+    "end": 0.902
+   },
+   {
+    "text": "أحماض",
+    "start": 0.912,
+    "end": 1.368
+   },
+   {
+    "text": "أمينية",
+    "start": 1.378,
+    "end": 1.864
+   },
+   {
+    "text": "والعضلة",
+    "start": 1.993,
+    "end": 2.539
+   },
+   {
+    "text": "كتبني",
+    "start": 2.549,
+    "end": 2.916
+   },
+   {
+    "text": "بيهم",
+    "start": 2.926,
+    "end": 3.273
+   },
+   {
+    "text": "بروتينات",
+    "start": 3.283,
+    "end": 3.918
+   },
+   {
+    "text": "جداد",
+    "start": 3.928,
+    "end": 4.424
+   },
+   {
+    "text": "بشوية",
+    "start": 4.563,
+    "end": 5.158
+   }
+  ]
+ },
+ {
+  "id": "l06",
+  "file": "audio/coach-ep01/l06.wav",
+  "cap": "adapt",
+  "start": 23.2,
+  "duration": 5.62,
+  "words": [
+   {
+    "text": "تمرين",
+    "start": 0,
+    "end": 0.436
+   },
+   {
+    "text": "راحة",
+    "start": 0.584,
+    "end": 1.011
+   },
+   {
+    "text": "تمرين",
+    "start": 1.219,
+    "end": 1.795
+   },
+   {
+    "text": "راحة",
+    "start": 1.924,
+    "end": 2.39
+   },
+   {
+    "text": "ومع",
+    "start": 3.064,
+    "end": 3.372
+   },
+   {
+    "text": "الأسابيع",
+    "start": 3.382,
+    "end": 4.066
+   },
+   {
+    "text": "العضلة",
+    "start": 4.225,
+    "end": 4.751
+   },
+   {
+    "text": "كتولي",
+    "start": 4.761,
+    "end": 5.217
+   },
+   {
+    "text": "أقوى",
+    "start": 5.227,
+    "end": 5.594
+   }
+  ]
+ },
+ {
+  "id": "l07",
+  "file": "audio/coach-ep01/l07.wav",
+  "cap": "payoff",
+  "start": 28.97,
+  "duration": 2.88,
+  "words": [
+   {
+    "text": "درب",
+    "start": 0,
+    "end": 0.237
+   },
+   {
+    "text": "بذكاء",
+    "start": 0.247,
+    "end": 0.872
+   },
+   {
+    "text": "ريّح",
+    "start": 1.001,
+    "end": 1.338
+   },
+   {
+    "text": "مزيان",
+    "start": 1.348,
+    "end": 1.924
+   },
+   {
+    "text": "وابني",
+    "start": 2.063,
+    "end": 2.45
+   },
+   {
+    "text": "القوة",
+    "start": 2.46,
+    "end": 2.846
+   }
+  ]
+ },
+ {
+  "id": "l08",
+  "file": "audio/coach-ep01/l08.wav",
+  "cap": "cta-q",
+  "start": 32.0,
+  "duration": 1.37,
+  "words": [
+   {
+    "text": "واش",
+    "start": 0,
+    "end": 0.307
+   },
+   {
+    "text": "كتريّح",
+    "start": 0.317,
+    "end": 0.713
+   },
+   {
+    "text": "مزيان",
+    "start": 0.723,
+    "end": 1.338
+   }
+  ]
+ },
+ {
+  "id": "l09",
+  "file": "audio/coach-ep01/l09.wav",
+  "cap": "cta",
+  "start": 33.52,
+  "duration": 0.89,
+  "words": [
+   {
+    "text": "كتب",
+    "start": 0,
+    "end": 0.257
+   },
+   {
+    "text": "لينا",
+    "start": 0.267,
+    "end": 0.535
+   },
+   {
+    "text": "تحت",
+    "start": 0.545,
+    "end": 0.882
+   }
+  ]
+ }
+]
