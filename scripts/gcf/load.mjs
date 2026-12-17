@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 export const loadEpisode = async (id) => {
   const entry = path.join(os.tmpdir(), `gcf-entry-${id}.ts`);
-  fs.writeFileSync(entry, `export {SCRIPT} from ${JSON.stringify(path.join(root, `src/gcf/episodes/${id}/script.ts`))};\nexport * as motion from ${JSON.stringify(path.join(root, 'src/gcf/motion.ts'))};\n`);
+  fs.writeFileSync(entry, `export {SCRIPT} from ${JSON.stringify(path.join(root, `src/gcf/episodes/${id}/script.ts`))};\nexport * as motion from ${JSON.stringify(path.join(root, 'src/gcf/motion.ts'))};\nexport * as captions from ${JSON.stringify(path.join(root, 'src/gcf/captions.ts'))};\n`);
   const out = path.join(os.tmpdir(), `gcf-episode-${id}-${process.pid}.mjs`);
   buildSync({entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error', nodePaths: [path.join(root, 'node_modules')],
     // the face/coach asset modules touch the browser only when used; stub remotion for Node

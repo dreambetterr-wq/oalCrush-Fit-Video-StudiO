@@ -17,7 +17,7 @@ import {loadEpisode} from './load.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const id = process.argv[2];
 if (!id) throw new Error('usage: node scripts/gcf/lint.mjs <episode-id>');
-const {SCRIPT: e} = await loadEpisode(id);
+const {SCRIPT: e, captions: CAP} = await loadEpisode(id);
 const voFile = path.join(root, `src/gcf/episodes/${id}/vo.json`);
 const vo = fs.existsSync(voFile) ? JSON.parse(fs.readFileSync(voFile, 'utf8')) : null;
 
@@ -113,6 +113,20 @@ else {
       else say('OK', 'sync', `cue "${c}" at ${hit.t.toFixed(2)} s (${o.kind} in at ${o.from} s)`);
     }
   }
+  // captions: phrase chunks as the renderer shows them (src/gcf/captions.ts)
+  const cw = vo.lines.flatMap((l, i) => l.words.map((w) => ({text: w.text, start: e.vo[i].at + w.start, end: e.vo[i].at + w.end, key: false, line: i})));
+  const chunks = CAP.captionChunks(cw);
+  const ct = CAP.chunkTimes(chunks);
+  const singles = chunks.filter((c) => c.length === 1).map((c) => c[0].text);
+  const long = ct.filter((c) => c.text.length > CAP.MAX_CHARS);
+  const shortShow = ct.filter((c) => c.to - c.from < CAP.MIN_SHOW);
+  const crossLine = chunks.filter((c) => new Set(c.map((w) => w.line)).size > 1);
+  if (singles.length) say('WARN', 'captions', `single-word chunks: ${singles.join(', ')}`);
+  if (long.length) say('FAIL', 'captions', `wider than one line (> ${CAP.MAX_CHARS} chars): ${long.map((c) => `"${c.text}"`).join(', ')}`);
+  if (shortShow.length) say('WARN', 'captions', `on screen < ${CAP.MIN_SHOW} s: ${shortShow.map((c) => `"${c.text}" ${(c.to - c.from).toFixed(2)} s`).join(', ')}`);
+  if (crossLine.length) say('FAIL', 'captions', 'a chunk spans two voice lines');
+  const minShow = Math.min(...ct.map((c) => c.to - c.from));
+  say('OK', 'captions', `${chunks.length} phrase chunks, ${singles.length} single words, shortest on screen ${minShow.toFixed(2)} s, widest ${Math.max(...ct.map((c) => c.text.length))} chars (max ${CAP.MAX_CHARS})`);
   const total = vo.lines.reduce((s, l) => s + l.duration, 0);
   say('OK', 'voice', `${vo.lines.length} lines, ${total.toFixed(1)} s of speech (${((100 * total) / e.seconds).toFixed(0)}% of the episode)`);
 }

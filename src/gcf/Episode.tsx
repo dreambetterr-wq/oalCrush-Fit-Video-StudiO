@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Easing, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {AnatomicalHeart} from './science/AnatomicalHeart';
 import {BRAND} from './brand';
 import {GcfCoach} from './cast/GcfCoach';
@@ -56,7 +56,9 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
   let dip = 0;
   for (let i = 1; i < e.beats.length; i++) {
     if (e.beats[i].set === e.beats[i - 1].set) continue;
-    dip = Math.max(dip, 1 - Math.abs(t - e.beats[i].from) / 0.14);
+    // darkest on the 2 frames around the cut, eased over 0.15 s each side (no single-frame blink)
+    const d = Math.max(0, Math.abs(t - e.beats[i].from) - 1 / 30);
+    dip = Math.max(dip, 1 - clampI(d, 0, 0.15, Easing.inOut(Easing.quad)));
   }
 
   const on = (o: Overlay) => t >= o.from - 0.01 && t <= o.to + 0.01;

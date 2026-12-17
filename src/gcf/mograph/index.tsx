@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, interpolate} from 'remotion';
 import {Logo} from '../../reels/kit';
 import {BRAND} from '../brand';
+import {captionChunks, chunkTimes} from '../captions';
 import type {Character, Overlay, Side} from '../types';
 
 /**
@@ -15,30 +16,19 @@ type Chars = Record<Side, Character>;
 export const clampI = (t: number, a: number, b: number, e: (x: number) => number = (x) => x) =>
   interpolate(t, [a, b], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: e});
 export const inOut = (t: number, from: number, to: number, d = 0.3) => Math.min(clampI(t, from, from + d, Easing.out(Easing.cubic)), 1 - clampI(t, to - d, to, Easing.in(Easing.cubic)));
-const LABEL: React.CSSProperties = {fontFamily: BRAND.body, fontWeight: 600, fontSize: 24, letterSpacing: '0.22em', textTransform: 'uppercase', color: BRAND.label};
+const LABEL: React.CSSProperties = {fontFamily: BRAND.body, fontWeight: 600, fontSize: 28, letterSpacing: '0.2em', textTransform: 'uppercase', color: BRAND.labelHi};
 const GLASS: React.CSSProperties = {background: BRAND.glass, border: `1.5px solid ${BRAND.glassLine}`, borderRadius: 26, boxShadow: '0 20px 60px rgba(0,0,0,0.45)', backdropFilter: 'blur(10px)', boxSizing: 'border-box'};
 const SHADOW = '0 6px 30px rgba(0,0,0,0.7)';
 
-/** captions: chunks of ≤ 4 words; spoken words white, the rest dim, key words underlined */
+/** captions: phrase chunks (src/gcf/captions.ts); spoken words white, the rest dim, key words underlined */
 export const Captions: React.FC<{words: Word[]; t: number; y: number}> = ({words, t, y}) => {
-  const chunks: Word[][] = [];
-  let cur: Word[] = [];
-  words.forEach((w, i) => {
-    cur.push(w);
-    const next = words[i + 1];
-    if (!next || next.line !== w.line || cur.length >= 4 || (/[,.:;!?]$/.test(w.text) && cur.length >= 2)) {
-      chunks.push(cur);
-      cur = [];
-    }
-  });
-  const idx = chunks.findIndex((c, i) => {
-    const next = chunks[i + 1];
-    const end = next && next[0].line === c[0].line ? next[0].start - 0.05 : c[c.length - 1].end + 0.45;
-    return t >= c[0].start - 0.08 && t < end;
-  });
+  const chunks = React.useMemo(() => captionChunks(words) as Word[][], [words]);
+  const times = React.useMemo(() => chunkTimes(chunks), [chunks]);
+  const idx = times.findIndex((c) => t >= c.from && t < c.to);
   if (idx < 0) return null;
   const c = chunks[idx];
-  const k = clampI(t, c[0].start - 0.08, c[0].start + 0.06);
+  // a chunk that starts with the video is fully on screen on frame 0 (no half-faded first frame)
+  const k = c[0].start < 0.25 ? 1 : clampI(t, c[0].start - 0.08, c[0].start + 0.06);
   return (
     <div style={{position: 'absolute', left: 50, right: 50, top: y, display: 'flex', justifyContent: 'center', opacity: k}}>
       <div style={{padding: '14px 30px 20px', borderRadius: 18, background: 'rgba(6,10,28,0.5)', textAlign: 'center'}}>
@@ -109,7 +99,7 @@ export const Gauge: React.FC<{o: Extract<Overlay, {kind: 'gauge'}>; t: number; c
           );
         })}
       </div>
-      <div style={{marginTop: 70, fontFamily: BRAND.body, fontWeight: 500, fontSize: 24, color: BRAND.label}}>{o.source}</div>
+      <div style={{marginTop: 70, fontFamily: BRAND.body, fontWeight: 500, fontSize: 32, color: BRAND.labelHi}}>{o.source}</div>
     </div>
   );
 };
@@ -210,13 +200,14 @@ export const StatBars: React.FC<{o: Extract<Overlay, {kind: 'bars'}>; t: number;
               <div style={{fontFamily: BRAND.body, fontWeight: 600, fontSize: 38, color: '#fff', marginBottom: 12}}>{b.label}</div>
               <div style={{display: 'flex', alignItems: 'center', gap: 24}}>
                 <div style={{height: 38, width: Math.max(8, 560 * (b.value / max) * kb), borderRadius: 10, background: o.color, boxShadow: `0 0 26px ${o.color}99`}} />
-                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 72, color: o.color, opacity: Math.min(1, kb * 3), textShadow: '0 4px 18px rgba(0,0,0,0.5)', fontVariantNumeric: 'tabular-nums'}}>{b.text.replace(/\d+/, String(Math.round(b.value * kb)))}</div>
+                {/* the final value only (never an intermediate number): it appears with the bar, scale 0.8 → 1 */}
+                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 72, color: o.color, opacity: clampI(t, at[i] - 0.05, at[i] + 0.15), transform: `scale(${0.8 + 0.2 * clampI(t, at[i] - 0.05, at[i] + 0.25, Easing.out(Easing.back(2)))})`, transformOrigin: 'left center', textShadow: '0 4px 18px rgba(0,0,0,0.5)', fontVariantNumeric: 'tabular-nums'}}>{b.text}</div>
               </div>
             </div>
           );
         })}
       </div>
-      <div style={{marginTop: 30, fontFamily: BRAND.body, fontWeight: 500, fontSize: 29, lineHeight: 1.35, color: BRAND.label, opacity: clampI(t, at[at.length - 1] + 0.4, at[at.length - 1] + 0.9)}}>{o.note}</div>
+      <div style={{marginTop: 30, fontFamily: BRAND.body, fontWeight: 500, fontSize: 34, lineHeight: 1.35, color: BRAND.labelHi, opacity: clampI(t, at[at.length - 1] + 0.4, at[at.length - 1] + 0.9)}}>{o.note}</div>
     </div>
   );
 };
@@ -278,7 +269,7 @@ export const IconRow: React.FC<{o: Extract<Overlay, {kind: 'iconRow'}>; t: numbe
           );
         })}
       </div>
-      {o.sub ? <div style={{marginTop: 30, padding: '12px 28px', borderRadius: 14, background: 'rgba(6,10,28,0.6)', fontFamily: BRAND.body, fontWeight: 700, fontSize: 42, color: '#fff', opacity: kSub, transform: `translateY(${(1 - kSub) * 16}px)`}}>{o.sub}</div> : null}
+      {o.sub ? <div style={{marginTop: 30, maxWidth: 860, padding: '14px 32px', borderRadius: 14, background: 'rgba(6,10,28,0.66)', fontFamily: BRAND.body, fontWeight: 700, fontSize: 44, lineHeight: 1.25, textAlign: 'center', textWrap: 'balance', color: '#fff', opacity: kSub, transform: `translateY(${(1 - kSub) * 16}px)`}}>{o.sub}</div> : null}
     </div>
   );
 };

@@ -9,6 +9,8 @@ export const BRAND = {
   white: '#ffffff',
   dimText: 'rgba(255,255,255,0.42)',
   label: 'rgba(205,215,255,0.72)',
+  /** small text on glass (≥ 28 px): higher contrast */
+  labelHi: 'rgba(222,230,255,0.9)',
   glass: 'rgba(10,16,38,0.74)',
   glassLine: 'rgba(150,175,255,0.2)',
   title: '"Outfit", "Cairo", "Inter", sans-serif',

@@ -72,7 +72,7 @@ export const SCRIPT: EpisodeSpec = {
     {kind: 'bars', from: VO[5] + 2.85, to: B[11], title: 'Brisk vs slow pace · risk of death', bars: [{label: 'Any cause', value: 24, text: '−24%', cue: '24%'}, {label: 'Cardiovascular', value: 21, text: '−21%', cue: '21%'}], note: 'Observational study, self-rated pace: an association, not proof of cause.', color: GREEN},
     {kind: 'chip', from: VO[6] + 0.3, to: B[12], text: 'Average pace · lower risk too', color: GREEN, y: 230},
     {kind: 'chip', from: VO[7] + 0.15, to: B[13], text: 'Observational · not proof', color: '#ffb547', y: 230},
-    {kind: 'iconRow', from: B[13] + 0.05, to: B[14], title: 'THE TALK TEST', sub: 'Brisk = you can talk, but not sing', items: [{icon: 'talk', label: 'Talk', ok: true, cue: 'talk,'}, {icon: 'sing', label: 'Sing', ok: false, cue: 'sing,'}]},
+    {kind: 'iconRow', from: B[13] + 0.05, to: B[14], title: 'THE TALK TEST', sub: 'You can talk, but you cannot comfortably sing.', items: [{icon: 'talk', label: 'Talk', ok: true, cue: 'talk,'}, {icon: 'sing', label: 'Sing', ok: false, cue: 'sing,'}]},
     {kind: 'tags', from: B[14] + 1.2, to: B[16]},
     {kind: 'cta', from: B[14] + 0.05, to: B[16], text: ['Team SLOW', 'or Team BRISK?', 'Comment below.']},
   ],
