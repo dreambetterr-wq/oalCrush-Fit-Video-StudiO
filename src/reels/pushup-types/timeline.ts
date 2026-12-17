@@ -1,0 +1,54 @@
+import type {TimedWord} from '../kit';
+import {risingCut, MatchCutCfg} from './matchCut';
+import {TypeId} from './types';
+import VO from './vo.json';
+
+/**
+ * "5 TYPES OF PEOPLE DOING PUSH-UPS": 42 s, 1080×1920, 30 fps. Single source of truth for every time.
+ *   0.0  hook title over the WORM            22.0–25.0  mid CTA (freeze, no voice)
+ *   0.0  1 WORM · 6.6 2 NODDER · 11.2 3 MOUNTAIN · 16.0 4 HALF REP · 25.0 5 REAL ONE (front)
+ *   28.6 REAL ONE side view → push-in → match cut → anatomy card (~8 s) → end CTA
+ */
+export const SECONDS = 42;
+export const FPS = 30;
+
+export type Shot = {id: TypeId | 'freeze' | 'realSide'; from: number; to: number};
+export const SHOTS: Shot[] = [
+  {id: 'worm', from: 0, to: 6.6},
+  {id: 'nodder', from: 6.6, to: 11.2},
+  {id: 'mountain', from: 11.2, to: 16.0},
+  {id: 'half', from: 16.0, to: 22.0},
+  {id: 'freeze', from: 22.0, to: 25.0},
+  {id: 'real', from: 25.0, to: 28.6},
+  {id: 'realSide', from: 28.6, to: SECONDS},
+];
+export const shotAt = (t: number) => SHOTS.find((s) => t >= s.from && t < s.to) ?? SHOTS[SHOTS.length - 1];
+export const TITLE_END = 2.1;
+export const FREEZE = {from: 22.0, to: 25.0, at: 21.95};
+
+/** voice lines (vo.json order) and where they start */
+export const VO_AT = [0.25, 2.25, 6.85, 11.45, 16.25, 25.25, 0, 38.0];
+/** match cut inside the realSide shot (local time from 28.6): slow controlled reps (0.75×), cut on the 2nd rising rep */
+export const REAL_SIDE: MatchCutCfg = {cut: risingCut(0.75, 1), open: 0.55, speed: 0.75, push: 1.5, scale: 0.62, centre: {x: 540, y: 930}, cardX: 130, cardW: 820};
+const sideFrom = SHOTS.find((s) => s.id === 'realSide')!.from;
+export const CUT_AT = sideFrom + REAL_SIDE.cut;
+/** "Full range means your triceps and chest do the work." just after the card opens */
+VO_AT[6] = CUT_AT + REAL_SIDE.open + 0.35;
+export const CARD_CAPTION = 'Full range = your triceps and chest do the work.';
+export const END_AT = 38.0;
+
+export type VoLine = {id: number; file: string; text: string; duration: number; words: TimedWord[]};
+export const LINES: (VoLine & {at: number})[] = (VO.lines as VoLine[]).map((l, i) => ({...l, at: VO_AT[i]}));
+/** all words on the composition clock */
+export const WORDS: TimedWord[] = LINES.flatMap((l) => l.words.map((w) => ({text: w.text, start: l.at + w.start, end: l.at + w.end})));
+
+/** speech bubbles: after the type's name is spoken, to the end of its shot */
+export const BUBBLE: Partial<Record<TypeId, {from: number; to: number}>> = {
+  worm: {from: 3.4, to: 6.5},
+  nodder: {from: 7.9, to: 11.1},
+  mountain: {from: 12.6, to: 15.9},
+  half: {from: 17.4, to: 21.95},
+};
+/** HALF REP counter: 1 → 50 over the shot (fast, the reps are tiny), frozen at 50 in the mid CTA */
+export const COUNT = {from: 16.4, to: 21.6, max: 50};
+export const countAt = (t: number) => Math.max(0, Math.min(COUNT.max, Math.floor(1 + ((t - COUNT.from) / (COUNT.to - COUNT.from)) * (COUNT.max - 1))));

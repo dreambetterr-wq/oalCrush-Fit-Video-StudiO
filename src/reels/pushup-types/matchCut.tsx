@@ -4,6 +4,7 @@ import {CameraState} from '../../engine/camera';
 import {SplitStage} from '../../engine/SplitStage';
 import DATA from './data.json';
 import {KIT, KitCoach} from './KitCoach';
+import {Stage3D, StreetBackdrop} from './stage';
 
 /**
  * The approved push-up match cut, parameterised:
@@ -81,7 +82,7 @@ const geometry = (c: MatchCutCfg) => {
 };
 
 /** world roll about x through the elbow that makes the coach's forearm vertical at the cut */
-const rollFor = (c: MatchCutCfg) => {
+export const rollFor = (c: MatchCutCfg) => {
   const f = clipTime(c, c.cut) * C.fps;
   const e = sample3(C.elbow, f);
   const w = sample3(C.wrist, f);
@@ -92,7 +93,7 @@ const rollFor = (c: MatchCutCfg) => {
 };
 const pushK = (c: MatchCutCfg, t: number) => clampI(t, c.cut - c.push, c.cut, Easing.inOut(Easing.sin));
 
-const cameraAt = (c: MatchCutCfg, t: number): CameraState => {
+export const cameraAt = (c: MatchCutCfg, t: number): CameraState => {
   const fCut = clipTime(c, c.cut) * C.fps;
   const elbowCut = sample3(C.elbow, fCut);
   const sR = sample3(C.shoulderR, fCut);
@@ -111,11 +112,33 @@ const cameraAt = (c: MatchCutCfg, t: number): CameraState => {
 };
 
 /** the coach shot (beige set), with the push-in and roll toward the cut */
-export const CoachShot: React.FC<{c: MatchCutCfg; t: number; push?: boolean}> = ({c, t, push = true}) => {
+export const CoachShot: React.FC<{c: MatchCutCfg; t: number; push?: boolean; street?: boolean}> = ({c, t, push = true, street}) => {
   const fCut = clipTime(c, c.cut) * C.fps;
   const elbowCut = sample3(C.elbow, fCut);
   const tt = push ? t : 0;
   const roll = rollFor(c) * clampI(tt, c.cut - c.push, c.cut, Easing.inOut(Easing.cubic));
+  const coach = <KitCoach clip="pushup" time={Math.min(clipTime(c, t), C.duration - 1e-4)} />;
+  if (street) {
+    // the blurred street behind a transparent 3D layer; the plate turns with the camera roll (about the elbow)
+    const cam = cameraAt(c, tt);
+    const k = pushK(c, tt);
+    return (
+      <AbsoluteFill>
+        <StreetBackdrop horizon={lerp(1000, 1250, k)} zoom={lerp(1.3, 2.2, k)} blur={lerp(7, 12, k)} rotate={(roll * 180) / Math.PI} origin={c.centre} />
+        <Stage3D cam={cam} floor={false}>
+          <group position={elbowCut} rotation={[roll, 0, 0]}>
+            <group position={elbowCut.map((v) => -v) as [number, number, number]}>
+              <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, 0.001, 0]}>
+                <planeGeometry args={[12, 12]} />
+                <shadowMaterial opacity={0.32} />
+              </mesh>
+              {coach}
+            </group>
+          </group>
+        </Stage3D>
+      </AbsoluteFill>
+    );
+  }
   return (
     <SplitStage background={BEIGE} fog={[30, 60]} panels={[{rect: {x: 0, y: 0, w: 1080, h: 1920}, lane: [0, 0, 0], camera: cameraAt(c, tt)}]}>
       <group position={elbowCut} rotation={[roll, 0, 0]}>
@@ -127,7 +150,7 @@ export const CoachShot: React.FC<{c: MatchCutCfg; t: number; push?: boolean}> = 
             <planeGeometry args={[40, 40]} />
             <meshStandardMaterial color={BEIGE} roughness={0.95} />
           </mesh>
-          <KitCoach clip="pushup" time={Math.min(clipTime(c, t), C.duration - 1e-4)} />
+          {coach}
         </group>
       </group>
     </SplitStage>
@@ -170,7 +193,7 @@ const Label: React.FC<{at: {x: number; y: number}; to: {x: number; y: number}; k
 /** a point on the forearm (clip px, the forearm does not move in the clip): between the radius and the ulna */
 const FOREARM = [560, 1330];
 
-export const AnatomyCard: React.FC<{c: MatchCutCfg; t: number; labelFs?: number}> = ({c, t, labelFs = 34}) => {
+export const AnatomyCard: React.FC<{c: MatchCutCfg; t: number; labelFs?: number; street?: boolean}> = ({c, t, labelFs = 34, street}) => {
   const {S, vid, card, toScreen} = geometry(c);
   const fr = anatomyFrame(c, t);
   const tLab = c.cut + c.open;
@@ -183,7 +206,8 @@ export const AnatomyCard: React.FC<{c: MatchCutCfg; t: number; labelFs?: number}
   const tagK = clampI(t, c.cut + 0.2, c.cut + 0.55);
   const k = S / 0.85;
   return (
-    <AbsoluteFill style={{background: BEIGE}}>
+    <AbsoluteFill style={{background: street ? undefined : BEIGE}}>
+      {street ? <StreetBackdrop horizon={1050} zoom={1.3} blur={9} dim={0.04} /> : null}
       <div style={{position: 'absolute', left: card.x, top: card.y, width: card.w, height: card.h, borderRadius: card.r, overflow: 'hidden', background: '#020006', boxShadow: '0 40px 90px rgba(70, 48, 18, 0.28), 0 10px 26px rgba(70, 48, 18, 0.18)'}}>
         <Img src={staticFile(`pushup-types/anat/${String(fr).padStart(3, '0')}.jpg`)} style={{position: 'absolute', left: vid.x - card.x, top: vid.y - card.y, width: vid.w, height: vid.h}} />
       </div>
@@ -210,15 +234,15 @@ export const IrisRing: React.FC<{c: MatchCutCfg; t: number}> = ({c, t}) => {
 };
 
 /** the whole match-cut shot: coach → iris → anatomy card */
-export const MatchCutShot: React.FC<{c: MatchCutCfg; t: number; labelFs?: number; push?: boolean}> = ({c, t, labelFs, push}) => {
+export const MatchCutShot: React.FC<{c: MatchCutCfg; t: number; labelFs?: number; push?: boolean; street?: boolean}> = ({c, t, labelFs, push, street}) => {
   const k = irisK(c, t);
   const r = k * Math.hypot(1080, 1920);
   return (
     <AbsoluteFill style={{background: BEIGE}}>
-      {k < 1 ? <CoachShot c={c} t={t} push={push} /> : null}
+      {k < 1 ? <CoachShot c={c} t={t} push={push} street={street} /> : null}
       {k > 0 ? (
         <AbsoluteFill style={{clipPath: `circle(${r}px at ${c.centre.x}px ${c.centre.y}px)`}}>
-          <AnatomyCard c={c} t={t} labelFs={labelFs} />
+          <AnatomyCard c={c} t={t} labelFs={labelFs} street={street} />
         </AbsoluteFill>
       ) : null}
       <IrisRing c={c} t={t} />
