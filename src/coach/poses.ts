@@ -450,10 +450,11 @@ export class PoseRig extends CoachRig {
     for (const [side, s] of SIDES) {
       const sx = this.sideX(s);
       this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, v(sx * 0.27, PoseRig.HAND_Y, hz), v(sx * 0.8, 0.1, -1));
-      this.orientHand(side, v(sx * 0.18, 0, 1), v(0, -1, 0));
+      // palm flat on the floor (anatomical palm facing down), fingers forward and a little out
+      this.orientPalm(side, v(sx * 0.18, 0, 1).normalize(), v(0, -1, 0));
     }
     this.rotateRig('Neck', qAxis(X, -0.12));
-    this.curlFingers(0.08);
+    this.curlFingers(0.04);
   }
 
   /**

@@ -26,25 +26,28 @@ const faceCam = (rig: PoseRig, pitch = -0.35, yaw = -0.55) => rig.look(yaw, pitc
 
 /** WORM: real reps, but the hips sag and drop first; the chest stays up (a believable sag, not a cobra) */
 const worm = (rig: PoseRig, t: number) => {
-  const k = rep(t, 1.6, 0.5);
-  rig.hingePlank({h: lerp(TOP_H, 0.47, k), hinge: -lerp(0.4, 0.9, k)});
+  // full reps, the hips sag and hit the bottom first; the chest stays high
+  const k = rep(t, 1.5, 0.5);
+  rig.hingePlank({h: lerp(TOP_H, 0.33, k), hinge: -lerp(0.45, 1.0, k)});
   faceCam(rig, -0.3);
 };
 /** NODDER: a solid plank, arms straight; only the head dips down and comes back */
 const nodder = (rig: PoseRig, t: number) => {
-  rig.hingePlank({h: TOP_H, hinge: 0});
-  const k = rep(t, 1.2, 0.5);
-  rig.look(-0.55, lerp(-0.3, 0.55, k));
+  const k = rep(t, 1.1, 0.5);
+  // the body barely moves (3 cm), the head does the whole 'push-up'
+  rig.hingePlank({h: TOP_H - 0.03 * k, hinge: 0});
+  rig.look(-0.55, lerp(-0.35, 0.75, k));
 };
 /** MOUNTAIN: hips piked up high (an inverted V), the arms bend a little */
 const mountain = (rig: PoseRig, t: number) => {
-  rig.hingePlank({h: lerp(0.52, 0.44, rep(t, 1.6)), hinge: 1.0, reach: 0.06});
+  // pike reps: the head goes toward the floor, the hips stay in the sky
+  rig.hingePlank({h: lerp(0.54, 0.32, rep(t, 1.6)), hinge: 1.0, reach: 0.06});
   faceCam(rig, -0.45);
 };
 /** HALF REP: the elbows barely bend (~4 cm), fast */
-export const HALF_PERIOD = 0.4;
+export const HALF_PERIOD = 0.45;
 const half = (rig: PoseRig, t: number) => {
-  rig.hingePlank({h: TOP_H - 0.04 * rep(t, HALF_PERIOD, 0.5)});
+  rig.hingePlank({h: TOP_H - 0.09 * rep(t, HALF_PERIOD, 0.5)});
   faceCam(rig);
 };
 /** REAL ONE: straight body, slow and controlled, chest close to the floor at the bottom */

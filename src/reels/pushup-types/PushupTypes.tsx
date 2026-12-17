@@ -4,7 +4,8 @@ import type {CameraState} from '../../engine/camera';
 import {KitCoach} from './KitCoach';
 import {MatchCutShot} from './matchCut';
 import {Stage3D, StreetBackdrop} from './stage';
-import {BUBBLE, CARD_CAPTION, COUNT, countAt, CUT_AT, END_AT, FREEZE, LINES, REAL_SIDE, SHOTS, shotAt, TITLE_END, WORDS} from './timeline';
+import {BUBBLE, CARD_CAPTION, COUNT, countAt, CUT_AT, END_AT, FORM, FREEZE, LINES, REAL_SIDE, SHOTS, shotAt, TITLE_END, WORDS} from './timeline';
+import {FormOverlay} from './form';
 import {TypeId, TYPES} from './types';
 import {Bubble, CardTitle, Counter, EndCta, GREEN, HookTitle, MidCta, Subtitles, TypeBadge} from './ui';
 
@@ -57,7 +58,9 @@ const SFX: {at: number; k: string; v?: number}[] = [
   {at: 7.2, k: 'boing', v: 0.35},
   {at: 10.8, k: 'boing', v: 0.3}, // the NODDER's head dip
   {at: 18.2, k: 'boing', v: 0.4}, // the MOUNTAIN
-  {at: FREEZE.from, k: 'scratch', v: 0.6},
+  {at: FORM.line, k: 'pop', v: 0.45},
+  {at: FORM.chest, k: 'pop', v: 0.45},
+  {at: FORM.slow, k: 'pop', v: 0.45},
   ...Array.from({length: COUNT.max}, (_, i) => ({at: COUNT.from + (i / (COUNT.max - 1)) * (COUNT.to - COUNT.from), k: 'tick', v: 0.22})),
   {at: CUT_AT, k: 'ding', v: 0.4},
   {at: END_AT - 0.15, k: 'whoosh', v: 0.4},
@@ -105,6 +108,7 @@ export const PushupTypes: React.FC = () => {
       {showBadge ? <TypeBadge n={T.n} name={T.name} color={T.badge} t={t} from={shot.id === 'realSide' ? 0 : badgeFrom} /> : null}
       {b && shot.id !== 'freeze' ? <Bubble text={T.bubble} color={T.badge} t={t} from={b.from} to={b.to} box={f.bubble} tip={f.tip} /> : null}
       {typeId === 'half' && shot.id !== 'freeze' ? <Counter n={countAt(tCount)} max={COUNT.max} color={T.badge} t={tCount} changedAt={COUNT_CHANGE(tCount)} x={810} y={600} show={t >= COUNT.from ? 1 : 0} /> : null}
+      {shot.id === 'realSide' && t < FORM.end ? <FormOverlay c={REAL_SIDE} tLocal={t - SIDE_FROM} at={FORM} t={t} /> : null}
       {shot.id === 'realSide' && t < END_AT ? <CardTitle text={CARD_CAPTION} t={t} from={CUT_AT + REAL_SIDE.open} /> : null}
       <MidCta t={t} from={FREEZE.from} to={FREEZE.to} />
       <EndCta
