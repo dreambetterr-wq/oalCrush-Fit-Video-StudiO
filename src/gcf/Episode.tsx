@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {AbsoluteFill, Audio, Easing, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Easing, getInputProps, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {AnatomicalHeart} from './science/AnatomicalHeart';
 import {BRAND} from './brand';
 import {GcfCoach} from './cast/GcfCoach';
@@ -24,6 +24,33 @@ export const buildWords = (e: EpisodeSpec, vo: VoManifest): Word[] =>
     return l.words.map((w) => ({text: w.text, start: line.at + w.start, end: line.at + w.end, key: keys.has(norm(w.text)), line: i}));
   });
 
+/**
+ * Music ducking from the word timings, one gain per frame: down by `db` while the voice speaks (from 0.12 s before
+ * a word to 0.15 s after it; pauses shorter than 0.5 s stay ducked), attack 0.12 s, release 0.6 s (eased).
+ */
+export const duckCurve = (words: Word[], seconds: number, fps: number, db: number) => {
+  const n = Math.ceil(seconds * fps) + 1;
+  const on = new Float32Array(n);
+  const iv: [number, number][] = [];
+  for (const w of words) {
+    const a = w.start - 0.12;
+    const b = w.end + 0.15;
+    const last = iv[iv.length - 1];
+    if (last && a - last[1] < 0.5) last[1] = Math.max(last[1], b);
+    else iv.push([a, b]);
+  }
+  for (const [a, b] of iv) for (let f = Math.max(0, Math.floor(a * fps)); f <= Math.min(n - 1, Math.ceil(b * fps)); f++) on[f] = 1;
+  const out = new Array<number>(n);
+  let d = on[0];
+  const up = 1 - Math.exp(-1 / (0.12 * fps / 3));
+  const down = 1 - Math.exp(-1 / (0.6 * fps / 3));
+  for (let f = 0; f < n; f++) {
+    d += (on[f] - d) * (on[f] > d ? up : down);
+    out[f] = Math.pow(10, (db * d) / 20);
+  }
+  return out;
+};
+
 /** time a cue word is spoken (first match after `from − 0.5`), else a stagger from `from` */
 export const cueTime = (words: Word[], cue: string, from: number, i: number) => words.find((w) => w.start >= from - 0.5 && norm(w.text) === norm(cue))?.start ?? from + 0.6 + i * 0.9;
 
@@ -32,6 +59,9 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const words = useMemo(() => buildWords(e, vo), [e, vo]);
+  const duck = useMemo(() => duckCurve(words, e.seconds, fps, e.music.duckDb ?? -10), [words, e.seconds, e.music.duckDb, fps]);
+  // QA stems (input prop `stem`): 'vo' | 'bed' (music + foley + sfx) | 'music' | 'foley' | 'sfx'; default all
+  const stem = ((getInputProps() as {stem?: string}).stem ?? 'all') as string;
   const cues = useMemo(
     () =>
       e.overlays.map((o) => {
@@ -119,18 +149,22 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
       })}
       <Captions words={words} t={t} y={BRAND.captionY} />
       <CutDip k={dip} />
-      <Audio src={staticFile(e.music.file)} volume={(f) => e.music.gain * Math.min(1, f / fps / 0.8, (e.seconds - f / fps) / 1.5)} />
-      {e.foley ? <Audio src={staticFile(e.foley.file)} volume={e.foley.gain} /> : null}
-      {e.sfx.map((x, i) => (
-        <Sequence key={`sfx${i}`} from={Math.max(0, Math.round(x.at * fps))} durationInFrames={Math.round(1.6 * fps)} layout="none">
-          <Audio src={staticFile(`audio/gcf-vs/sfx-${x.k}.wav`)} volume={x.v} />
-        </Sequence>
-      ))}
-      {vo.lines.map((l, i) => (
-        <Sequence key={l.id} from={Math.round(e.vo[i].at * fps)} durationInFrames={Math.ceil((l.duration + 0.3) * fps)} layout="none">
-          <Audio src={staticFile(l.file)} />
-        </Sequence>
-      ))}
+      {stem === 'all' || stem === 'bed' || stem === 'music' ? <Audio src={staticFile(e.music.file)} volume={(f) => e.music.gain * duck[Math.min(duck.length - 1, f)] * Math.min(1, f / fps / 0.8, (e.seconds - f / fps) / 1.5)} /> : null}
+      {e.foley && (stem === 'all' || stem === 'bed' || stem === 'foley') ? <Audio src={staticFile(e.foley.file)} volume={e.foley.gain} /> : null}
+      {stem === 'all' || stem === 'bed' || stem === 'sfx'
+        ? e.sfx.map((x, i) => (
+            <Sequence key={`sfx${i}`} from={Math.max(0, Math.round(x.at * fps))} durationInFrames={Math.round(1.6 * fps)} layout="none">
+              <Audio src={staticFile(`audio/gcf-vs/sfx-${x.k}.wav`)} volume={x.v} />
+            </Sequence>
+          ))
+        : null}
+      {stem === 'all' || stem === 'vo'
+        ? vo.lines.map((l, i) => (
+            <Sequence key={l.id} from={Math.round(e.vo[i].at * fps)} durationInFrames={Math.ceil((l.duration + 0.3) * fps)} layout="none">
+              <Audio src={staticFile(l.file)} />
+            </Sequence>
+          ))
+        : null}
     </AbsoluteFill>
   );
 };

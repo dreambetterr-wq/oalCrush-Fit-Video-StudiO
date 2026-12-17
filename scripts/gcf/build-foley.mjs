@@ -18,6 +18,7 @@ if (!id) throw new Error('usage: node scripts/gcf/build-foley.mjs <episode-id>')
 const {SCRIPT: e, motion} = await loadEpisode(id);
 
 const SR = 48000;
+const MIX = {ambience: 1, steps: 1, heart: 1, ...(e.foley?.mix ?? {})};
 const N = Math.round(e.seconds * SR);
 const out = new Float32Array(N);
 let seed = 12345;
@@ -83,7 +84,7 @@ for (const b of e.beats) {
   const z = Math.min(N, Math.floor(b.to * SR) + fade);
   for (let i = a; i < z; i++) {
     const g = Math.min(1, (i - a) / fade, (z - i) / fade);
-    out[i] += bed[b.set][i] * g;
+    out[i] += bed[b.set][i] * g * MIX.ambience;
   }
 }
 
@@ -107,7 +108,7 @@ for (const b of e.beats) {
   for (const side of motion.SIDES) {
     if (b.walkers[side].hidden) continue;
     const near = close ? (b.cam.follow === side ? 1 : 0.4) : Math.min(1, 3.2 / b.cam.dist);
-    const g = (b.set === 'lab' ? 0.09 : b.set === 'park' ? 0.11 : 0.14) * near * (b.dim ? 0.6 : 1);
+    const g = (b.set === 'lab' ? 0.09 : b.set === 'park' ? 0.11 : 0.14) * near * (b.dim ? 0.6 : 1) * MIX.steps;
     for (const at of motion.footContacts(e, b, side)) {
       add(step, at, g * (0.85 + 0.3 * Math.abs(rnd())));
       steps++;
@@ -129,7 +130,7 @@ for (const b of e.beats) {
   for (const side of motion.SIDES) {
     if (b.walkers[side].hidden) continue;
     const hz = e.heart.beatHz[side];
-    const g = (b.cam.dist < 2.5 ? 0.5 : 0.3) * (side === 'b' ? 1 : 0.7);
+    const g = (b.cam.dist < 2.5 ? 0.5 : 0.3) * (side === 'b' ? 1 : 0.7) * MIX.heart;
     const start = b.from + b.xray.at;
     for (let n = Math.ceil(start * hz); n / hz < b.to; n++) {
       add(lub, (n + 0.04) / hz, g);
@@ -139,9 +140,9 @@ for (const b of e.beats) {
   }
 }
 
-// write 16-bit WAV (peak −3 dBFS)
+// write 16-bit WAV at the mixed level (no make-up gain, so the mix settings hold; limited to peak −3 dBFS)
 const peak = out.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
-const k = 0.708 / (peak + 1e-9);
+const k = Math.min(1, 0.708 / (peak + 1e-9));
 const buf = Buffer.alloc(44 + N * 2);
 buf.write('RIFF', 0);
 buf.writeUInt32LE(36 + N * 2, 4);

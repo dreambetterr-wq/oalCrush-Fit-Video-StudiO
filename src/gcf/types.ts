@@ -113,8 +113,10 @@ export type EpisodeSpec = {
   overlays: Overlay[];
   vo: VoLine[];
   claims: Claim[];
-  music: {file: string; gain: number};
+  /** music bed; `duckDb` (≤ 0): automatic ducking under the voice, from the word timings (default −10 dB) */
+  music: {file: string; gain: number; duckDb?: number};
   /** generated foley/ambience track (scripts/gcf/build-foley.mjs) */
-  foley?: {file: string; gain: number};
+  /** `mix`: relative layer levels baked by the builder (default 1 each) */
+  foley?: {file: string; gain: number; mix?: {ambience?: number; steps?: number; heart?: number}};
   sfx: {at: number; k: string; v: number}[];
 };

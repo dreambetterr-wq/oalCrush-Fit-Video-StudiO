@@ -138,17 +138,21 @@ export const SCRIPT: EpisodeSpec = {
       caveat: 'Validated rule of thumb, not a precise threshold.',
     },
   ],
-  music: {file: 'audio/gcf-vs/vs-walk/music.wav', gain: 0.13},
-  foley: {file: 'audio/gcf/slow-vs-brisk/foley.wav', gain: 1},
+  // procedural documentary score (scripts/gcf/build-music.py), ducked 10 dB under the voice from the word timings
+  music: {file: 'audio/gcf/slow-vs-brisk/music.wav', gain: 0.4, duckDb: -12},
+  // footsteps −10 dB and ambience −4.4 dB relative to the heartbeats (scripts/gcf/build-foley.mjs)
+  foley: {file: 'audio/gcf/slow-vs-brisk/foley.wav', gain: 1, mix: {ambience: 0.45, steps: 0.22, heart: 0.32}},
+  // sound only where it reinforces the picture: 3 location changes, the x-ray switch, the two results,
+  // the talk-test check and cross, a lift into the CTA (was 22 events, a whoosh on every cut)
   sfx: [
-    ...B.slice(1, -1).map((at) => ({at: at - 0.2, k: 'whoosh', v: 0.18})),
-    {at: B[4] + 0.1, k: 'xray', v: 0.35},
-    {at: VO[4] + 0.05, k: 'blip', v: 0.35},
-    {at: VO[5] + 3.17, k: 'blip', v: 0.3},
-    {at: VO[5] + 6.49, k: 'blip', v: 0.3},
-    {at: VO[7] + 3.11, k: 'blip', v: 0.3},
-    {at: VO[7] + 4.56, k: 'thump', v: 0.3},
-    {at: B[14] - 0.5, k: 'rise', v: 0.3},
+    // location changes: street → lab, lab → street, street → park
+    ...[B[3], B[6], B[11]].map((at) => ({at: at - 0.2, k: 'whoosh', v: 0.14})),
+    {at: B[4] + 0.1, k: 'xray', v: 0.2},
+    {at: VO[5] + 3.17, k: 'thump', v: 0.2},
+    {at: VO[5] + 6.49, k: 'thump', v: 0.2},
+    {at: VO[7] + 3.11, k: 'blip', v: 0.26},
+    {at: VO[7] + 4.56, k: 'thump', v: 0.22},
+    {at: B[14] - 0.5, k: 'rise', v: 0.2},
   ],
 };
 export default SCRIPT;
