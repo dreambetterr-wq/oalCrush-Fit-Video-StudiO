@@ -6,6 +6,7 @@ import {BODY, cloneCoach, loadClip, useCoachSource} from '../../coach/coachAsset
 import {Activation, createCoachMaterial, setActivation} from '../../coach/coachMaterial';
 import {face, Face, FaceDecal} from '../../coach/face';
 import {PoseRig} from '../../coach/poses';
+import type {GaitParams} from '../../coach/gait';
 
 /** GoalCrush kit colours (reused: BRAND_SHIRT from reels 06/07/09, trim green from earlier episodes). */
 export const KIT = {shirt: '#121318', shorts: '#0b0c0e', stripe: '#8CF24A', logo: 'brand/mark-full-green.png'};
@@ -43,7 +44,13 @@ export const KitCoach: React.FC<{
   /** muscle highlight (electric blue); none by default */
   act?: Activation;
   onPose?: (root: THREE.Object3D) => void;
-}> = ({clip, time = 0, pose, shirt, act = {}, face: f = CALM, position = [0, 0, 0], rotationY = 0, onPose}) => {
+  /** walking: CoachRig.poseGait at gait phase `phase` (strides, integrated by the caller so speed changes stay smooth) */
+  gait?: {g: GaitParams; phase: number};
+  /** 0..1 x-ray look (translucent dark body, rim light) */
+  xray?: number;
+  /** extra objects in the coach's own space (heart, vessels…), rendered with the posed root */
+  attach?: (root: THREE.Object3D, rig: PoseRig) => React.ReactNode;
+}> = ({clip, time = 0, pose, shirt, act = {}, face: f = CALM, position = [0, 0, 0], rotationY = 0, onPose, gait, xray = 0, attach}) => {
   const src = useCoachSource();
   const anim = useAsync(() => (clip ? loadClip(clip) : Promise.resolve(null)), `clip ${clip ?? 'none'}`);
   const logo = useAsync(
@@ -77,6 +84,8 @@ export const KitCoach: React.FC<{
   if (!inst || !logo || (clip && !action)) return null;
   if (pose) {
     pose(inst.rig);
+  } else if (gait) {
+    inst.rig.poseGait(0, gait.g, 0, gait.phase);
   } else {
     inst.mixer.setTime(time);
   }
@@ -96,6 +105,10 @@ export const KitCoach: React.FC<{
   ud.uLogoY.value = BODY.neck.y - 0.135;
   ud.uSmoothSeam.value = 1;
   ud.uRimK.value = 0;
+  ud.uXray.value = xray;
+  inst.material.transparent = xray > 0.001;
+  inst.material.opacity = 1 - 0.5 * xray;
+  inst.material.depthWrite = xray < 0.5;
   inst.face.mesh.visible = true;
   inst.face.set(f);
   onPose?.(inst.root);
@@ -104,7 +117,10 @@ export const KitCoach: React.FC<{
       <primitive object={inst.root} />
     </group>
   ) : (
-    <primitive object={inst.root} />
+    <>
+      <primitive object={inst.root} />
+      {attach ? attach(inst.root, inst.rig) : null}
+    </>
   );
   return (
     <group position={position} rotation={[0, rotationY, 0]}>

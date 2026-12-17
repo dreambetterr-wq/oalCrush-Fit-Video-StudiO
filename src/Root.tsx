@@ -7,6 +7,7 @@ import {CoachLab} from './dev/CoachLab';
 import {KitStill} from './reels/pushup-types/KitStill';
 import {PushupWipeTest} from './reels/pushup-types/PushupWipeTest';
 import {PoseLab} from './reels/pushup-types/PoseLab';
+import {VsWalk, VS_WALK} from './gcf-vs/vs-walk/VsWalk';
 import {PushupTypes} from './reels/pushup-types/PushupTypes';
 import {SECONDS as PT_SECONDS, FPS as PT_FPS} from './reels/pushup-types/timeline';
 import {Reel1230, REEL_1230_SECONDS} from './reels/twelve-three-thirty/Reel1230';
@@ -46,6 +47,7 @@ export const Root: React.FC = () => (
       <Composition id="GCF-03-1230vsRunning-Darija" component={Reel1230} defaultProps={{lang: 'ary' as const}} durationInFrames={REEL_1230_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
     </Folder>
     <Folder name="Tests">
+      <Composition id="GcfVsWalk" component={VsWalk} durationInFrames={VS_WALK.seconds * VS_WALK.fps} fps={VS_WALK.fps} width={VS_WALK.width} height={VS_WALK.height} />
       <Composition id="PushupTypes" component={PushupTypes} durationInFrames={PT_SECONDS * PT_FPS} fps={PT_FPS} width={1080} height={1920} />
       <Composition id="PushupWipeTest" component={PushupWipeTest} durationInFrames={120} fps={30} width={1080} height={1920} />
     </Folder>
