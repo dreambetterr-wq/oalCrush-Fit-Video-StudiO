@@ -4,6 +4,7 @@ import type {Face} from '../../coach/face';
 import type {GaitParams} from '../../coach/gait';
 import type {PoseRig} from '../../coach/poses';
 import {getInputProps, useCurrentFrame} from 'remotion';
+import {poseHands} from './hands';
 import {KitCoach} from '../../reels/pushup-types/KitCoach';
 import type {FaceStyle} from '../types';
 
@@ -36,23 +37,28 @@ export const GcfCoach: React.FC<{
   attach?: (root: THREE.Object3D, rig: PoseRig) => React.ReactNode;
 }> = ({faceStyle = 'cartoon', face, ...p}) => {
   const frame = useCurrentFrame();
-  const probe = Boolean((getInputProps() as {probe?: boolean}).probe);
+  const ip = getInputProps() as {probe?: boolean; hands?: 'gait' | 'relaxed'; handSteps?: string};
+  const probe = Boolean(ip.probe);
+  const relaxedHands = ip.hands !== 'gait';
   const f = faceStyle === 'subtle' ? ({...face, ...SUBTLE, smile: Math.min(0.15, face.smile), brow: face.brow * 0.5, tilt: face.tilt * 0.5} as Face) : faceStyle === 'refined' ? refine(face) : face;
   return (
     <KitCoach
       {...p}
       face={f}
       onPose={(root) => {
+        // CoachRig.poseGait curls the fingers by 1.0 (run) or 0.45 (walk); poseHands undoes that exact amount
+        if (relaxedHands) poseHands(root, p.gait.g.run ? 1.0 : 0.45, ip.handSteps);
         if (probe) {
           // QA probe (input prop `probe`): foot and hand positions in world space, logged per frame
           root.updateMatrixWorld(true);
           const r0 = root.getWorldPosition(new THREE.Vector3());
           const out: Record<string, number[]> = {};
-          for (const b of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot', 'LeftHand', 'RightHand']) {
+          const hand = ['ForeArm', 'Hand', ...['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].flatMap((f) => [1, 2, 3, 4].map((j) => `Hand${f}${j}`))];
+          for (const b of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot', ...hand.map((h) => `Left${h}`), ...hand.map((h) => `Right${h}`)]) {
             const o = root.getObjectByName(`mixamorig${b}`);
             if (!o) continue;
             const w = o.getWorldPosition(new THREE.Vector3()).sub(r0).add(new THREE.Vector3(...p.position));
-            out[b] = [w.x, w.y, w.z].map((v) => Math.round(v * 1000) / 1000);
+            out[b] = [w.x, w.y, w.z].map((v) => Math.round(v * 10000) / 10000);
           }
           console.log('PROBE', JSON.stringify({f: frame, x: p.position[0], bones: out}));
         }
