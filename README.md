@@ -101,3 +101,7 @@ node scripts/render.mjs --comp=GCF-03-1230vsRunning --concurrency=4
 Colour rules are enforced by the kit: electric blue `#3D7BFF` only for working muscles (in the shader), lime `#B5FF3A` only for numbers and data, and white line-art on `#050505`.
 
 **Missing asset → solution used.** The coach kit has no walking clip, and Mixamo cannot be reached from the build machine (it needs an Adobe login). Retargeting the `jog` clip from `coach.glb` needs a −90° root fix-up, and it is a jog-in-place without belt-locked feet. So both gaits are generated procedurally on the real rig. To use mocap later, export Mixamo "Walking" / "Running" (In Place) for `coach3.glb` as glTF and drop them into `public/coach/anims/`. `scripts/dev/probe-clip.mjs` shows how to inspect and fix up a clip.
+
+## Credits
+
+Anatomy films and pages are built with the [anatomy](https://github.com/Nyxera0x/anatomy) Claude Code skill by Nyxera0x and whaleyxbt, used under the MIT License (Copyright (c) 2026 Nyxera0x, Copyright (c) 2026 whaleyxbt). The full licence notice ships with the skill in its `LICENSE` file and must be kept with any copy of it.
