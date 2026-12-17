@@ -11,9 +11,14 @@ import type {EpisodeSpec} from '../../types';
 const RED = BRAND.red;
 const GREEN = BRAND.green;
 
-/** beat boundaries (s) */
-const B = [0, 2.0, 4.1, 6.6, 10.3, 12.3, 14.4, 18.4, 22.4, 27.1, 29.45, 32.4, 35.4, 40.0];
+/** voice line starts (s), set from the measured line lengths (no overlaps: checked by lint) */
+const VO = [0.05, 1.75, 6.2, 9.25, 12.55, 16.3, 25.85, 28.6, 34.4];
+/** shot boundaries (s): a cut every 1.5–3.3 s */
+const B = [0, 1.75, 4.0, 6.2, 9.25, 11.0, 12.55, 14.7, 16.3, 19.2, 22.5, 25.85, 28.6, 31.0, 34.35, 37.1, 40.0];
 const SAME = {a: {z0: 0}, b: {z0: 0}};
+const LAB = {a: {z0: 0, inPlace: true}, b: {z0: 0, inPlace: true}};
+const CALMER = {lid: 0.3, open: 1, brow: -0.1, tilt: 0.1, smile: 0.1, lookX: 0, lookY: 0};
+const SMILE = {lid: 0.12, brow: -0.15, tilt: 0.45, smile: 0.35, wide: 0.95, lookX: 0, lookY: 0};
 
 export const SCRIPT: EpisodeSpec = {
   id: 'slow-vs-brisk',
@@ -22,7 +27,7 @@ export const SCRIPT: EpisodeSpec = {
   seconds: 40,
   width: 1080,
   height: 1920,
-  takeaway: 'Walk fast enough that you can talk but not sing: in a large study, brisk walkers had a lower risk of death than slow walkers.',
+  takeaway: 'Walk fast enough that you can talk but not sing: in a large observational study, a brisk pace was associated with a lower risk of death than a slow one.',
   voice: {name: 'en-US-AndrewNeural', rate: '+6%'},
   gaits: {
     slow: {speed: 0.85, period: 1.4, duty: 0.66, armSwing: 0.1, armBias: -0.03, elbow: 0.16, elbowSwing: 0.05, lean: 0.0, lift: 0.045, pelvisYaw: 0.04},
@@ -33,46 +38,54 @@ export const SCRIPT: EpisodeSpec = {
     a: {label: 'SLOW', shirt: RED, color: RED, face: {lid: 0.62, open: 0.9, brow: -0.2, tilt: -0.15, smile: -0.12, mouth: 0, wide: 0.85, lookX: -0.25, lookY: -0.1}, gait: 'slow', x: -0.45},
     b: {label: 'BRISK', shirt: null, color: GREEN, face: {lid: 0.15, brow: -0.1, tilt: 0.35, smile: 0.4, smirk: 0.15, wide: 0.9}, gait: 'brisk', x: 0.45},
   },
+  faceStyle: 'refined',
   heart: {beatHz: {a: 1.15, b: 2.0}, flow: {a: 0.35, b: 1.1}},
   beats: [
+    // HOOK: question on screen and both already walking on frame 0
     {id: 'hook', role: 'hook', from: B[0], to: B[1], set: 'street', cam: CAM.heroFront({height: 0.7}), walkers: SAME},
     {id: 'setup', role: 'setup', from: B[1], to: B[2], set: 'street', cam: CAM.trackSide(), walkers: {a: {z0: 0.9}, b: {z0: 0}}},
-    {id: 'talk', role: 'setup', from: B[2], to: B[3], set: 'street', cam: CAM.close('b'), walkers: {a: {z0: -1.5}, b: {z0: 0}}},
-    {id: 'intensity', role: 'data', from: B[3], to: B[4], set: 'lab', cam: CAM.labOrbit(), walkers: {a: {z0: 0, inPlace: true}, b: {z0: 0, inPlace: true}}},
-    {id: 'xray', role: 'mechanism', from: B[4], to: B[5], set: 'lab', cam: CAM.labOrbit({az: 0.35, dist: 4.4, to: {az: 0.6, dist: 4.1}}), walkers: {a: {z0: 0, inPlace: true}, b: {z0: 0, inPlace: true}}, xray: {at: 0.15, dur: 0.7}},
-    {id: 'xray-b', role: 'mechanism', from: B[5], to: B[6], set: 'lab', cam: CAM.close('b', {az: -0.5, height: 1.42, lookY: 1.32, to: {az: -0.35, dist: 1.6}}), walkers: {a: {z0: 0, inPlace: true, hidden: true}, b: {z0: 0, inPlace: true}}, xray: {at: 0, dur: 0}},
-    {id: 'study', role: 'study', from: B[6], to: B[7], set: 'street', cam: CAM.lowWide(), walkers: {a: {z0: -1.0}, b: {z0: 0}}, dim: 0.42},
-    {id: 'result-1', role: 'result', from: B[7], to: B[8], set: 'street', cam: CAM.rearHigh(), walkers: {a: {z0: 1.6}, b: {z0: 0}}, dim: 0.45},
-    {id: 'result-2', role: 'result', from: B[8], to: B[9], set: 'street', cam: CAM.trackSide({follow: 'b', az: -0.55, to: {az: -0.75, dist: 6.4}}), walkers: {a: {z0: 1.8}, b: {z0: 0}}, dim: 0.45},
-    {id: 'average', role: 'nuance', from: B[9], to: B[10], set: 'park', cam: CAM.heroFront({az: -0.3, height: 0.8}), walkers: {a: {z0: 0, rampTo: 'avg', rampAt: 0.4, rampDur: 1.0, faceTo: {lid: 0.3, open: 1, brow: -0.1, tilt: 0.1, smile: 0.1, lookX: 0, lookY: 0}, faceAt: 0.5}, b: {z0: 0.6}}},
-    {id: 'caveat', role: 'nuance', from: B[10], to: B[11], set: 'park', cam: CAM.trackSide({az: 0.5, to: {az: 0.65, dist: 6.6}}), walkers: {a: {z0: 0.7, gait: 'avg'}, b: {z0: 0}}},
-    {id: 'rule', role: 'rule', from: B[11], to: B[12], set: 'park', cam: CAM.crane({height: 2.0, to: {height: 3.6, dist: 8.0, az: 0.25}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: {lid: 0.12, brow: -0.15, tilt: 0.45, smile: 0.35, wide: 0.95, lookX: 0, lookY: 0}, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
-    {id: 'cta', role: 'cta', from: B[12], to: B[13], set: 'park', cam: CAM.heroFront({az: 0.25, height: 0.75, to: {dist: 7.4}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: {lid: 0.12, brow: -0.15, tilt: 0.45, smile: 0.35, wide: 0.95, lookX: 0, lookY: 0}, faceAt: 0}, b: {z0: 0}}, dim: 0.35},
+    // medium side shot (no close-up hands): BRISK overtakes SLOW
+    {id: 'talk', role: 'setup', from: B[2], to: B[3], set: 'street', cam: CAM.medium('b'), walkers: {a: {z0: 0.8}, b: {z0: 0}}},
+    {id: 'intensity', role: 'data', from: B[3], to: B[4], set: 'lab', cam: CAM.labOrbit(), walkers: LAB},
+    {id: 'xray', role: 'mechanism', from: B[4], to: B[5], set: 'lab', cam: CAM.labOrbit({az: 0.35, dist: 4.6, to: {az: 0.55, dist: 4.3}}), walkers: LAB, xray: {at: 0.1, dur: 0.6}},
+    {id: 'xray-b', role: 'mechanism', from: B[5], to: B[6], set: 'lab', cam: CAM.close('b', {az: -0.5, dist: 2.05, height: 1.42, lookY: 1.3, to: {az: -0.38, dist: 1.9}}), walkers: {a: {z0: 0, inPlace: true, hidden: true}, b: {z0: 0, inPlace: true}}, xray: {at: 0, dur: 0}},
+    {id: 'study-a', role: 'study', from: B[6], to: B[7], set: 'street', cam: CAM.lowWide(), walkers: {a: {z0: -0.8}, b: {z0: 0}}, dim: 0.35},
+    {id: 'study-b', role: 'study', from: B[7], to: B[8], set: 'street', cam: CAM.trackSide({az: -0.6, to: {az: -0.8, dist: 6.4}}), walkers: {a: {z0: 0.8}, b: {z0: 0}}, dim: 0.35},
+    {id: 'result-1', role: 'result', from: B[8], to: B[9], set: 'street', cam: CAM.rearHigh(), walkers: {a: {z0: 1.3}, b: {z0: 0}}, dim: 0.3},
+    {id: 'result-2', role: 'result', from: B[9], to: B[10], set: 'street', cam: CAM.trackSide({follow: 'b', az: -0.55, to: {az: -0.75, dist: 6.4}}), walkers: {a: {z0: 1.8}, b: {z0: 0}}, dim: 0.3},
+    {id: 'result-3', role: 'result', from: B[10], to: B[11], set: 'street', cam: CAM.heroFront({follow: 'b', az: 0.22, dist: 6.6, height: 0.6, lookY: 1.5, to: {dist: 5.9, height: 0.7}, lead: 0}), walkers: {a: {z0: 1.6}, b: {z0: 0}}, dim: 0.3},
+    {id: 'average', role: 'nuance', from: B[11], to: B[12], set: 'park', cam: CAM.heroFront({az: 0.38, height: 0.8}), walkers: {a: {z0: 0, rampTo: 'avg', rampAt: 0.4, rampDur: 1.0, faceTo: CALMER, faceAt: 0.5}, b: {z0: 0.6}}},
+    {id: 'caveat', role: 'nuance', from: B[12], to: B[13], set: 'park', cam: CAM.trackSide({az: 0.5, to: {az: 0.65, dist: 6.6}}), walkers: {a: {z0: 0.6, gait: 'avg', faceTo: CALMER, faceAt: 0}, b: {z0: 0}}},
+    {id: 'rule', role: 'rule', from: B[13], to: B[14], set: 'park', cam: CAM.crane({height: 1.6, lookY: 1.2, lead: 0, to: {height: 2.6, dist: 8.2, az: 0.25}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
+    {id: 'cta', role: 'cta', from: B[14], to: B[15], set: 'park', cam: CAM.heroFront({az: 0.25, height: 0.75, to: {dist: 7.0}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
+    {id: 'cta-end', role: 'cta', from: B[15], to: B[16], set: 'park', cam: CAM.rearHigh({height: 2.0, lookY: 1.3, to: {az: Math.PI - 0.05, height: 2.6}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.35},
   ],
   overlays: [
-    {kind: 'title', from: 0.05, to: B[1], text: 'SLOW vs BRISK', sub: 'Does speed matter?'},
-    {kind: 'tags', from: B[1] + 0.1, to: B[2]},
-    {kind: 'gauge', from: B[3] + 0.15, to: B[4] - 0.05, title: 'Exercise intensity', zones: ['LIGHT', 'MODERATE', 'VIGOROUS'], needles: {a: 0.17, b: 0.5}, source: 'Intensity bands: WHO 2020 guidelines · Compendium of Physical Activities'},
-    {kind: 'lineChart', from: B[4] + 0.2, to: B[5], title: 'Heart rate', level: {a: 0.3, b: 0.72}, wiggle: {a: 0.03, b: 0.05}},
-    {kind: 'pointer', from: B[5] + 0.25, to: B[6], side: 'b', text: 'BRISK · HEART', at: [0.035, 1.34, 0.08], dx: -170, dy: -260},
-    {kind: 'study', from: B[6] + 0.1, to: B[7], tag: 'Study', title: 'Stamatakis et al., 2018', lines: ['50,225 walkers', '11 British surveys', 'Br J Sports Med']},
-    {kind: 'bars', from: B[7] + 0.3, to: B[9], title: 'Brisk vs slow walkers', bars: [{label: 'Death, any cause', value: 24, text: '−24%', cue: '24%'}, {label: 'Cardiovascular death', value: 21, text: '−21%', cue: '21%'}], note: 'Self-rated pace · association, not proof', color: GREEN},
-    {kind: 'chip', from: B[9] + 0.5, to: B[10], text: 'Average pace · lower risk too', color: GREEN, y: 230},
-    {kind: 'chip', from: B[10] + 0.2, to: B[11], text: 'Association, not proof', color: '#ffb547', y: 230},
-    {kind: 'iconRow', from: B[11] + 0.1, to: B[12], items: [{icon: 'talk', label: 'Talk', ok: true, cue: 'talk,'}, {icon: 'sing', label: 'Sing', ok: false, cue: 'sing,'}]},
-    {kind: 'tags', from: B[12], to: B[13]},
-    {kind: 'cta', from: B[12] + 0.2, to: B[13], text: ['Team SLOW or Team BRISK?', 'Comment below.']},
+    {kind: 'title', from: 0, to: B[1], text: 'SLOW vs BRISK', sub: 'Does speed matter?'},
+    {kind: 'tags', from: B[1] + 0.05, to: B[2]},
+    {kind: 'gauge', from: B[3] + 0.1, to: B[4] - 0.05, title: 'Exercise intensity', zones: ['LIGHT', 'MODERATE', 'VIGOROUS'], needles: {a: 0.17, b: 0.5}, source: 'Intensity bands: WHO 2020 guidelines · Compendium of Physical Activities'},
+    {kind: 'lineChart', from: B[4] + 0.15, to: B[5], title: 'Heart rate', level: {a: 0.3, b: 0.72}, wiggle: {a: 0.03, b: 0.05}},
+    {kind: 'pointer', from: B[5] + 0.2, to: B[6], side: 'b', text: 'BRISK · HEART', at: [0.035, 1.34, 0.08], dx: -170, dy: -260},
+    // the study card opens on "Researchers"; each line appears on its spoken number
+    {kind: 'study', from: VO[4] + 0.05, to: B[8] - 0.05, tag: 'Observational study', title: 'Stamatakis et al., 2018', lines: ['11 British surveys', '50,225 walkers', 'Br J Sports Med'], cues: ['11', '50,000', '']},
+    // results open with the first number; each bar and its count-up start on its spoken number
+    {kind: 'bars', from: VO[5] + 2.85, to: B[11], title: 'Brisk vs slow pace · risk of death', bars: [{label: 'Any cause', value: 24, text: '−24%', cue: '24%'}, {label: 'Cardiovascular', value: 21, text: '−21%', cue: '21%'}], note: 'Observational study, self-rated pace: an association, not proof of cause.', color: GREEN},
+    {kind: 'chip', from: VO[6] + 0.3, to: B[12], text: 'Average pace · lower risk too', color: GREEN, y: 230},
+    {kind: 'chip', from: VO[7] + 0.15, to: B[13], text: 'Observational · not proof', color: '#ffb547', y: 230},
+    {kind: 'iconRow', from: B[13] + 0.05, to: B[14], title: 'THE TALK TEST', sub: 'Brisk = you can talk, but not sing', items: [{icon: 'talk', label: 'Talk', ok: true, cue: 'talk,'}, {icon: 'sing', label: 'Sing', ok: false, cue: 'sing,'}]},
+    {kind: 'tags', from: B[14] + 1.2, to: B[16]},
+    {kind: 'cta', from: B[14] + 0.05, to: B[16], text: ['Team SLOW', 'or Team BRISK?', 'Comment below.']},
   ],
   vo: [
-    {at: 0.1, text: 'Does your walking speed really matter?', keys: ['speed', 'matter?']},
-    {at: 2.0, text: 'One strolls. One walks briskly: fast enough to talk, but not to sing.', keys: ['strolls.', 'briskly:', 'talk,', 'sing.']},
-    {at: 6.7, text: 'A brisk pace moves walking from light to moderate intensity.', keys: ['light', 'moderate']},
-    {at: 10.0, text: 'Your heart beats faster and pumps more blood to your working muscles.', keys: ['heart', 'blood', 'muscles.']},
-    {at: 14.5, text: 'Researchers pooled 11 British surveys of over 50,000 walkers.', keys: ['11', '50,000']},
-    {at: 18.4, text: 'Compared with slow walkers, brisk walkers had a 24% lower risk of death from any cause, and a 21% lower risk of cardiovascular death.', keys: ['24%', '21%']},
-    {at: 27.2, text: 'Even an average pace was linked to lower risk.', keys: ['average']},
-    {at: 29.5, text: 'It is an association, not proof. But the rule is simple: talk, yes. Sing, no.', keys: ['association,', 'talk,', 'sing,']},
-    {at: 35.55, text: 'Team SLOW or Team BRISK? Tell me in the comments.', keys: ['slow', 'brisk?']},
+    {at: VO[0], text: 'Does your walking speed really matter?', keys: ['speed', 'matter?']},
+    {at: VO[1], text: 'One strolls. One walks briskly: fast enough to talk, but not to sing.', keys: ['strolls.', 'briskly:', 'talk,', 'sing.']},
+    {at: VO[2], text: 'A brisk pace moves walking from light to moderate intensity.', keys: ['light', 'moderate']},
+    {at: VO[3], text: 'Your heart beats faster and pumps more blood to your working muscles.', keys: ['heart', 'blood', 'muscles.']},
+    {at: VO[4], text: 'Researchers pooled 11 British surveys of over 50,000 walkers.', keys: ['11', '50,000']},
+    {at: VO[5], text: 'Compared with slow walkers, a brisk pace was associated with a 24% lower risk of death from any cause, and a 21% lower risk of cardiovascular death.', keys: ['associated', '24%', '21%']},
+    {at: VO[6], text: 'Even an average pace was associated with lower risk.', keys: ['average']},
+    {at: VO[7], text: 'It is an observational link, not proof. The rule: talk, yes. Sing, no.', keys: ['observational', 'proof.', 'talk,', 'sing,']},
+    {at: VO[8], text: 'Team SLOW or Team BRISK? Tell me in the comments.', keys: ['slow', 'brisk?']},
   ],
   claims: [
     {
@@ -128,12 +141,14 @@ export const SCRIPT: EpisodeSpec = {
   music: {file: 'audio/gcf-vs/vs-walk/music.wav', gain: 0.13},
   foley: {file: 'audio/gcf/slow-vs-brisk/foley.wav', gain: 1},
   sfx: [
-    ...B.slice(1, -1).map((at) => ({at: at - 0.2, k: 'whoosh', v: 0.22})),
-    {at: B[4] + 0.15, k: 'xray', v: 0.35},
-    {at: B[6] + 0.2, k: 'blip', v: 0.35},
-    {at: B[11] + 0.3, k: 'blip', v: 0.3},
-    {at: B[12] - 0.6, k: 'rise', v: 0.3},
-    {at: B[12] + 0.3, k: 'blip', v: 0.35},
+    ...B.slice(1, -1).map((at) => ({at: at - 0.2, k: 'whoosh', v: 0.18})),
+    {at: B[4] + 0.1, k: 'xray', v: 0.35},
+    {at: VO[4] + 0.05, k: 'blip', v: 0.35},
+    {at: VO[5] + 3.17, k: 'blip', v: 0.3},
+    {at: VO[5] + 6.49, k: 'blip', v: 0.3},
+    {at: VO[7] + 3.11, k: 'blip', v: 0.3},
+    {at: VO[7] + 4.56, k: 'thump', v: 0.3},
+    {at: B[14] - 0.5, k: 'rise', v: 0.3},
   ],
 };
 export default SCRIPT;

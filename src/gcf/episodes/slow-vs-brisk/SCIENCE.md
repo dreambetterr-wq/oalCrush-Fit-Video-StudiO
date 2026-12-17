@@ -16,9 +16,14 @@ doi:10.1136/bjsports-2017-098677. Verified from the PubMed abstract; there is no
 | Effect modifiers | The associations were clearest in people over 50, people not meeting activity guidelines, and people doing no vigorous activity. There was no interaction with sex or BMI. |
 | Limits | Observational and self-reported, so it shows an association, not cause and effect. The CVD confidence interval is wide. People compared themselves; nobody walked "the same route at two speeds". |
 
-The video says: "Compared with slow walkers, brisk walkers had a 24% lower risk of death from any cause, and a 21%
-lower risk of cardiovascular death." It also says "It is an association, not proof", and the results card reads
-"Self-rated pace · association, not proof".
+The video says: "Compared with slow walkers, a brisk pace was associated with a 24% lower risk of death from any
+cause, and a 21% lower risk of cardiovascular death." It follows with "It is an observational link, not proof."
+On screen:
+- the study card is tagged "Observational study"
+- the results card note reads "Observational study, self-rated pace: an association, not proof of cause."
+- a chip reads "Observational · not proof"
+
+Nothing in the video shows or implies a fixed-duration walking experiment.
 
 Supporting (not used on screen): Yates T et al., Eur Heart J 2017;38:3232-40 (PMID 29020281). In UK Biobank
 (420,727 adults, 6.3 years), self-reported slow walkers had higher cardiovascular mortality than brisk walkers
@@ -29,7 +34,7 @@ Supporting (not used on screen): Yates T et al., Eur Heart J 2017;38:3232-40 (PM
 | Ep 1 said | Problem | Pilot says |
 |---|---|---|
 | "Same one-hour walk… only the speed is different" | The cited study (China Kadoorie Biobank) compared total activity per 4 MET-h/day, not walking speeds | "Does your walking speed really matter?" plus "Compared with slow walkers…" |
-| −9 % heart attacks · −6 % strokes · −12 % heart-disease deaths | Wrong outcome labels (major coronary events; 5 % ischaemic stroke / 6 % haemorrhage; *cardiovascular* death) and the wrong exposure | −24 % death from any cause · −21 % cardiovascular death (Stamatakis 2018) |
+| −9 % heart attacks · −6 % strokes · −12 % heart-disease deaths | Wrong outcome labels (major coronary events; 5 % ischaemic stroke / 6 % haemorrhage; *cardiovascular* death) and the wrong exposure | "was associated with" −24 % death from any cause · −21 % cardiovascular death (Stamatakis 2018) |
 
 ## 3. Other statements in the video
 

@@ -12,6 +12,8 @@ export const CAM = {
   trackSide: (o: Partial<CameraSpec> = {}): CameraSpec => ({follow: 'mid', az: 0.6, dist: 7.0, height: 1.4, lookY: 1.2, fov: 38, to: {az: 0.75, dist: 6.6}, lead: 0, ...o}),
   /** wide follow from behind and above (the street ahead) */
   rearHigh: (o: Partial<CameraSpec> = {}): CameraSpec => ({follow: 'mid', az: Math.PI - 0.3, dist: 8.0, height: 3.0, lookY: 1.0, fov: 40, to: {az: Math.PI - 0.12, height: 2.5}, lead: 0, ...o}),
+  /** medium shot of one walker (waist up), from the side so the arm swings across the frame, not into the lens */
+  medium: (side: Side, o: Partial<CameraSpec> = {}): CameraSpec => ({follow: side, az: side === 'a' ? -0.95 : 0.95, dist: 4.4, height: 1.45, lookY: 1.3, fov: 34, to: {az: side === 'a' ? -0.8 : 0.8, dist: 4.0}, ...o}),
   /** face/chest close-up of one walker */
   close: (side: Side, o: Partial<CameraSpec> = {}): CameraSpec => ({follow: side, az: side === 'a' ? -0.55 : 0.55, dist: 1.75, height: 1.55, lookY: 1.45, fov: 34, to: {dist: 1.6}, lead: 0.1, ...o}),
   /** low wide follow under a card: the street in the fog, walkers small at the bottom */

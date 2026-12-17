@@ -37,6 +37,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
       e.overlays.map((o) => {
         if (o.kind === 'bars') return o.bars.map((b, i) => cueTime(words, b.cue, o.from, i));
         if (o.kind === 'iconRow') return o.items.map((it, i) => cueTime(words, it.cue, o.from, i));
+        if (o.kind === 'study') return o.lines.map((_, i) => (o.cues?.[i] ? cueTime(words, o.cues[i], o.from, i) : NaN));
         return [];
       }),
     [e, words],
@@ -101,7 +102,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
             return <Pointer key={i} at={p} text={o.text} k={clampI(t, o.from, o.from + 0.35)} color={e.characters[o.side].color} dx={o.dx} dy={o.dy} />;
           }
           case 'study':
-            return <StudyCard key={i} o={o} t={t} />;
+            return <StudyCard key={i} o={o} t={t} at={cues[i].map((x, j) => (Number.isNaN(x) ? (j ? (cues[i][j - 1] || o.from) + 0.45 : o.from + 0.45) : x))} />;
           case 'bars':
             return <StatBars key={i} o={o} t={t} at={cues[i]} />;
           case 'chip':

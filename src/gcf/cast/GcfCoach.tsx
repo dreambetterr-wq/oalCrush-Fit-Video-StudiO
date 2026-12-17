@@ -9,10 +9,12 @@ import type {FaceStyle} from '../types';
 /**
  * The GoalCrush cast for the master template: the existing KitCoach (rig, kit, gait, x-ray), unchanged.
  * `faceStyle` only changes how the drawn face is shown, AFTER KitCoach has set it up:
- *   'cartoon' (default, the approved look) · 'subtle' (smaller, calmer, softer features) · 'none' (smooth mannequin head).
- * 'subtle' and 'none' are previews (see the FaceStyles composition) until approved.
+ *   'cartoon' (default, the approved look) · 'refined' (same face, eyes slightly smaller and calmer, softer ink,
+ *   subtle rim light; used by the pilot on request) · 'subtle' / 'none' (previews only, see FaceStyles).
  */
 const SUBTLE: Partial<Face> = {open: 0.62, wide: 0.72, mouth: 0, teeth: 0, sweat: 0, blush: 0};
+/** refined: keep every expression, only tone down the eyes and the line weight */
+const refine = (f: Face): Face => ({...f, open: Math.min(f.open, 1) * 0.82, lid: Math.max(f.lid, 0.18), wide: f.wide * 0.9, smile: f.smile * 0.8});
 
 const findFace = (root: THREE.Object3D) => {
   let hit: THREE.Mesh | null = null;
@@ -32,20 +34,28 @@ export const GcfCoach: React.FC<{
   xray?: number;
   attach?: (root: THREE.Object3D, rig: PoseRig) => React.ReactNode;
 }> = ({faceStyle = 'cartoon', face, ...p}) => {
-  const f = faceStyle === 'subtle' ? ({...face, ...SUBTLE, smile: Math.min(0.15, face.smile), brow: face.brow * 0.5, tilt: face.tilt * 0.5} as Face) : face;
+  const f = faceStyle === 'subtle' ? ({...face, ...SUBTLE, smile: Math.min(0.15, face.smile), brow: face.brow * 0.5, tilt: face.tilt * 0.5} as Face) : faceStyle === 'refined' ? refine(face) : face;
   return (
     <KitCoach
       {...p}
       face={f}
       onPose={(root) => {
         if (faceStyle === 'cartoon') return;
+        if (faceStyle === 'refined' && !p.xray) {
+          // premium look: a cool, subtle rim light on the body (the coach material's own rim term)
+          root.traverse((o) => {
+            const sm = o as THREE.SkinnedMesh;
+            const ud = sm.isSkinnedMesh ? ((sm.material as THREE.Material).userData as Record<string, {value: unknown}>) : null;
+            if (ud?.uRimK) {
+              ud.uRimK.value = 0.32;
+              (ud.uRim.value as THREE.Color).set('#c4d4ff');
+            }
+          });
+        }
         const m = findFace(root);
         if (!m) return;
         if (faceStyle === 'none') m.visible = false;
-        else {
-          const mat = m.material as THREE.MeshStandardMaterial;
-          mat.opacity = 0.72;
-        }
+        else (m.material as THREE.MeshStandardMaterial).opacity = faceStyle === 'refined' ? 0.86 : 0.72;
       }}
     />
   );

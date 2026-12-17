@@ -105,7 +105,7 @@ else {
   else say('OK', 'hook', `question asked by ${hookEnd.toFixed(2)} s: "${first.text}"`);
   const words = vo.lines.flatMap((l, i) => l.words.map((w) => ({t: e.vo[i].at + w.start, w: norm(w.text)})));
   for (const o of e.overlays) {
-    const cues = o.kind === 'bars' ? o.bars.map((b) => b.cue) : o.kind === 'iconRow' ? o.items.map((x) => x.cue) : [];
+    const cues = o.kind === 'bars' ? o.bars.map((b) => b.cue) : o.kind === 'iconRow' ? o.items.map((x) => x.cue) : o.kind === 'study' ? (o.cues ?? []).filter(Boolean) : [];
     for (const c of cues) {
       const hit = words.find((w) => w.t >= o.from - 0.5 && w.w === norm(c));
       if (!hit) say('FAIL', 'sync', `cue "${c}" (${o.kind} @${o.from}s) is never spoken after ${o.from - 0.5}s`);

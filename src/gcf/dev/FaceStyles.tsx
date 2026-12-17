@@ -10,12 +10,12 @@ import SCRIPT from '../episodes/slow-vs-brisk/script';
 import type {FaceStyle} from '../types';
 
 /**
- * PREVIEW ONLY (G5): the same BRISK coach with the three face styles, one band each (head and chest, 3/4 front),
+ * PREVIEW ONLY (G5): the same BRISK coach with the four face styles, one band each (head and chest, 3/4 front),
  * walking in place in the lab. The approved default stays 'cartoon' until a style is chosen.
  */
-const STYLES: FaceStyle[] = ['cartoon', 'subtle', 'none'];
-const NAMES: Record<FaceStyle, string> = {cartoon: 'CURRENT (default)', subtle: 'SUBTLE (preview)', none: 'FACELESS (preview)'};
-const BAND = 640;
+const STYLES: FaceStyle[] = ['cartoon', 'refined', 'subtle', 'none'];
+const NAMES: Record<FaceStyle, string> = {cartoon: 'CURRENT (default)', refined: 'REFINED (pilot)', subtle: 'SUBTLE (preview)', none: 'FACELESS (preview)'};
+const BAND = 480;
 
 export const FaceStyles: React.FC = () => {
   const t = useCurrentFrame() / useVideoConfig().fps;

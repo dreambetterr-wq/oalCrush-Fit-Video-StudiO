@@ -293,198 +293,213 @@
   {
    "id": 6,
    "file": "audio/gcf/slow-vs-brisk/vo-06.wav",
-   "text": "Compared with slow walkers, brisk walkers had a 24% lower risk of death from any cause, and a 21% lower risk of cardiovascular death.",
-   "duration": 8.66,
+   "text": "Compared with slow walkers, a brisk pace was associated with a 24% lower risk of death from any cause, and a 21% lower risk of cardiovascular death.",
+   "duration": 9.41,
    "words": [
     {
      "text": "Compared",
      "start": 0,
-     "end": 0.279
+     "end": 0.303
     },
     {
      "text": "with",
-     "start": 0.291,
+     "start": 0.315,
      "end": 0.421
     },
     {
      "text": "slow",
      "start": 0.432,
-     "end": 0.739
+     "end": 0.751
     },
     {
      "text": "walkers,",
-     "start": 0.751,
-     "end": 1.293
+     "start": 0.763,
+     "end": 1.281
+    },
+    {
+     "text": "a",
+     "start": 1.506,
+     "end": 1.541
     },
     {
      "text": "brisk",
-     "start": 1.458,
-     "end": 1.741
+     "start": 1.553,
+     "end": 1.836
     },
     {
-     "text": "walkers",
-     "start": 1.753,
-     "end": 2.19
+     "text": "pace",
+     "start": 1.848,
+     "end": 2.107
     },
     {
-     "text": "had",
-     "start": 2.213,
-     "end": 2.343
+     "text": "was",
+     "start": 2.119,
+     "end": 2.248
+    },
+    {
+     "text": "associated",
+     "start": 2.26,
+     "end": 2.956
+    },
+    {
+     "text": "with",
+     "start": 2.968,
+     "end": 3.086
     },
     {
      "text": "a",
-     "start": 2.355,
-     "end": 2.425
+     "start": 3.098,
+     "end": 3.156
     },
     {
      "text": "24%",
-     "start": 2.437,
-     "end": 3.322
+     "start": 3.168,
+     "end": 4.076
     },
     {
      "text": "lower",
-     "start": 3.333,
-     "end": 3.64
+     "start": 4.088,
+     "end": 4.395
     },
     {
      "text": "risk",
-     "start": 3.652,
-     "end": 3.888
+     "start": 4.406,
+     "end": 4.642
     },
     {
      "text": "of",
-     "start": 3.899,
-     "end": 4.006
+     "start": 4.654,
+     "end": 4.76
     },
     {
      "text": "death",
-     "start": 4.017,
-     "end": 4.324
+     "start": 4.772,
+     "end": 5.079
     },
     {
      "text": "from",
-     "start": 4.336,
-     "end": 4.513
+     "start": 5.09,
+     "end": 5.267
     },
     {
      "text": "any",
-     "start": 4.583,
-     "end": 4.772
+     "start": 5.35,
+     "end": 5.539
     },
     {
      "text": "cause,",
-     "start": 4.784,
-     "end": 5.279
+     "start": 5.55,
+     "end": 6.057
     },
     {
      "text": "and",
-     "start": 5.539,
-     "end": 5.645
+     "start": 6.317,
+     "end": 6.423
     },
     {
      "text": "a",
-     "start": 5.656,
-     "end": 5.715
+     "start": 6.435,
+     "end": 6.482
     },
     {
      "text": "21%",
-     "start": 5.727,
-     "end": 6.553
+     "start": 6.494,
+     "end": 7.331
     },
     {
      "text": "lower",
-     "start": 6.565,
-     "end": 6.871
+     "start": 7.343,
+     "end": 7.638
     },
     {
      "text": "risk",
-     "start": 6.883,
-     "end": 7.154
+     "start": 7.649,
+     "end": 7.921
     },
     {
      "text": "of",
-     "start": 7.166,
-     "end": 7.26
+     "start": 7.932,
+     "end": 8.027
     },
     {
      "text": "cardiovascular",
-     "start": 7.272,
-     "end": 8.227
+     "start": 8.039,
+     "end": 8.982
     },
     {
      "text": "death.",
-     "start": 8.239,
-     "end": 8.616
+     "start": 8.994,
+     "end": 9.359
     }
    ]
   },
   {
    "id": 7,
    "file": "audio/gcf/slow-vs-brisk/vo-07.wav",
-   "text": "Even an average pace was linked to lower risk.",
-   "duration": 2.13,
+   "text": "Even an average pace was associated with lower risk.",
+   "duration": 2.65,
    "words": [
     {
      "text": "Even",
      "start": 0,
-     "end": 0.149
+     "end": 0.161
     },
     {
      "text": "an",
-     "start": 0.161,
-     "end": 0.244
+     "start": 0.173,
+     "end": 0.267
     },
     {
      "text": "average",
-     "start": 0.256,
-     "end": 0.609
+     "start": 0.279,
+     "end": 0.621
     },
     {
      "text": "pace",
-     "start": 0.621,
-     "end": 0.881
+     "start": 0.633,
+     "end": 0.928
     },
     {
      "text": "was",
-     "start": 0.892,
-     "end": 1.046
+     "start": 0.94,
+     "end": 1.069
     },
     {
-     "text": "linked",
-     "start": 1.057,
-     "end": 1.305
+     "text": "associated",
+     "start": 1.081,
+     "end": 1.741
     },
     {
-     "text": "to",
-     "start": 1.317,
-     "end": 1.399
+     "text": "with",
+     "start": 1.753,
+     "end": 1.859
     },
     {
      "text": "lower",
-     "start": 1.411,
-     "end": 1.682
+     "start": 1.871,
+     "end": 2.201
     },
     {
      "text": "risk.",
-     "start": 1.694,
-     "end": 2.083
+     "start": 2.213,
+     "end": 2.602
     }
    ]
   },
   {
    "id": 8,
    "file": "audio/gcf/slow-vs-brisk/vo-08.wav",
-   "text": "It is an association, not proof. But the rule is simple: talk, yes. Sing, no.",
-   "duration": 5.92,
+   "text": "It is an observational link, not proof. The rule: talk, yes. Sing, no.",
+   "duration": 5.64,
    "words": [
     {
      "text": "It",
      "start": 0,
-     "end": 0.055
+     "end": 0.067
     },
     {
      "text": "is",
-     "start": 0.067,
+     "start": 0.079,
      "end": 0.161
     },
     {
@@ -493,64 +508,54 @@
      "end": 0.256
     },
     {
-     "text": "association,",
+     "text": "observational",
      "start": 0.267,
-     "end": 0.951
+     "end": 0.916
+    },
+    {
+     "text": "link,",
+     "start": 0.928,
+     "end": 1.164
     },
     {
      "text": "not",
-     "start": 1.293,
-     "end": 1.423
+     "start": 1.47,
+     "end": 1.647
     },
     {
      "text": "proof.",
-     "start": 1.435,
-     "end": 1.777
+     "start": 1.659,
+     "end": 2.024
     },
     {
-     "text": "But",
-     "start": 2.116,
-     "end": 2.293
+     "text": "The",
+     "start": 2.364,
+     "end": 2.529
     },
     {
-     "text": "the",
-     "start": 2.305,
-     "end": 2.387
-    },
-    {
-     "text": "rule",
-     "start": 2.399,
-     "end": 2.647
-    },
-    {
-     "text": "is",
-     "start": 2.658,
-     "end": 2.765
-    },
-    {
-     "text": "simple:",
-     "start": 2.776,
-     "end": 3.142
+     "text": "rule:",
+     "start": 2.54,
+     "end": 2.823
     },
     {
      "text": "talk,",
-     "start": 3.39,
-     "end": 3.72
+     "start": 3.106,
+     "end": 3.437
     },
     {
      "text": "yes.",
-     "start": 4.038,
-     "end": 4.498
+     "start": 3.779,
+     "end": 4.215
     },
     {
      "text": "Sing,",
-     "start": 4.84,
-     "end": 5.288
+     "start": 4.557,
+     "end": 5.005
     },
     {
      "text": "no.",
-     "start": 5.63,
-     "end": 5.854
+     "start": 5.347,
+     "end": 5.571
     }
    ]
   },

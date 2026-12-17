@@ -9,7 +9,8 @@ import type {Face} from '../coach/face';
  */
 export type Side = 'a' | 'b';
 export type SetId = 'street' | 'lab' | 'park';
-export type FaceStyle = 'cartoon' | 'subtle' | 'none';
+/** 'refined' = the approved face, eyes slightly smaller and calmer, softer ink, plus a subtle rim light */
+export type FaceStyle = 'cartoon' | 'refined' | 'subtle' | 'none';
 
 export type Character = {
   label: string;
@@ -68,10 +69,11 @@ export type Overlay =
   | {kind: 'gauge'; from: number; to: number; title: string; zones: string[]; needles: Record<Side, number>; source: string}
   | {kind: 'lineChart'; from: number; to: number; title: string; level: Record<Side, number>; wiggle: Record<Side, number>}
   | {kind: 'pointer'; from: number; to: number; side: Side; text: string; at: [number, number, number]; dx: number; dy: number}
-  | {kind: 'study'; from: number; to: number; tag: string; title: string; lines: string[]}
+  | {kind: 'study'; from: number; to: number; tag: string; title: string; lines: string[]; /** spoken word that reveals each line ('' = after the previous) */ cues?: string[]}
   | {kind: 'bars'; from: number; to: number; title: string; bars: {label: string; value: number; text: string; cue: string}[]; note: string; color: string}
   | {kind: 'chip'; from: number; to: number; text: string; color: string; y: number}
-  | {kind: 'iconRow'; from: number; to: number; items: {icon: 'talk' | 'sing' | 'walk' | 'heart' | 'clock'; label: string; ok: boolean; cue: string}[]}
+  | {kind: 'iconRow'; from: number; to: number; title?: string; sub?: string; items: {icon: 'talk' | 'sing' | 'walk' | 'heart' | 'clock'; label: string; ok: boolean; cue: string}[]}
+  /** CTA: every line but the last is big (team names in team colours), the last is the underlined call */
   | {kind: 'cta'; from: number; to: number; text: string[]};
 
 export type VoLine = {text: string; at: number; keys: string[]};
