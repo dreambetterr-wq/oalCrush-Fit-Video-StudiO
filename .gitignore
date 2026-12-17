@@ -4,3 +4,4 @@ out/
 *.log
 .DS_Store
 anatomy-out/
+public/pushup-types/anat/

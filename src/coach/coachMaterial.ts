@@ -29,6 +29,8 @@ export type CoachMaterial = THREE.MeshStandardMaterial & {
     uLogoK: {value: number};
     uLogoY: {value: number};
     uLogoW: {value: number};
+    uLogoX: {value: number};
+    uSmoothSeam: {value: number};
     uHideHands: {value: number};
     uShortsCol: {value: THREE.Color};
     uShortsBot: {value: number};
@@ -65,6 +67,10 @@ export const createCoachMaterial = (): CoachMaterial => {
     uLogoK: {value: 0},
     uLogoY: {value: 0},
     uLogoW: {value: 0.15},
+    // logo centre, sideways from the body midline in metres (+ = the coach's left chest); 0 = centred
+    uLogoX: {value: 0},
+    // opt-in: smooth the shading of the sternum/linea alba groove under the shirt, so it does not read as a seam
+    uSmoothSeam: {value: 0},
     // opt-in (Reel #07): hide the mesh hands (the reel draws mitten hands), shorts colour / hem
     // height (fraction of body height) and a waistband under the shirt hem
     uHideHands: {value: 0},
@@ -97,8 +103,20 @@ export const createCoachMaterial = (): CoachMaterial => {
         '#include <common>',
         `#include <common>
         attribute vec4 aM0; attribute vec4 aM1; attribute float aHand; varying float vHand;
+        uniform float uSmoothSeam; uniform float uShirtK; uniform float uCx; uniform float uMinY; uniform float uBodyH; uniform vec3 uNeck; uniform vec3 uHip;
         uniform vec4 uAL0; uniform vec4 uAL1; uniform vec4 uAR0; uniform vec4 uAR1;
         varying float vAct; varying vec3 vBind;`,
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        if (uSmoothSeam * uShirtK > 0.0) {
+          // the sculpted midline groove under the shirt: damp the sideways normal near the centre line (front trunk only)
+          float sx = abs(position.x - uCx);
+          float yn = (position.y - uMinY) / uBodyH;
+          float w = uSmoothSeam * uShirtK * (1.0 - smoothstep(0.035, 0.07, sx)) * smoothstep(0.54, 0.57, yn) * (1.0 - smoothstep(uNeck.y - 0.06, uNeck.y - 0.02, position.y)) * smoothstep(uHip.z - 0.02, uHip.z + 0.04, position.z);
+          objectNormal = normalize(vec3(objectNormal.x * (1.0 - w), objectNormal.yz));
+        }`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -109,7 +127,7 @@ export const createCoachMaterial = (): CoachMaterial => {
         vAct = clamp(dot(aM0, leftSide ? uAL0 : uAR0) + dot(aM1, leftSide ? uAL1 : uAR1), 0.0, 1.0);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform float uRimCloth; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW; uniform float uHideHands; uniform vec3 uShortsCol; uniform float uShortsBot; uniform float uBand; uniform vec3 uBandCol;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1; uniform vec3 uHip; uniform vec3 uStripe; uniform float uStripeK;\nvarying float vAct; varying vec3 vBind; varying float vHand;\n\
+      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform float uRimCloth; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW; uniform float uLogoX; uniform float uHideHands; uniform vec3 uShortsCol; uniform float uShortsBot; uniform float uBand; uniform vec3 uBandCol;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1; uniform vec3 uHip; uniform vec3 uStripe; uniform float uStripeK;\nvarying float vAct; varying vec3 vBind; varying float vHand;\n\
 float segT(vec3 p, vec3 a, vec3 b, out float d) { vec3 ab = b - a; float t = dot(p - a, ab) / dot(ab, ab); d = length(p - (a + ab * t)); return t; }\n\
 float shortsMask(vec3 p) { float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); return smoothstep(uShortsBot - 0.002, uShortsBot + 0.002, yn) * (1.0 - smoothstep(0.583, 0.587, yn)) * (1.0 - smoothstep(0.158 * uBodyH, 0.162 * uBodyH, ax)); }\n\
 // shoulder/sleeve trim: the line on top of the arm (side facing up in the bind pose), carried over the shoulder to the collar\n\
@@ -165,7 +183,7 @@ float shirtMask(vec3 p) {\n\
           diffuseColor.rgb = mix(diffuseColor.rgb, uStripe, trimK);
         }
         if (uLogoK > 0.0 && shirtK > 0.01) {
-          vec2 lp = vec2((vBind.x - uCx) / uLogoW + 0.5, (vBind.y - uLogoY) / uLogoW + 0.5);
+          vec2 lp = vec2((vBind.x - uCx - uLogoX) / uLogoW + 0.5, (vBind.y - uLogoY) / uLogoW + 0.5);
           if (lp.x > 0.0 && lp.x < 1.0 && lp.y > 0.0 && lp.y < 1.0) {
             vec4 L = texture2D(uLogo, lp);
             float front = smoothstep(uNeck.z - 0.02, uNeck.z + 0.03, vBind.z);

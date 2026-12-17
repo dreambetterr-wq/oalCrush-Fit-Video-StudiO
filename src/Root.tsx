@@ -5,6 +5,7 @@ import {format} from './brand/theme';
 import {AnatomyLab} from './dev/AnatomyLab';
 import {CoachLab} from './dev/CoachLab';
 import {KitStill} from './reels/pushup-types/KitStill';
+import {PushupWipeTest} from './reels/pushup-types/PushupWipeTest';
 import {Reel1230, REEL_1230_SECONDS} from './reels/twelve-three-thirty/Reel1230';
 import {DocumentaryVideo} from './videos/DocumentaryVideo';
 import {fatLossEpisode} from './videos/fat-loss/episode';
@@ -40,6 +41,9 @@ export const Root: React.FC = () => (
     <Folder name="Reels">
       <Composition id="GCF-03-1230vsRunning" component={Reel1230} durationInFrames={REEL_1230_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="GCF-03-1230vsRunning-Darija" component={Reel1230} defaultProps={{lang: 'ary' as const}} durationInFrames={REEL_1230_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
+    </Folder>
+    <Folder name="Tests">
+      <Composition id="PushupWipeTest" component={PushupWipeTest} durationInFrames={120} fps={30} width={1080} height={1920} />
     </Folder>
     <Folder name="Dev">
       <Composition id="KitStill" component={KitStill} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{clip: 'squat', time: 0, az: 0.6}} />

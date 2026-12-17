@@ -7,9 +7,9 @@ import {Activation, createCoachMaterial, setActivation} from '../../coach/coachM
 import {face, Face, FaceDecal} from '../../coach/face';
 
 /** GoalCrush kit colours (reused: BRAND_SHIRT from reels 06/07/09, trim green from earlier episodes). */
-export const KIT = {shirt: '#121318', shorts: '#0b0c0e', stripe: '#8CF24A', logo: 'brand/mark-g.png'};
-/** The calm face from the which-one reel (src/reels/which-one/story.ts). */
-export const CALM: Face = face({lid: 0.2, brow: -0.15, tilt: 0.25, smile: 0.1, lookY: 0.1});
+export const KIT = {shirt: '#121318', shorts: '#0b0c0e', stripe: '#8CF24A', logo: 'brand/mark-full-green.png'};
+/** The calm face from the which-one reel (src/reels/which-one/story.ts), with a small soft smile. */
+export const CALM: Face = face({lid: 0.2, brow: -0.15, tilt: 0.25, smile: 0.45, wide: 0.95, lookY: 0.1}) // which-one calm (smile 0.1) with a soft smile;
 
 const useAsync = <T,>(make: () => Promise<T>, label: string) => {
   const [v, setV] = useState<T | null>(null);
@@ -81,8 +81,10 @@ export const KitCoach: React.FC<{
   ud.uStripeK.value = 1;
   ud.uLogo.value = logo;
   ud.uLogoK.value = 1;
-  ud.uLogoW.value = 0.13;
-  ud.uLogoY.value = BODY.neck.y - 0.17;
+  ud.uLogoW.value = 0.075;
+  ud.uLogoX.value = 0.085;
+  ud.uLogoY.value = BODY.neck.y - 0.135;
+  ud.uSmoothSeam.value = 1;
   ud.uRimK.value = 0;
   inst.face.mesh.visible = true;
   inst.face.set(f);
