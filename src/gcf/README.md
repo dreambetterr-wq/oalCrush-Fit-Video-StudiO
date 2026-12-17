@@ -65,7 +65,8 @@ scripts/gcf/
 ## Costs
 
 - No AI or API credits.
-- The draft renders at 540×960, about 3–4 times faster than the final.
+- The draft renders at 540×960 with half-density WebGL, about 2× faster than full density. Measured: 90 x-ray
+  frames took 31 s vs 64 s, bundling included.
 - A full 1080p render takes ~12 min of CPU per 40 s.
 - Stills take ~4 s each.
 - After a change, only lines with new text get new voice audio, and `--patch` re-renders only the frames that changed.

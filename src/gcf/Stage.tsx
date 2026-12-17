@@ -89,8 +89,10 @@ export const Stage: React.FC<{
   lanes: {x: number; z: number; dist: number}[];
   width?: number;
   height?: number;
+  /** WebGL pixel density: 1 final, 0.5 draft (4× fewer pixels to shade on CPU) */
+  dpr?: number;
   children: React.ReactNode;
-}> = ({set, cam, dim = 0, lanes, width = BRAND.W, height = BRAND.H, children}) => {
+}> = ({set, cam, dim = 0, lanes, width = BRAND.W, height = BRAND.H, dpr = 1, children}) => {
   const L = LIGHTS[set];
   return (
     <div style={{position: 'absolute', inset: 0, background: L.bg}}>
@@ -98,6 +100,7 @@ export const Stage: React.FC<{
         width={width}
         height={height}
         style={{position: 'absolute', inset: 0}}
+        dpr={dpr}
         shadows
         gl={{antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, preserveDrawingBuffer: true}}
         onCreated={({gl}) => {

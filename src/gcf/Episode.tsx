@@ -27,7 +27,7 @@ export const buildWords = (e: EpisodeSpec, vo: VoManifest): Word[] =>
 /** time a cue word is spoken (first match after `from − 0.5`), else a stagger from `from` */
 export const cueTime = (words: Word[], cue: string, from: number, i: number) => words.find((w) => w.start >= from - 0.5 && norm(w.text) === norm(cue))?.start ?? from + 0.6 + i * 0.9;
 
-export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: EpisodeSpec['faceStyle']}> = ({e, vo, faceStyle}) => {
+export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: EpisodeSpec['faceStyle']; draft?: boolean}> = ({e, vo, faceStyle, draft}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
@@ -63,7 +63,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
 
   return (
     <AbsoluteFill style={{background: '#050a1c'}}>
-      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} lanes={W.map((w) => ({x: w.x, z: w.z, dist: w.dist}))}>
+      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => ({x: w.x, z: w.z, dist: w.dist}))}>
         {W.map((w) =>
           w.hidden ? null : (
             <GcfCoach

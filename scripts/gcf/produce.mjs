@@ -7,7 +7,7 @@
  *   node scripts/gcf/produce.mjs --id=… --mode=final --patch=300-420 re-render only frames 300–420 and splice them
  *                                                                  into the existing final (picture only; audio kept)
  * Steps: lint (stops on FAIL) → render (Remotion, local CPU) → master audio to −14 LUFS / −1.5 dBTP (two-pass
- * loudnorm, video copied) → QA report + 12-frame contact sheet. Output: out/gcf/<id>/<id>-<mode>.mp4
+ * loudnorm; video re-encoded to standard-range yuv420p for the platforms) → QA report + 12-frame contact sheet. Output: out/gcf/<id>/<id>-<mode>.mp4
  */
 import {execFileSync, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -36,12 +36,15 @@ console.log('── lint');
 run('node', ['scripts/gcf/lint.mjs', id]);
 
 const conc = String(args.concurrency ?? 4);
+// draft: half-res screenshot AND half-density WebGL (the 3D is the cost on CPU)
+const propsFile = path.join(dir, `props-${mode}.json`);
+fs.writeFileSync(propsFile, JSON.stringify({faceStyle: args.face ?? 'cartoon', draft: mode === 'draft'}));
 if (args.patch) {
   const [a, b] = args.patch.split('-').map(Number);
   if (!fs.existsSync(raw)) throw new Error(`no ${raw} to patch: render the whole ${mode} first`);
   const seg = path.join(dir, `${id}-${mode}-patch.mp4`);
   console.log(`── render frames ${a}–${b} only`);
-  run('node', ['scripts/render.mjs', `--comp=${comp}`, `--frames=${a}-${b}`, `--out=${seg}`, `--concurrency=${conc}`, ...(mode === 'draft' ? ['--preview'] : [])]);
+  run('node', ['scripts/render.mjs', `--comp=${comp}`, `--frames=${a}-${b}`, `--out=${seg}`, `--concurrency=${conc}`, `--props=${propsFile}`, ...(mode === 'draft' ? ['--preview'] : [])]);
   const fps = 30;
   const spliced = path.join(dir, `${id}-${mode}-spliced.mp4`);
   console.log('── splice (picture only, audio track kept)');
@@ -52,13 +55,13 @@ if (args.patch) {
   fs.rmSync(seg, {force: true});
 } else {
   console.log(`── render ${mode} (${mode === 'draft' ? '540×960' : '1080×1920'})`);
-  run('node', ['scripts/render.mjs', `--comp=${comp}`, `--out=${raw}`, `--concurrency=${conc}`, ...(mode === 'draft' ? ['--preview'] : [])]);
+  run('node', ['scripts/render.mjs', `--comp=${comp}`, `--out=${raw}`, `--concurrency=${conc}`, `--props=${propsFile}`, ...(mode === 'draft' ? ['--preview'] : [])]);
 }
 
 console.log('── master audio: −14 LUFS, −1.5 dBTP');
 const meas = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], {cwd: root, encoding: 'utf8'}).stderr;
 const j = JSON.parse(meas.slice(meas.lastIndexOf('{'), meas.lastIndexOf('}') + 1));
-run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-c:v', 'copy', '-af',
+run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-c:v', 'libx264', '-crf', mode === 'draft' ? '23' : '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-movflags', '+faststart', '-af',
   `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`,
   '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', outFile]);
 
