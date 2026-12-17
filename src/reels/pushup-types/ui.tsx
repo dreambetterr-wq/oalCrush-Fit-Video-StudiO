@@ -88,6 +88,9 @@ export const HookTitle: React.FC<{t: number; end: number}> = ({t, end}) => {
           {ln}
         </div>
       ))}
+      <div style={{marginTop: 26, padding: '12px 30px 10px', borderRadius: 20, background: '#0a0a0a', border: `5px solid ${GREEN}`, fontFamily: `${reel.title}, ${EMOJI}`, fontWeight: 800, fontSize: 60, lineHeight: 1.05, color: '#fff', whiteSpace: 'nowrap'}}>
+        Which one are you? 👇
+      </div>
     </div>
   );
 };
@@ -140,7 +143,7 @@ export const EndCta: React.FC<{t: number; from: number; names: {label: string; c
   const k3 = pop(t, from + 1.2);
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{background: 'rgba(8,9,11,0.78)', opacity: bg}} />
+      <AbsoluteFill style={{background: 'rgba(8,9,11,0.93)', opacity: bg}} />
       <div style={{position: 'absolute', left: 40, right: 40, top: 330, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', opacity: Math.min(1, k1 * 2), transform: `scale(${0.7 + 0.3 * k1})`}}>
         <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 84, lineHeight: 1.05, color: '#fff', ...stroke(4)}}>Comment</div>
         <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '14px 18px', marginTop: 22, maxWidth: 940}}>
@@ -165,9 +168,9 @@ export const CardTitle: React.FC<{text: string; t: number; from: number}> = ({te
   if (k <= 0) return null;
   const [a, b] = text.split(' = ');
   return (
-    <div style={{position: 'absolute', left: 40, right: 40, top: 120, textAlign: 'center', opacity: Math.min(1, k * 2), transform: `translateY(${(1 - k) * -20}px)`}}>
+    <div style={{position: 'absolute', left: 30, right: 30, top: 70, textAlign: 'center', opacity: Math.min(1, k * 2), transform: `translateY(${(1 - k) * -20}px)`}}>
       <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 84, lineHeight: 1.02, color: GREEN, letterSpacing: '-0.02em', ...stroke(5)}}>{a} =</div>
-      <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 60, lineHeight: 1.1, color: '#fff', marginTop: 6, ...stroke(4)}}>{b}</div>
+      <div style={{fontFamily: reel.title, fontWeight: 800, fontSize: 52, lineHeight: 1.08, color: '#fff', marginTop: 4, ...stroke(4)}}>{b}</div>
     </div>
   );
 };

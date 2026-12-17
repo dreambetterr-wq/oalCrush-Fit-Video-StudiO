@@ -22,27 +22,27 @@ const TOP_H = 0.56; // shoulder height, arms straight (m)
 const BOT_H = 0.24; // chest near the floor
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 /** chin up and the face turned a little toward the camera (front-right), so the expression reads */
-const faceCam = (rig: PoseRig, pitch = -0.38, yaw = -0.85) => rig.look(yaw, pitch);
+const faceCam = (rig: PoseRig, pitch = -0.35, yaw = -0.55) => rig.look(yaw, pitch);
 
-/** WORM: arms straight, chest up, the hips sag all the way to the floor (a lazy little bob) */
+/** WORM: real reps, but the hips sag and drop first; the chest stays up (a believable sag, not a cobra) */
 const worm = (rig: PoseRig, t: number) => {
-  const k = rep(t, 1.3, 0.5);
-  rig.hingePlank({h: TOP_H - 0.06 * k, hinge: -lerp(1.5, 1.75, k)});
-  faceCam(rig, 0.15, -0.9);
+  const k = rep(t, 1.6, 0.5);
+  rig.hingePlank({h: lerp(TOP_H, 0.47, k), hinge: -lerp(0.4, 0.9, k)});
+  faceCam(rig, -0.3);
 };
-/** NODDER: a perfect plank; only the head bobs down and up */
+/** NODDER: a solid plank, arms straight; only the head dips down and comes back */
 const nodder = (rig: PoseRig, t: number) => {
   rig.hingePlank({h: TOP_H, hinge: 0});
-  const k = rep(t, 0.9, 0.5);
-  rig.look(-0.85, lerp(-0.35, 0.85, k));
+  const k = rep(t, 1.2, 0.5);
+  rig.look(-0.55, lerp(-0.3, 0.55, k));
 };
-/** MOUNTAIN: butt very high, an inverted V; the arms bend a little */
+/** MOUNTAIN: hips piked up high (an inverted V), the arms bend a little */
 const mountain = (rig: PoseRig, t: number) => {
-  rig.hingePlank({h: lerp(0.5, 0.43, rep(t, 1.5)), hinge: 1.55, reach: 0.1});
-  faceCam(rig, -0.75, -0.9);
+  rig.hingePlank({h: lerp(0.52, 0.44, rep(t, 1.6)), hinge: 1.0, reach: 0.06});
+  faceCam(rig, -0.45);
 };
 /** HALF REP: the elbows barely bend (~4 cm), fast */
-export const HALF_PERIOD = 0.32;
+export const HALF_PERIOD = 0.4;
 const half = (rig: PoseRig, t: number) => {
   rig.hingePlank({h: TOP_H - 0.04 * rep(t, HALF_PERIOD, 0.5)});
   faceCam(rig);
