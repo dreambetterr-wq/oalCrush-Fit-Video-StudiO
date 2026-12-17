@@ -82,8 +82,9 @@ export const Street: React.FC<{s: EpisodeScript; camZ: number}> = ({s, camZ}) =>
   );
   const dashes = useMemo(() => Array.from({length: Math.ceil((Z1 - Z0) / 6)}, (_, i) => Z0 + i * 6), []);
   const lamps = useMemo(lampZs, []);
-  // point lights only on the lamps near the camera (cheap, and nothing far is lit anyway)
-  const lit = lamps.filter((z) => z > camZ - 30 && z < camZ + 22);
+  // a FIXED number of point lights (a changing count recompiles every material), moved to the lamps nearest the camera
+  const N_LIT = 6;
+  const lit = [...lamps].sort((x, y) => Math.abs(x - camZ + 4) - Math.abs(y - camZ + 4)).slice(0, N_LIT / 2);
   return (
     <group>
       {/* road, sidewalks, kerbs */}

@@ -114,7 +114,7 @@ export const XrayHeart: React.FC<{root: THREE.Object3D; bones: Record<string, TH
       <sprite position={heart.toArray()} scale={[0.42 * (1 + 0.25 * beat), 0.42 * (1 + 0.25 * beat), 1]} renderOrder={9}>
         <spriteMaterial map={glowTexture()} color={color} transparent opacity={k * (0.45 + 0.45 * beat)} depthTest={false} depthWrite={false} blending={THREE.AdditiveBlending} />
       </sprite>
-      <pointLight position={heart.toArray()} color={color} intensity={k * (0.6 + 2.4 * beat)} distance={1.4} decay={2} />
+
     </group>
   );
 };
