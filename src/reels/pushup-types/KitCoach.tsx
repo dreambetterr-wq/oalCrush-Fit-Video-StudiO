@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {BODY, cloneCoach, loadClip, useCoachSource} from '../../coach/coachAsset';
 import {Activation, createCoachMaterial, setActivation} from '../../coach/coachMaterial';
 import {face, Face, FaceDecal} from '../../coach/face';
+import {PoseRig} from '../../coach/poses';
 
 /** GoalCrush kit colours (reused: BRAND_SHIRT from reels 06/07/09, trim green from earlier episodes). */
 export const KIT = {shirt: '#121318', shorts: '#0b0c0e', stripe: '#8CF24A', logo: 'brand/mark-full-green.png'};
@@ -26,20 +27,25 @@ const useAsync = <T,>(make: () => Promise<T>, label: string) => {
 
 /**
  * The dressed GOALCRUSH coach (black brand tee, G chest print, neon trim, black shorts with side stripe,
- * cartoon calm face) playing a baked clip at an exact time. `onPose` gets the posed root for probes.
+ * cartoon calm face) playing a baked clip at an exact time, or posed every frame by `pose` (PoseRig, procedural).
+ * `shirt` swaps the kit for a plain coloured tee (no trim, no print); the black shorts stay. `onPose` gets the posed root.
  */
 export const KitCoach: React.FC<{
-  clip: string;
-  time: number;
+  clip?: string;
+  time?: number;
+  /** procedural pose (replaces the clip) */
+  pose?: (rig: PoseRig) => void;
+  /** plain T-shirt colour instead of the GoalCrush kit */
+  shirt?: string;
   face?: Face;
   position?: [number, number, number];
   rotationY?: number;
   /** muscle highlight (electric blue); none by default */
   act?: Activation;
   onPose?: (root: THREE.Object3D) => void;
-}> = ({clip, time, act = {}, face: f = CALM, position = [0, 0, 0], rotationY = 0, onPose}) => {
+}> = ({clip, time = 0, pose, shirt, act = {}, face: f = CALM, position = [0, 0, 0], rotationY = 0, onPose}) => {
   const src = useCoachSource();
-  const anim = useAsync(() => loadClip(clip), `clip ${clip}`);
+  const anim = useAsync(() => (clip ? loadClip(clip) : Promise.resolve(null)), `clip ${clip ?? 'none'}`);
   const logo = useAsync(
     () =>
       new Promise<THREE.Texture>((res) => {
@@ -62,25 +68,29 @@ export const KitCoach: React.FC<{
         m.frustumCulled = false;
       }
     });
-    return {root, material, mixer: new THREE.AnimationMixer(root), face: new FaceDecal(root)};
+    return {root, material, mixer: new THREE.AnimationMixer(root), face: new FaceDecal(root), rig: new PoseRig(root)};
   }, [src]);
   const action = useMemo(() => (inst && anim ? inst.mixer.clipAction(anim).play() : null), [inst, anim]);
   useLayoutEffect(() => {
-    if (inst && anim && logo) advance(performance.now());
-  }, [inst, anim, logo, advance]);
-  if (!inst || !action || !logo) return null;
-  inst.mixer.setTime(time);
+    if (inst && logo && (anim || !clip)) advance(performance.now());
+  }, [inst, anim, logo, advance, clip]);
+  if (!inst || !logo || (clip && !action)) return null;
+  if (pose) {
+    pose(inst.rig);
+  } else {
+    inst.mixer.setTime(time);
+  }
   inst.root.updateMatrixWorld(true);
   setActivation(inst.material, act, act);
   const ud = inst.material.userData;
   ud.uCrisp.value = 1;
   ud.uShirtK.value = 1;
-  ud.uShirt.value.set(KIT.shirt);
+  ud.uShirt.value.set(shirt ?? KIT.shirt);
   ud.uShortsCol.value.set(KIT.shorts);
   ud.uStripe.value.set(KIT.stripe);
-  ud.uStripeK.value = 1;
+  ud.uStripeK.value = shirt ? 0 : 1;
   ud.uLogo.value = logo;
-  ud.uLogoK.value = 1;
+  ud.uLogoK.value = shirt ? 0 : 1;
   ud.uLogoW.value = 0.075;
   ud.uLogoX.value = 0.085;
   ud.uLogoY.value = BODY.neck.y - 0.135;
@@ -89,9 +99,16 @@ export const KitCoach: React.FC<{
   inst.face.mesh.visible = true;
   inst.face.set(f);
   onPose?.(inst.root);
+  const body = pose ? (
+    <group position={inst.rig.bodyPos.toArray()} quaternion={inst.rig.bodyQ.toArray() as [number, number, number, number]}>
+      <primitive object={inst.root} />
+    </group>
+  ) : (
+    <primitive object={inst.root} />
+  );
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <primitive object={inst.root} />
+      {body}
     </group>
   );
 };

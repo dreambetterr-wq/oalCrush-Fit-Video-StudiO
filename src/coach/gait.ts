@@ -139,7 +139,7 @@ type Rest = {
 export class CoachRig {
   readonly root: THREE.Object3D;
   readonly bones: Record<string, THREE.Bone> = {};
-  private rest: Rest;
+  protected rest: Rest;
   /** Diagnostics: largest unreachable IK distance in the last pose (m). */
   shortfall = 0;
 
@@ -187,13 +187,13 @@ export class CoachRig {
   }
 
   // ── rig-space helpers ────────────────────────────────────────────────
-  private rootInvQ() {
+  protected rootInvQ() {
     return this.root.getWorldQuaternion(new THREE.Quaternion()).invert();
   }
-  private rigPos(b: THREE.Object3D) {
+  rigPos(b: THREE.Object3D) {
     return new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).applyMatrix4(this.root.matrixWorld.clone().invert());
   }
-  private rigQ(b: THREE.Object3D) {
+  rigQ(b: THREE.Object3D) {
     return this.rootInvQ().multiply(b.getWorldQuaternion(new THREE.Quaternion()));
   }
   /** Set a bone's rotation expressed in rig space. */
@@ -382,7 +382,7 @@ export class CoachRig {
 
   /** Curl the finger chains toward the palm (hinge ⟂ to finger and knuckle line). */
   fingerCurlSign = 1;
-  private curlFingers(amount: number) {
+  curlFingers(amount: number) {
     for (const side of ['Left', 'Right'] as const) {
       const sideSign = side === 'Left' ? 1 : -1;
       for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) {

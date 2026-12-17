@@ -6,6 +6,7 @@ import {AnatomyLab} from './dev/AnatomyLab';
 import {CoachLab} from './dev/CoachLab';
 import {KitStill} from './reels/pushup-types/KitStill';
 import {PushupWipeTest} from './reels/pushup-types/PushupWipeTest';
+import {PoseLab} from './reels/pushup-types/PoseLab';
 import {Reel1230, REEL_1230_SECONDS} from './reels/twelve-three-thirty/Reel1230';
 import {DocumentaryVideo} from './videos/DocumentaryVideo';
 import {fatLossEpisode} from './videos/fat-loss/episode';
@@ -46,6 +47,7 @@ export const Root: React.FC = () => (
       <Composition id="PushupWipeTest" component={PushupWipeTest} durationInFrames={120} fps={30} width={1080} height={1920} />
     </Folder>
     <Folder name="Dev">
+      <Composition id="PoseLab" component={PoseLab} durationInFrames={120} fps={30} width={1080} height={1920} />
       <Composition id="KitStill" component={KitStill} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{clip: 'squat', time: 0, az: 0.6}} />
       <Composition id="CoachLab" component={CoachLab} durationInFrames={90} fps={30} width={format.width} height={format.height} defaultProps={{view: 'split' as 'split' | 'walk' | 'run' | 'side', xray: 0}} />
       <Composition id="AnatomyLab" component={AnatomyLab} durationInFrames={120} fps={30} width={format.width} height={format.height} defaultProps={{mode: 'muscles' as const}} />
