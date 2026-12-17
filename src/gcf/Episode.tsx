@@ -1,6 +1,6 @@
 import React, {useMemo} from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {XrayHeart} from '../gcf-vs/XrayHeart';
+import {AnatomicalHeart} from './science/AnatomicalHeart';
 import {BRAND} from './brand';
 import {GcfCoach} from './cast/GcfCoach';
 import {Captions, Chip, CutDip, Cta, Gauge, HookTitle, IconRow, LineChart, Pointer, StatBars, StudyCard, TeamTag, Vignette, Word, clampI, inOut} from './mograph';
@@ -75,7 +75,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
               faceStyle={style}
               position={[w.x, y0, w.z]}
               xray={xr}
-              attach={xr > 0 ? (root, rig) => <XrayHeart root={root} bones={rig.bones} k={xr} t={t} beatHz={e.heart.beatHz[w.side]} flow={e.heart.flow[w.side]} /> : undefined}
+              attach={xr > 0 ? (root, rig) => <AnatomicalHeart root={root} bones={rig.bones} k={xr} t={t} fps={fps} beatHz={e.heart.beatHz[w.side]} flow={e.heart.flow[w.side]} /> : undefined}
             />
           ),
         )}
