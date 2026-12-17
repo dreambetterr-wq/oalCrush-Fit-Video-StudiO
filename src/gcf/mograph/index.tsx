@@ -1,0 +1,303 @@
+import React from 'react';
+import {AbsoluteFill, Easing, interpolate} from 'remotion';
+import {Logo} from '../../reels/kit';
+import {BRAND} from '../brand';
+import type {Character, Overlay, Side} from '../types';
+
+/**
+ * GoalCrush Fit motion-graphics library. Pure functions of time; everything they show comes from the episode
+ * script. Dark-glass cards with spaced caps labels, big white captions with key words underlined, team colours
+ * only for the two characters, GoalCrush green for results.
+ */
+export type Word = {text: string; start: number; end: number; key: boolean; line: number};
+type Chars = Record<Side, Character>;
+
+export const clampI = (t: number, a: number, b: number, e: (x: number) => number = (x) => x) =>
+  interpolate(t, [a, b], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: e});
+export const inOut = (t: number, from: number, to: number, d = 0.3) => Math.min(clampI(t, from, from + d, Easing.out(Easing.cubic)), 1 - clampI(t, to - d, to, Easing.in(Easing.cubic)));
+const LABEL: React.CSSProperties = {fontFamily: BRAND.body, fontWeight: 600, fontSize: 24, letterSpacing: '0.22em', textTransform: 'uppercase', color: BRAND.label};
+const GLASS: React.CSSProperties = {background: BRAND.glass, border: `1.5px solid ${BRAND.glassLine}`, borderRadius: 26, boxShadow: '0 20px 60px rgba(0,0,0,0.45)', backdropFilter: 'blur(10px)', boxSizing: 'border-box'};
+const SHADOW = '0 6px 30px rgba(0,0,0,0.7)';
+
+/** captions: chunks of ≤ 4 words; spoken words white, the rest dim, key words underlined */
+export const Captions: React.FC<{words: Word[]; t: number; y: number}> = ({words, t, y}) => {
+  const chunks: Word[][] = [];
+  let cur: Word[] = [];
+  words.forEach((w, i) => {
+    cur.push(w);
+    const next = words[i + 1];
+    if (!next || next.line !== w.line || cur.length >= 4 || (/[,.:;!?]$/.test(w.text) && cur.length >= 2)) {
+      chunks.push(cur);
+      cur = [];
+    }
+  });
+  const idx = chunks.findIndex((c, i) => {
+    const next = chunks[i + 1];
+    const end = next && next[0].line === c[0].line ? next[0].start - 0.05 : c[c.length - 1].end + 0.45;
+    return t >= c[0].start - 0.08 && t < end;
+  });
+  if (idx < 0) return null;
+  const c = chunks[idx];
+  const k = clampI(t, c[0].start - 0.08, c[0].start + 0.06);
+  return (
+    <div style={{position: 'absolute', left: 50, right: 50, top: y, display: 'flex', justifyContent: 'center', opacity: k}}>
+      <div style={{padding: '14px 30px 20px', borderRadius: 18, background: 'rgba(6,10,28,0.5)', textAlign: 'center'}}>
+        {c.map((w, i) => {
+          const said = t >= w.start - 0.03;
+          const col = said ? BRAND.white : BRAND.dimText;
+          return (
+            <span key={i} style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 66, lineHeight: 1.18, color: col, textShadow: '0 4px 18px rgba(0,0,0,0.6)', textDecoration: w.key ? 'underline' : 'none', textDecorationThickness: 6, textUnderlineOffset: 10, textDecorationColor: col}}>
+              {w.text}
+              {i < c.length - 1 ? ' ' : ''}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export const HookTitle: React.FC<{o: Extract<Overlay, {kind: 'title'}>; t: number}> = ({o, t}) => {
+  const k = inOut(t, o.from, o.to, 0.3);
+  if (k <= 0) return null;
+  const k2 = inOut(t, o.from + 0.35, o.to, 0.3);
+  return (
+    <div style={{position: 'absolute', left: 40, right: 40, top: 220, textAlign: 'center'}}>
+      <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 100, lineHeight: 1.02, color: '#fff', letterSpacing: '-0.02em', opacity: k, transform: `scale(${0.92 + 0.08 * k})`, textShadow: SHADOW}}>{o.text}</div>
+      {o.sub ? (
+        <div style={{marginTop: 14, fontFamily: BRAND.title, fontWeight: 800, fontSize: 76, lineHeight: 1.05, color: BRAND.green, opacity: k2, transform: `translateY(${(1 - k2) * 24}px)`, textShadow: SHADOW, textDecoration: 'underline', textDecorationThickness: 7, textUnderlineOffset: 12}}>{o.sub}</div>
+      ) : null}
+    </div>
+  );
+};
+
+export const TeamTag: React.FC<{c: Character; x: number; y: number; k: number}> = ({c, x, y, k}) =>
+  k <= 0 ? null : (
+    <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -100%) scale(${0.8 + 0.2 * k})`, opacity: k, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 20px 10px 16px', borderRadius: 12, background: 'rgba(8,12,30,0.7)', border: `1.5px solid ${BRAND.glassLine}`, whiteSpace: 'nowrap'}}>
+      <div style={{width: 18, height: 18, borderRadius: 4, background: c.color, boxShadow: `0 0 14px ${c.color}`}} />
+      <div style={{fontFamily: BRAND.body, fontWeight: 700, fontSize: 30, letterSpacing: '0.14em', color: '#fff'}}>{c.label}</div>
+    </div>
+  );
+
+/** intensity gauge: zones left to right, one needle per character (0..1 along the bar), moving in on entry */
+export const Gauge: React.FC<{o: Extract<Overlay, {kind: 'gauge'}>; t: number; chars: Chars}> = ({o, t, chars}) => {
+  const k = inOut(t, o.from, o.to, 0.35);
+  if (k <= 0) return null;
+  const W = 880;
+  const zoneCol = ['#3a5bd9', '#8CF24A', '#ff8a3d'];
+  return (
+    <div style={{position: 'absolute', left: 60, top: 170, width: 960, opacity: k, transform: `translateY(${(1 - k) * -20}px)`, ...GLASS, padding: '28px 40px 36px'}}>
+      <div style={LABEL}>{o.title}</div>
+      <div style={{position: 'relative', marginTop: 84, height: 66, width: W, display: 'flex', gap: 6}}>
+        {o.zones.map((z, i) => (
+          <div key={z} style={{flex: 1, borderRadius: 10, background: zoneCol[i % 3], opacity: 0.85, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BRAND.body, fontWeight: 800, fontSize: 30, letterSpacing: '0.1em', color: '#0a0f24'}}>
+            {z}
+          </div>
+        ))}
+        {(['a', 'b'] as Side[]).map((sd, i) => {
+          const kk = clampI(t, o.from + 0.4 + i * 0.5, o.from + 1.6 + i * 0.5, Easing.out(Easing.cubic));
+          const x = W * o.needles[sd] * kk;
+          const above = sd === 'b';
+          return (
+            <div key={sd} style={{position: 'absolute', left: x, top: above ? -76 : 70, transform: 'translateX(-50%)', display: 'flex', flexDirection: above ? 'column' : 'column-reverse', alignItems: 'center'}}>
+              <div style={{fontFamily: BRAND.body, fontWeight: 800, fontSize: 34, letterSpacing: '0.12em', color: chars[sd].color, whiteSpace: 'nowrap'}}>{chars[sd].label}</div>
+              <div style={{width: 0, height: 0, borderLeft: '13px solid transparent', borderRight: '13px solid transparent', [above ? 'borderTop' : 'borderBottom']: `18px solid ${chars[sd].color}`}} />
+            </div>
+          );
+        })}
+      </div>
+      <div style={{marginTop: 70, fontFamily: BRAND.body, fontWeight: 500, fontSize: 24, color: BRAND.label}}>{o.source}</div>
+    </div>
+  );
+};
+
+/** live line chart without axis numbers (qualitative: higher / lower) */
+export const LineChart: React.FC<{o: Extract<Overlay, {kind: 'lineChart'}>; t: number; chars: Chars}> = ({o, t, chars}) => {
+  const k = inOut(t, o.from, o.to, 0.35);
+  if (k <= 0) return null;
+  const W = 900;
+  const Hh = 230;
+  const draw = clampI(t, o.from + 0.2, o.from + 1.6, Easing.out(Easing.cubic));
+  const path = (sd: Side) => {
+    const pts: string[] = [];
+    const n = 90;
+    for (let i = 0; i <= n * draw; i++) {
+      const tt = t - (1 - i / n) * 4;
+      const lvl = o.level[sd] + o.wiggle[sd] * (Math.sin(tt * 2.3 + (sd === 'a' ? 0 : 1.7)) * 0.6 + Math.sin(tt * 5.1) * 0.4);
+      pts.push(`${i ? 'L' : 'M'} ${((i / n) * W).toFixed(1)} ${(Hh - lvl * Hh).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  };
+  return (
+    <div style={{position: 'absolute', left: 60, top: 170, width: 960, opacity: k, transform: `translateY(${(1 - k) * -20}px)`, ...GLASS, padding: '26px 30px 30px'}}>
+      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16}}>
+        <div style={LABEL}>{o.title}</div>
+        <div style={{display: 'flex', gap: 26}}>
+          {(['a', 'b'] as Side[]).map((sd) => (
+            <div key={sd} style={{...LABEL, color: chars[sd].color, letterSpacing: '0.16em'}}>
+              {chars[sd].label}
+            </div>
+          ))}
+        </div>
+      </div>
+      <svg width={W} height={Hh} style={{overflow: 'visible', display: 'block'}}>
+        {[0.25, 0.5, 0.75].map((g) => (
+          <line key={g} x1={0} x2={W} y1={Hh * g} y2={Hh * g} stroke="rgba(150,175,255,0.12)" strokeWidth={1.5} />
+        ))}
+        {(['a', 'b'] as Side[]).map((sd) => (
+          <path key={sd} d={path(sd)} fill="none" stroke={chars[sd].color} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" style={{filter: `drop-shadow(0 0 8px ${chars[sd].color})`}} />
+        ))}
+      </svg>
+    </div>
+  );
+};
+
+export const Pointer: React.FC<{at: {x: number; y: number}; text: string; k: number; color: string; dx: number; dy: number}> = ({at, text, k, color, dx, dy}) => {
+  if (k <= 0) return null;
+  const to = {x: at.x + dx * k, y: at.y + dy * k};
+  return (
+    <>
+      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+        <line x1={at.x} y1={at.y} x2={to.x} y2={to.y} stroke="#fff" strokeWidth={3} opacity={0.85 * k} />
+        <circle cx={at.x} cy={at.y} r={10 * k} fill="none" stroke="#fff" strokeWidth={3} />
+      </svg>
+      <div style={{position: 'absolute', left: to.x, top: to.y, transform: `translate(${dx > 0 ? '0' : '-100%'}, -50%)`, opacity: k, padding: '8px 20px', borderRadius: 999, background: '#fff', color: '#0a0f24', fontFamily: BRAND.body, fontWeight: 700, fontSize: 30, letterSpacing: '0.1em', whiteSpace: 'nowrap', boxShadow: `0 0 24px ${color}`}}>
+        {text}
+      </div>
+    </>
+  );
+};
+
+export const StudyCard: React.FC<{o: Extract<Overlay, {kind: 'study'}>; t: number}> = ({o, t}) => {
+  const k = inOut(t, o.from, o.to, 0.35);
+  if (k <= 0) return null;
+  return (
+    <div style={{position: 'absolute', left: 60, top: 560, width: 960, opacity: k, transform: `translateX(${(1 - k) * -40}px)`, ...GLASS, padding: '40px 44px 44px 54px', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 12, background: BRAND.green, boxShadow: `0 0 26px ${BRAND.green}`}} />
+      <div style={LABEL}>{o.tag}</div>
+      <div style={{marginTop: 14, fontFamily: BRAND.title, fontWeight: 800, fontSize: 64, lineHeight: 1.05, color: '#fff'}}>{o.title}</div>
+      <div style={{marginTop: 22, display: 'flex', flexDirection: 'column', gap: 10}}>
+        {o.lines.map((ln, i) => {
+          const kk = clampI(t, o.from + 0.45 + i * 0.35, o.from + 0.8 + i * 0.35, Easing.out(Easing.cubic));
+          return (
+            <div key={i} style={{fontFamily: BRAND.body, fontWeight: 600, fontSize: 44, color: 'rgba(225,232,255,0.92)', opacity: kk, transform: `translateX(${(1 - kk) * 20}px)`}}>
+              {ln}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** results: each bar grows when its cue word is spoken (`at`); the card enters just before the first one */
+export const StatBars: React.FC<{o: Extract<Overlay, {kind: 'bars'}>; t: number; at: number[]}> = ({o, t, at}) => {
+  const k = inOut(t, o.from, o.to, 0.35);
+  if (k <= 0) return null;
+  const max = Math.max(...o.bars.map((b) => b.value));
+  return (
+    <div style={{position: 'absolute', left: 60, top: 430, width: 960, opacity: k, transform: `translateY(${(1 - k) * 30}px)`, ...GLASS, padding: '38px 44px 40px'}}>
+      <div style={LABEL}>{o.title}</div>
+      <div style={{marginTop: 26, display: 'flex', flexDirection: 'column', gap: 34}}>
+        {o.bars.map((b, i) => {
+          const kb = clampI(t, at[i] - 0.15, at[i] + 0.65, Easing.out(Easing.cubic));
+          return (
+            <div key={i} style={{opacity: 0.35 + 0.65 * clampI(t, at[i] - 0.25, at[i])}}>
+              <div style={{fontFamily: BRAND.body, fontWeight: 600, fontSize: 38, color: '#fff', marginBottom: 12}}>{b.label}</div>
+              <div style={{display: 'flex', alignItems: 'center', gap: 24}}>
+                <div style={{height: 34, width: Math.max(8, 600 * (b.value / max) * kb), borderRadius: 10, background: o.color, opacity: kb > 0 ? 1 : 0.25, boxShadow: `0 0 26px ${o.color}99`}} />
+                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 64, color: o.color, opacity: kb, textShadow: '0 4px 18px rgba(0,0,0,0.5)'}}>{b.text}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{marginTop: 30, fontFamily: BRAND.body, fontWeight: 500, fontSize: 29, lineHeight: 1.35, color: BRAND.label, opacity: clampI(t, at[at.length - 1] + 0.4, at[at.length - 1] + 0.9)}}>{o.note}</div>
+    </div>
+  );
+};
+
+export const Chip: React.FC<{o: Extract<Overlay, {kind: 'chip'}>; t: number}> = ({o, t}) => {
+  const k = inOut(t, o.from, o.to, 0.3);
+  if (k <= 0) return null;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: o.y, display: 'flex', justifyContent: 'center', opacity: k, transform: `translateY(${(1 - k) * -16}px)`}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '14px 28px', borderRadius: 14, ...GLASS}}>
+        <div style={{width: 16, height: 16, borderRadius: 999, background: o.color, boxShadow: `0 0 14px ${o.color}`}} />
+        <div style={{fontFamily: BRAND.body, fontWeight: 800, fontSize: 34, letterSpacing: '0.12em', color: '#fff', textTransform: 'uppercase'}}>{o.text}</div>
+      </div>
+    </div>
+  );
+};
+
+const ICON: Record<string, (c: string) => React.ReactNode> = {
+  talk: (c) => <path d="M10 14 h60 a8 8 0 0 1 8 8 v30 a8 8 0 0 1 -8 8 h-34 l-16 14 v-14 h-10 a8 8 0 0 1 -8 -8 v-30 a8 8 0 0 1 8 -8z" fill="none" stroke={c} strokeWidth={6} strokeLinejoin="round" />,
+  sing: (c) => (
+    <g fill="none" stroke={c} strokeWidth={6} strokeLinecap="round">
+      <path d="M32 62 V18 l34 -8 v44" />
+      <circle cx={24} cy={62} r={9} fill={c} />
+      <circle cx={58} cy={54} r={9} fill={c} />
+    </g>
+  ),
+  walk: (c) => <circle cx={44} cy={44} r={28} fill="none" stroke={c} strokeWidth={6} />,
+  heart: (c) => <path d="M44 72 C10 50 8 22 28 16 C38 13 44 22 44 26 C44 22 50 13 60 16 C80 22 78 50 44 72z" fill="none" stroke={c} strokeWidth={6} />,
+  clock: (c) => (
+    <g fill="none" stroke={c} strokeWidth={6} strokeLinecap="round">
+      <circle cx={44} cy={44} r={30} />
+      <path d="M44 26 V44 L56 52" />
+    </g>
+  ),
+};
+
+/** rule card: icons with a check or a cross, each popping in on its cue word */
+export const IconRow: React.FC<{o: Extract<Overlay, {kind: 'iconRow'}>; t: number; at: number[]}> = ({o, t, at}) => {
+  const k = inOut(t, o.from, o.to, 0.3);
+  if (k <= 0) return null;
+  return (
+    <div style={{position: 'absolute', left: 60, right: 60, top: 300, display: 'flex', justifyContent: 'center', gap: 40, opacity: k}}>
+      {o.items.map((it, i) => {
+        const kk = clampI(t, at[i] - 0.1, at[i] + 0.35, Easing.out(Easing.back(1.8)));
+        const col = it.ok ? BRAND.green : BRAND.red;
+        return (
+          <div key={i} style={{width: 400, padding: '30px 20px 34px', ...GLASS, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: Math.min(1, kk * 1.5), transform: `scale(${0.7 + 0.3 * kk})`}}>
+            <svg width={150} height={150} viewBox="0 0 88 88">
+              {ICON[it.icon](col)}
+            </svg>
+            <div style={{marginTop: 10, fontFamily: BRAND.title, fontWeight: 800, fontSize: 56, color: '#fff'}}>{it.label}</div>
+            <div style={{marginTop: 8, fontFamily: BRAND.title, fontWeight: 800, fontSize: 64, color: col}}>{it.ok ? '✓' : '✕'}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export const Cta: React.FC<{o: Extract<Overlay, {kind: 'cta'}>; t: number; chars: Chars}> = ({o, t, chars}) => {
+  if (t < o.from || t > o.to) return null;
+  const k1 = clampI(t, o.from, o.from + 0.45, Easing.out(Easing.back(1.5)));
+  const k2 = clampI(t, o.from + 0.45, o.from + 0.9, Easing.out(Easing.back(1.5)));
+  const k3 = clampI(t, o.from + 0.8, o.from + 2.2);
+  const paint = (line: string) =>
+    line.split(/(\s+)/).map((w, i) => {
+      const sd = (['a', 'b'] as Side[]).find((s) => w.replace(/[^A-Za-z]/g, '') === chars[s].label);
+      return (
+        <span key={i} style={{color: sd ? chars[sd].color : '#fff'}}>
+          {w}
+        </span>
+      );
+    });
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 40, right: 40, top: 190, textAlign: 'center'}}>
+        <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 70, letterSpacing: '-0.01em', whiteSpace: 'nowrap', lineHeight: 1.08, opacity: k1, transform: `scale(${0.8 + 0.2 * k1})`, textShadow: SHADOW}}>{paint(o.text[0])}</div>
+        <div style={{marginTop: 18, fontFamily: BRAND.title, fontWeight: 800, fontSize: 70, color: '#fff', opacity: k2, transform: `translateY(${(1 - k2) * 20}px)`, textDecoration: 'underline', textDecorationThickness: 7, textUnderlineOffset: 12, textShadow: SHADOW}}>{o.text[1]}</div>
+      </div>
+      <Logo x={540} y={1560} k={k3} scale={0.5} />
+    </AbsoluteFill>
+  );
+};
+
+/** cut transition: a short exposure dip at a change of location (`k` 0..1..0 across the cut) */
+export const CutDip: React.FC<{k: number}> = ({k}) => (k <= 0 ? null : <AbsoluteFill style={{background: `rgba(2,4,14,${0.85 * k})`, pointerEvents: 'none'}} />);
+
+export const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse 85% 70% at 50% 52%, rgba(0,0,0,0) 55%, rgba(2,4,14,0.55) 100%)', pointerEvents: 'none'}} />;

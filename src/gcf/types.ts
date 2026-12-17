@@ -1,0 +1,118 @@
+import type {GaitParams} from '../coach/gait';
+import type {Face} from '../coach/face';
+
+/**
+ * GoalCrush Fit master template: the shape of one episode. An episode is ONE data file
+ * (src/gcf/episodes/<id>/script.ts, no React) that lists beats (shots), overlays (motion graphics) and claims
+ * (every number with its source). The shared renderer (src/gcf/Episode.tsx) turns it into a video.
+ * Times are seconds on the composition clock.
+ */
+export type Side = 'a' | 'b';
+export type SetId = 'street' | 'lab' | 'park';
+export type FaceStyle = 'cartoon' | 'subtle' | 'none';
+
+export type Character = {
+  label: string;
+  /** null = GoalCrush kit; otherwise a plain shirt colour */
+  shirt: string | null;
+  color: string;
+  face: Partial<Face>;
+  /** key into EpisodeSpec.gaits */
+  gait: string;
+  /** lateral lane (m) */
+  x: number;
+};
+
+export type WalkerCue = {
+  /** start position along the path (m) */
+  z0: number;
+  gait?: string;
+  rampTo?: string;
+  rampAt?: number;
+  rampDur?: number;
+  faceTo?: Partial<Face>;
+  faceAt?: number;
+  hidden?: boolean;
+  /** walk in place (treadmill): position stays at z0, the belt moves */
+  inPlace?: boolean;
+};
+
+export type CameraSpec = {
+  follow: Side | 'mid';
+  az: number;
+  dist: number;
+  height: number;
+  lookY: number;
+  fov: number;
+  to?: Partial<Pick<CameraSpec, 'az' | 'dist' | 'height' | 'lookY' | 'fov'>>;
+  lead?: number;
+};
+
+export type Beat = {
+  id: string;
+  from: number;
+  to: number;
+  set: SetId;
+  cam: CameraSpec;
+  walkers: Record<Side, WalkerCue>;
+  xray?: {at: number; dur: number};
+  dim?: number;
+  /** what this beat is for (shown in the rhythm report) */
+  role: 'hook' | 'setup' | 'mechanism' | 'data' | 'study' | 'result' | 'nuance' | 'rule' | 'cta';
+};
+
+/** motion-graphics layers; each has its own window */
+export type Overlay =
+  | {kind: 'title'; from: number; to: number; text: string; sub?: string}
+  | {kind: 'tags'; from: number; to: number}
+  | {kind: 'gauge'; from: number; to: number; title: string; zones: string[]; needles: Record<Side, number>; source: string}
+  | {kind: 'lineChart'; from: number; to: number; title: string; level: Record<Side, number>; wiggle: Record<Side, number>}
+  | {kind: 'pointer'; from: number; to: number; side: Side; text: string; at: [number, number, number]; dx: number; dy: number}
+  | {kind: 'study'; from: number; to: number; tag: string; title: string; lines: string[]}
+  | {kind: 'bars'; from: number; to: number; title: string; bars: {label: string; value: number; text: string; cue: string}[]; note: string; color: string}
+  | {kind: 'chip'; from: number; to: number; text: string; color: string; y: number}
+  | {kind: 'iconRow'; from: number; to: number; items: {icon: 'talk' | 'sing' | 'walk' | 'heart' | 'clock'; label: string; ok: boolean; cue: string}[]}
+  | {kind: 'cta'; from: number; to: number; text: string[]};
+
+export type VoLine = {text: string; at: number; keys: string[]};
+
+/** one scientific claim: every number shown or spoken must belong to one */
+export type Claim = {
+  id: string;
+  /** exactly what the video says */
+  statement: string;
+  /** numbers this claim allows on screen / in the voice (as written, e.g. "24%", "50,225") */
+  numbers: string[];
+  source: {cite: string; pmid?: string; doi?: string; url?: string};
+  /** population · exposure · comparison · outcome (PICO) as the source states it */
+  pico?: string;
+  /** how it was checked: 'abstract' (PubMed abstract read), 'fulltext', or 'pending' (not yet verified: build fails) */
+  verified: 'abstract' | 'fulltext' | 'guideline' | 'pending';
+  /** limits the video must respect */
+  caveat?: string;
+};
+
+export type EpisodeSpec = {
+  id: string;
+  title: string;
+  fps: number;
+  seconds: number;
+  width: number;
+  height: number;
+  /** the one takeaway (shown in reports) */
+  takeaway: string;
+  voice: {name: string; rate: string};
+  gaits: Record<string, Partial<GaitParams>>;
+  characters: Record<Side, Character>;
+  /** face drawing style (default 'cartoon' = the approved character look) */
+  faceStyle?: FaceStyle;
+  heart: {beatHz: Record<Side, number>; flow: Record<Side, number>};
+  beats: Beat[];
+  overlays: Overlay[];
+  vo: VoLine[];
+  claims: Claim[];
+  music: {file: string; gain: number};
+  /** generated foley/ambience track (scripts/gcf/build-foley.mjs) */
+  foley?: {file: string; gain: number};
+  sfx: {at: number; k: string; v: number}[];
+};
