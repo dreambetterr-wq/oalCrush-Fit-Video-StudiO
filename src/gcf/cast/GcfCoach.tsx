@@ -18,14 +18,90 @@ const SUBTLE: Partial<Face> = {open: 0.62, wide: 0.72, mouth: 0, teeth: 0, sweat
 /** refined: keep every expression, only tone down the eyes and the line weight */
 const refine = (f: Face): Face => ({...f, open: Math.min(f.open, 1) * 0.82, lid: Math.max(f.lid, 0.18), wide: f.wide * 0.9, smile: f.smile * 0.8});
 
+/** the drawn face decal: the one non-skinned mesh KitCoach gives renderOrder 2 (found once, then cached) */
 const findFace = (root: THREE.Object3D) => {
+  if (root.userData.gcfFace !== undefined) return root.userData.gcfFace as THREE.Mesh | null;
   let hit: THREE.Mesh | null = null;
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!hit && m.isMesh && !(m as THREE.SkinnedMesh).isSkinnedMesh && m.renderOrder === 2) hit = m;
   });
+  root.userData.gcfFace = hit;
   return hit as THREE.Mesh | null;
 };
+
+/**
+ * X-ray cleanup. The see-through body drew every surface behind its front one too (far arm, inner hand, shorts
+ * folds), and the material's contour shading turned each into a line: a wireframe-like tangle. Now, per body:
+ *   8  depth pre-pass (same skinned geometry and skeleton, colour off) that also marks the body's pixels in the
+ *      stencil buffer, so the colour pass keeps only the nearest surface: a clean glass silhouette;
+ *   9  the body colour pass (KitCoach's material, unchanged) against that depth;
+ *   10 depth reset to "far" inside the marked pixels (stencil cleared again), so the anatomy drawn next (vessels 10,
+ *      heart 11/12) still draws over the glass as before, with its own correct depth order.
+ * The coach material and KitCoach stay unchanged. Needs a stencil buffer (Stage canvas: stencil: true).
+ */
+const XRAY_PRE = 8;
+const XRAY_GLASS = 0.32;
+const xrayDepthMat = new THREE.MeshBasicMaterial({
+  colorWrite: false,
+  depthWrite: true,
+  transparent: true,
+  stencilWrite: true,
+  stencilRef: 1,
+  stencilFunc: THREE.AlwaysStencilFunc,
+  stencilZPass: THREE.ReplaceStencilOp,
+});
+const xrayResetMat = new THREE.MeshBasicMaterial({
+  colorWrite: false,
+  depthWrite: true,
+  depthFunc: THREE.AlwaysDepth,
+  transparent: true,
+  stencilWrite: true,
+  stencilRef: 1,
+  stencilFunc: THREE.EqualStencilFunc,
+  stencilFail: THREE.KeepStencilOp,
+  stencilZFail: THREE.ZeroStencilOp,
+  stencilZPass: THREE.ZeroStencilOp,
+});
+xrayResetMat.onBeforeCompile = (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace(/}\s*$/, '  gl_FragDepth = 1.0;\n}');
+};
+xrayResetMat.customProgramCacheKey = () => 'gcf-xray-depth-reset';
+const skinnedCopy = (m: THREE.SkinnedMesh, mat: THREE.Material, order: number) => {
+  const c = new THREE.SkinnedMesh(m.geometry, mat);
+  c.userData.gcfPre = true;
+  c.frustumCulled = false;
+  c.castShadow = false;
+  c.receiveShadow = false;
+  c.renderOrder = order;
+  m.add(c); // identity transform under the body mesh: same world matrix
+  c.bind(m.skeleton, m.bindMatrix);
+  return c;
+};
+const xrayPrepass = (root: THREE.Object3D, xray: number) => {
+  // the drawn face (renderOrder 2) must still come after the glass body, as before
+  const face = findFace(root);
+  if (face) face.renderOrder = xray > 0.001 ? XRAY_PRE + 1 : 2;
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh || m.userData.gcfPre === true) return;
+    if (!m.userData.gcfPrepass) {
+      m.userData.gcfPrepass = [skinnedCopy(m, xrayDepthMat, XRAY_PRE), skinnedCopy(m, xrayResetMat, XRAY_PRE + 2)];
+    }
+    const on = xray > 0.001;
+    for (const c of m.userData.gcfPrepass as THREE.SkinnedMesh[]) c.visible = on;
+    m.renderOrder = on ? XRAY_PRE + 1 : 0;
+    if (on) {
+      const mat = m.material as THREE.Material;
+      mat.depthWrite = false;
+      // one glass layer instead of several stacked ones: a little more opacity keeps the old visual density
+      // (KitCoach: 1 − 0.5·x), so the set behind does not shine through the torso
+      mat.opacity = 1 - XRAY_GLASS * xray;
+    }
+  });
+};
+
+
 
 export const GcfCoach: React.FC<{
   gait: {g: GaitParams; phase: number};
@@ -47,14 +123,15 @@ export const GcfCoach: React.FC<{
       face={f}
       onPose={(root) => {
         // CoachRig.poseGait curls the fingers by 1.0 (run) or 0.45 (walk); poseHands undoes that exact amount
-        if (relaxedHands) poseHands(root, p.gait.g.run ? 1.0 : 0.45, ip.handSteps);
+        xrayPrepass(root, p.xray ?? 0);
+        if (relaxedHands) poseHands(root, p.gait.g.run ? 1.0 : 0.45, ip.handSteps, 2 * Math.PI * p.gait.phase);
         if (probe) {
           // QA probe (input prop `probe`): foot and hand positions in world space, logged per frame
           root.updateMatrixWorld(true);
           const r0 = root.getWorldPosition(new THREE.Vector3());
           const out: Record<string, number[]> = {};
           const hand = ['ForeArm', 'Hand', ...['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].flatMap((f) => [1, 2, 3, 4].map((j) => `Hand${f}${j}`))];
-          for (const b of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot', ...hand.map((h) => `Left${h}`), ...hand.map((h) => `Right${h}`)]) {
+          for (const b of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot', 'Hips', 'Spine', 'LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg', ...hand.map((h) => `Left${h}`), ...hand.map((h) => `Right${h}`)]) {
             const o = root.getObjectByName(`mixamorig${b}`);
             if (!o) continue;
             const w = o.getWorldPosition(new THREE.Vector3()).sub(r0).add(new THREE.Vector3(...p.position));

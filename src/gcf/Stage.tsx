@@ -102,7 +102,7 @@ export const Stage: React.FC<{
         style={{position: 'absolute', inset: 0}}
         dpr={dpr}
         shadows
-        gl={{antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, preserveDrawingBuffer: true}}
+        gl={{antialias: true, alpha: true, stencil: true, toneMapping: THREE.ACESFilmicToneMapping, preserveDrawingBuffer: true}}
         onCreated={({gl}) => {
           gl.setClearColor(0x000000, 0);
           gl.shadowMap.enabled = true;

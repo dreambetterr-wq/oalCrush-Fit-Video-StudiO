@@ -190,24 +190,25 @@ export const StatBars: React.FC<{o: Extract<Overlay, {kind: 'bars'}>; t: number;
   if (k <= 0) return null;
   const max = Math.max(...o.bars.map((b) => b.value));
   return (
-    <div style={{position: 'absolute', left: 60, top: 430, width: 960, opacity: k, transform: `translateY(${(1 - k) * 30}px)`, ...GLASS, padding: '38px 44px 40px'}}>
+    // compact card in the upper third (≈ 880 × 470 px, was 960 × 590 at y 430): both walkers stay visible below it
+    <div style={{position: 'absolute', left: 100, top: 236, width: 880, boxSizing: 'border-box', opacity: k, transform: `translateY(${(1 - k) * 30}px)`, ...GLASS, padding: '30px 38px 32px'}}>
       <div style={LABEL}>{o.title}</div>
-      <div style={{marginTop: 26, display: 'flex', flexDirection: 'column', gap: 34}}>
+      <div style={{marginTop: 20, display: 'flex', flexDirection: 'column', gap: 26}}>
         {o.bars.map((b, i) => {
           const kb = clampI(t, at[i] - 0.15, at[i] + 0.65, Easing.out(Easing.cubic));
           return (
             <div key={i} style={{opacity: clampI(t, at[i] - 0.3, at[i] - 0.05), transform: `translateX(${(1 - clampI(t, at[i] - 0.3, at[i], Easing.out(Easing.cubic))) * 30}px)`}}>
-              <div style={{fontFamily: BRAND.body, fontWeight: 600, fontSize: 38, color: '#fff', marginBottom: 12}}>{b.label}</div>
+              <div style={{fontFamily: BRAND.body, fontWeight: 600, fontSize: 34, color: '#fff', marginBottom: 8}}>{b.label}</div>
               <div style={{display: 'flex', alignItems: 'center', gap: 24}}>
-                <div style={{height: 38, width: Math.max(8, 560 * (b.value / max) * kb), borderRadius: 10, background: o.color, boxShadow: `0 0 26px ${o.color}99`}} />
+                <div style={{height: 32, width: Math.max(8, 500 * (b.value / max) * kb), borderRadius: 10, background: o.color, boxShadow: `0 0 26px ${o.color}99`}} />
                 {/* the final value only (never an intermediate number): it appears with the bar, scale 0.8 → 1 */}
-                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 72, color: o.color, opacity: clampI(t, at[i] - 0.05, at[i] + 0.15), transform: `scale(${0.8 + 0.2 * clampI(t, at[i] - 0.05, at[i] + 0.25, Easing.out(Easing.back(2)))})`, transformOrigin: 'left center', textShadow: '0 4px 18px rgba(0,0,0,0.5)', fontVariantNumeric: 'tabular-nums'}}>{b.text}</div>
+                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 64, color: o.color, opacity: clampI(t, at[i] - 0.05, at[i] + 0.15), transform: `scale(${0.8 + 0.2 * clampI(t, at[i] - 0.05, at[i] + 0.25, Easing.out(Easing.back(2)))})`, transformOrigin: 'left center', textShadow: '0 4px 18px rgba(0,0,0,0.5)', fontVariantNumeric: 'tabular-nums'}}>{b.text}</div>
               </div>
             </div>
           );
         })}
       </div>
-      <div style={{marginTop: 30, fontFamily: BRAND.body, fontWeight: 500, fontSize: 34, lineHeight: 1.35, color: BRAND.labelHi, opacity: clampI(t, at[at.length - 1] + 0.4, at[at.length - 1] + 0.9)}}>{o.note}</div>
+      <div style={{marginTop: 22, fontFamily: BRAND.body, fontWeight: 500, fontSize: 31, lineHeight: 1.35, color: BRAND.labelHi, opacity: clampI(t, at[at.length - 1] + 0.4, at[at.length - 1] + 0.9)}}>{o.note}</div>
     </div>
   );
 };
@@ -248,28 +249,30 @@ const ICON: Record<string, (c: string) => React.ReactNode> = {
 export const IconRow: React.FC<{o: Extract<Overlay, {kind: 'iconRow'}>; t: number; at: number[]}> = ({o, t, at}) => {
   const k = inOut(t, o.from, o.to, 0.3);
   if (k <= 0) return null;
-  const kSub = clampI(t, at[at.length - 1] + 0.3, at[at.length - 1] + 0.7, Easing.out(Easing.cubic));
+  // the sub line is the message to read: it comes in right after the first cue word (≈ 2.3 s on screen in the
+  // pilot), not after the last one (was ≈ 0.5 s fully visible)
+  const kSub = clampI(t, at[0] + 0.25, at[0] + 0.6, Easing.out(Easing.cubic));
   return (
-    <div style={{position: 'absolute', left: 60, right: 60, top: 190, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: k}}>
+    <div style={{position: 'absolute', left: 60, right: 60, top: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: k}}>
       {o.title ? <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 76, letterSpacing: '0.02em', color: '#fff', textShadow: SHADOW, transform: `translateY(${(1 - k) * -20}px)`}}>{o.title}</div> : null}
-      <div style={{marginTop: 30, display: 'flex', justifyContent: 'center', gap: 36}}>
+      <div style={{marginTop: 24, display: 'flex', justifyContent: 'center', gap: 36}}>
         {o.items.map((it, i) => {
           const kk = clampI(t, at[i] - 0.1, at[i] + 0.35, Easing.out(Easing.back(1.8)));
           const col = it.ok ? BRAND.green : BRAND.red;
           return (
-            <div key={i} style={{width: 420, padding: '30px 20px 30px', ...GLASS, border: `3px solid ${col}`, boxShadow: `0 0 40px ${col}55, 0 20px 60px rgba(0,0,0,0.45)`, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: Math.min(1, kk * 1.5), transform: `scale(${0.7 + 0.3 * kk})`}}>
-              <svg width={150} height={150} viewBox="0 0 88 88">
+            <div key={i} style={{width: 400, padding: '22px 20px 24px', ...GLASS, border: `3px solid ${col}`, boxShadow: `0 0 40px ${col}55, 0 20px 60px rgba(0,0,0,0.45)`, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: Math.min(1, kk * 1.5), transform: `scale(${0.7 + 0.3 * kk})`}}>
+              <svg width={118} height={118} viewBox="0 0 88 88">
                 {ICON[it.icon](col)}
               </svg>
               <div style={{display: 'flex', alignItems: 'center', gap: 22, marginTop: 6}}>
-                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 76, color: '#fff'}}>{it.label}</div>
-                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 84, color: col}}>{it.ok ? '✓' : '✕'}</div>
+                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 66, color: '#fff'}}>{it.label}</div>
+                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 72, color: col}}>{it.ok ? '✓' : '✕'}</div>
               </div>
             </div>
           );
         })}
       </div>
-      {o.sub ? <div style={{marginTop: 30, maxWidth: 860, padding: '14px 32px', borderRadius: 14, background: 'rgba(6,10,28,0.66)', fontFamily: BRAND.body, fontWeight: 700, fontSize: 44, lineHeight: 1.25, textAlign: 'center', textWrap: 'balance', color: '#fff', opacity: kSub, transform: `translateY(${(1 - kSub) * 16}px)`}}>{o.sub}</div> : null}
+      {o.sub ? <div style={{marginTop: 20, maxWidth: 900, padding: '14px 34px 16px', borderRadius: 16, background: 'rgba(5,8,22,0.86)', border: '2px solid rgba(255,255,255,0.14)', boxShadow: '0 12px 40px rgba(0,0,0,0.5)', fontFamily: BRAND.title, fontWeight: 700, fontSize: 50, lineHeight: 1.18, textAlign: 'center', textWrap: 'balance', color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.6)', opacity: kSub, transform: `translateY(${(1 - kSub) * 16}px)`}}>{o.sub}</div> : null}
     </div>
   );
 };
