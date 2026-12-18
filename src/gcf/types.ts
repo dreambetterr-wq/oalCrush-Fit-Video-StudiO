@@ -22,6 +22,8 @@ export type Character = {
   gait: string;
   /** lateral lane (m) */
   x: number;
+  /** 'draft3': the approved draft-3 walk (its gait values, its hand pass, no later style pass) */
+  motion?: 'draft3';
 };
 
 export type WalkerCue = {

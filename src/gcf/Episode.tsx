@@ -107,6 +107,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
               key={w.side}
               gait={{g: w.g, phase: w.phase}}
               shirt={e.characters[w.side].shirt ?? undefined}
+              motion={e.characters[w.side].motion}
               face={w.face}
               faceStyle={style}
               position={[w.x, y0, w.z]}

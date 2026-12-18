@@ -21,7 +21,7 @@ const Panel: React.FC<{side: Side; t: number; top: number; h: number; draft: boo
   return (
     <div style={{position: 'absolute', left: 0, top, width: 1080, height: h, overflow: 'hidden'}}>
       <Stage set="street" cam={cam} lanes={[{x: 0, z, dist: z}]} height={h} dpr={draft ? 0.5 : 1}>
-        <GcfCoach gait={{g, phase}} shirt={c.shirt ?? undefined} face={face(c.face)} position={[0, 0, z]} />
+        <GcfCoach gait={{g, phase}} motion={c.motion} shirt={c.shirt ?? undefined} face={face(c.face)} position={[0, 0, z]} />
       </Stage>
       <div style={{position: 'absolute', left: 40, top: 30, font: '800 64px Inter, Arial, sans-serif', color: c.color, textShadow: '0 3px 10px #000'}}>
         {c.label} · {g.speed.toFixed(2)} m/s · {Math.round(120 / g.period)} steps/min
@@ -56,7 +56,7 @@ export const GaitTestFB: React.FC<{side?: Side; view?: 'front' | 'back'; draft?:
   return (
     <AbsoluteFill style={{background: '#050a1c'}}>
       <Stage set="street" cam={cam} lanes={[{x: 0, z, dist: z}]} dpr={draft ? 0.5 : 1}>
-        <GcfCoach gait={{g, phase}} shirt={c.shirt ?? undefined} face={face(c.face)} position={[0, 0, z]} />
+        <GcfCoach gait={{g, phase}} motion={c.motion} shirt={c.shirt ?? undefined} face={face(c.face)} position={[0, 0, z]} />
       </Stage>
       <div style={{position: 'absolute', left: 50, top: 60, font: '800 60px Inter, Arial, sans-serif', color: c.color, textShadow: '0 3px 10px #000'}}>
         {c.label} · {view.toUpperCase()} VIEW

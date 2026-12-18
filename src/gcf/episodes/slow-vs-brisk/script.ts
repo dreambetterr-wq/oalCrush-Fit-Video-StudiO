@@ -39,9 +39,14 @@ export const SCRIPT: EpisodeSpec = {
     // brisk: elbows held ~90° (1.5–1.56 rad) the whole cycle; forward swing stops with the hand at lower-chest
     // height, the backswing carries the elbow behind the torso (upper arm −0.56…+0.30 rad from vertical)
     brisk: {speed: 1.75, period: 1.0, duty: 0.6, hipDrop: 0.065, armSwing: 0.43, armBias: -0.13, elbow: 1.5, elbowSwing: 0.06, lean: 0.09, lift: 0.08, pelvisYaw: 0.05, pelvisRoll: 0.03, sway: 0.008},
+    // the red SLOW coach walks exactly as in the approved draft 3 (commit 2e9b760): its own gait values, hand pass
+    // and no style pass (character motion: 'draft3')
+    slow3: {speed: 0.85, period: 1.4, duty: 0.66, armSwing: 0.1, armBias: -0.03, elbow: 0.16, elbowSwing: 0.05, lean: 0.0, lift: 0.045, pelvisYaw: 0.04},
+    avg3: {speed: 1.3, period: 1.15, duty: 0.62, armSwing: 0.28, elbow: 0.5, elbowSwing: 0.1, lean: 0.04, lift: 0.065},
+    brisk3: {speed: 1.75, period: 1.0, duty: 0.6, armSwing: 0.46, armBias: 0.0, elbow: 1.1, elbowSwing: 0.18, lean: 0.09, lift: 0.08},
   },
   characters: {
-    a: {label: 'SLOW', shirt: RED, color: RED, face: {lid: 0.68, open: 0.9, brow: -0.35, tilt: -0.25, smile: -0.32, mouth: 0, wide: 0.8, smirk: -0.12, lookX: -0.3, lookY: -0.4}, gait: 'slow', x: -0.45},
+    a: {label: 'SLOW', shirt: RED, color: RED, face: {lid: 0.68, open: 0.9, brow: -0.35, tilt: -0.25, smile: -0.32, mouth: 0, wide: 0.8, smirk: -0.12, lookX: -0.3, lookY: -0.4}, gait: 'slow3', x: -0.45, motion: 'draft3'},
     b: {label: 'BRISK', shirt: null, color: GREEN, face: {lid: 0.1, open: 1.05, brow: 0.15, tilt: 0.15, smile: 0.8, mouth: 0.08, smirk: 0.12, wide: 1.05}, gait: 'brisk', x: 0.45},
   },
   faceStyle: 'refined',
@@ -60,11 +65,11 @@ export const SCRIPT: EpisodeSpec = {
     {id: 'result-1', role: 'result', from: B[8], to: B[9], set: 'street', cam: CAM.rearHigh(), walkers: {a: {z0: 1.3, x: -0.7}, b: {z0: 0, x: 0.7}}, dim: 0.3},
     {id: 'result-2', role: 'result', from: B[9], to: B[10], set: 'street', cam: CAM.trackSide({follow: 'b', az: -0.55, to: {az: -0.75, dist: 6.4}}), walkers: {a: {z0: 2.8, x: -0.85}, b: {z0: 0, x: 0.85}}, dim: 0.3},
     {id: 'result-3', role: 'result', from: B[10], to: B[11], set: 'street', cam: CAM.heroFront({follow: 'b', az: 0.22, dist: 6.6, height: 0.6, lookY: 1.5, to: {dist: 5.9, height: 0.7}, lead: 0}), walkers: {a: {z0: 1.6}, b: {z0: 0}}, dim: 0.3},
-    {id: 'average', role: 'nuance', from: B[11], to: B[12], set: 'park', cam: CAM.heroFront({az: 0.38, height: 0.8}), walkers: {a: {z0: 0, rampTo: 'avg', rampAt: 0.4, rampDur: 1.0, faceTo: CALMER, faceAt: 0.5}, b: {z0: 0.6}}},
-    {id: 'caveat', role: 'nuance', from: B[12], to: B[13], set: 'park', cam: CAM.trackSide({az: 0.5, to: {az: 0.65, dist: 6.6}}), walkers: {a: {z0: 0.6, gait: 'avg', faceTo: CALMER, faceAt: 0}, b: {z0: 0}}},
-    {id: 'rule', role: 'rule', from: B[13], to: B[14], set: 'park', cam: CAM.crane({height: 1.6, lookY: 1.2, lead: 0, to: {height: 2.6, dist: 8.2, az: 0.25}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
-    {id: 'cta', role: 'cta', from: B[14], to: B[15], set: 'park', cam: CAM.heroFront({az: 0.25, height: 0.75, to: {dist: 7.0}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
-    {id: 'cta-end', role: 'cta', from: B[15], to: B[16], set: 'park', cam: CAM.rearHigh({height: 2.0, lookY: 1.3, to: {az: Math.PI - 0.05, height: 2.6}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0, x: 0.45}, b: {z0: 0, x: -0.45}}, dim: 0.35},
+    {id: 'average', role: 'nuance', from: B[11], to: B[12], set: 'park', cam: CAM.heroFront({az: 0.38, height: 0.8}), walkers: {a: {z0: 0, rampTo: 'avg3', rampAt: 0.4, rampDur: 1.0, faceTo: CALMER, faceAt: 0.5}, b: {z0: 0.6}}},
+    {id: 'caveat', role: 'nuance', from: B[12], to: B[13], set: 'park', cam: CAM.trackSide({az: 0.5, to: {az: 0.65, dist: 6.6}}), walkers: {a: {z0: 0.6, gait: 'avg3', faceTo: CALMER, faceAt: 0}, b: {z0: 0}}},
+    {id: 'rule', role: 'rule', from: B[13], to: B[14], set: 'park', cam: CAM.crane({height: 1.6, lookY: 1.2, lead: 0, to: {height: 2.6, dist: 8.2, az: 0.25}}), walkers: {a: {z0: 0, gait: 'brisk3', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
+    {id: 'cta', role: 'cta', from: B[14], to: B[15], set: 'park', cam: CAM.heroFront({az: 0.25, height: 0.75, to: {dist: 7.0}}), walkers: {a: {z0: 0, gait: 'brisk3', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
+    {id: 'cta-end', role: 'cta', from: B[15], to: B[16], set: 'park', cam: CAM.rearHigh({height: 2.0, lookY: 1.3, to: {az: Math.PI - 0.05, height: 2.6}}), walkers: {a: {z0: 0, gait: 'brisk3', faceTo: SMILE, faceAt: 0, x: 0.45}, b: {z0: 0, x: -0.45}}, dim: 0.35},
   ],
   overlays: [
     {kind: 'title', from: 0, to: B[1], text: 'SLOW vs BRISK', sub: 'Does speed matter?'},

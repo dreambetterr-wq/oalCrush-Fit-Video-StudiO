@@ -7,6 +7,7 @@ import {getInputProps, useCurrentFrame} from 'remotion';
 import {poseHands} from './hands';
 import {styleGait} from './gaitStyle';
 import {gaitHands} from './gaitHands';
+import {poseHands as poseHandsDraft3} from './hands-draft3';
 import {KitCoach} from '../../reels/pushup-types/KitCoach';
 import type {FaceStyle} from '../types';
 
@@ -112,6 +113,8 @@ export const GcfCoach: React.FC<{
   faceStyle?: FaceStyle;
   position: [number, number, number];
   xray?: number;
+  /** 'draft3': walk exactly as in the approved draft 3 (draft-3 hand pass, no style pass) */
+  motion?: 'draft3';
   attach?: (root: THREE.Object3D, rig: PoseRig) => React.ReactNode;
 }> = ({faceStyle = 'cartoon', face, ...p}) => {
   const frame = useCurrentFrame();
@@ -126,10 +129,15 @@ export const GcfCoach: React.FC<{
       attach={(root, rig) => {
         // every body pass runs here: KitCoach calls attach with the rig right after posing, before the frame draws
         xrayPrepass(root, p.xray ?? 0);
-        styleGait(root, p.gait.g, p.gait.phase, rig);
-        if (relaxedHands) {
-          gaitHands(rig, p.gait.g);
-          poseHands(root, 0, 'a'); // thigh clearance only (upper-arm abduction)
+        if (p.motion === 'draft3') {
+          // draft 3: CoachRig.poseGait curls the fingers by 1.0 (run) or 0.45 (walk); poseHands undoes that amount
+          if (relaxedHands) poseHandsDraft3(root, p.gait.g.run ? 1.0 : 0.45, ip.handSteps);
+        } else {
+          styleGait(root, p.gait.g, p.gait.phase, rig);
+          if (relaxedHands) {
+            gaitHands(rig, p.gait.g);
+            poseHands(root, 0, 'a'); // thigh clearance only (upper-arm abduction)
+          }
         }
         if (probe) {
           // QA probe (input prop `probe`): foot and hand positions in world space, logged per frame
