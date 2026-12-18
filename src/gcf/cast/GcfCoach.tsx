@@ -6,6 +6,7 @@ import type {PoseRig} from '../../coach/poses';
 import {getInputProps, useCurrentFrame} from 'remotion';
 import {poseHands} from './hands';
 import {styleGait} from './gaitStyle';
+import {gaitHands} from './gaitHands';
 import {KitCoach} from '../../reels/pushup-types/KitCoach';
 import type {FaceStyle} from '../types';
 
@@ -122,11 +123,14 @@ export const GcfCoach: React.FC<{
     <KitCoach
       {...p}
       face={f}
-      onPose={(root) => {
-        // CoachRig.poseGait curls the fingers by 1.0 (run) or 0.45 (walk); poseHands undoes that exact amount
+      attach={(root, rig) => {
+        // every body pass runs here: KitCoach calls attach with the rig right after posing, before the frame draws
         xrayPrepass(root, p.xray ?? 0);
         styleGait(root, p.gait.g, p.gait.phase);
-        if (relaxedHands) poseHands(root, p.gait.g.run ? 1.0 : 0.45, ip.handSteps, 2 * Math.PI * p.gait.phase);
+        if (relaxedHands) {
+          gaitHands(rig, p.gait.g);
+          poseHands(root, 0, 'a'); // thigh clearance only (upper-arm abduction)
+        }
         if (probe) {
           // QA probe (input prop `probe`): foot and hand positions in world space, logged per frame
           root.updateMatrixWorld(true);
@@ -141,6 +145,9 @@ export const GcfCoach: React.FC<{
           }
           console.log('PROBE', JSON.stringify({f: frame, x: p.position[0], bones: out}));
         }
+        return p.attach ? p.attach(root, rig) : null;
+      }}
+      onPose={(root) => {
         if (faceStyle === 'cartoon') return;
         if (faceStyle === 'refined' && !p.xray) {
           // premium look: a cool, subtle rim light on the body (the coach material's own rim term)

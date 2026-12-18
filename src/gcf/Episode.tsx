@@ -90,9 +90,9 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
   let dip = 0;
   for (let i = 1; i < e.beats.length; i++) {
     if (e.beats[i].set === e.beats[i - 1].set) continue;
-    // a short dip: darkest on the cut, eased over 0.1 s each side (≤ 0.25 s in all; no single-frame blink)
+    // a short, light dip: 60 % at most, on the cut, eased over 0.08 s each side (≈ 0.16 s in all)
     const d = Math.abs(t - e.beats[i].from);
-    dip = Math.max(dip, 1 - clampI(d, 0, 0.1, Easing.inOut(Easing.quad)));
+    dip = Math.max(dip, 0.6 * (1 - clampI(d, 0, 0.08, Easing.inOut(Easing.quad))));
   }
 
   const on = (o: Overlay) => t >= o.from - 0.01 && t <= o.to + 0.01;
