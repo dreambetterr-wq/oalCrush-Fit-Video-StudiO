@@ -56,7 +56,7 @@ export const HookTitle: React.FC<{o: Extract<Overlay, {kind: 'title'}>; t: numbe
   const k2 = instant ? out : inOut(t, o.from + 0.35, o.to, 0.3);
   return (
     <div style={{position: 'absolute', left: 40, right: 40, top: 220, textAlign: 'center'}}>
-      <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 100, lineHeight: 1.02, color: '#fff', letterSpacing: '-0.02em', opacity: k, transform: `scale(${0.92 + 0.08 * k})`, textShadow: SHADOW}}>{o.text}</div>
+      <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 100, lineHeight: 1.02, color: '#fff', letterSpacing: '-0.02em', whiteSpace: 'pre-line', opacity: k, transform: `scale(${0.92 + 0.08 * k})`, textShadow: SHADOW}}>{o.text}</div>
       {o.sub ? (
         <div style={{marginTop: 14, fontFamily: BRAND.title, fontWeight: 800, fontSize: 76, lineHeight: 1.05, color: BRAND.green, opacity: k2, transform: `translateY(${(1 - k2) * 24}px)`, textShadow: SHADOW, textDecoration: 'underline', textDecorationThickness: 7, textUnderlineOffset: 12}}>{o.sub}</div>
       ) : null}
@@ -282,11 +282,12 @@ export const Cta: React.FC<{o: Extract<Overlay, {kind: 'cta'}>; t: number; chars
   if (t < o.from || t > o.to) return null;
   const big = o.text.slice(0, -1);
   const call = o.text[o.text.length - 1];
-  const kc = clampI(t, o.from + 0.35 * big.length + 0.2, o.from + 0.35 * big.length + 0.6, Easing.out(Easing.back(1.5)));
-  const kl = clampI(t, o.from + 1.2, o.from + 2.6);
+  const tq = o.from + (o.lead ? 0.25 * o.lead.length + 0.25 : 0);
+  const kc = clampI(t, tq + 0.35 * big.length + 0.2, tq + 0.35 * big.length + 0.6, Easing.out(Easing.back(1.5)));
+  const kl = o.lead ? clampI(t, tq + 0.5, tq + 1.2) : clampI(t, o.from + 1.2, o.from + 2.6); // Ep1 timing unchanged
   const paint = (line: string) =>
     line.split(/(\s+)/).map((w, i) => {
-      const sd = (['a', 'b'] as Side[]).find((s) => w.replace(/[^A-Za-z]/g, '') === chars[s].label);
+      const sd = (['a', 'b'] as Side[]).find((s) => w.replace(/[^A-Za-z0-9-]/g, '') === chars[s].label);
       return (
         <span key={i} style={{color: sd ? chars[sd].color : '#fff', textShadow: sd ? `0 0 30px ${chars[sd].color}88, ${SHADOW}` : SHADOW}}>
           {w}
@@ -295,18 +296,58 @@ export const Cta: React.FC<{o: Extract<Overlay, {kind: 'cta'}>; t: number; chars
     });
   return (
     <AbsoluteFill>
-      <div style={{position: 'absolute', left: 30, right: 30, top: 170, textAlign: 'center'}}>
+      <div style={{position: 'absolute', left: 30, right: 30, top: o.lead ? 200 : 170, textAlign: 'center'}}>
+        {(o.lead ?? []).map((line, i) => {
+          const k = clampI(t, o.from + i * 0.25, o.from + i * 0.25 + 0.3, Easing.out(Easing.cubic));
+          return (
+            <div key={`l${i}`} style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 54, lineHeight: 1.15, color: '#fff', opacity: k, transform: `translateY(${(1 - k) * 16}px)`, textShadow: SHADOW, marginBottom: i === (o.lead?.length ?? 0) - 1 ? 30 : 0}}>
+              {paint(line)}
+            </div>
+          );
+        })}
         {big.map((line, i) => {
-          const k = clampI(t, o.from + i * 0.35, o.from + i * 0.35 + 0.4, Easing.out(Easing.back(1.6)));
+          const t0 = o.from + (o.lead ? 0.25 * o.lead.length + 0.25 : 0);
+          const k = clampI(t, t0 + i * 0.35, t0 + i * 0.35 + 0.4, Easing.out(Easing.back(1.6)));
           return (
             <div key={i} style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 104, lineHeight: 1.04, letterSpacing: '-0.01em', whiteSpace: 'nowrap', opacity: k, transform: `scale(${0.75 + 0.25 * k})`}}>
               {paint(line)}
             </div>
           );
         })}
-        <div style={{marginTop: 22, fontFamily: BRAND.title, fontWeight: 800, fontSize: 66, color: '#fff', opacity: kc, transform: `translateY(${(1 - kc) * 20}px)`, textDecoration: 'underline', textDecorationThickness: 7, textUnderlineOffset: 12, textDecorationColor: BRAND.green, textShadow: SHADOW}}>{call}</div>
+        {/[A-Za-z0-9]/.test(call) ? (
+          <div style={{marginTop: 22, fontFamily: BRAND.title, fontWeight: 800, fontSize: 66, color: '#fff', opacity: kc, transform: `translateY(${(1 - kc) * 20}px)`, textDecoration: 'underline', textDecorationThickness: 7, textUnderlineOffset: 12, textDecorationColor: BRAND.green, textShadow: SHADOW}}>{call}</div>
+        ) : (
+          // an emoji call (e.g. 👇): large, no underline, a small bounce
+          <div style={{marginTop: 10, fontSize: 110, lineHeight: 1, opacity: kc, transform: `translateY(${(1 - kc) * 20 + Math.sin((t - o.from) * 6) * 8}px)`}}>{call}</div>
+        )}
       </div>
       <Logo x={540} y={1580} k={kl} scale={0.5} />
+    </AbsoluteFill>
+  );
+};
+
+/** a big label above each walker (`at`: projected head-top points); rows cross-fade at their times */
+export const Hud: React.FC<{o: Extract<Overlay, {kind: 'hud'}>; t: number; chars: Chars; at: Record<Side, {x: number; y: number}>}> = ({o, t, chars, at}) => {
+  const k = inOut(t, o.from, o.to, 0.3);
+  if (k <= 0) return null;
+  return (
+    <AbsoluteFill>
+      {(['a', 'b'] as Side[]).map((sd, j) =>
+        o.rows.map((r, i) => {
+          const next = o.rows[i + 1]?.at ?? o.to + 1;
+          const kin = clampI(t, r.at + j * 0.15, r.at + j * 0.15 + 0.35, Easing.out(Easing.back(1.6)));
+          const kout = 1 - clampI(t, next - 0.2, next, Easing.in(Easing.cubic));
+          const kk = Math.min(kin, kout) * k;
+          if (kk <= 0) return null;
+          const c = chars[sd].color;
+          return (
+            <div key={`${sd}${i}`} style={{position: 'absolute', left: at[sd].x, top: at[sd].y - 24, transform: `translate(-50%, -100%) scale(${0.7 + 0.3 * kk})`, opacity: kk, ...GLASS, borderColor: c, padding: '14px 26px 16px', whiteSpace: 'nowrap', textAlign: 'center'}}>
+              <div style={{fontFamily: BRAND.body, fontWeight: 700, fontSize: 26, letterSpacing: '0.16em', color: c}}>{chars[sd].label}</div>
+              <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 64, lineHeight: 1.05, color: '#fff', textShadow: `0 0 24px ${c}66`}}>{r.text[sd]}</div>
+            </div>
+          );
+        }),
+      )}
     </AbsoluteFill>
   );
 };

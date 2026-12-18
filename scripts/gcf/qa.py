@@ -26,7 +26,8 @@ fps = num / den
 dur = float(p['format']['duration'])
 say('OK' if f'{W}x{H}' == expect else 'FAIL', 'resolution', f'{W}x{H} (expected {expect})')
 say('OK' if abs(fps - E['fps']) < 0.01 else 'FAIL', 'fps', f'{fps:.2f}')
-say('OK' if abs(dur - E['seconds']) < 0.2 and 35 <= dur <= 45 else 'FAIL', 'duration', f'{dur:.2f} s (script {E["seconds"]} s, target 35–45 s)')
+dmin, dmax = (12, 20) if E.get('format') == 'short' else (35, 45)
+say('OK' if abs(dur - E['seconds']) < 0.2 and dmin <= dur <= dmax else 'FAIL', 'duration', f'{dur:.2f} s (script {E["seconds"]} s, target {dmin}–{dmax} s)')
 say('OK' if a else 'FAIL', 'audio', f"{a['codec_name']} {a['sample_rate']} Hz, {a['channels']} ch" if a else 'no audio stream')
 say('OK' if v.get('pix_fmt') == 'yuv420p' else 'WARN', 'pixel format', v.get('pix_fmt', '?'))
 

@@ -3,11 +3,11 @@ import {AbsoluteFill, Audio, Easing, getInputProps, Sequence, staticFile, useCur
 import {AnatomicalHeart} from './science/AnatomicalHeart';
 import {BRAND} from './brand';
 import {GcfCoach} from './cast/GcfCoach';
-import {Captions, Chip, CutDip, Cta, Gauge, HookTitle, IconRow, LineChart, Pointer, StatBars, StudyCard, TeamTag, Vignette, Word, clampI, inOut} from './mograph';
+import {Captions, Chip, CutDip, Cta, Gauge, HookTitle, Hud, IconRow, LineChart, Pointer, StatBars, StudyCard, TeamTag, Vignette, Word, clampI, inOut} from './mograph';
 import {beatAt, cameraAt, SIDES, walkerState, xrayAt} from './motion';
 import {BELT_Y} from './sets/Lab';
 import {project, Stage} from './Stage';
-import type {EpisodeSpec, Overlay} from './types';
+import type {EpisodeSpec, Overlay, Side} from './types';
 
 /**
  * The GoalCrush Fit master renderer: any EpisodeSpec + its voice manifest → the video. Nothing episode-specific
@@ -100,7 +100,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
 
   return (
     <AbsoluteFill style={{background: '#050a1c'}}>
-      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => ({x: w.x, z: w.z, dist: w.dist}))}>
+      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => ({x: w.x, z: w.z, dist: w.dist, slope: Math.atan(e.characters[w.side].incline ?? 0)}))}>
         {W.map((w) =>
           w.hidden ? null : (
             <GcfCoach
@@ -108,6 +108,9 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
               gait={{g: w.g, phase: w.phase}}
               shirt={e.characters[w.side].shirt ?? undefined}
               motion={e.characters[w.side].motion}
+              slope={Math.atan(e.characters[w.side].incline ?? 0)}
+              spread={e.characters[w.side].fingersTogether ? 0 : undefined}
+              curl={e.characters[w.side].handCurl}
               face={w.face}
               faceStyle={style}
               position={[w.x, y0, w.z]}
@@ -148,6 +151,16 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
             return <IconRow key={i} o={o} t={t} at={cues[i]} />;
           case 'cta':
             return <Cta key={i} o={o} t={t} chars={e.characters} />;
+          case 'hud':
+            return (
+              <Hud
+                key={i}
+                o={o}
+                t={t}
+                chars={e.characters}
+                at={Object.fromEntries(W.map((w) => [w.side, project(cam, [w.x, 2.0 + y0, w.z])])) as unknown as Record<Side, {x: number; y: number}>}
+              />
+            );
           default:
             return null;
         }

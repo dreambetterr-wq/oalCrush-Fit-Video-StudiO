@@ -30,9 +30,9 @@ type RigAccess = {
   root: THREE.Object3D;
 };
 
-export const gaitHands = (rig: PoseRig, g: GaitParams) => {
+export const gaitHands = (rig: PoseRig, g: GaitParams, spread = 0.05, curl?: number) => {
   const r = rig as unknown as RigAccess;
-  const c = curlOf(g);
+  const c = curl ?? curlOf(g);
   for (const side of ['Left', 'Right'] as const) {
     const sx = side === 'Left' ? 1 : -1;
     const hand = `${side}Hand`;
@@ -56,7 +56,7 @@ export const gaitHands = (rig: PoseRig, g: GaitParams) => {
     r.rotateRig(`${side}ForeArm`, new THREE.Quaternion().setFromAxisAngle(fa, tau - handTw));
     r.setRigQ(hand, qt);
     rig.clampWrist(side, WRIST_MAX);
-    rig.handShape(side, {curl: [c * 0.9, c, c * 1.1, c * 1.2], spread: 0.05, thumb: 0.2 + c * 0.6, thumbAcross: 0.12 + c * 0.5});
+    rig.handShape(side, {curl: [c * 0.9, c, c * 1.1, c * 1.2], spread, thumb: 0.2 + c * 0.6, thumbAcross: 0.12 + c * 0.5});
     // fingertip joint (DIP): handShape leaves it hyperextended on this rig (the GLB tip carries a backward bind
     // bend), which read as claws. Set it to 0.6 × the middle joint, always toward the palm.
     const {n: palmN} = rig.palmFrame(side);

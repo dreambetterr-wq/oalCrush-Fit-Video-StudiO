@@ -24,6 +24,12 @@ export type Character = {
   x: number;
   /** 'draft3': the approved draft-3 walk (its gait values, its hand pass, no later style pass) */
   motion?: 'draft3';
+  /** treadmill grade (rise/run, e.g. 0.12 = 12 %): the deck tilts and the gait is solved on the slope */
+  incline?: number;
+  /** fingers held together (no spread) */
+  fingersTogether?: boolean;
+  /** finger curl (rad per joint, default: by speed, 0.15 slow … 0.35 brisk) */
+  handCurl?: number;
 };
 
 export type WalkerCue = {
@@ -78,7 +84,9 @@ export type Overlay =
   | {kind: 'chip'; from: number; to: number; text: string; color: string; y: number}
   | {kind: 'iconRow'; from: number; to: number; title?: string; sub?: string; items: {icon: 'talk' | 'sing' | 'walk' | 'heart' | 'clock'; label: string; ok: boolean; cue: string}[]}
   /** CTA: every line but the last is big (team names in team colours), the last is the underlined call */
-  | {kind: 'cta'; from: number; to: number; text: string[]};
+  | {kind: 'cta'; from: number; to: number; text: string[]; /** smaller takeaway lines above the question */ lead?: string[]}
+  /** a label above each walker; each row replaces the previous one at its time */
+  | {kind: 'hud'; from: number; to: number; rows: {at: number; text: Record<Side, string>}[]};
 
 export type VoLine = {text: string; at: number; keys: string[]; /** caption only the first n words (the rest is heard, not shown) */ captionWords?: number};
 
@@ -100,6 +108,8 @@ export type Claim = {
 
 export type EpisodeSpec = {
   id: string;
+  /** 'short' (12–20 s, may be text-only, no voice-over); default: the 35–45 s explainer */
+  format?: 'short';
   title: string;
   fps: number;
   seconds: number;

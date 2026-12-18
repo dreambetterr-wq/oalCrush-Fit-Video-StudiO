@@ -115,6 +115,12 @@ export const GcfCoach: React.FC<{
   xray?: number;
   /** 'draft3': walk exactly as in the approved draft 3 (draft-3 hand pass, no style pass) */
   motion?: 'draft3';
+  /** treadmill incline (radians): the gait is re-solved on the slope */
+  slope?: number;
+  /** finger spread (rad, default 0.05); 0 = fingers together */
+  spread?: number;
+  /** finger curl override (rad per joint) */
+  curl?: number;
   attach?: (root: THREE.Object3D, rig: PoseRig) => React.ReactNode;
 }> = ({faceStyle = 'cartoon', face, ...p}) => {
   const frame = useCurrentFrame();
@@ -128,6 +134,7 @@ export const GcfCoach: React.FC<{
       face={f}
       attach={(root, rig) => {
         // every body pass runs here: KitCoach calls attach with the rig right after posing, before the frame draws
+        if (p.slope) rig.poseGait(0, p.gait.g, p.slope, p.gait.phase); // same gait, solved on the incline
         xrayPrepass(root, p.xray ?? 0);
         if (p.motion === 'draft3') {
           // draft 3: CoachRig.poseGait curls the fingers by 1.0 (run) or 0.45 (walk); poseHands undoes that amount
@@ -135,7 +142,7 @@ export const GcfCoach: React.FC<{
         } else {
           styleGait(root, p.gait.g, p.gait.phase, rig);
           if (relaxedHands) {
-            gaitHands(rig, p.gait.g);
+            gaitHands(rig, p.gait.g, p.spread, p.curl);
             poseHands(root, 0, 'a'); // thigh clearance only (upper-arm abduction)
           }
         }

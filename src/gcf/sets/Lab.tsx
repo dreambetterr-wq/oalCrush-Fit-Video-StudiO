@@ -24,13 +24,22 @@ const beltTexture = () => {
   return t;
 };
 
-const Treadmill: React.FC<{x: number; z: number; dist: number}> = ({x, z, dist}) => {
+const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: number}> = ({x, z, dist, slope = 0}) => {
   const tex = useMemo(beltTexture, []);
   // belt surface moves toward −z: texture v grows toward +z, so shift by +dist / belt length
   tex.offset.y = (dist / 1.9) * 2;
   const frame = '#1a1f30';
   return (
     <group position={[x, 0, z]}>
+      {/* incline: the deck pivots about the belt surface under the walker; a riser holds up the front end */}
+      {slope > 0 ? (
+        <mesh position={[0, (BELT_Y + Math.sin(slope) * 0.95) / 2, 0.82]} castShadow receiveShadow>
+          <boxGeometry args={[0.7, BELT_Y + Math.sin(slope) * 0.95, 0.3]} />
+          <meshStandardMaterial color={frame} roughness={0.5} metalness={0.4} />
+        </mesh>
+      ) : null}
+      <group position={[0, BELT_Y, 0]} rotation={[-slope, 0, 0]}>
+      <group position={[0, -BELT_Y, 0]}>
       <mesh position={[0, BELT_Y / 2 - 0.01, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.78, BELT_Y, 2.1]} />
         <meshStandardMaterial color={frame} roughness={0.5} metalness={0.4} />
@@ -39,6 +48,15 @@ const Treadmill: React.FC<{x: number; z: number; dist: number}> = ({x, z, dist})
         <planeGeometry args={[0.6, 1.9]} />
         <meshStandardMaterial map={tex} roughness={0.85} />
       </mesh>
+      {/* inclined decks only: a lit edge along each side so the 12 % grade reads in a dark lab */}
+      {slope > 0
+        ? [-1, 1].map((s) => (
+            <mesh key={`e${s}`} position={[s * 0.395, BELT_Y + 0.004, 0]}>
+              <boxGeometry args={[0.012, 0.012, 2.08]} />
+              <meshBasicMaterial color="#8CF24A" toneMapped={false} />
+            </mesh>
+          ))
+        : null}
       {/* side rails only: posts and console would hide the legs in front shots */}
       {[-1, 1].map((s) => (
         <group key={s}>
@@ -48,11 +66,13 @@ const Treadmill: React.FC<{x: number; z: number; dist: number}> = ({x, z, dist})
           </mesh>
         </group>
       ))}
+      </group>
+      </group>
     </group>
   );
 };
 
-export const Lab: React.FC<{lanes: {x: number; z: number; dist: number}[]}> = ({lanes}) => {
+export const Lab: React.FC<{lanes: {x: number; z: number; dist: number; slope?: number}[]}> = ({lanes}) => {
   const grid = useMemo(() => {
     const g = new THREE.GridHelper(40, 80, P.grid, P.grid);
     (g.material as THREE.Material).transparent = true;
@@ -81,7 +101,7 @@ export const Lab: React.FC<{lanes: {x: number; z: number; dist: number}[]}> = ({
         </mesh>
       ))}
       {lanes.map((l, i) => (
-        <Treadmill key={i} x={l.x} z={l.z} dist={l.dist} />
+        <Treadmill key={i} x={l.x} z={l.z} dist={l.dist} slope={l.slope} />
       ))}
       {/* six overhead soft lights: fixed count */}
       {[-2.4, 0, 2.4].map((x) =>

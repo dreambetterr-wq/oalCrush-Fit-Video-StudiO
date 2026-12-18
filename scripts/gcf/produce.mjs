@@ -22,7 +22,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
 const id = args.id;
 const mode = args.mode ?? 'draft';
 if (!id || !['draft', 'final'].includes(mode)) throw new Error('usage: --id=<episode> --mode=draft|final [--patch=a-b] [--concurrency=4]');
-const comps = {'slow-vs-brisk': 'GcfSlowVsBrisk'};
+const comps = {'slow-vs-brisk': 'GcfSlowVsBrisk', '12-3-30-vs-running': 'Gcf12330VsRunning'};
 const comp = args.comp ?? comps[id];
 if (!comp) throw new Error(`no composition registered for ${id}: pass --comp=`);
 const dir = path.join(root, 'out/gcf', id);

@@ -39,7 +39,8 @@ for (const o of e.overlays) {
   if (o.kind === 'bars') add(o.title), add(o.note), o.bars.forEach((b) => (add(b.label), add(b.text)));
   if (o.kind === 'chip') add(o.text);
   if (o.kind === 'iconRow') o.items.forEach((it) => add(it.label));
-  if (o.kind === 'cta') o.text.forEach(add);
+  if (o.kind === 'cta') o.text.forEach(add), (o.lead ?? []).forEach(add);
+  if (o.kind === 'hud') o.rows.forEach((r) => (add(r.text.a), add(r.text.b)));
 }
 const allowed = new Map();
 for (const c of e.claims) for (const n of c.numbers) allowed.set(numKey(n), c.id);
@@ -65,7 +66,9 @@ for (const c of e.claims) {
 }
 
 // ── RHYTHM
-if (e.seconds < 35 || e.seconds > 45) say('FAIL', 'rhythm', `duration ${e.seconds}s outside 35–45 s`);
+const [dMin, dMax] = e.format === 'short' ? [12, 20] : [35, 45];
+if (e.seconds < dMin || e.seconds > dMax) say('FAIL', 'rhythm', `duration ${e.seconds}s outside ${dMin}–${dMax} s`);
+else say('OK', 'rhythm', `duration ${e.seconds} s (${e.format ?? 'explainer'}: ${dMin}–${dMax} s)`);
 let tEnd = 0;
 e.beats.forEach((b, i) => {
   if (Math.abs(b.from - tEnd) > 1e-6) say('FAIL', 'rhythm', `gap/overlap before beat ${b.id} (${tEnd} → ${b.from})`);
@@ -89,7 +92,13 @@ say(maxGap > 5 ? 'WARN' : 'OK', 'rhythm', `longest stretch without a cut or new 
 const sets = new Set(e.beats.map((b) => b.set));
 say('OK', 'rhythm', `locations: ${[...sets].join(', ')}`);
 
-if (!vo) say('FAIL', 'voice', 'vo.json missing: run scripts/gcf/build-voice.py');
+if (e.vo.length === 0) {
+  // text-only short: the hook must still ask its question on screen within 3 s
+  const title = e.overlays.find((o) => o.kind === 'title');
+  if (!title || title.from > 0.5 || !/\?/.test(`${title.text} ${title.sub ?? ''}`)) say('WARN', 'hook', 'text-only episode: no on-screen question in the first 3 s');
+  else say('OK', 'hook', `text-only episode, on-screen question at ${title.from.toFixed(1)} s: "${title.text} ${title.sub ?? ''}"`);
+  say('OK', 'voice', 'text-only episode: no voice-over');
+} else if (!vo) say('FAIL', 'voice', 'vo.json missing: run scripts/gcf/build-voice.py');
 else {
   e.vo.forEach((l, i) => {
     const v = vo.lines[i];
