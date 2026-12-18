@@ -59,6 +59,10 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const words = useMemo(() => buildWords(e, vo), [e, vo]);
+  const capWords = useMemo(() => words.filter((w) => {
+    const n = e.vo[w.line].captionWords;
+    return n === undefined || words.filter((x) => x.line === w.line).indexOf(w) < n;
+  }), [e, words]);
   const duck = useMemo(() => duckCurve(words, e.seconds, fps, e.music.duckDb ?? -10), [words, e.seconds, e.music.duckDb, fps]);
   // QA stems (input prop `stem`): 'vo' | 'bed' (music + foley + sfx) | 'music' | 'foley' | 'sfx'; default all
   const stem = ((getInputProps() as {stem?: string}).stem ?? 'all') as string;
@@ -86,9 +90,9 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
   let dip = 0;
   for (let i = 1; i < e.beats.length; i++) {
     if (e.beats[i].set === e.beats[i - 1].set) continue;
-    // darkest on the 2 frames around the cut, eased over 0.15 s each side (no single-frame blink)
-    const d = Math.max(0, Math.abs(t - e.beats[i].from) - 1 / 30);
-    dip = Math.max(dip, 1 - clampI(d, 0, 0.15, Easing.inOut(Easing.quad)));
+    // a short dip: darkest on the cut, eased over 0.1 s each side (≤ 0.25 s in all; no single-frame blink)
+    const d = Math.abs(t - e.beats[i].from);
+    dip = Math.max(dip, 1 - clampI(d, 0, 0.1, Easing.inOut(Easing.quad)));
   }
 
   const on = (o: Overlay) => t >= o.from - 0.01 && t <= o.to + 0.01;
@@ -147,8 +151,9 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
             return null;
         }
       })}
-      <Captions words={words} t={t} y={BRAND.captionY} />
+      {/* the dip sits under the captions: the subtitle stays at full opacity through a cut */}
       <CutDip k={dip} />
+      <Captions words={capWords} t={t} y={BRAND.captionY} />
       {stem === 'all' || stem === 'bed' || stem === 'music' ? <Audio src={staticFile(e.music.file)} volume={(f) => e.music.gain * duck[Math.min(duck.length - 1, f)] * Math.min(1, f / fps / 0.8, (e.seconds - f / fps) / 1.5)} /> : null}
       {e.foley && (stem === 'all' || stem === 'bed' || stem === 'foley') ? <Audio src={staticFile(e.foley.file)} volume={e.foley.gain} /> : null}
       {stem === 'all' || stem === 'bed' || stem === 'sfx'

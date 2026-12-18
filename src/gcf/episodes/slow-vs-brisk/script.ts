@@ -30,13 +30,17 @@ export const SCRIPT: EpisodeSpec = {
   takeaway: 'Walk fast enough that you can talk but not sing: in a large observational study, a brisk pace was associated with a lower risk of death than a slow one.',
   voice: {name: 'en-US-AndrewNeural', rate: '+6%'},
   gaits: {
-    slow: {speed: 0.85, period: 1.4, duty: 0.66, armSwing: 0.1, armBias: -0.03, elbow: 0.16, elbowSwing: 0.05, lean: 0.0, lift: 0.045, pelvisYaw: 0.04},
-    avg: {speed: 1.3, period: 1.15, duty: 0.62, armSwing: 0.28, elbow: 0.5, elbowSwing: 0.1, lean: 0.04, lift: 0.065},
-    brisk: {speed: 1.75, period: 1.0, duty: 0.6, armSwing: 0.46, armBias: 0.0, elbow: 1.1, elbowSwing: 0.18, lean: 0.09, lift: 0.08},
+    // pelvis yaw ±5° on every gait (the thorax counter-rotates ∓7°, cast/gaitStyle.ts); pelvis drop (roll) ≈ 3°
+    // slow: arm swing ±10°, bob ±0.7 cm (1.4 cm peak to peak); the slouch and head-down come from gaitStyle
+    slow: {speed: 0.85, period: 1.4, duty: 0.66, armSwing: 0.175, armBias: -0.02, elbow: 0.2, elbowSwing: 0.06, lean: 0.0, lift: 0.045, pelvisYaw: 0.087, pelvisRoll: 0.05, bob: 0.007},
+    avg: {speed: 1.3, period: 1.15, duty: 0.62, armSwing: 0.28, elbow: 0.5, elbowSwing: 0.1, lean: 0.04, lift: 0.065, pelvisYaw: 0.087, pelvisRoll: 0.05},
+    // brisk: elbows held ~90° the whole cycle; forward swing stops with the hand at lower-chest height, the
+    // backswing carries the elbow behind the torso (upper arm −32°…+17° from vertical)
+    brisk: {speed: 1.75, period: 1.0, duty: 0.6, armSwing: 0.43, armBias: -0.13, elbow: 1.5, elbowSwing: 0.06, lean: 0.09, lift: 0.08, pelvisYaw: 0.087, pelvisRoll: 0.055},
   },
   characters: {
-    a: {label: 'SLOW', shirt: RED, color: RED, face: {lid: 0.62, open: 0.9, brow: -0.2, tilt: -0.15, smile: -0.12, mouth: 0, wide: 0.85, lookX: -0.25, lookY: -0.1}, gait: 'slow', x: -0.45},
-    b: {label: 'BRISK', shirt: null, color: GREEN, face: {lid: 0.15, brow: -0.1, tilt: 0.35, smile: 0.4, smirk: 0.15, wide: 0.9}, gait: 'brisk', x: 0.45},
+    a: {label: 'SLOW', shirt: RED, color: RED, face: {lid: 0.68, open: 0.9, brow: -0.35, tilt: -0.25, smile: -0.32, mouth: 0, wide: 0.8, smirk: -0.12, lookX: -0.3, lookY: -0.4}, gait: 'slow', x: -0.45},
+    b: {label: 'BRISK', shirt: null, color: GREEN, face: {lid: 0.1, open: 1.05, brow: 0.15, tilt: 0.15, smile: 0.8, mouth: 0.08, smirk: 0.12, wide: 1.05}, gait: 'brisk', x: 0.45},
   },
   faceStyle: 'refined',
   heart: {beatHz: {a: 1.15, b: 2.0}, flow: {a: 0.35, b: 1.1}},
@@ -50,7 +54,7 @@ export const SCRIPT: EpisodeSpec = {
     {id: 'xray', role: 'mechanism', from: B[4], to: B[5], set: 'lab', cam: CAM.labOrbit({az: 0.35, dist: 4.6, to: {az: 0.55, dist: 4.3}}), walkers: LAB, xray: {at: 0.1, dur: 0.6}},
     {id: 'xray-b', role: 'mechanism', from: B[5], to: B[6], set: 'lab', cam: CAM.close('b', {az: -0.5, dist: 2.05, height: 1.42, lookY: 1.3, to: {az: -0.38, dist: 1.9}}), walkers: {a: {z0: 0, inPlace: true, hidden: true}, b: {z0: 0, inPlace: true}}, xray: {at: 0, dur: 0}},
     {id: 'study-a', role: 'study', from: B[6], to: B[7], set: 'street', cam: CAM.lowWide(), walkers: {a: {z0: -0.8}, b: {z0: 0}}, dim: 0.35},
-    {id: 'study-b', role: 'study', from: B[7], to: B[8], set: 'street', cam: CAM.trackSide({az: -0.6, to: {az: -0.8, dist: 6.4}}), walkers: {a: {z0: 0.8}, b: {z0: 0}}, dim: 0.35},
+    {id: 'study-b', role: 'study', from: B[7], to: B[8], set: 'street', cam: CAM.trackSide({az: -0.6, to: {az: -0.8, dist: 6.4}}), walkers: {a: {z0: 0.8, x: -0.8}, b: {z0: 0, x: 0.8}}, dim: 0.35},
     {id: 'result-1', role: 'result', from: B[8], to: B[9], set: 'street', cam: CAM.rearHigh(), walkers: {a: {z0: 1.3}, b: {z0: 0}}, dim: 0.3},
     {id: 'result-2', role: 'result', from: B[9], to: B[10], set: 'street', cam: CAM.trackSide({follow: 'b', az: -0.55, to: {az: -0.75, dist: 6.4}}), walkers: {a: {z0: 1.8}, b: {z0: 0}}, dim: 0.3},
     {id: 'result-3', role: 'result', from: B[10], to: B[11], set: 'street', cam: CAM.heroFront({follow: 'b', az: 0.22, dist: 6.6, height: 0.6, lookY: 1.5, to: {dist: 5.9, height: 0.7}, lead: 0}), walkers: {a: {z0: 1.6}, b: {z0: 0}}, dim: 0.3},
@@ -58,7 +62,7 @@ export const SCRIPT: EpisodeSpec = {
     {id: 'caveat', role: 'nuance', from: B[12], to: B[13], set: 'park', cam: CAM.trackSide({az: 0.5, to: {az: 0.65, dist: 6.6}}), walkers: {a: {z0: 0.6, gait: 'avg', faceTo: CALMER, faceAt: 0}, b: {z0: 0}}},
     {id: 'rule', role: 'rule', from: B[13], to: B[14], set: 'park', cam: CAM.crane({height: 1.6, lookY: 1.2, lead: 0, to: {height: 2.6, dist: 8.2, az: 0.25}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
     {id: 'cta', role: 'cta', from: B[14], to: B[15], set: 'park', cam: CAM.heroFront({az: 0.25, height: 0.75, to: {dist: 7.0}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.3},
-    {id: 'cta-end', role: 'cta', from: B[15], to: B[16], set: 'park', cam: CAM.rearHigh({height: 2.0, lookY: 1.3, to: {az: Math.PI - 0.05, height: 2.6}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0}, b: {z0: 0}}, dim: 0.35},
+    {id: 'cta-end', role: 'cta', from: B[15], to: B[16], set: 'park', cam: CAM.rearHigh({height: 2.0, lookY: 1.3, to: {az: Math.PI - 0.05, height: 2.6}}), walkers: {a: {z0: 0, gait: 'brisk', faceTo: SMILE, faceAt: 0, x: 0.45}, b: {z0: 0, x: -0.45}}, dim: 0.35},
   ],
   overlays: [
     {kind: 'title', from: 0, to: B[1], text: 'SLOW vs BRISK', sub: 'Does speed matter?'},
@@ -85,7 +89,7 @@ export const SCRIPT: EpisodeSpec = {
     {at: VO[5], text: 'Compared with slow walkers, a brisk pace was associated with a 24% lower risk of death from any cause, and a 21% lower risk of cardiovascular death.', keys: ['associated', '24%', '21%']},
     {at: VO[6], text: 'Even an average pace was associated with lower risk.', keys: ['average']},
     {at: VO[7], text: 'It is an observational link, not proof. The rule: talk, yes. Sing, no.', keys: ['observational', 'proof.', 'talk,', 'sing,']},
-    {at: VO[8], text: 'Team SLOW or Team BRISK? Tell me in the comments.', keys: ['slow', 'brisk?']},
+    {at: VO[8], text: 'Team SLOW or Team BRISK? Tell me in the comments.', keys: ['slow', 'brisk?'], captionWords: 5},
   ],
   claims: [
     {

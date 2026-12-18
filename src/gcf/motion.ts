@@ -43,7 +43,7 @@ export const walkerState = (e: EpisodeSpec, b: Beat, side: Side, u: number): Wal
     t += h;
   }
   const fc = {...e.characters[side].face, ...(w.faceTo && u >= (w.faceAt ?? 0) ? w.faceTo : {})};
-  return {x: e.characters[side].x, z: w.inPlace ? w.z0 : w.z0 + dist, phase, dist, g: gaitAt(e, b, side, u), face: face(fc), hidden: !!w.hidden, inPlace: !!w.inPlace};
+  return {x: w.x ?? e.characters[side].x, z: w.inPlace ? w.z0 : w.z0 + dist, phase, dist, g: gaitAt(e, b, side, u), face: face(fc), hidden: !!w.hidden, inPlace: !!w.inPlace};
 };
 
 /** foot-contact times (s, composition clock) of a walker in a beat: phase crosses 0 (left) and 0.5 (right) */

@@ -36,6 +36,8 @@ export type WalkerCue = {
   hidden?: boolean;
   /** walk in place (treadmill): position stays at z0, the belt moves */
   inPlace?: boolean;
+  /** lateral position for this beat only (m); default: the character's x */
+  x?: number;
 };
 
 export type CameraSpec = {
@@ -76,7 +78,7 @@ export type Overlay =
   /** CTA: every line but the last is big (team names in team colours), the last is the underlined call */
   | {kind: 'cta'; from: number; to: number; text: string[]};
 
-export type VoLine = {text: string; at: number; keys: string[]};
+export type VoLine = {text: string; at: number; keys: string[]; /** caption only the first n words (the rest is heard, not shown) */ captionWords?: number};
 
 /** one scientific claim: every number shown or spoken must belong to one */
 export type Claim = {

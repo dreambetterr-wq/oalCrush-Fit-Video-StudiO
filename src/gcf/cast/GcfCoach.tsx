@@ -5,6 +5,7 @@ import type {GaitParams} from '../../coach/gait';
 import type {PoseRig} from '../../coach/poses';
 import {getInputProps, useCurrentFrame} from 'remotion';
 import {poseHands} from './hands';
+import {styleGait} from './gaitStyle';
 import {KitCoach} from '../../reels/pushup-types/KitCoach';
 import type {FaceStyle} from '../types';
 
@@ -124,6 +125,7 @@ export const GcfCoach: React.FC<{
       onPose={(root) => {
         // CoachRig.poseGait curls the fingers by 1.0 (run) or 0.45 (walk); poseHands undoes that exact amount
         xrayPrepass(root, p.xray ?? 0);
+        styleGait(root, p.gait.g, p.gait.phase);
         if (relaxedHands) poseHands(root, p.gait.g.run ? 1.0 : 0.45, ip.handSteps, 2 * Math.PI * p.gait.phase);
         if (probe) {
           // QA probe (input prop `probe`): foot and hand positions in world space, logged per frame
