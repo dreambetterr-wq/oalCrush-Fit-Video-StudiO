@@ -9,7 +9,7 @@ import {PushupWipeTest} from './reels/pushup-types/PushupWipeTest';
 import {PoseLab} from './reels/pushup-types/PoseLab';
 import {VsWalk, VS_WALK} from './gcf-vs/vs-walk/VsWalk';
 import {SlowVsBrisk, SLOW_VS_BRISK} from './gcf/episodes/slow-vs-brisk';
-import {GaitTest} from './gcf/dev/GaitTest';
+import {GaitTest, GaitTestFB} from './gcf/dev/GaitTest';
 import {FaceStyles} from './gcf/dev/FaceStyles';
 import {HeartPreview} from './gcf/dev/HeartPreview';
 import {PushupTypes} from './reels/pushup-types/PushupTypes';
@@ -53,6 +53,7 @@ export const Root: React.FC = () => (
     <Folder name="GoalCrushFit">
       <Composition id="GcfSlowVsBrisk" component={SlowVsBrisk} durationInFrames={Math.round(SLOW_VS_BRISK.seconds * SLOW_VS_BRISK.fps)} fps={SLOW_VS_BRISK.fps} width={SLOW_VS_BRISK.width} height={SLOW_VS_BRISK.height} defaultProps={{faceStyle: 'cartoon' as 'cartoon' | 'subtle' | 'none', draft: false}} />
       <Composition id="GcfGaitTest" component={GaitTest} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={{draft: false}} />
+      <Composition id="GcfGaitTestFB" component={GaitTestFB} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={{side: 'a' as 'a' | 'b', view: 'front' as 'front' | 'back', draft: false}} />
       <Composition id="GcfFaceStyles" component={FaceStyles} durationInFrames={60} fps={30} width={1080} height={1920} />
       <Composition id="GcfHeartPreview" component={HeartPreview} durationInFrames={180} fps={30} width={1080} height={1920} />
     </Folder>

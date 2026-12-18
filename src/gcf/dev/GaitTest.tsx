@@ -41,3 +41,26 @@ export const GaitTest: React.FC<{draft?: boolean}> = ({draft = false}) => {
     </AbsoluteFill>
   );
 };
+
+/** one walker filling the frame, camera tracking straight in front of (view 'front') or behind it ('back') */
+export const GaitTestFB: React.FC<{side?: Side; view?: 'front' | 'back'; draft?: boolean}> = ({side = 'a', view = 'front', draft = false}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const c = E.characters[side];
+  const g = gait(E, c.gait);
+  const z = g.speed * t;
+  const phase = (side === 'a' ? 0.25 : 0) + t / g.period;
+  const dz = view === 'front' ? 4.4 : -4.4;
+  const cam = {position: [0, 1.15, z + dz] as [number, number, number], target: [0, 0.95, z] as [number, number, number], fov: 34};
+  return (
+    <AbsoluteFill style={{background: '#050a1c'}}>
+      <Stage set="street" cam={cam} lanes={[{x: 0, z, dist: z}]} dpr={draft ? 0.5 : 1}>
+        <GcfCoach gait={{g, phase}} shirt={c.shirt ?? undefined} face={face(c.face)} position={[0, 0, z]} />
+      </Stage>
+      <div style={{position: 'absolute', left: 50, top: 60, font: '800 60px Inter, Arial, sans-serif', color: c.color, textShadow: '0 3px 10px #000'}}>
+        {c.label} · {view.toUpperCase()} VIEW
+      </div>
+    </AbsoluteFill>
+  );
+};

@@ -126,7 +126,7 @@ export const GcfCoach: React.FC<{
       attach={(root, rig) => {
         // every body pass runs here: KitCoach calls attach with the rig right after posing, before the frame draws
         xrayPrepass(root, p.xray ?? 0);
-        styleGait(root, p.gait.g, p.gait.phase);
+        styleGait(root, p.gait.g, p.gait.phase, rig);
         if (relaxedHands) {
           gaitHands(rig, p.gait.g);
           poseHands(root, 0, 'a'); // thigh clearance only (upper-arm abduction)
@@ -143,7 +143,16 @@ export const GcfCoach: React.FC<{
             const w = o.getWorldPosition(new THREE.Vector3()).sub(r0).add(new THREE.Vector3(...p.position));
             out[b] = [w.x, w.y, w.z].map((v) => Math.round(v * 10000) / 10000);
           }
-          console.log('PROBE', JSON.stringify({f: frame, x: p.position[0], bones: out}));
+          const qs: Record<string, number[]> = {};
+          for (const b of ['Hips', 'Spine2', 'Head']) {
+            const o = root.getObjectByName(`mixamorig${b}`);
+            if (o) qs[b] = o.getWorldQuaternion(new THREE.Quaternion()).toArray().map((v) => Math.round(v * 1e5) / 1e5);
+          }
+          for (const b of ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'Head']) {
+            const o = root.getObjectByName(`mixamorig${b}`);
+            if (o) out[b] = o.getWorldPosition(new THREE.Vector3()).sub(r0).add(new THREE.Vector3(...p.position)).toArray().map((v) => Math.round(v * 10000) / 10000);
+          }
+          console.log('PROBE', JSON.stringify({f: frame, x: p.position[0], bones: out, q: qs}));
         }
         return p.attach ? p.attach(root, rig) : null;
       }}

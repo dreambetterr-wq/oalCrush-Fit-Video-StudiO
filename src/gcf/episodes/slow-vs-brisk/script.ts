@@ -30,13 +30,15 @@ export const SCRIPT: EpisodeSpec = {
   takeaway: 'Walk fast enough that you can talk but not sing: in a large observational study, a brisk pace was associated with a lower risk of death than a slow one.',
   voice: {name: 'en-US-AndrewNeural', rate: '+6%'},
   gaits: {
-    // pelvis yaw ±5° on every gait (the thorax counter-rotates ∓7°, cast/gaitStyle.ts); pelvis drop (roll) ≈ 3°
-    // slow: arm swing ±10°, bob ±0.7 cm (1.4 cm peak to peak); the slouch and head-down come from gaitStyle
-    slow: {speed: 0.85, period: 1.4, duty: 0.66, armSwing: 0.175, armBias: -0.02, elbow: 0.2, elbowSwing: 0.06, lean: 0.0, lift: 0.045, pelvisYaw: 0.087, pelvisRoll: 0.05, bob: 0.007},
-    avg: {speed: 1.3, period: 1.15, duty: 0.62, armSwing: 0.28, elbow: 0.5, elbowSwing: 0.1, lean: 0.04, lift: 0.065, pelvisYaw: 0.087, pelvisRoll: 0.05},
-    // brisk: elbows held ~90° the whole cycle; forward swing stops with the hand at lower-chest height, the
-    // backswing carries the elbow behind the torso (upper arm −32°…+17° from vertical)
-    brisk: {speed: 1.75, period: 1.0, duty: 0.6, armSwing: 0.43, armBias: -0.13, elbow: 1.5, elbowSwing: 0.06, lean: 0.09, lift: 0.08, pelvisYaw: 0.087, pelvisRoll: 0.055},
+    // every angle in radians. Pelvis yaw ±0.05 (≈3°), thorax counter-yaw ∓0.07 (≈4°, cast/gaitStyle.ts), pelvis
+    // drop (roll) 0.03 with the thorax kept level, lateral sway ±0.8 cm, head held forward; hipDrop (m) keeps
+    // slack in the knee at heel strike so it does not snap straight (no per-step pop)
+    // slow: relaxed arms (elbow 0.2–0.26 rad ≈ 11–15°, swing ±0.175 ≈ ±10°), bob ±0.7 cm; slouch from gaitStyle
+    slow: {speed: 0.85, period: 1.4, duty: 0.66, hipDrop: 0.055, armSwing: 0.175, armBias: -0.02, elbow: 0.2, elbowSwing: 0.06, lean: 0.0, lift: 0.045, pelvisYaw: 0.05, pelvisRoll: 0.03, sway: 0.008, bob: 0.007},
+    avg: {speed: 1.3, period: 1.15, duty: 0.62, hipDrop: 0.06, armSwing: 0.28, elbow: 0.5, elbowSwing: 0.1, lean: 0.04, lift: 0.065, pelvisYaw: 0.05, pelvisRoll: 0.03, sway: 0.008},
+    // brisk: elbows held ~90° (1.5–1.56 rad) the whole cycle; forward swing stops with the hand at lower-chest
+    // height, the backswing carries the elbow behind the torso (upper arm −0.56…+0.30 rad from vertical)
+    brisk: {speed: 1.75, period: 1.0, duty: 0.6, hipDrop: 0.065, armSwing: 0.43, armBias: -0.13, elbow: 1.5, elbowSwing: 0.06, lean: 0.09, lift: 0.08, pelvisYaw: 0.05, pelvisRoll: 0.03, sway: 0.008},
   },
   characters: {
     a: {label: 'SLOW', shirt: RED, color: RED, face: {lid: 0.68, open: 0.9, brow: -0.35, tilt: -0.25, smile: -0.32, mouth: 0, wide: 0.8, smirk: -0.12, lookX: -0.3, lookY: -0.4}, gait: 'slow', x: -0.45},
