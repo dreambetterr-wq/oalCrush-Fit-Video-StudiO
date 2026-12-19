@@ -27,7 +27,7 @@ const gaitAt = (e: EpisodeSpec, b: Beat, side: Side, u: number) => {
 };
 
 const DT = 1 / 120;
-export type WalkerState = {x: number; z: number; phase: number; dist: number; g: GaitParams; face: Face; hidden: boolean; inPlace: boolean; heading: number; seat?: {sleep?: number; open?: number}};
+export type WalkerState = {x: number; z: number; phase: number; dist: number; g: GaitParams; face: Face; hidden: boolean; inPlace: boolean; heading: number; seat?: {sleep?: number; open?: number; pose?: 'phone' | 'type'}; sugar?: 'off' | 'on'};
 
 /** position, phase and distance travelled (belt distance on a treadmill) at local time u of a beat */
 export const walkerState = (e: EpisodeSpec, b: Beat, side: Side, u: number): WalkerState => {
@@ -47,7 +47,7 @@ export const walkerState = (e: EpisodeSpec, b: Beat, side: Side, u: number): Wal
   const h = w.heading ?? 0;
   // seated or on a treadmill the walker stays put; otherwise it travels `dist` along its heading
   const go = w.inPlace || w.seat ? 0 : dist;
-  return {x: x0 + Math.sin(h) * go, z: w.z0 + Math.cos(h) * go, phase, dist, g: gaitAt(e, b, side, u), face: face(fc), hidden: !!w.hidden, inPlace: !!w.inPlace, heading: h, seat: w.seat};
+  return {x: x0 + Math.sin(h) * go, z: w.z0 + Math.cos(h) * go, phase, dist, g: gaitAt(e, b, side, u), face: face(fc), hidden: !!w.hidden, inPlace: !!w.inPlace, heading: h, seat: w.seat, sugar: w.sugar};
 };
 
 /** foot-contact times (s, composition clock) of a walker in a beat: phase crosses 0 (left) and 0.5 (right) */
@@ -62,7 +62,7 @@ export const footContacts = (e: EpisodeSpec, b: Beat, side: Side) => {
   return out;
 };
 
-export const xrayAt = (b: Beat, u: number) => (b.xray ? (b.xray.dur <= 0 ? 1 : smooth((u - b.xray.at) / b.xray.dur)) : 0);
+export const xrayAt = (b: Beat, u: number): number => (b.xray ? (b.xray.dur <= 0 ? 1 : smooth((u - b.xray.at) / b.xray.dur)) : 0);
 
 export const cameraAt = (e: EpisodeSpec, b: Beat, u: number): CameraState => {
   const c = b.cam;
@@ -74,6 +74,7 @@ export const cameraAt = (e: EpisodeSpec, b: Beat, u: number): CameraState => {
   };
   const f = c.follow === 'origin' ? new THREE.Vector3() : c.follow === 'mid' ? pos('a').add(pos('b')).multiplyScalar(0.5) : pos(c.follow);
   f.z += c.lead ?? 0;
+  f.x += c.x ?? 0;
   const az = v('az');
   const dist = v('dist');
   const position: [number, number, number] = [f.x - Math.sin(az) * dist, v('height'), f.z + Math.cos(az) * dist];

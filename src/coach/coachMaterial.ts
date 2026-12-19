@@ -38,6 +38,7 @@ export type CoachMaterial = THREE.MeshStandardMaterial & {
     uBandCol: {value: THREE.Color};
     uStripe: {value: THREE.Color};
     uStripeK: {value: number};
+    uHem: {value: number};
   };
 };
 
@@ -82,6 +83,9 @@ export const createCoachMaterial = (): CoachMaterial => {
     // and one side stripe on each leg of the shorts
     uStripe: {value: new THREE.Color('#8CF24A')},
     uStripeK: {value: 0},
+    // shirt hem height (fraction of body height); raised when seated so the folded belly never shows the shirt
+    // colour between the thighs (default = the original hem)
+    uHem: {value: 0.555},
   };
   const m = new THREE.MeshStandardMaterial({color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0}) as CoachMaterial;
   m.userData = u;
@@ -127,7 +131,7 @@ export const createCoachMaterial = (): CoachMaterial => {
         vAct = clamp(dot(aM0, leftSide ? uAL0 : uAR0) + dot(aM1, leftSide ? uAL1 : uAR1), 0.0, 1.0);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform float uRimCloth; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW; uniform float uLogoX; uniform float uHideHands; uniform vec3 uShortsCol; uniform float uShortsBot; uniform float uBand; uniform vec3 uBandCol;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1; uniform vec3 uHip; uniform vec3 uStripe; uniform float uStripeK;\nvarying float vAct; varying vec3 vBind; varying float vHand;\n\
+      .replace('#include <common>', '#include <common>\nuniform vec3 uBlue; uniform float uXray; uniform vec3 uRim; uniform float uRimK; uniform float uRimCloth; uniform vec3 uShirt; uniform float uShirtK; uniform float uCrisp; uniform sampler2D uLogo; uniform float uLogoK; uniform float uLogoY; uniform float uLogoW; uniform float uLogoX; uniform float uHideHands; uniform vec3 uShortsCol; uniform float uShortsBot; uniform float uBand; uniform vec3 uBandCol;\nuniform float uMinY; uniform float uBodyH; uniform float uCx; uniform float uShX; uniform vec3 uNeck; uniform vec3 uArmL0; uniform vec3 uArmL1; uniform vec3 uArmR0; uniform vec3 uArmR1; uniform vec3 uHip; uniform vec3 uStripe; uniform float uStripeK; uniform float uHem;\nvarying float vAct; varying vec3 vBind; varying float vHand;\n\
 float segT(vec3 p, vec3 a, vec3 b, out float d) { vec3 ab = b - a; float t = dot(p - a, ab) / dot(ab, ab); d = length(p - (a + ab * t)); return t; }\n\
 float shortsMask(vec3 p) { float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); return smoothstep(uShortsBot - 0.002, uShortsBot + 0.002, yn) * (1.0 - smoothstep(0.583, 0.587, yn)) * (1.0 - smoothstep(0.158 * uBodyH, 0.162 * uBodyH, ax)); }\n\
 // shoulder/sleeve trim: the line on top of the arm (side facing up in the bind pose), carried over the shoulder to the collar\n\
@@ -143,7 +147,7 @@ float shortsStripe(vec3 p) { return (1.0 - smoothstep(0.0095, 0.0115, abs(p.z - 
 float shirtMask(vec3 p) {\n\
   float yn = (p.y - uMinY) / uBodyH; float ax = abs(p.x - uCx); float d;\n\
   float t = p.x >= uCx ? segT(p, uArmL0, uArmL1, d) : segT(p, uArmR0, uArmR1, d);\n\
-  float hem = smoothstep(0.553, 0.557, yn);\n\
+  float hem = smoothstep(uHem - 0.002, uHem + 0.002, yn);\n\
   float u = clamp(ax / 0.08, 0.0, 1.0);\n\
   float neckY = uNeck.y - 0.012 - 0.04 * (1.0 - u * u) * smoothstep(0.0, 0.06, p.z - uNeck.z);\n\
   float nearNeck = 1.0 - smoothstep(0.07, 0.085, ax);\n\

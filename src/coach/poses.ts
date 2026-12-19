@@ -702,6 +702,91 @@ export class PoseRig extends CoachRig {
     return phone;
   }
 
+  /** desk legs: the chair pose's legs (knees ~90°, feet flat), `apart` m between the feet */
+  private deskLegs(H: THREE.Vector3, apart = 0.16) {
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, v(H.x + sx * apart, 0.08, H.z + 0.5), v(sx * 0.25, 0.5, 1));
+      this.aim(`${side}Foot`, `${side}ToeBase`, this.dirToRig(v(0, -0.25, 1)));
+    }
+  }
+
+  /**
+   * Slumped on a desk chair (seat ~0.46 m, facing +z): pelvis rolled back, spine flexed into a C, head down over a
+   * phone held in landscape with BOTH hands (palms behind it, fingers together, thumbs on the glass). The phone is
+   * kept high enough (chest level) to read over a laptop lid. Returns the phone frame (lane space; screen = local −y).
+   */
+  deskPhone(t: number, at = v(0, 0.52, 0.04)) {
+    this.reset();
+    const H = at.clone();
+    const br = Math.sin(t * 1.15);
+    this.setBody(qAxis(X, -0.2), this.rest.pos.Hips, H);
+    this.deskLegs(H, 0.17);
+    this.rotateRig('Spine', qAxis(X, 0.12));
+    this.rotateRig('Spine1', qAxis(X, 0.2 + 0.012 * br));
+    this.rotateRig('Spine2', qAxis(X, 0.15 + 0.01 * br));
+    this.rotateRig('Neck', qAxis(X, 0.26));
+    this.rotateRig('Head', qAxis(X, 0.12));
+    this.look(-0.14, 0, -0.05);
+    const {w: PW, t: PT, l: PL} = PoseRig.PHONE;
+    // chest height, in front: above the laptop lid as seen from the front camera
+    const P = v(H.x + this.sideX(-1) * 0.04, H.y + 0.46 + 0.004 * br, H.z + 0.4);
+    const eye = this.joint('Head').add(v(0, 0.04, 0.1));
+    // screen half toward the eyes, half toward the chest: the phone stands ~45°, its back visible from the front
+    const ns = eye.clone().sub(P).normalize().add(v(0, 0, -1)).normalize();
+    const xL = v(1, 0, 0).sub(ns.clone().multiplyScalar(ns.x)).normalize();
+    const up = ns.clone().cross(xL).normalize();
+    if (up.y < 0) up.negate();
+    // phone basis: local z = long side (landscape, across the body), local −y = screen toward the eyes
+    const py = ns.clone().negate();
+    const px = py.clone().cross(xL).normalize();
+    const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(px, py, xL));
+    const orth = (f: THREE.Vector3, n: THREE.Vector3) => f.clone().sub(n.clone().multiplyScalar(f.dot(n))).normalize();
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      // each hand holds one short end (fingers up behind the phone, thumb on the glass): the middle of the
+      // phone stays uncovered, so its back reads from the front camera
+      // the phone rests on both hands: palms up under its bottom corners, fingers together along the bottom edge
+      // toward the middle, thumbs over the glass; its whole back stays visible from the front camera
+      const palm = P.clone().addScaledVector(up, -(PW / 2 + 0.017)).addScaledVector(xL, sx * (PL / 2 - 0.035));
+      const nH = up.clone().addScaledVector(ns, 0.25).normalize();
+      const fH = orth(xL.clone().multiplyScalar(-sx).addScaledVector(ns, -0.35), nH);
+      const wrist = palm.clone().addScaledVector(fH, -0.055);
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, wrist, v(sx, -0.8, -0.35));
+      this.orientPalm(side, fH, nH);
+      this.clampWrist(side, 35);
+      this.handShape(side, {curl: [0.22, 0.25, 0.28, 0.31], spread: 0, thumb: 0.95, thumbAcross: 0.85});
+    }
+    void PW;
+    return {pos: P, quat};
+  }
+
+  /**
+   * Upright on a desk chair, hands on a laptop keyboard (lane space: keys at height `keyY`, from `keyZ` forward),
+   * palms down, fingers together, a light typing bob; eyes on the screen.
+   */
+  deskType(t: number, at = v(0, 0.52, 0.12), keyY = 0.79, keyZ = 0.6) {
+    this.reset();
+    const H = at.clone();
+    this.setBody(qAxis(X, 0.06), this.rest.pos.Hips, H);
+    this.deskLegs(H, 0.15);
+    this.rotateRig('Spine1', qAxis(X, 0.03));
+    this.rotateRig('Spine2', qAxis(X, -0.02));
+    this.rotateRig('Neck', qAxis(X, 0.12));
+    const orth = (f: THREE.Vector3, n: THREE.Vector3) => f.clone().sub(n.clone().multiplyScalar(f.dot(n))).normalize();
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      const tap = 0.007 * Math.max(0, Math.sin(t * 9.5 + (s > 0 ? 0 : 1.9)));
+      const nH = v(0, -1, -0.05).normalize();
+      const fH = orth(v(-sx * 0.18, -0.12, 1), nH);
+      const wrist = v(H.x + sx * 0.12, keyY + 0.012 + tap, keyZ - 0.02);
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, wrist, v(sx * 0.7, -1, -0.3));
+      this.orientPalm(side, fH, nH);
+      this.clampWrist(side, 30);
+      this.handShape(side, {curl: [0.32, 0.35, 0.38, 0.41], spread: 0, thumb: 0.25, thumbAcross: 0.1});
+    }
+  }
+
   /** Phone lying in the palm of `side`: centre and orientation (lane space; local y = palm → back). */
   /** Phone size (m): width, thickness, length; the screen is on the local −y face. */
   static readonly PHONE = {w: 0.078, t: 0.011, l: 0.156};

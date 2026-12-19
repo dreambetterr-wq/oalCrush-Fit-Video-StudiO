@@ -348,9 +348,9 @@ export const Hud: React.FC<{o: Extract<Overlay, {kind: 'hud'}>; t: number; chars
           if (kk <= 0) return null;
           const c = chars[sd].color;
           return (
-            <div key={`${sd}${i}`} style={{position: 'absolute', left: at[sd].x, top: at[sd].y - 24, transform: `translate(-50%, -100%) scale(${0.7 + 0.3 * kk})`, opacity: kk, ...GLASS, borderColor: c, padding: '14px 26px 16px', whiteSpace: 'nowrap', textAlign: 'center'}}>
+            <div key={`${sd}${i}`} style={{position: 'absolute', left: o.size ? Math.max(262, Math.min(818, at[sd].x)) : at[sd].x, top: at[sd].y - 24, transform: `translate(-50%, -100%) scale(${0.7 + 0.3 * kk})`, opacity: kk, ...GLASS, borderColor: c, padding: '14px 26px 16px', whiteSpace: o.size ? 'pre' : 'nowrap', width: 'max-content', textAlign: 'center'}}>
               <div style={{fontFamily: BRAND.body, fontWeight: 700, fontSize: 26, letterSpacing: '0.16em', color: c}}>{chars[sd].label}</div>
-              <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 64, lineHeight: 1.05, color: '#fff', textShadow: `0 0 24px ${c}66`}}>{r.text[sd]}</div>
+              <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: o.size ?? 64, lineHeight: 1.05, color: '#fff', textShadow: `0 0 24px ${c}66`}}>{r.text[sd]}</div>
             </div>
           );
         }),

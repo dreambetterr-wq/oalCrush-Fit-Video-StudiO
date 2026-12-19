@@ -81,6 +81,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
   const u = t - beat.from;
   const cam = cameraAt(e, beat, u);
   const xr = xrayAt(beat, u);
+  const legs = beat.xray?.anatomy === 'legs';
   const W = SIDES.map((side) => ({side, ...walkerState(e, beat, side, u)}));
   // walkers stand on the treadmill belt in the lab, on the floor at desks
   const deskEp = SIDES.some((s) => e.characters[s].desk);
@@ -102,7 +103,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
 
   return (
     <AbsoluteFill style={{background: '#050a1c'}}>
-      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => (e.characters[w.side].desk ? {x: e.characters[w.side].x, z: 0, dist: 0, desk: true} : {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(e.characters[w.side].incline ?? 0)}))}>
+      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => (e.characters[w.side].desk ? {x: e.characters[w.side].x, z: 0, dist: 0, desk: true, ghost: legs ? xr : 0} : {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(e.characters[w.side].incline ?? 0)}))}>
         {W.map((w) =>
           w.hidden ? null : (
             <GcfCoach
@@ -119,7 +120,8 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
               rotationY={w.heading}
               seat={w.seat ? {t, ...w.seat} : undefined}
               xray={xr}
-              attach={xr > 0 ? (root, rig) => <AnatomicalHeart root={root} bones={rig.bones} k={xr} t={t} fps={fps} beatHz={e.heart.beatHz[w.side]} flow={e.heart.flow[w.side]} /> : undefined}
+              legs={legs && xr > 0 ? {k: xr, u, mode: w.sugar ?? 'off'} : undefined}
+              attach={xr > 0 && !legs ? (root, rig) => <AnatomicalHeart root={root} bones={rig.bones} k={xr} t={t} fps={fps} beatHz={e.heart.beatHz[w.side]} flow={e.heart.flow[w.side]} /> : undefined}
             />
           ),
         )}
@@ -166,7 +168,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
                 o={o}
                 t={t}
                 chars={e.characters}
-                at={Object.fromEntries(W.map((w) => [w.side, project(cam, [w.x, (o.y ?? 2.0) + y0, w.z])])) as unknown as Record<Side, {x: number; y: number}>}
+                at={Object.fromEntries(W.map((w) => [w.side, project(cam, [w.x, (typeof o.y === 'object' ? o.y[w.side] : o.y ?? 2.0) + y0, w.z])])) as unknown as Record<Side, {x: number; y: number}>}
               />
             );
           default:

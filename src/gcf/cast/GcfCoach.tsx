@@ -126,12 +126,15 @@ export const GcfCoach: React.FC<{
   rotationY?: number;
   /** seated on a desk chair instead of walking (PoseRig.sitChair at time `t`): phone in the right hand,
    * left hand on the knee with the fingers together; the gait is ignored */
-  seat?: {t: number; sleep?: number; open?: number};
-}> = ({faceStyle = 'cartoon', face, seat, ...p}) => {
+  seat?: {t: number; sleep?: number; open?: number; pose?: 'phone' | 'type'};
+  /** x-ray legs beat: leg muscles lit (grey 'off' / green 'on') and blood-sugar particles in the leg vessels */
+  legs?: {k: number; u: number; mode: 'off' | 'on'};
+}> = ({faceStyle = 'cartoon', face, seat, legs, ...p}) => {
   const frame = useCurrentFrame();
   const ip = getInputProps() as {probe?: boolean; hands?: 'gait' | 'relaxed'; handSteps?: string};
   const probe = Boolean(ip.probe);
   const relaxedHands = ip.hands !== 'gait';
+  const act = legs ? legAct(legs, p.gait.phase) : undefined;
   const f = faceStyle === 'subtle' ? ({...face, ...SUBTLE, smile: Math.min(0.15, face.smile), brow: face.brow * 0.5, tilt: face.tilt * 0.5} as Face) : faceStyle === 'refined' ? refine(face) : face;
   if (seat) {
     // seated: PoseRig.sitChair, the left hand's fingers together; the phone is a child of the coach's root, placed
@@ -143,14 +146,22 @@ export const GcfCoach: React.FC<{
         {...p}
         face={f}
         attach={undefined}
+        act={act}
         pose={(rig) => {
-          held = rig.sitChair(seat.t, {sleep: seat.sleep ?? 0, open: seat.open ?? 0});
+          if (seat.pose === 'phone') held = rig.deskPhone(seat.t);
+          else if (seat.pose === 'type') rig.deskType(seat.t);
+          else {
+            held = rig.sitChair(seat.t, {sleep: seat.sleep ?? 0, open: seat.open ?? 0});
+            const c = 0.42 + 0.1 * (seat.sleep ?? 0);
+            rig.handShape('Left', {curl: [c, c + 0.03, c + 0.06, c + 0.09], spread: 0, thumb: 0.3, thumbAcross: 0.15});
+          }
           body = {pos: rig.bodyPos.clone(), quat: rig.bodyQ.clone()};
-          const c = 0.42 + 0.1 * (seat.sleep ?? 0);
-          rig.handShape('Left', {curl: [c, c + 0.03, c + 0.06, c + 0.09], spread: 0, thumb: 0.3, thumbAcross: 0.15});
         }}
         onPose={(root) => {
-          if (held && body) placePhone(root, held, body);
+          placePhone(root, held, body);
+          bodyLook(root, true, legs);
+          xrayPrepass(root, p.xray ?? 0);
+          legSugar(root, legs);
           if (faceStyle === 'cartoon') return;
           const m = findFace(root);
           if (!m) return;
@@ -164,7 +175,9 @@ export const GcfCoach: React.FC<{
     <KitCoach
       {...p}
       face={f}
+      act={act}
       attach={(root, rig) => {
+        legSugar(root, legs);
         // every body pass runs here: KitCoach calls attach with the rig right after posing, before the frame draws
         if (p.slope) rig.poseGait(0, p.gait.g, p.slope, p.gait.phase); // same gait, solved on the incline
         xrayPrepass(root, p.xray ?? 0);
@@ -204,6 +217,7 @@ export const GcfCoach: React.FC<{
         return p.attach ? p.attach(root, rig) : null;
       }}
       onPose={(root) => {
+        bodyLook(root, false, legs);
         if (faceStyle === 'cartoon') return;
         if (faceStyle === 'refined' && !p.xray) {
           // premium look: a cool, subtle rim light on the body (the coach material's own rim term)
@@ -225,18 +239,27 @@ export const GcfCoach: React.FC<{
   );
 };
 
-/** the phone in a seated coach's hand: a child of the root, at the lane-space frame mapped through the body */
-const placePhone = (root: THREE.Object3D, held: {pos: THREE.Vector3; quat: THREE.Quaternion}, body: {pos: THREE.Vector3; quat: THREE.Quaternion}) => {
+/** the phone in a seated coach's hand(s): a child of the root, at the lane-space frame mapped through the body */
+const placePhone = (root: THREE.Object3D, held: {pos: THREE.Vector3; quat: THREE.Quaternion} | null, body: {pos: THREE.Vector3; quat: THREE.Quaternion} | null) => {
   let ph = root.userData.gcfPhone as THREE.Group | undefined;
+  if (!held || !body) {
+    if (ph) ph.visible = false;
+    return;
+  }
   if (!ph) {
     const {w, t, l} = PoseRig.PHONE;
     ph = new THREE.Group();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(w, t, l), new THREE.MeshStandardMaterial({color: '#0c0e14', roughness: 0.35, metalness: 0.5}));
+    // a black case with a thin lit edge: it reads against the white hands, the red shirt and the navy set
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w, t, l), new THREE.MeshStandardMaterial({color: '#07080c', roughness: 0.35, metalness: 0.3}));
+    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w * 1.01, t * 1.05, l * 1.01)), new THREE.LineBasicMaterial({color: '#7f9cff', toneMapped: false}));
     box.castShadow = true;
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, l * 0.92), new THREE.MeshBasicMaterial({color: '#5b7cd6', toneMapped: false, side: THREE.DoubleSide}));
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, l * 0.92), new THREE.MeshBasicMaterial({color: '#6f8ff0', toneMapped: false, side: THREE.DoubleSide}));
     screen.position.y = -t / 2 - 0.0006;
     screen.rotation.x = Math.PI / 2;
-    ph.add(box, screen);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.009, 20), new THREE.MeshBasicMaterial({color: '#5a6378'}));
+    lens.position.set(w * 0.3, t / 2 + 0.0006, l * 0.38);
+    lens.rotation.x = -Math.PI / 2;
+    ph.add(box, edge, screen, lens);
     root.add(ph);
     root.userData.gcfPhone = ph;
   }
@@ -246,4 +269,161 @@ const placePhone = (root: THREE.Object3D, held: {pos: THREE.Vector3; quat: THREE
   const m = new THREE.Matrix4().compose(held.pos, held.quat, new THREE.Vector3(1, 1, 1)).premultiply(toRoot);
   m.decompose(ph.position, ph.quaternion, ph.scale);
   ph.visible = true;
+};
+
+/** leg-muscle activation for the x-ray legs beat: idle grey ('off'), working green with the steps ('on') */
+const legAct = (legs: {k: number; mode: 'off' | 'on'}, phase: number) => {
+  const a = legs.mode === 'on' ? (0.82 + 0.18 * Math.abs(Math.sin(phase * Math.PI * 2))) * legs.k : 0.5 * legs.k;
+  return {glutes: a, quads: a, hamstrings: a, calves: a, shins: a};
+};
+
+const MUSCLE_ON = new THREE.Color('#8CF24A');
+const MUSCLE_OFF = new THREE.Color('#5d6474');
+const MUSCLE_DEFAULT = new THREE.Color('#3D7BFF');
+/** per-frame material state: shirt hem (raised when seated), muscle colour of the legs beat */
+const bodyLook = (root: THREE.Object3D, seated: boolean, legs?: {mode: 'off' | 'on'}) => {
+  root.traverse((o) => {
+    const sm = o as THREE.SkinnedMesh;
+    if (!sm.isSkinnedMesh || sm.userData.gcfPre === true) return;
+    const ud = (sm.material as THREE.Material).userData as Record<string, {value: unknown}>;
+    if (ud.uHem) ud.uHem.value = seated ? 0.582 : 0.555;
+    if (ud.uBlue) (ud.uBlue.value as THREE.Color).copy(legs ? (legs.mode === 'on' ? MUSCLE_ON : MUSCLE_OFF) : MUSCLE_DEFAULT);
+  });
+};
+
+/**
+ * Blood sugar in the legs (x-ray legs beat): a thin vessel along each thigh and shin with glowing sugar particles.
+ * 'off' (muscles idle): the particles drift slowly in the vessel and pile up (more of them, larger, over the beat).
+ * 'on' (muscles working): they flow down the vessel, then leave it into the muscle beside it and fade (taken up).
+ * Built once per coach (children of the root), placed from the posed bones every frame.
+ */
+const SEGS: [string, string, 'thigh' | 'shin'][] = [
+  ['LeftUpLeg', 'LeftLeg', 'thigh'],
+  ['LeftLeg', 'LeftFoot', 'shin'],
+  ['RightUpLeg', 'RightLeg', 'thigh'],
+  ['RightLeg', 'RightFoot', 'shin'],
+];
+const NP = 14;
+const hash = (i: number) => {
+  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const legSugar = (root: THREE.Object3D, legs?: {k: number; u: number; mode: 'off' | 'on'}) => {
+  type Sugar = {grp: THREE.Group; core: THREE.InstancedMesh; halo: THREE.InstancedMesh; vessels: THREE.Mesh[]};
+  let S = root.userData.gcfSugar as Sugar | undefined;
+  if (!legs) {
+    if (S) S.grp.visible = false;
+    return;
+  }
+  if (!S) {
+    const grp = new THREE.Group();
+    const geo = new THREE.SphereGeometry(1, 10, 8);
+    const glow = (c: string, o: number) => new THREE.MeshBasicMaterial({color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false});
+    const core = new THREE.InstancedMesh(geo, glow('#fff3c4', 1), SEGS.length * NP);
+    const halo = new THREE.InstancedMesh(geo, glow('#ffb12e', 0.45), SEGS.length * NP);
+    for (const m of [core, halo]) {
+      m.frustumCulled = false;
+      m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(SEGS.length * NP * 3), 3);
+    }
+    core.renderOrder = 12;
+    halo.renderOrder = 11;
+    const vmat = new THREE.MeshBasicMaterial({color: '#d8344e', transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false});
+    const vgeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
+    const vessels = SEGS.map(() => {
+      const m = new THREE.Mesh(vgeo, vmat);
+      m.renderOrder = 10;
+      m.frustumCulled = false;
+      return m;
+    });
+    grp.add(core, halo, ...vessels);
+    root.add(grp);
+    S = {grp, core, halo, vessels};
+    root.userData.gcfSugar = S;
+  }
+  S.grp.visible = true;
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert();
+  const rs = root.getWorldScale(new THREE.Vector3()).x;
+  const rq = root.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const W = (n: string) => root.getObjectByName(`mixamorig${n}`)!.getWorldPosition(new THREE.Vector3());
+  const up = new THREE.Vector3(0, 1, 0);
+  const fwd = W('LeftToeBase').sub(W('LeftFoot')).add(W('RightToeBase').sub(W('RightFoot'))).setY(0).normalize();
+  const perp = (d: THREE.Vector3, u: THREE.Vector3) => d.clone().addScaledVector(u, -d.dot(u));
+  const {k, u: lu, mode} = legs;
+  const t = lu;
+  const pile = Math.min(1, lu / 2.4);
+  const mtx = new THREE.Matrix4();
+  const col = new THREE.Color();
+  const I = new THREE.Quaternion();
+  SEGS.forEach(([a, b, kind], si) => {
+    const A = W(a);
+    const B = W(b);
+    const other = W(a.startsWith('Left') ? a.replace('Left', 'Right') : a.replace('Right', 'Left'));
+    const ax = B.clone().sub(A);
+    const len = ax.length();
+    const u = ax.normalize();
+    const med = perp(other.sub(A), u).normalize();
+    let fr = perp(fwd, u);
+    if (fr.length() < 0.45) fr = perp(up, u);
+    fr.normalize();
+    const vOff = med.clone().multiplyScalar(0.03).addScaledVector(fr, 0.012);
+    const mOff = med.clone().multiplyScalar(-0.006).addScaledVector(fr, kind === 'thigh' ? 0.04 : -0.035);
+    const s0 = 0.1;
+    const s1 = 0.9;
+    // vessel
+    const vm = S!.vessels[si];
+    const mid = A.clone().addScaledVector(u, len * (s0 + s1) / 2).add(vOff);
+    vm.position.copy(mid.applyMatrix4(inv));
+    vm.quaternion.copy(rq.clone().multiply(new THREE.Quaternion().setFromUnitVectors(up, u)));
+    vm.scale.set(0.0055 / rs, (len * (s1 - s0)) / rs, 0.0055 / rs);
+    (vm.material as THREE.MeshBasicMaterial).opacity = 0.6 * k;
+    // particles
+    const side = new THREE.Vector3().crossVectors(u, med).normalize();
+    for (let i = 0; i < NP; i++) {
+      const id = si * NP + i;
+      const h1 = hash(id + 1);
+      const h2 = hash(id + 77);
+      let s: number;
+      let off = vOff.clone();
+      let bright = 1;
+      let r = 0.0075;
+      if (mode === 'off') {
+        // sluggish: barely moving, more and bigger as the beat goes on (sugar stays in the blood)
+        const shown = h1 < 0.35 + 0.65 * pile;
+        s = (i + 0.5) / NP + 0.015 * Math.sin(t * 1.4 + id);
+        r *= 1 + 0.5 * pile;
+        bright = shown ? 1 : 0;
+      } else {
+        const ph = (h1 + t / 1.3) % 1;
+        if (ph < 0.42) {
+          s = ((i + 0.5) / NP + t * 0.32) % 1;
+        } else {
+          const q = Math.min(1, (ph - 0.42) / 0.5);
+          const e = q * q * (3 - 2 * q);
+          s = ((i + 0.5) / NP + (t - (ph - 0.42) * 1.3) * 0.32) % 1; // frozen where it left the vessel
+          off = vOff.clone().lerp(mOff, e);
+          bright = 1 - e;
+          r *= 1 - 0.55 * e;
+        }
+      }
+      const ang = h2 * Math.PI * 2;
+      const pos = A.clone()
+        .addScaledVector(u, len * (s0 + (s1 - s0) * s))
+        .add(off)
+        .addScaledVector(med, 0.004 * Math.cos(ang))
+        .addScaledVector(side, 0.004 * Math.sin(ang))
+        .applyMatrix4(inv);
+      const b = bright * k;
+      mtx.compose(pos, I, new THREE.Vector3(1, 1, 1).multiplyScalar(r / rs));
+      S!.core.setMatrixAt(id, mtx);
+      S!.core.setColorAt(id, col.setRGB(b, b, b));
+      mtx.compose(pos, I, new THREE.Vector3(1, 1, 1).multiplyScalar((r * 2.3) / rs));
+      S!.halo.setMatrixAt(id, mtx);
+      S!.halo.setColorAt(id, col.setRGB(b, b, b));
+    }
+  });
+  for (const m of [S.core, S.halo]) {
+    m.instanceMatrix.needsUpdate = true;
+    m.instanceColor!.needsUpdate = true;
+  }
 };

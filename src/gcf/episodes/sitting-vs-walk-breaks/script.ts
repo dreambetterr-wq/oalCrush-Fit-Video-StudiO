@@ -15,38 +15,44 @@ import type {Beat, EpisodeSpec} from '../../types';
  */
 const RED = BRAND.red;
 const GREEN = BRAND.green;
-/** shot boundaries (s): hook, 7 time-lapse cuts (sit / walk ×3 / sit), data, rule, CTA */
-const B = [0, 2.0, 2.5, 3.4, 3.9, 4.8, 5.3, 6.2, 7.0, 12.0, 15.0, 17.5];
-const cam = (az: number, dist: number, height: number, lookY: number, to: {az?: number; dist?: number; height?: number; lookY?: number} = {}, fov = 38) => ({follow: 'origin' as const, az, dist, height, lookY, fov, to});
-const SIT_A = {z0: 0, seat: {sleep: 0.4, open: 0.15}};
-const SIT_B = {z0: 0, seat: {sleep: 0, open: 0}};
-/** the break: up beside the chair (its outer side, clear of the chair and desk, 1.6 m from RED), a few steps away */
-const WALK_B = {z0: 0.05, x: 0.83, heading: Math.PI};
-const FF = cam(0, 6.4, 1.6, 0.8, {}, 40);
-const ff = (id: string, i: number, walk: boolean): Beat => ({id, role: 'setup', from: B[i], to: B[i + 1], set: 'lab', cam: FF, walkers: {a: SIT_A, b: walk ? WALK_B : SIT_B}});
+/** shot boundaries (s): hook, 7 time-lapse cuts (sit / walk ×3 / sit), inside the body (x-ray), data, rule, CTA */
+const B = [0, 2.0, 2.5, 3.4, 3.9, 4.8, 5.3, 6.2, 7.0, 10.0, 14.5, 17.5, 20.0];
+const cam = (az: number, dist: number, height: number, lookY: number, to: {az?: number; dist?: number; height?: number; lookY?: number} = {}, fov = 40, x = 0) => ({follow: 'origin' as const, az, dist, height, lookY, fov, to, x});
+/** RED: slumped, head down, phone in both hands · WALK: upright, hands on the laptop */
+const SIT_A = {z0: 0, seat: {pose: 'phone' as const}};
+const SIT_B = {z0: 0, seat: {pose: 'type' as const}};
+/** the break: up beside the chair (its outer side, clear of the desk, 1.3 m from RED), a few steps away */
+const WALK_B = {z0: 0.05, x: 0.87, heading: Math.PI};
+/** seated shots: coaches + desks fill ~55 % of the frame height (the widest a side-by-side pair allows in 9:16) */
+const TIGHT = cam(0, 4.1, 1.45, 0.98);
+/** walk shots: wider, centred to the right so the walker stays in frame */
+const WIDE = cam(0, 5.3, 1.5, 1.05, {}, 40, 0.25);
+const ff = (id: string, i: number, walk: boolean): Beat => ({id, role: 'setup', from: B[i], to: B[i + 1], set: 'lab', cam: walk ? WIDE : TIGHT, walkers: {a: SIT_A, b: walk ? WALK_B : SIT_B}});
 
 export const SCRIPT: EpisodeSpec = {
   id: 'sitting-vs-walk-breaks',
   format: 'short',
   title: 'SITTING ALL DAY vs 5-MIN WALK BREAKS',
   fps: 30,
-  seconds: 17.5,
+  seconds: 20,
   width: 1080,
   height: 1920,
   takeaway: 'In a small lab study (11 adults, 8 h of sitting), 5-minute light walks every 30 minutes blunted the blood-sugar rise after meals and lowered blood pressure; hourly breaks lowered blood pressure but not blood sugar (Duran et al., 2023).',
   voice: {name: 'en-US-AndrewNeural', rate: '+6%'},
   gaits: {
     // an easy office walk, with the Ep 1 walking limits (pelvis yaw ±0.05 rad, roll 0.03, sway ±0.8 cm)
+    // the x-ray beat: a slower stroll toward the camera
+    stroll: {speed: 0.85, period: 1.22, duty: 0.62, armSwing: 0.24, elbow: 0.45, elbowSwing: 0.1, lean: 0.03, lift: 0.06, hipDrop: 0.06, pelvisYaw: 0.05, pelvisRoll: 0.03, sway: 0.008},
     walk: {speed: 1.2, period: 1.12, duty: 0.62, armSwing: 0.26, elbow: 0.45, elbowSwing: 0.1, lean: 0.04, lift: 0.065, hipDrop: 0.06, pelvisYaw: 0.05, pelvisRoll: 0.03, sway: 0.008},
   },
   characters: {
     // RED: the Ep 1 SLOW tired face; GoalCrush kit: the Ep 1 BRISK smile
-    a: {label: 'SIT', shirt: RED, color: RED, face: {lid: 0.68, open: 0.9, brow: -0.35, tilt: -0.25, smile: -0.32, mouth: 0, wide: 0.8, smirk: -0.12, lookX: -0.3, lookY: -0.4}, gait: 'walk', x: -0.75, desk: true, fingersTogether: true},
-    b: {label: 'WALK', shirt: null, color: GREEN, face: {lid: 0.1, open: 1.05, brow: 0.15, tilt: 0.15, smile: 0.8, mouth: 0.08, smirk: 0.12, wide: 1.05}, gait: 'walk', x: 0.35, desk: true, fingersTogether: true},
+    a: {label: 'SIT', shirt: RED, color: RED, face: {lid: 0.68, open: 0.9, brow: -0.35, tilt: -0.25, smile: -0.32, mouth: 0, wide: 0.8, smirk: -0.12, lookX: -0.3, lookY: -0.4}, gait: 'walk', x: -0.42, desk: true, fingersTogether: true},
+    b: {label: 'WALK', shirt: null, color: GREEN, face: {lid: 0.1, open: 1.05, brow: 0.15, tilt: 0.15, smile: 0.8, mouth: 0.08, smirk: 0.12, wide: 1.05}, gait: 'walk', x: 0.42, desk: true, fingersTogether: true},
   },
   heart: {beatHz: {a: 1.2, b: 1.4}, flow: {a: 0.7, b: 0.9}},
   beats: [
-    {id: 'hook', role: 'hook', from: B[0], to: B[1], set: 'lab', cam: cam(0, 6.9, 1.6, 0.8, {dist: 6.4}, 40), walkers: {a: SIT_A, b: SIT_B}},
+    {id: 'hook', role: 'hook', from: B[0], to: B[1], set: 'lab', cam: cam(0, 4.45, 1.45, 0.98, {dist: 4.1}), walkers: {a: SIT_A, b: SIT_B}},
     ff('ff-sit-1', 1, false),
     ff('ff-walk-1', 2, true),
     ff('ff-sit-2', 3, false),
@@ -54,9 +60,12 @@ export const SCRIPT: EpisodeSpec = {
     ff('ff-sit-3', 5, false),
     ff('ff-walk-3', 6, true),
     ff('ff-sit-4', 7, false),
-    {id: 'data', role: 'data', from: B[8], to: B[9], set: 'lab', cam: cam(0, 6.6, 1.45, 0.72, {dist: 6.2}, 40), walkers: {a: SIT_A, b: SIT_B}},
-    {id: 'rule', role: 'rule', from: B[9], to: B[10], set: 'lab', cam: cam(0, 6.6, 1.45, 0.72, {dist: 6.3}, 40), walkers: {a: SIT_A, b: WALK_B}},
-    {id: 'cta', role: 'cta', from: B[10], to: B[11], set: 'lab', cam: cam(0, 6.6, 1.4, 0.8, {dist: 7.2, height: 1.6}, 40), walkers: {a: SIT_A, b: SIT_B}, dim: 0.25},
+    // inside the body: the existing x-ray look on the legs; RED sits (muscles idle, sugar piles up in the vessels),
+    // WALK strolls toward the camera beside the desks (leg muscles lit green, pulling the sugar in)
+    {id: 'xray', role: 'mechanism', from: B[8], to: B[9], set: 'lab', cam: cam(-0.3, 5.6, 1.3, 0.98, {dist: 5.2}, 40, 0.24), xray: {at: 0, dur: 0.45, anatomy: 'legs'}, walkers: {a: {...SIT_A, sugar: 'off'}, b: {z0: -1.7, x: 0.92, heading: 0, gait: 'stroll', sugar: 'on'}}},
+    {id: 'data', role: 'data', from: B[9], to: B[10], set: 'lab', cam: cam(0, 4.25, 1.45, 1.04, {dist: 4.05}), walkers: {a: SIT_A, b: SIT_B}},
+    {id: 'rule', role: 'rule', from: B[10], to: B[11], set: 'lab', cam: WIDE, walkers: {a: SIT_A, b: WALK_B}},
+    {id: 'cta', role: 'cta', from: B[11], to: B[12], set: 'lab', cam: cam(0, 4.1, 1.45, 0.98, {dist: 4.7, height: 1.55}), walkers: {a: SIT_A, b: SIT_B}, dim: 0.25},
   ],
   overlays: [
     {kind: 'title', from: 0, to: B[1], text: 'Sitting 8h\na day?', sub: 'Do THIS every 30 min.'},
@@ -71,17 +80,21 @@ export const SCRIPT: EpisodeSpec = {
       {at: B[6], text: {a: 'still sitting', b: '5-min walk'}},
       {at: B[7], text: {a: 'still sitting', b: 'back to work'}},
     ]},
-    {kind: 'bars', from: B[8], to: B[9], title: 'Blood sugar spike after meals', color: GREEN, noteColor: GREEN, note: 'WALK: blood pressure ↓ too (≈ 4 mmHg)', bars: [
+    {kind: 'chip', from: B[8] + 0.1, to: B[9], text: 'Inside the body', color: '#ffb12e', y: 200},
+    {kind: 'hud', from: B[8] + 0.35, to: B[9], y: {a: 1.48, b: 1.9}, size: 42, rows: [
+      {at: B[8] + 0.35, text: {a: 'Muscles OFF →\nsugar stays in blood', b: 'Muscles ON →\nmuscles soak up sugar'}},
+    ]},
+    {kind: 'bars', from: B[9], to: B[10], title: 'Blood sugar spike after meals', color: GREEN, noteColor: GREEN, note: 'WALK: blood pressure ↓ too (≈ 4 mmHg)', bars: [
       {label: 'SIT all day', value: 100, text: '100%', cue: '', color: RED},
       {label: 'WALK 5 min every 30 min', value: 42, text: '−58%', cue: '', color: GREEN},
     ]},
-    {kind: 'chip', from: 9.8, to: 11.8, text: 'How many hours do YOU sit? 👇', color: '#ffffff', y: 1400, plain: true},
-    {kind: 'chip', from: B[8] + 0.3, to: B[10], text: 'Duran et al., 2023 · Med Sci Sports Exerc · 11 adults, 8h sitting · small lab study', color: GREEN, y: 1560},
-    {kind: 'rule', from: B[9], to: B[10], title: 'The rule', rows: [
+    {kind: 'chip', from: B[9] + 2.3, to: B[10] - 0.2, text: 'How many hours do YOU sit? 👇', color: '#ffffff', y: 1400, plain: true},
+    {kind: 'chip', from: B[9] + 0.3, to: B[11], text: 'Duran et al., 2023 · Med Sci Sports Exerc · 11 adults, 8h sitting · small lab study', color: GREEN, y: 1560},
+    {kind: 'rule', from: B[10], to: B[11], title: 'The rule', rows: [
       {text: '5-min walk every 30 min', ok: true},
       {text: 'every 60 min', sub: 'no blood-sugar benefit', ok: false},
     ]},
-    {kind: 'cta', from: B[10], to: B[11], lead: [], text: ['Team SIT', 'or Team WALK?', '👇']},
+    {kind: 'cta', from: B[11], to: B[12], lead: [], text: ['Team SIT', 'or Team WALK?', '👇']},
   ],
   vo: [],
   claims: [

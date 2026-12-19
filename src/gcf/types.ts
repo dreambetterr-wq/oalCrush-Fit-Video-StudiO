@@ -49,7 +49,9 @@ export type WalkerCue = {
   /** lateral position for this beat only (m); default: the character's x */
   x?: number;
   /** seated on the desk chair (PoseRig.sitChair) instead of walking: `sleep` slumps, `open` leans back */
-  seat?: {sleep?: number; open?: number};
+  seat?: {sleep?: number; open?: number; /** 'phone': slumped, phone in both hands · 'type': upright, hands on the laptop (default: sitChair) */ pose?: 'phone' | 'type'};
+  /** x-ray legs beat ('legs' anatomy): 'off' = muscles idle, sugar piles up in the vessels · 'on' = muscles work and soak it up */
+  sugar?: 'off' | 'on';
   /** walking direction (rad about +y; 0 = +z toward the front camera, π = away) */
   heading?: number;
 };
@@ -64,6 +66,8 @@ export type CameraSpec = {
   fov: number;
   to?: Partial<Pick<CameraSpec, 'az' | 'dist' | 'height' | 'lookY' | 'fov'>>;
   lead?: number;
+  /** sideways offset of the framing centre (m, 'origin' follow) */
+  x?: number;
 };
 
 export type Beat = {
@@ -73,7 +77,7 @@ export type Beat = {
   set: SetId;
   cam: CameraSpec;
   walkers: Record<Side, WalkerCue>;
-  xray?: {at: number; dur: number};
+  xray?: {at: number; dur: number; /** what the x-ray shows: the heart (default) or leg muscles + blood sugar */ anatomy?: 'heart' | 'legs'};
   dim?: number;
   /** what this beat is for (shown in the rhythm report) */
   role: 'hook' | 'setup' | 'mechanism' | 'data' | 'study' | 'result' | 'nuance' | 'rule' | 'cta';
@@ -93,7 +97,7 @@ export type Overlay =
   /** CTA: every line but the last is big (team names in team colours), the last is the underlined call */
   | {kind: 'cta'; from: number; to: number; text: string[]; /** smaller takeaway lines above the question */ lead?: string[]}
   /** a label above each walker; each row replaces the previous one at its time */
-  | {kind: 'hud'; from: number; to: number; rows: {at: number; text: Record<Side, string>}[]; /** anchor height above the floor (m, default 2.0) */ y?: number}
+  | {kind: 'hud'; from: number; to: number; rows: {at: number; text: Record<Side, string>}[]; /** anchor height above the floor (m, default 2.0), or one per side */ y?: number | Record<Side, number>; /** text size (px, default 64; smaller text wraps on a newline) */ size?: number}
   /** time-lapse clock (top centre): `keys` [t (s), minutes since midnight], linear between keys */
   | {kind: 'clock'; from: number; to: number; keys: [number, number][]; label?: string}
   /** rule card: a title and rows marked ✅ / ❌ */
