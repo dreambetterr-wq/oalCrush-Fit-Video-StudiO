@@ -81,7 +81,7 @@ export type Overlay =
   | {kind: 'pointer'; from: number; to: number; side: Side; text: string; at: [number, number, number]; dx: number; dy: number}
   | {kind: 'study'; from: number; to: number; tag: string; title: string; lines: string[]; /** spoken word that reveals each line ('' = after the previous) */ cues?: string[]}
   | {kind: 'bars'; from: number; to: number; title: string; bars: {label: string; value: number; text: string; cue: string}[]; note: string; color: string}
-  | {kind: 'chip'; from: number; to: number; text: string; color: string; y: number}
+  | {kind: 'chip'; from: number; to: number; text: string; color: string; y: number; plain?: boolean}
   | {kind: 'iconRow'; from: number; to: number; title?: string; sub?: string; items: {icon: 'talk' | 'sing' | 'walk' | 'heart' | 'clock'; label: string; ok: boolean; cue: string}[]}
   /** CTA: every line but the last is big (team names in team colours), the last is the underlined call */
   | {kind: 'cta'; from: number; to: number; text: string[]; /** smaller takeaway lines above the question */ lead?: string[]}

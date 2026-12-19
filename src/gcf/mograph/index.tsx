@@ -58,7 +58,7 @@ export const HookTitle: React.FC<{o: Extract<Overlay, {kind: 'title'}>; t: numbe
     <div style={{position: 'absolute', left: 40, right: 40, top: 220, textAlign: 'center'}}>
       <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 100, lineHeight: 1.02, color: '#fff', letterSpacing: '-0.02em', whiteSpace: 'pre-line', opacity: k, transform: `scale(${0.92 + 0.08 * k})`, textShadow: SHADOW}}>{o.text}</div>
       {o.sub ? (
-        <div style={{marginTop: 14, fontFamily: BRAND.title, fontWeight: 800, fontSize: 76, lineHeight: 1.05, color: BRAND.green, opacity: k2, transform: `translateY(${(1 - k2) * 24}px)`, textShadow: SHADOW, textDecoration: 'underline', textDecorationThickness: 7, textUnderlineOffset: 12}}>{o.sub}</div>
+        <div style={{marginTop: 14, fontFamily: BRAND.title, fontWeight: 800, fontSize: (o.sub?.length ?? 0) > 22 ? 62 : 76, lineHeight: 1.05, color: BRAND.green, opacity: k2, transform: `translateY(${(1 - k2) * 24}px)`, textShadow: SHADOW, textDecoration: 'underline', textDecorationThickness: 7, textUnderlineOffset: 12}}>{o.sub}</div>
       ) : null}
     </div>
   );
@@ -220,7 +220,12 @@ export const Chip: React.FC<{o: Extract<Overlay, {kind: 'chip'}>; t: number}> = 
     <div style={{position: 'absolute', left: 0, right: 0, top: o.y, display: 'flex', justifyContent: 'center', opacity: k, transform: `translateY(${(1 - k) * -16}px)`}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '14px 28px', borderRadius: 14, ...GLASS}}>
         <div style={{width: 16, height: 16, borderRadius: 999, background: o.color, boxShadow: `0 0 14px ${o.color}`}} />
-        <div style={{fontFamily: BRAND.body, fontWeight: 800, fontSize: 34, letterSpacing: '0.12em', color: '#fff', textTransform: 'uppercase'}}>{o.text}</div>
+        {o.plain ? (
+          // a sentence-case science line: larger, wraps inside the frame
+          <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 48, lineHeight: 1.2, color: '#fff', maxWidth: 900, textAlign: 'center', whiteSpace: 'pre-line'}}>{o.text}</div>
+        ) : (
+          <div style={{fontFamily: BRAND.body, fontWeight: 800, fontSize: 34, letterSpacing: '0.12em', color: '#fff', textTransform: 'uppercase'}}>{o.text}</div>
+        )}
       </div>
     </div>
   );
@@ -287,7 +292,9 @@ export const Cta: React.FC<{o: Extract<Overlay, {kind: 'cta'}>; t: number; chars
   const kl = o.lead ? clampI(t, tq + 0.5, tq + 1.2) : clampI(t, o.from + 1.2, o.from + 2.6); // Ep1 timing unchanged
   const paint = (line: string) =>
     line.split(/(\s+)/).map((w, i) => {
-      const sd = (['a', 'b'] as Side[]).find((s) => w.replace(/[^A-Za-z0-9-]/g, '') === chars[s].label);
+      const wc = w.replace(/[^A-Za-z0-9-]/g, '');
+      // lead-style CTAs (Ep 2+) also colour a word that extends a team label (RUN → RUNNING); Ep 1 matches exactly
+      const sd = (['a', 'b'] as Side[]).find((s) => wc === chars[s].label || (!!o.lead && wc.length > chars[s].label.length && wc.toUpperCase().startsWith(chars[s].label)));
       return (
         <span key={i} style={{color: sd ? chars[sd].color : '#fff', textShadow: sd ? `0 0 30px ${chars[sd].color}88, ${SHADOW}` : SHADOW}}>
           {w}
@@ -309,7 +316,7 @@ export const Cta: React.FC<{o: Extract<Overlay, {kind: 'cta'}>; t: number; chars
           const t0 = o.from + (o.lead ? 0.25 * o.lead.length + 0.25 : 0);
           const k = clampI(t, t0 + i * 0.35, t0 + i * 0.35 + 0.4, Easing.out(Easing.back(1.6)));
           return (
-            <div key={i} style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 104, lineHeight: 1.04, letterSpacing: '-0.01em', whiteSpace: 'nowrap', opacity: k, transform: `scale(${0.75 + 0.25 * k})`}}>
+            <div key={i} style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: line.length > 14 ? Math.round((104 * 14) / line.length) : 104, lineHeight: 1.04, letterSpacing: '-0.01em', whiteSpace: 'nowrap', opacity: k, transform: `scale(${0.75 + 0.25 * k})`}}>
               {paint(line)}
             </div>
           );

@@ -38,6 +38,28 @@ const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: number}> 
           <meshStandardMaterial color={frame} roughness={0.5} metalness={0.4} />
         </mesh>
       ) : null}
+      {/* inclined decks only: a lit floor line under each side edge, so the sloped edge above and this level line
+          converge into a visible wedge, also from front shots */}
+      {slope > 0
+        ? [-1, 1].map((s) => (
+            <mesh key={`f${s}`} position={[s * 0.395, 0.006, 0]}>
+              <boxGeometry args={[0.012, 0.012, 2.08]} />
+              <meshBasicMaterial color="#8CF24A" toneMapped={false} />
+            </mesh>
+          ))
+        : null}
+      {/* …closed by a vertical lit edge at each front corner: floor line, riser edge and deck edge make a triangle */}
+      {slope > 0
+        ? [-1, 1].map((s) => {
+            const h = BELT_Y + Math.sin(slope) * 1.04;
+            return (
+              <mesh key={`v${s}`} position={[s * 0.395, h / 2, Math.cos(slope) * 1.04]}>
+                <boxGeometry args={[0.012, h, 0.012]} />
+                <meshBasicMaterial color="#8CF24A" toneMapped={false} />
+              </mesh>
+            );
+          })
+        : null}
       <group position={[0, BELT_Y, 0]} rotation={[-slope, 0, 0]}>
       <group position={[0, -BELT_Y, 0]}>
       <mesh position={[0, BELT_Y / 2 - 0.01, 0]} castShadow receiveShadow>
