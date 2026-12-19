@@ -24,7 +24,7 @@ const beltTexture = () => {
   return t;
 };
 
-const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: number}> = ({x, z, dist, slope = 0}) => {
+export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: number}> = ({x, z, dist, slope = 0}) => {
   const tex = useMemo(beltTexture, []);
   // belt surface moves toward −z: texture v grows toward +z, so shift by +dist / belt length
   tex.offset.y = (dist / 1.9) * 2;
