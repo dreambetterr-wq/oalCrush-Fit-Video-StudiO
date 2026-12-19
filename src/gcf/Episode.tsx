@@ -3,7 +3,7 @@ import {AbsoluteFill, Audio, Easing, getInputProps, Sequence, staticFile, useCur
 import {AnatomicalHeart} from './science/AnatomicalHeart';
 import {BRAND} from './brand';
 import {GcfCoach} from './cast/GcfCoach';
-import {Captions, Chip, CutDip, Cta, Gauge, HookTitle, Hud, IconRow, LineChart, Pointer, StatBars, StudyCard, TeamTag, Vignette, Word, clampI, inOut} from './mograph';
+import {Captions, Chip, Clock, CutDip, Cta, RuleCard, Gauge, HookTitle, Hud, IconRow, LineChart, Pointer, StatBars, StudyCard, TeamTag, Vignette, Word, clampI, inOut} from './mograph';
 import {beatAt, cameraAt, SIDES, walkerState, xrayAt} from './motion';
 import {BELT_Y} from './sets/Lab';
 import {project, Stage} from './Stage';
@@ -82,7 +82,9 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
   const cam = cameraAt(e, beat, u);
   const xr = xrayAt(beat, u);
   const W = SIDES.map((side) => ({side, ...walkerState(e, beat, side, u)}));
-  const y0 = beat.set === 'lab' ? BELT_Y : 0;
+  // walkers stand on the treadmill belt in the lab, on the floor at desks
+  const deskEp = SIDES.some((s) => e.characters[s].desk);
+  const y0 = beat.set === 'lab' && !deskEp ? BELT_Y : 0;
   const close = beat.cam.dist < 2.5 && beat.cam.follow !== 'mid';
   const style = faceStyle ?? e.faceStyle ?? 'cartoon';
 
@@ -100,7 +102,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
 
   return (
     <AbsoluteFill style={{background: '#050a1c'}}>
-      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => ({x: w.x, z: w.z, dist: w.dist, slope: Math.atan(e.characters[w.side].incline ?? 0)}))}>
+      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => (e.characters[w.side].desk ? {x: e.characters[w.side].x, z: 0, dist: 0, desk: true} : {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(e.characters[w.side].incline ?? 0)}))}>
         {W.map((w) =>
           w.hidden ? null : (
             <GcfCoach
@@ -114,6 +116,8 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
               face={w.face}
               faceStyle={style}
               position={[w.x, y0, w.z]}
+              rotationY={w.heading}
+              seat={w.seat ? {t, ...w.seat} : undefined}
               xray={xr}
               attach={xr > 0 ? (root, rig) => <AnatomicalHeart root={root} bones={rig.bones} k={xr} t={t} fps={fps} beatHz={e.heart.beatHz[w.side]} flow={e.heart.flow[w.side]} /> : undefined}
             />
@@ -143,6 +147,10 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
           }
           case 'study':
             return <StudyCard key={i} o={o} t={t} at={cues[i].map((x, j) => (Number.isNaN(x) ? (j ? (cues[i][j - 1] || o.from) + 0.45 : o.from + 0.45) : x))} />;
+          case 'clock':
+            return <Clock key={i} o={o} t={t} />;
+          case 'rule':
+            return <RuleCard key={i} o={o} t={t} />;
           case 'bars':
             return <StatBars key={i} o={o} t={t} at={cues[i]} />;
           case 'chip':
@@ -158,7 +166,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
                 o={o}
                 t={t}
                 chars={e.characters}
-                at={Object.fromEntries(W.map((w) => [w.side, project(cam, [w.x, 2.0 + y0, w.z])])) as unknown as Record<Side, {x: number; y: number}>}
+                at={Object.fromEntries(W.map((w) => [w.side, project(cam, [w.x, (o.y ?? 2.0) + y0, w.z])])) as unknown as Record<Side, {x: number; y: number}>}
               />
             );
           default:

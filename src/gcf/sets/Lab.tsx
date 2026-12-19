@@ -94,7 +94,63 @@ export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: nu
   );
 };
 
-export const Lab: React.FC<{lanes: {x: number; z: number; dist: number; slope?: number}[]}> = ({lanes}) => {
+const DARK = {color: '#1a1f30', roughness: 0.5, metalness: 0.4} as const;
+/**
+ * An office desk + swivel chair for a seated coach (lane space: the coach sits at x 0, z 0 facing +z, hips at
+ * 0.52 m as in PoseRig.sitChair). The desk stands in front (top 0.74 m, from z 0.51), clear of the knees; the
+ * chair's back leans with the pose (−0.14 rad).
+ */
+export const DeskChair: React.FC<{x: number; z: number}> = ({x, z}) => (
+  <group position={[x, 0, z]}>
+    {/* desk: top with a lit front edge, four legs */}
+    <mesh position={[0, 0.74, 0.82]} castShadow receiveShadow>
+      <boxGeometry args={[0.8, 0.035, 0.62]} />
+      <meshStandardMaterial {...DARK} />
+    </mesh>
+    <mesh position={[0, 0.74, 1.131]}>
+      <boxGeometry args={[0.8, 0.006, 0.004]} />
+      <meshBasicMaterial color="#5f86ff" toneMapped={false} />
+    </mesh>
+    {[-1, 1].flatMap((sx) =>
+      [0.55, 1.09].map((zz) => (
+        <mesh key={`${sx}${zz}`} position={[sx * 0.37, 0.36, zz]} castShadow>
+          <boxGeometry args={[0.035, 0.72, 0.035]} />
+          <meshStandardMaterial {...DARK} />
+        </mesh>
+      )),
+    )}
+    {/* a mug on the outer corner */}
+    <mesh position={[x < 0 ? -0.26 : 0.26, 0.805, 0.95]} castShadow>
+      <cylinderGeometry args={[0.04, 0.036, 0.1, 20]} />
+      <meshStandardMaterial color="#d9deea" roughness={0.4} />
+    </mesh>
+    {/* chair: seat, leaning back, gas column, five-star base */}
+    <mesh position={[0, 0.425, -0.02]} castShadow receiveShadow>
+      <boxGeometry args={[0.46, 0.06, 0.44]} />
+      <meshStandardMaterial color="#141826" roughness={0.7} />
+    </mesh>
+    <mesh position={[0, 0.8, -0.3]} rotation={[-0.14, 0, 0]} castShadow>
+      <boxGeometry args={[0.44, 0.5, 0.05]} />
+      <meshStandardMaterial color="#141826" roughness={0.7} />
+    </mesh>
+    <mesh position={[0, 0.58, -0.28]} rotation={[-0.14, 0, 0]}>
+      <boxGeometry args={[0.05, 0.3, 0.03]} />
+      <meshStandardMaterial {...DARK} />
+    </mesh>
+    <mesh position={[0, 0.25, -0.02]}>
+      <cylinderGeometry args={[0.025, 0.025, 0.32, 12]} />
+      <meshStandardMaterial {...DARK} />
+    </mesh>
+    {[0, 1, 2, 3, 4].map((i) => (
+      <mesh key={i} position={[Math.sin((i * 2 * Math.PI) / 5) * 0.15, 0.06, -0.02 + Math.cos((i * 2 * Math.PI) / 5) * 0.15]} rotation={[0, (i * 2 * Math.PI) / 5, 0]}>
+        <boxGeometry args={[0.035, 0.03, 0.3]} />
+        <meshStandardMaterial {...DARK} />
+      </mesh>
+    ))}
+  </group>
+);
+
+export const Lab: React.FC<{lanes: {x: number; z: number; dist: number; slope?: number; desk?: boolean}[]}> = ({lanes}) => {
   const grid = useMemo(() => {
     const g = new THREE.GridHelper(40, 80, P.grid, P.grid);
     (g.material as THREE.Material).transparent = true;
@@ -122,9 +178,7 @@ export const Lab: React.FC<{lanes: {x: number; z: number; dist: number; slope?: 
           <meshBasicMaterial color="#5f86ff" toneMapped={false} />
         </mesh>
       ))}
-      {lanes.map((l, i) => (
-        <Treadmill key={i} x={l.x} z={l.z} dist={l.dist} slope={l.slope} />
-      ))}
+      {lanes.map((l, i) => (l.desk ? <DeskChair key={i} x={l.x} z={l.z} /> : <Treadmill key={i} x={l.x} z={l.z} dist={l.dist} slope={l.slope} />))}
       {/* six overhead soft lights: fixed count */}
       {[-2.4, 0, 2.4].map((x) =>
         [-1.5, 1.8].map((dz) => <pointLight key={`${x}${dz}`} position={[x, 3.6, z + dz]} color={P.light} intensity={7} distance={9} decay={1.6} />),

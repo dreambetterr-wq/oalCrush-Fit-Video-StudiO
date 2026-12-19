@@ -2,7 +2,7 @@ import React from 'react';
 import * as THREE from 'three';
 import type {Face} from '../../coach/face';
 import type {GaitParams} from '../../coach/gait';
-import type {PoseRig} from '../../coach/poses';
+import {PoseRig} from '../../coach/poses';
 import {getInputProps, useCurrentFrame} from 'remotion';
 import {poseHands} from './hands';
 import {styleGait} from './gaitStyle';
@@ -122,12 +122,44 @@ export const GcfCoach: React.FC<{
   /** finger curl override (rad per joint) */
   curl?: number;
   attach?: (root: THREE.Object3D, rig: PoseRig) => React.ReactNode;
-}> = ({faceStyle = 'cartoon', face, ...p}) => {
+  /** facing (rad about +y): the whole coach turns, every pass runs in its own frame */
+  rotationY?: number;
+  /** seated on a desk chair instead of walking (PoseRig.sitChair at time `t`): phone in the right hand,
+   * left hand on the knee with the fingers together; the gait is ignored */
+  seat?: {t: number; sleep?: number; open?: number};
+}> = ({faceStyle = 'cartoon', face, seat, ...p}) => {
   const frame = useCurrentFrame();
   const ip = getInputProps() as {probe?: boolean; hands?: 'gait' | 'relaxed'; handSteps?: string};
   const probe = Boolean(ip.probe);
   const relaxedHands = ip.hands !== 'gait';
   const f = faceStyle === 'subtle' ? ({...face, ...SUBTLE, smile: Math.min(0.15, face.smile), brow: face.brow * 0.5, tilt: face.tilt * 0.5} as Face) : faceStyle === 'refined' ? refine(face) : face;
+  if (seat) {
+    // seated: PoseRig.sitChair, the left hand's fingers together; the phone is a child of the coach's root, placed
+    // from the lane-space frame sitChair returns (so it renders with the coach, whenever the coach renders)
+    let held: {pos: THREE.Vector3; quat: THREE.Quaternion} | null = null;
+    let body: {pos: THREE.Vector3; quat: THREE.Quaternion} | null = null;
+    return (
+      <KitCoach
+        {...p}
+        face={f}
+        attach={undefined}
+        pose={(rig) => {
+          held = rig.sitChair(seat.t, {sleep: seat.sleep ?? 0, open: seat.open ?? 0});
+          body = {pos: rig.bodyPos.clone(), quat: rig.bodyQ.clone()};
+          const c = 0.42 + 0.1 * (seat.sleep ?? 0);
+          rig.handShape('Left', {curl: [c, c + 0.03, c + 0.06, c + 0.09], spread: 0, thumb: 0.3, thumbAcross: 0.15});
+        }}
+        onPose={(root) => {
+          if (held && body) placePhone(root, held, body);
+          if (faceStyle === 'cartoon') return;
+          const m = findFace(root);
+          if (!m) return;
+          if (faceStyle === 'none') m.visible = false;
+          else (m.material as THREE.MeshStandardMaterial).opacity = faceStyle === 'refined' ? 0.86 : 0.72;
+        }}
+      />
+    );
+  }
   return (
     <KitCoach
       {...p}
@@ -191,4 +223,27 @@ export const GcfCoach: React.FC<{
       }}
     />
   );
+};
+
+/** the phone in a seated coach's hand: a child of the root, at the lane-space frame mapped through the body */
+const placePhone = (root: THREE.Object3D, held: {pos: THREE.Vector3; quat: THREE.Quaternion}, body: {pos: THREE.Vector3; quat: THREE.Quaternion}) => {
+  let ph = root.userData.gcfPhone as THREE.Group | undefined;
+  if (!ph) {
+    const {w, t, l} = PoseRig.PHONE;
+    ph = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w, t, l), new THREE.MeshStandardMaterial({color: '#0c0e14', roughness: 0.35, metalness: 0.5}));
+    box.castShadow = true;
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, l * 0.92), new THREE.MeshBasicMaterial({color: '#5b7cd6', toneMapped: false, side: THREE.DoubleSide}));
+    screen.position.y = -t / 2 - 0.0006;
+    screen.rotation.x = Math.PI / 2;
+    ph.add(box, screen);
+    root.add(ph);
+    root.userData.gcfPhone = ph;
+  }
+  // lane → root local: undo the body placement (bodyPos, bodyQ) and the root's own transform
+  root.updateMatrix();
+  const toRoot = new THREE.Matrix4().compose(body.pos, body.quat, new THREE.Vector3(1, 1, 1)).multiply(root.matrix).invert();
+  const m = new THREE.Matrix4().compose(held.pos, held.quat, new THREE.Vector3(1, 1, 1)).premultiply(toRoot);
+  m.decompose(ph.position, ph.quaternion, ph.scale);
+  ph.visible = true;
 };

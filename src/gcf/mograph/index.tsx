@@ -200,15 +200,15 @@ export const StatBars: React.FC<{o: Extract<Overlay, {kind: 'bars'}>; t: number;
             <div key={i} style={{opacity: clampI(t, at[i] - 0.3, at[i] - 0.05), transform: `translateX(${(1 - clampI(t, at[i] - 0.3, at[i], Easing.out(Easing.cubic))) * 30}px)`}}>
               <div style={{fontFamily: BRAND.body, fontWeight: 600, fontSize: 34, color: '#fff', marginBottom: 8}}>{b.label}</div>
               <div style={{display: 'flex', alignItems: 'center', gap: 24}}>
-                <div style={{height: 32, width: Math.max(8, 500 * (b.value / max) * kb), borderRadius: 10, background: o.color, boxShadow: `0 0 26px ${o.color}99`}} />
+                <div style={{height: 32, width: Math.max(8, 500 * (b.value / max) * kb), borderRadius: 10, background: b.color ?? o.color, boxShadow: `0 0 26px ${b.color ?? o.color}99`}} />
                 {/* the final value only (never an intermediate number): it appears with the bar, scale 0.8 → 1 */}
-                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 64, color: o.color, opacity: clampI(t, at[i] - 0.05, at[i] + 0.15), transform: `scale(${0.8 + 0.2 * clampI(t, at[i] - 0.05, at[i] + 0.25, Easing.out(Easing.back(2)))})`, transformOrigin: 'left center', textShadow: '0 4px 18px rgba(0,0,0,0.5)', fontVariantNumeric: 'tabular-nums'}}>{b.text}</div>
+                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 64, color: b.color ?? o.color, opacity: clampI(t, at[i] - 0.05, at[i] + 0.15), transform: `scale(${0.8 + 0.2 * clampI(t, at[i] - 0.05, at[i] + 0.25, Easing.out(Easing.back(2)))})`, transformOrigin: 'left center', textShadow: '0 4px 18px rgba(0,0,0,0.5)', fontVariantNumeric: 'tabular-nums'}}>{b.text}</div>
               </div>
             </div>
           );
         })}
       </div>
-      <div style={{marginTop: 22, fontFamily: BRAND.body, fontWeight: 500, fontSize: 31, lineHeight: 1.35, color: BRAND.labelHi, opacity: clampI(t, at[at.length - 1] + 0.4, at[at.length - 1] + 0.9)}}>{o.note}</div>
+      <div style={{marginTop: 22, fontFamily: BRAND.body, fontWeight: 500, fontSize: 31, lineHeight: 1.35, color: o.noteColor ?? BRAND.labelHi, opacity: clampI(t, at[at.length - 1] + 0.4, at[at.length - 1] + 0.9)}}>{o.note}</div>
     </div>
   );
 };
@@ -363,3 +363,65 @@ export const Hud: React.FC<{o: Extract<Overlay, {kind: 'hud'}>; t: number; chars
 export const CutDip: React.FC<{k: number}> = ({k}) => (k <= 0 ? null : <AbsoluteFill style={{background: `rgba(2,4,14,${0.85 * k})`, pointerEvents: 'none'}} />);
 
 export const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse 85% 70% at 50% 52%, rgba(0,0,0,0) 55%, rgba(2,4,14,0.55) 100%)', pointerEvents: 'none'}} />;
+
+/** time-lapse clock, top centre: hh:mm read off the keys (linear), the minute digits never show a fraction */
+export const Clock: React.FC<{o: Extract<Overlay, {kind: 'clock'}>; t: number}> = ({o, t}) => {
+  const k = inOut(t, o.from, o.to, 0.25);
+  if (k <= 0) return null;
+  const ks = o.keys;
+  let m = ks[0][1];
+  for (let i = 1; i < ks.length; i++) {
+    if (t <= ks[i][0]) {
+      const [t0, m0] = ks[i - 1];
+      const [t1, m1] = ks[i];
+      m = m0 + (m1 - m0) * Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+      break;
+    }
+    m = ks[i][1];
+  }
+  const mm = Math.floor(m);
+  const hh = Math.floor(mm / 60);
+  const txt = `${String(hh).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`;
+  // the hand sweeps one turn per hour
+  const ang = ((m % 60) / 60) * 360;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 200, display: 'flex', justifyContent: 'center', opacity: k, transform: `translateY(${(1 - k) * -20}px)`}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 26, padding: '20px 40px 20px 28px', borderRadius: 26, ...GLASS}}>
+        <svg width={92} height={92} viewBox="0 0 92 92">
+          <circle cx={46} cy={46} r={40} fill="none" stroke="#fff" strokeWidth={6} />
+          <line x1={46} y1={46} x2={46 + 22 * Math.sin(((m / 720) * 360 * Math.PI) / 180)} y2={46 - 22 * Math.cos(((m / 720) * 360 * Math.PI) / 180)} stroke="#fff" strokeWidth={6} strokeLinecap="round" />
+          <line x1={46} y1={46} x2={46 + 32 * Math.sin((ang * Math.PI) / 180)} y2={46 - 32 * Math.cos((ang * Math.PI) / 180)} stroke={BRAND.green} strokeWidth={5} strokeLinecap="round" />
+        </svg>
+        <div>
+          <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 88, lineHeight: 1, color: '#fff', fontVariantNumeric: 'tabular-nums', textShadow: SHADOW}}>{txt}</div>
+          {o.label ? <div style={{marginTop: 8, fontFamily: BRAND.body, fontWeight: 700, fontSize: 28, letterSpacing: '0.14em', color: BRAND.labelHi}}>{o.label}</div> : null}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** rule card: a title, then rows marked ✅ / ❌ popping in one after another */
+export const RuleCard: React.FC<{o: Extract<Overlay, {kind: 'rule'}>; t: number}> = ({o, t}) => {
+  const k = inOut(t, o.from, o.to, 0.3);
+  if (k <= 0) return null;
+  return (
+    <div style={{position: 'absolute', left: 70, right: 70, top: 220, opacity: k, transform: `translateY(${(1 - k) * 30}px)`, ...GLASS, padding: '34px 40px 38px'}}>
+      <div style={LABEL}>{o.title}</div>
+      <div style={{marginTop: 22, display: 'flex', flexDirection: 'column', gap: 26}}>
+        {o.rows.map((r, i) => {
+          const ki = clampI(t, o.from + 0.35 + i * 0.6, o.from + 0.75 + i * 0.6, Easing.out(Easing.back(1.6)));
+          return (
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 24, opacity: ki, transform: `translateX(${(1 - ki) * 30}px)`}}>
+              <div style={{fontSize: 70, lineHeight: 1, transform: `scale(${0.7 + 0.3 * ki})`}}>{r.ok ? '✅' : '❌'}</div>
+              <div>
+                <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 58, lineHeight: 1.08, color: r.ok ? BRAND.green : '#fff'}}>{r.text}</div>
+                {r.sub ? <div style={{marginTop: 6, fontFamily: BRAND.body, fontWeight: 600, fontSize: 32, color: BRAND.labelHi}}>{r.sub}</div> : null}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

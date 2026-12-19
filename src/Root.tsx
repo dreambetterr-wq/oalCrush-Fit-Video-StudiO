@@ -11,6 +11,7 @@ import {VsWalk, VS_WALK} from './gcf-vs/vs-walk/VsWalk';
 import {SlowVsBrisk, SLOW_VS_BRISK} from './gcf/episodes/slow-vs-brisk';
 import {GaitTest, GaitTestFB} from './gcf/dev/GaitTest';
 import {LineArtTest} from './gcf/dev/LineArtTest';
+import {SittingVsWalkBreaks, SITTING_VS_WALK} from './gcf/episodes/sitting-vs-walk-breaks';
 import {Run12330, RUN_12330} from './gcf/episodes/12-3-30-vs-running';
 import {FaceStyles} from './gcf/dev/FaceStyles';
 import {HeartPreview} from './gcf/dev/HeartPreview';
@@ -55,6 +56,7 @@ export const Root: React.FC = () => (
     <Folder name="GoalCrushFit">
       <Composition id="GcfSlowVsBrisk" component={SlowVsBrisk} durationInFrames={Math.round(SLOW_VS_BRISK.seconds * SLOW_VS_BRISK.fps)} fps={SLOW_VS_BRISK.fps} width={SLOW_VS_BRISK.width} height={SLOW_VS_BRISK.height} defaultProps={{faceStyle: 'cartoon' as 'cartoon' | 'subtle' | 'none', draft: false}} />
       <Composition id="Gcf12330VsRunning" component={Run12330} durationInFrames={Math.round(RUN_12330.seconds * RUN_12330.fps)} fps={RUN_12330.fps} width={RUN_12330.width} height={RUN_12330.height} defaultProps={{faceStyle: 'cartoon' as 'cartoon' | 'subtle' | 'none', draft: false}} />
+      <Composition id="GcfSittingVsWalkBreaks" component={SittingVsWalkBreaks} durationInFrames={Math.round(SITTING_VS_WALK.seconds * SITTING_VS_WALK.fps)} fps={SITTING_VS_WALK.fps} width={SITTING_VS_WALK.width} height={SITTING_VS_WALK.height} defaultProps={{faceStyle: 'cartoon' as 'cartoon' | 'subtle' | 'none', draft: false}} />
       <Composition id="GcfGaitTest" component={GaitTest} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={{draft: false}} />
       <Composition id="GcfGaitTestFB" component={GaitTestFB} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={{side: 'a' as 'a' | 'b', view: 'front' as 'front' | 'back', draft: false}} />
       <Composition id="GcfLineArtTest" component={LineArtTest} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={{view: 'vs' as 'slow' | 'brisk' | 'vs'}} />

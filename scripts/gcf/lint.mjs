@@ -41,6 +41,8 @@ for (const o of e.overlays) {
   if (o.kind === 'iconRow') o.items.forEach((it) => add(it.label));
   if (o.kind === 'cta') o.text.forEach(add), (o.lead ?? []).forEach(add);
   if (o.kind === 'hud') o.rows.forEach((r) => (add(r.text.a), add(r.text.b)));
+  if (o.kind === 'clock') add(o.label);
+  if (o.kind === 'rule') add(o.title), o.rows.forEach((r) => (add(r.text), add(r.sub)));
 }
 const allowed = new Map();
 for (const c of e.claims) for (const n of c.numbers) allowed.set(numKey(n), c.id);
@@ -60,6 +62,7 @@ for (const {where, text} of texts) {
 for (const c of e.claims) {
   if (!c.source.pmid && !c.source.doi && !c.source.url) say('FAIL', 'science', `claim ${c.id}: no PMID/DOI/URL`);
   if (c.verified === 'pending') say('FAIL', 'science', `claim ${c.id}: not verified`);
+  else if (c.verified === 'press') say('WARN', 'science', `claim ${c.id}: figure from the authors' press release, not in the abstract: human check before final publish`);
   else if (c.verified === 'guideline') say('WARN', 'science', `claim ${c.id}: rests on guideline documents (${c.source.cite.slice(0, 90)}…): human check before final publish`);
   else say('OK', 'science', `claim ${c.id}: verified (${c.verified})${c.source.pmid ? ` PMID ${c.source.pmid}` : ''}`);
   if (c.numbers.length && !used.has(c.id)) say('WARN', 'science', `claim ${c.id}: none of its numbers is shown or spoken`);

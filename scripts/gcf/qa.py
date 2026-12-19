@@ -38,7 +38,8 @@ if a:
     I = float(re.search(r'I:\s+(-?[\d.]+) LUFS', summ).group(1))
     TP = float(re.search(r'Peak:\s+(-?[\d.]+) dBFS', summ).group(1))
     LRA = float(re.search(r'LRA:\s+(-?[\d.]+) LU', summ).group(1))
-    say('OK' if abs(I + 14) <= 1 else 'FAIL', 'loudness', f'{I:.1f} LUFS integrated (target −14 ±1)')
+    L = (E.get('master') or {}).get('lufs', -14)
+    say('OK' if abs(I - L) <= 1 else 'FAIL', 'loudness', f'{I:.1f} LUFS integrated (target {L} ±1)')
     say('OK' if TP <= -1.0 else 'WARN', 'true peak', f'{TP:.1f} dBTP (≤ −1)')
     say('OK', 'loudness range', f'{LRA:.1f} LU')
 

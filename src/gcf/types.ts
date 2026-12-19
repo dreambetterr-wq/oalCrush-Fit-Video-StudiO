@@ -30,6 +30,8 @@ export type Character = {
   fingersTogether?: boolean;
   /** finger curl (rad per joint, default: by speed, 0.15 slow … 0.35 brisk) */
   handCurl?: number;
+  /** works at a desk: a desk + office chair stand at the lane (x, z 0); the lab draws no treadmill for it */
+  desk?: boolean;
 };
 
 export type WalkerCue = {
@@ -46,10 +48,15 @@ export type WalkerCue = {
   inPlace?: boolean;
   /** lateral position for this beat only (m); default: the character's x */
   x?: number;
+  /** seated on the desk chair (PoseRig.sitChair) instead of walking: `sleep` slumps, `open` leans back */
+  seat?: {sleep?: number; open?: number};
+  /** walking direction (rad about +y; 0 = +z toward the front camera, π = away) */
+  heading?: number;
 };
 
 export type CameraSpec = {
-  follow: Side | 'mid';
+  /** 'origin': a fixed frame centred on x 0, z 0 (walkers may leave and return) */
+  follow: Side | 'mid' | 'origin';
   az: number;
   dist: number;
   height: number;
@@ -80,13 +87,17 @@ export type Overlay =
   | {kind: 'lineChart'; from: number; to: number; title: string; level: Record<Side, number>; wiggle: Record<Side, number>}
   | {kind: 'pointer'; from: number; to: number; side: Side; text: string; at: [number, number, number]; dx: number; dy: number}
   | {kind: 'study'; from: number; to: number; tag: string; title: string; lines: string[]; /** spoken word that reveals each line ('' = after the previous) */ cues?: string[]}
-  | {kind: 'bars'; from: number; to: number; title: string; bars: {label: string; value: number; text: string; cue: string}[]; note: string; color: string}
+  | {kind: 'bars'; from: number; to: number; title: string; bars: {label: string; value: number; text: string; cue: string; /** this bar's colour (default: the card's) */ color?: string}[]; note: string; color: string; /** note colour (default: label grey) */ noteColor?: string}
   | {kind: 'chip'; from: number; to: number; text: string; color: string; y: number; plain?: boolean}
   | {kind: 'iconRow'; from: number; to: number; title?: string; sub?: string; items: {icon: 'talk' | 'sing' | 'walk' | 'heart' | 'clock'; label: string; ok: boolean; cue: string}[]}
   /** CTA: every line but the last is big (team names in team colours), the last is the underlined call */
   | {kind: 'cta'; from: number; to: number; text: string[]; /** smaller takeaway lines above the question */ lead?: string[]}
   /** a label above each walker; each row replaces the previous one at its time */
-  | {kind: 'hud'; from: number; to: number; rows: {at: number; text: Record<Side, string>}[]};
+  | {kind: 'hud'; from: number; to: number; rows: {at: number; text: Record<Side, string>}[]; /** anchor height above the floor (m, default 2.0) */ y?: number}
+  /** time-lapse clock (top centre): `keys` [t (s), minutes since midnight], linear between keys */
+  | {kind: 'clock'; from: number; to: number; keys: [number, number][]; label?: string}
+  /** rule card: a title and rows marked ✅ / ❌ */
+  | {kind: 'rule'; from: number; to: number; title: string; rows: {text: string; sub?: string; ok: boolean}[]};
 
 export type VoLine = {text: string; at: number; keys: string[]; /** caption only the first n words (the rest is heard, not shown) */ captionWords?: number};
 
@@ -100,8 +111,9 @@ export type Claim = {
   source: {cite: string; pmid?: string; doi?: string; url?: string};
   /** population · exposure · comparison · outcome (PICO) as the source states it */
   pico?: string;
-  /** how it was checked: 'abstract' (PubMed abstract read), 'fulltext', or 'pending' (not yet verified: build fails) */
-  verified: 'abstract' | 'fulltext' | 'guideline' | 'pending';
+  /** how it was checked: 'abstract' (PubMed abstract read), 'fulltext', 'press' (the figure is from the authors'
+   * institution press release, not in the abstract: human check before publish), or 'pending' (build fails) */
+  verified: 'abstract' | 'fulltext' | 'guideline' | 'press' | 'pending';
   /** limits the video must respect */
   caveat?: string;
 };
@@ -133,4 +145,6 @@ export type EpisodeSpec = {
   /** `mix`: relative layer levels baked by the builder (default 1 each) */
   foley?: {file: string; gain: number; mix?: {ambience?: number; steps?: number; heart?: number}};
   sfx: {at: number; k: string; v: number}[];
+  /** master loudness (integrated LUFS, default −14). Lower for a music bed that a voice-over is added to later */
+  master?: {lufs: number};
 };

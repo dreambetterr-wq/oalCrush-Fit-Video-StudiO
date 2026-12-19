@@ -22,7 +22,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
 const id = args.id;
 const mode = args.mode ?? 'draft';
 if (!id || !['draft', 'final'].includes(mode)) throw new Error('usage: --id=<episode> --mode=draft|final [--patch=a-b] [--concurrency=4]');
-const comps = {'slow-vs-brisk': 'GcfSlowVsBrisk', '12-3-30-vs-running': 'Gcf12330VsRunning'};
+const comps = {'slow-vs-brisk': 'GcfSlowVsBrisk', '12-3-30-vs-running': 'Gcf12330VsRunning', 'sitting-vs-walk-breaks': 'GcfSittingVsWalkBreaks'};
 const comp = args.comp ?? comps[id];
 if (!comp) throw new Error(`no composition registered for ${id}: pass --comp=`);
 const dir = path.join(root, 'out/gcf', id);
@@ -61,11 +61,14 @@ if (args.patch) {
   run('node', ['scripts/gcf/render-gcf.mjs', `--comp=${comp}`, `--out=${raw}`, ...renderOpts]);
 }
 
-console.log('── master audio: −14 LUFS, −1.5 dBTP');
-const meas = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], {cwd: root, encoding: 'utf8'}).stderr;
+// target loudness from the episode (default −14 LUFS); a music-only bed for a later voice-over sits lower
+const spec = JSON.parse(execFileSync('node', ['scripts/gcf/load.mjs', id], {cwd: root, encoding: 'utf8'}));
+const LUFS = spec.master?.lufs ?? -14;
+console.log(`── master audio: ${LUFS} LUFS, −1.5 dBTP`);
+const meas = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', raw, '-af', `loudnorm=I=${LUFS}:TP=-1.5:LRA=11:print_format=json`, '-f', 'null', '-'], {cwd: root, encoding: 'utf8'}).stderr;
 const j = JSON.parse(meas.slice(meas.lastIndexOf('{'), meas.lastIndexOf('}') + 1));
 run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-c:v', 'libx264', '-crf', mode === 'draft' ? '23' : '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-movflags', '+faststart', '-af',
-  `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`,
+  `loudnorm=I=${LUFS}:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`,
   '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', outFile]);
 
 console.log('── QA + contact sheet');

@@ -27,7 +27,7 @@ const gaitAt = (e: EpisodeSpec, b: Beat, side: Side, u: number) => {
 };
 
 const DT = 1 / 120;
-export type WalkerState = {x: number; z: number; phase: number; dist: number; g: GaitParams; face: Face; hidden: boolean; inPlace: boolean};
+export type WalkerState = {x: number; z: number; phase: number; dist: number; g: GaitParams; face: Face; hidden: boolean; inPlace: boolean; heading: number; seat?: {sleep?: number; open?: number}};
 
 /** position, phase and distance travelled (belt distance on a treadmill) at local time u of a beat */
 export const walkerState = (e: EpisodeSpec, b: Beat, side: Side, u: number): WalkerState => {
@@ -43,7 +43,11 @@ export const walkerState = (e: EpisodeSpec, b: Beat, side: Side, u: number): Wal
     t += h;
   }
   const fc = {...e.characters[side].face, ...(w.faceTo && u >= (w.faceAt ?? 0) ? w.faceTo : {})};
-  return {x: w.x ?? e.characters[side].x, z: w.inPlace ? w.z0 : w.z0 + dist, phase, dist, g: gaitAt(e, b, side, u), face: face(fc), hidden: !!w.hidden, inPlace: !!w.inPlace};
+  const x0 = w.x ?? e.characters[side].x;
+  const h = w.heading ?? 0;
+  // seated or on a treadmill the walker stays put; otherwise it travels `dist` along its heading
+  const go = w.inPlace || w.seat ? 0 : dist;
+  return {x: x0 + Math.sin(h) * go, z: w.z0 + Math.cos(h) * go, phase, dist, g: gaitAt(e, b, side, u), face: face(fc), hidden: !!w.hidden, inPlace: !!w.inPlace, heading: h, seat: w.seat};
 };
 
 /** foot-contact times (s, composition clock) of a walker in a beat: phase crosses 0 (left) and 0.5 (right) */
@@ -68,7 +72,7 @@ export const cameraAt = (e: EpisodeSpec, b: Beat, u: number): CameraState => {
     const w = walkerState(e, b, side, u);
     return new THREE.Vector3(w.x, 0, w.z);
   };
-  const f = c.follow === 'mid' ? pos('a').add(pos('b')).multiplyScalar(0.5) : pos(c.follow);
+  const f = c.follow === 'origin' ? new THREE.Vector3() : c.follow === 'mid' ? pos('a').add(pos('b')).multiplyScalar(0.5) : pos(c.follow);
   f.z += c.lead ?? 0;
   const az = v('az');
   const dist = v('dist');
