@@ -103,7 +103,12 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
 
   return (
     <AbsoluteFill style={{background: '#050a1c'}}>
-      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => (e.characters[w.side].desk ? {x: e.characters[w.side].x, z: 0, dist: 0, desk: true, ghost: legs ? xr : 0} : {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(e.characters[w.side].incline ?? 0)}))}>
+      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => {
+        const c = e.characters[w.side];
+        if (c.desk) return {x: c.x, z: 0, dist: 0, desk: true, ghost: legs ? xr : 0};
+        if (c.stair) return {x: w.x, z: w.z, dist: t / c.stair.period, stair: true, accent: c.color};
+        return {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(c.incline ?? 0), accent: c.color};
+      })}>
         {W.map((w) =>
           w.hidden ? null : (
             <GcfCoach
@@ -116,9 +121,10 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
               curl={e.characters[w.side].handCurl}
               face={w.face}
               faceStyle={style}
-              position={[w.x, y0, w.z]}
+              position={[w.x, e.characters[w.side].stair ? 0 : y0, w.z]}
               rotationY={w.heading}
               seat={w.seat ? {t, ...w.seat} : undefined}
+              climb={e.characters[w.side].stair ? {t, period: e.characters[w.side].stair!.period} : undefined}
               xray={xr}
               legs={legs && xr > 0 ? {k: xr, u, mode: w.sugar ?? 'off'} : undefined}
               attach={xr > 0 && !legs ? (root, rig) => <AnatomicalHeart root={root} bones={rig.bones} k={xr} t={t} fps={fps} beatHz={e.heart.beatHz[w.side]} flow={e.heart.flow[w.side]} /> : undefined}

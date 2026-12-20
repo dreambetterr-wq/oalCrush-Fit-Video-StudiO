@@ -129,13 +129,38 @@ export const GcfCoach: React.FC<{
   seat?: {t: number; sleep?: number; open?: number; pose?: 'phone' | 'type'};
   /** x-ray legs beat: leg muscles lit (grey 'off' / green 'on') and blood-sugar particles in the leg vessels */
   legs?: {k: number; u: number; mode: 'off' | 'on'};
-}> = ({faceStyle = 'cartoon', face, seat, legs, ...p}) => {
+  /** climbing a stair-climber in place (PoseRig.stairClimb at time `t`, one tread per `period` s); the gait is ignored */
+  climb?: {t: number; period: number};
+}> = ({faceStyle = 'cartoon', face, seat, legs, climb, ...p}) => {
   const frame = useCurrentFrame();
   const ip = getInputProps() as {probe?: boolean; hands?: 'gait' | 'relaxed'; handSteps?: string};
   const probe = Boolean(ip.probe);
   const relaxedHands = ip.hands !== 'gait';
   const act = legs ? legAct(legs, p.gait.phase) : undefined;
   const f = faceStyle === 'subtle' ? ({...face, ...SUBTLE, smile: Math.min(0.15, face.smile), brow: face.brow * 0.5, tilt: face.tilt * 0.5} as Face) : faceStyle === 'refined' ? refine(face) : face;
+  if (climb) {
+    return (
+      <KitCoach
+        {...p}
+        face={f}
+        act={act}
+        attach={undefined}
+        pose={(rig) => {
+          rig.stairClimb(climb.t, {period: climb.period});
+        }}
+        onPose={(root) => {
+          bodyLook(root, false, legs);
+          xrayPrepass(root, p.xray ?? 0);
+          legSugar(root, legs);
+          if (faceStyle === 'cartoon') return;
+          const m = findFace(root);
+          if (!m) return;
+          if (faceStyle === 'none') m.visible = false;
+          else (m.material as THREE.MeshStandardMaterial).opacity = faceStyle === 'refined' ? 0.86 : 0.72;
+        }}
+      />
+    );
+  }
   if (seat) {
     // seated: PoseRig.sitChair, the left hand's fingers together; the phone is a child of the coach's root, placed
     // from the lane-space frame sitChair returns (so it renders with the coach, whenever the coach renders)

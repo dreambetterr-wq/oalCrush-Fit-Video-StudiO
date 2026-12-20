@@ -32,6 +32,8 @@ export type Character = {
   handCurl?: number;
   /** works at a desk: a desk + office chair stand at the lane (x, z 0); the lab draws no treadmill for it */
   desk?: boolean;
+  /** climbs a stair-climber at one tread per `period` s (PoseRig.stairClimb); the lab draws a StairMaster at the lane */
+  stair?: {period: number};
 };
 
 export type WalkerCue = {

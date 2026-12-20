@@ -86,7 +86,7 @@ export const Stage: React.FC<{
   set: SetId;
   cam: CameraState;
   dim?: number;
-  lanes: {x: number; z: number; dist: number; slope?: number; desk?: boolean; ghost?: number}[];
+  lanes: {x: number; z: number; dist: number; slope?: number; desk?: boolean; ghost?: number; stair?: boolean; accent?: string}[];
   width?: number;
   height?: number;
   /** WebGL pixel density: 1 final, 0.5 draft (4× fewer pixels to shade on CPU) */

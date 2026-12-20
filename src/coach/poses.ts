@@ -787,6 +787,84 @@ export class PoseRig extends CoachRig {
     }
   }
 
+  /** Stair-climber geometry (lane space, the climber faces +z): tread rise / run, the landing tread's top and centre */
+  static readonly STAIR = {rise: 0.2, run: 0.28, topY: 0.52, topZ: 0.2};
+
+  /**
+   * Climbing a stair-climber (a revolving staircase whose treads move down and back at one tread per `period` s),
+   * in place, facing +z. Each foot lands flat on the tread arriving at the landing height, rides it down while the
+   * leg extends (so it never slides on the tread), then lifts — up first, then forward over the nosing — to the next
+   * landing tread. Legs alternate (left at t = 0), ~70 % stance, so both feet are on treads most of the cycle. The
+   * hips stay level (a small bob and pelvis roll), the trunk leans in slightly, arms swing opposite to the legs with
+   * the elbows bent, fingers together. Returns the staircase travel (treads) for the machine to match.
+   */
+  stairClimb(t: number, {period = 0.78, at = v(0, 0, 0)}: {period?: number; at?: THREE.Vector3} = {}) {
+    this.reset();
+    const {rise, run, topY, topZ} = PoseRig.STAIR;
+    const travel = t / period;
+    const D = 0.7; // stance share of one leg cycle (two treads)
+    const ankleH = 0.08; // ankle above the tread surface (foot flat)
+    const ankleBack = 0.13; // ankle behind the tread centre: toes stop short of the riser above, the heel overhangs a little
+    const smooth = (x: number) => {
+      const k = Math.max(0, Math.min(1, x));
+      return k * k * (3 - 2 * k);
+    };
+    const foot = (side: 'Left' | 'Right') => {
+      const p = (((travel + (side === 'Left' ? 0 : 1)) / 2) % 1 + 1) % 1;
+      let sy: number;
+      let sz: number;
+      let lift = 0;
+      let swing = 0;
+      if (p < D) {
+        sy = sz = p * 2; // riding the tread down: exactly the tread's own travel
+      } else {
+        const q = (p - D) / (1 - D);
+        const s0 = D * 2;
+        sy = s0 * (1 - smooth(q * 1.5)); // up first…
+        sz = s0 * (1 - smooth((q - 0.2) / 0.8)); // …then forward over the nosing
+        lift = 0.06 * Math.sin(Math.PI * q);
+        swing = Math.sin(Math.PI * q);
+      }
+      return {pos: v(at.x + this.sideX(side === 'Left' ? 1 : -1) * 0.1, topY + ankleH - rise * sy + lift, topZ - ankleBack - run * sz), swing, s: sz};
+    };
+    const F = {Left: foot('Left'), Right: foot('Right')};
+    // hips: level, high enough that the lowest stance foot leaves the knee just short of straight
+    const leg = this.rest.thigh + this.rest.shin;
+    const low = topY + ankleH - rise * D * 2;
+    const lowZ = topZ - ankleBack - run * D * 2;
+    const hipZ = at.z - 0.03;
+    const hipJointY = low + Math.sqrt(Math.max(0.01, (0.965 * leg) ** 2 - (hipZ - lowZ) ** 2));
+    const hipOff = this.rest.pos.Hips.y - this.rest.pos.LeftUpLeg.y;
+    const cyc = Math.PI * 2 * travel;
+    const H = v(at.x, hipJointY + hipOff + 0.008 * Math.cos(cyc), hipZ);
+    const roll = 0.035 * Math.sin(cyc / 2); // one sway per leg cycle (two treads)
+    this.setBody(qAxis(X, 0.11).multiply(qAxis(v(0, 0, 1), roll)).multiply(qAxis(Y, 0.04 * Math.sin(cyc / 2))), this.rest.pos.Hips, H);
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      const f = F[side];
+      this.limbIK(`${side}UpLeg`, `${side}Leg`, `${side}Foot`, f.pos, v(sx * 0.12, 0.3, 1));
+      this.aim(`${side}Foot`, `${side}ToeBase`, this.dirToRig(v(0, -0.25 - 0.45 * f.swing, 1)));
+    }
+    this.rotateRig('Spine1', qAxis(X, 0.04));
+    this.rotateRig('Spine2', qAxis(X, -0.03 - roll * 0.5));
+    // arms: opposite to the legs (the arm swings forward with the other leg's rising foot), elbows ~80°
+    for (const [side, s] of SIDES) {
+      const sx = this.sideX(s);
+      const other = side === 'Left' ? F.Right : F.Left;
+      const fwd = (D - other.s) / D; // +1 when the other foot is high/forward, −1 when it is low/back
+      const sh = this.joint(`${side}Arm`);
+      const hand = sh.clone().add(v(sx * 0.08, -0.37 + 0.04 * Math.max(0, -fwd), 0.14 + 0.12 * fwd));
+      this.limbIK(`${side}Arm`, `${side}ForeArm`, `${side}Hand`, hand, v(sx * 0.35, -0.2, -1));
+      const fH = v(-sx * 0.15, -0.55, 1).normalize();
+      const nH = v(-sx, 0.05, -0.1).normalize();
+      this.orientPalm(side, fH, nH.sub(fH.clone().multiplyScalar(nH.dot(fH))).normalize());
+      this.clampWrist(side, 25);
+      this.handShape(side, {curl: [0.45, 0.5, 0.55, 0.6], spread: 0, thumb: 0.35, thumbAcross: 0.25});
+    }
+    this.levelHead(1, 0.06);
+    return travel;
+  }
+
   /** Phone lying in the palm of `side`: centre and orientation (lane space; local y = palm → back). */
   /** Phone size (m): width, thickness, length; the screen is on the local −y face. */
   static readonly PHONE = {w: 0.078, t: 0.011, l: 0.156};
