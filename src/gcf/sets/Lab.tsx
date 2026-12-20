@@ -25,11 +25,10 @@ const beltTexture = () => {
   return t;
 };
 
-export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: number; /** lit incline edges (default GoalCrush green) */ accent?: string}> = ({x, z, dist, slope = 0, accent = '#8CF24A'}) => {
+export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: number; /** lit incline edges (default GoalCrush green) */ accent?: string; /** frame colour (default: the lab's navy) */ frame?: string; /** belt tint (default white = the texture as is) */ belt?: string}> = ({x, z, dist, slope = 0, accent = '#8CF24A', frame = '#1a1f30', belt = '#ffffff'}) => {
   const tex = useMemo(beltTexture, []);
   // belt surface moves toward −z: texture v grows toward +z, so shift by +dist / belt length
   tex.offset.y = (dist / 1.9) * 2;
-  const frame = '#1a1f30';
   return (
     <group position={[x, 0, z]}>
       {/* incline: the deck pivots about the belt surface under the walker; a riser holds up the front end */}
@@ -69,7 +68,7 @@ export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: nu
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BELT_Y + 0.001, 0]} receiveShadow>
         <planeGeometry args={[0.6, 1.9]} />
-        <meshStandardMaterial map={tex} roughness={0.85} />
+        <meshStandardMaterial map={tex} color={belt} roughness={0.85} />
       </mesh>
       {/* inclined decks only: a lit edge along each side so the 12 % grade reads in a dark lab */}
       {slope > 0
@@ -103,12 +102,11 @@ const DARK = {color: '#1a1f30', roughness: 0.5, metalness: 0.4} as const;
  * return value): treads move down and back, appear under the console and disappear into the base. Lit nosings in the
  * coach's colour, side housings, a console with a glowing screen and two handrails outside the arm swing.
  */
-export const StairMaster: React.FC<{x: number; z: number; travel: number; accent?: string}> = ({x, z, travel, accent = '#8CF24A'}) => {
+export const StairMaster: React.FC<{x: number; z: number; travel: number; accent?: string; frame?: string}> = ({x, z, travel, accent = '#8CF24A', frame = '#1a1f30'}) => {
   const {rise, run, topY, topZ} = PoseRig.STAIR;
   const fr = ((travel % 1) + 1) % 1;
   const ang = Math.atan2(rise, run);
   const len = Math.hypot(rise, run);
-  const frame = '#1a1f30';
   const treads = [];
   for (let i = -1; i <= 4; i++) {
     const sPos = i + fr;

@@ -4,7 +4,7 @@ import {AnatomicalHeart} from './science/AnatomicalHeart';
 import {BRAND} from './brand';
 import {GcfCoach} from './cast/GcfCoach';
 import {Captions, Chip, Clock, CutDip, Cta, RuleCard, Gauge, HookTitle, Hud, IconRow, LineChart, Pointer, StatBars, StudyCard, TeamTag, Vignette, Word, clampI, inOut} from './mograph';
-import {beatAt, cameraAt, SIDES, walkerState, xrayAt} from './motion';
+import {beatAt, cameraAt, SIDES, smooth, walkerState, xrayAt} from './motion';
 import {BELT_Y} from './sets/Lab';
 import {project, Stage} from './Stage';
 import type {EpisodeSpec, Overlay, Side} from './types';
@@ -85,7 +85,16 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
   const W = SIDES.map((side) => ({side, ...walkerState(e, beat, side, u)}));
   // walkers stand on the treadmill belt in the lab, on the floor at desks
   const deskEp = SIDES.some((s) => e.characters[s].desk);
-  const y0 = beat.set === 'lab' && !deskEp ? BELT_Y : 0;
+  const y0 = (beat.set === 'lab' || beat.set === 'riad') && !deskEp ? BELT_Y : 0;
+  // photo-plate sets: a slow 2D push on the whole frame; projected anchors (HUD, tags, pointers) follow it
+  const push = beat.push ? {s: beat.push.from + (beat.push.to - beat.push.from) * smooth(u / (beat.to - beat.from)), x: beat.push.x ?? 0.5, y: beat.push.y ?? 0.55} : undefined;
+  const proj = (p: [number, number, number]) => {
+    const q = project(cam, p);
+    if (!push) return q;
+    const ox = push.x * 1080;
+    const oy = push.y * 1920;
+    return {...q, x: ox + (q.x - ox) * push.s, y: oy + (q.y - oy) * push.s};
+  };
   const close = beat.cam.dist < 2.5 && beat.cam.follow !== 'mid';
   const style = faceStyle ?? e.faceStyle ?? 'cartoon';
 
@@ -103,11 +112,11 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
 
   return (
     <AbsoluteFill style={{background: '#050a1c'}}>
-      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} lanes={W.map((w) => {
+      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} push={push} lanes={W.map((w) => {
         const c = e.characters[w.side];
         if (c.desk) return {x: c.x, z: 0, dist: 0, desk: true, ghost: legs ? xr : 0};
-        if (c.stair) return {x: w.x, z: w.z, dist: t / c.stair.period, stair: true, accent: c.color};
-        return {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(c.incline ?? 0), accent: c.color};
+        if (c.stair) return {x: w.x, z: w.z, dist: t / c.stair.period, stair: true, accent: c.color, yaw: w.heading};
+        return {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(c.incline ?? 0), accent: c.color, yaw: w.heading};
       })}>
         {W.map((w) =>
           w.hidden ? null : (
@@ -135,7 +144,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
       <Vignette />
       {!close && tagsK > 0
         ? W.filter((w) => !w.hidden).map((w) => {
-            const p = project(cam, [w.x, 2.02 + y0, w.z]);
+            const p = proj([w.x, 2.02 + y0, w.z]);
             return p.behind || p.y < 120 ? null : <TeamTag key={w.side} c={e.characters[w.side]} x={p.x} y={p.y} k={tagsK} />;
           })
         : null}
@@ -150,7 +159,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
             return <LineChart key={i} o={o} t={t} chars={e.characters} />;
           case 'pointer': {
             const w = W.find((x) => x.side === o.side)!;
-            const p = project(cam, [w.x + o.at[0], y0 + o.at[1], w.z + o.at[2]]);
+            const p = proj([w.x + o.at[0], y0 + o.at[1], w.z + o.at[2]]);
             return <Pointer key={i} at={p} text={o.text} k={clampI(t, o.from, o.from + 0.35)} color={e.characters[o.side].color} dx={o.dx} dy={o.dy} />;
           }
           case 'study':
@@ -174,7 +183,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
                 o={o}
                 t={t}
                 chars={e.characters}
-                at={Object.fromEntries(W.map((w) => [w.side, project(cam, [w.x, (typeof o.y === 'object' ? o.y[w.side] : o.y ?? 2.0) + y0, w.z])])) as unknown as Record<Side, {x: number; y: number}>}
+                at={Object.fromEntries(W.map((w) => [w.side, proj([w.x, (typeof o.y === 'object' ? o.y[w.side] : o.y ?? 2.0) + y0, w.z])])) as unknown as Record<Side, {x: number; y: number}>}
               />
             );
           default:

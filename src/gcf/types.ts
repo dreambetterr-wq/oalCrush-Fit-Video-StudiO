@@ -8,7 +8,7 @@ import type {Face} from '../coach/face';
  * Times are seconds on the composition clock.
  */
 export type Side = 'a' | 'b';
-export type SetId = 'street' | 'lab' | 'park';
+export type SetId = 'street' | 'lab' | 'park' | 'riad';
 /** 'refined' = the approved face, eyes slightly smaller and calmer, softer ink, plus a subtle rim light */
 export type FaceStyle = 'cartoon' | 'refined' | 'subtle' | 'none';
 
@@ -81,6 +81,9 @@ export type Beat = {
   walkers: Record<Side, WalkerCue>;
   xray?: {at: number; dur: number; /** what the x-ray shows: the heart (default) or leg muscles + blood sugar */ anatomy?: 'heart' | 'legs'};
   dim?: number;
+  /** photo-plate sets: a slow 2D push on the whole frame (plate + 3D together, so they never drift): scale from → to,
+   * centred on (x, y) as a fraction of the frame */
+  push?: {from: number; to: number; x?: number; y?: number};
   /** what this beat is for (shown in the rhythm report) */
   role: 'hook' | 'setup' | 'mechanism' | 'data' | 'study' | 'result' | 'nuance' | 'rule' | 'cta';
 };

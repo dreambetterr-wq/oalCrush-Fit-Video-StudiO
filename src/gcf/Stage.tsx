@@ -8,6 +8,8 @@ import type {EpisodeScript} from '../gcf-vs/types';
 import {BRAND, SETS} from './brand';
 import {Lab} from './sets/Lab';
 import {Park} from './sets/Park';
+import {Riad} from './sets/Riad';
+import {staticFile} from 'remotion';
 import type {SetId} from './types';
 
 /**
@@ -15,7 +17,7 @@ import type {SetId} from './types';
  * same light count (1 hemi + 2 directional + 6 point), so switching sets never recompiles the materials.
  * The night street is the GCF VS street (src/gcf-vs/City.tsx), reused as is.
  */
-export const LIGHTS: Record<SetId, {bg: string; fog: [string, number, number]; hemi: [string, string, number]; moon: [string, number, [number, number, number]]; key: [string, number]}> = {
+export const LIGHTS: Record<SetId, {bg: string; fog: [string, number, number]; hemi: [string, string, number]; moon: [string, number, [number, number, number]]; key: [string, number]; /** the front key casts shadows (default true) */ keyShadow?: boolean}> = {
   street: {
     bg: `linear-gradient(180deg, #050a1c 0%, ${SETS.street.sky} 45%, ${SETS.street.fog} 75%)`,
     fog: [SETS.street.fog, 14, 95],
@@ -29,6 +31,15 @@ export const LIGHTS: Record<SetId, {bg: string; fog: [string, number, number]; h
     hemi: ['#4c5fae', '#05070f', 0.6],
     moon: ['#7f9dff', 1.4, [0, 6, -8]],
     key: ['#f3f6ff', 1.6],
+  },
+  // the Moroccan gym photo plate (src/gcf/sets/Riad.tsx): warm sky, no fog, the window light comes from the set
+  riad: {
+    bg: `#1a120c url(${staticFile('gcf/sets/riad-gym.webp')}) center / cover no-repeat`,
+    fog: ['#2a1a10', 60, 200],
+    hemi: ['#ffcf9e', '#24170f', 0.32],
+    moon: ['#ff9a50', 1.6, [-2.5, 3.5, -6]],
+    key: ['#ffe2c0', 0.5],
+    keyShadow: false,
   },
   park: {
     bg: `linear-gradient(180deg, #171a3f 0%, ${SETS.park.sky} 38%, #8a4f6e 62%, ${SETS.park.horizon} 78%)`,
@@ -56,7 +67,7 @@ const CameraRig: React.FC<{cam: CameraState}> = ({cam}) => {
   return null;
 };
 
-const KeyLight: React.FC<{cam: CameraState; color: string; intensity: number}> = ({cam, color, intensity}) => {
+const KeyLight: React.FC<{cam: CameraState; color: string; intensity: number; shadow?: boolean}> = ({cam, color, intensity, shadow = true}) => {
   const target = useMemo(() => new THREE.Object3D(), []);
   target.position.set(...cam.target);
   target.updateMatrixWorld();
@@ -70,7 +81,7 @@ const KeyLight: React.FC<{cam: CameraState; color: string; intensity: number}> =
         target={target}
         intensity={intensity}
         color={color}
-        castShadow
+        castShadow={shadow}
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-7}
         shadow-camera-right={7}
@@ -86,16 +97,18 @@ export const Stage: React.FC<{
   set: SetId;
   cam: CameraState;
   dim?: number;
-  lanes: {x: number; z: number; dist: number; slope?: number; desk?: boolean; ghost?: number; stair?: boolean; accent?: string}[];
+  lanes: {x: number; z: number; dist: number; slope?: number; desk?: boolean; ghost?: number; stair?: boolean; accent?: string; yaw?: number}[];
   width?: number;
   height?: number;
   /** WebGL pixel density: 1 final, 0.5 draft (4× fewer pixels to shade on CPU) */
   dpr?: number;
+  /** 2D push on the whole frame (photo-plate sets): scale s about (x, y), fractions of the frame */
+  push?: {s: number; x: number; y: number};
   children: React.ReactNode;
-}> = ({set, cam, dim = 0, lanes, width = BRAND.W, height = BRAND.H, dpr = 1, children}) => {
+}> = ({set, cam, dim = 0, lanes, width = BRAND.W, height = BRAND.H, dpr = 1, push, children}) => {
   const L = LIGHTS[set];
   return (
-    <div style={{position: 'absolute', inset: 0, background: L.bg}}>
+    <div style={{position: 'absolute', inset: 0, background: L.bg, transform: push ? `scale(${push.s})` : undefined, transformOrigin: push ? `${push.x * 100}% ${push.y * 100}%` : undefined}}>
       <ThreeCanvas
         width={width}
         height={height}
@@ -113,10 +126,11 @@ export const Stage: React.FC<{
         <fog attach="fog" args={L.fog} />
         <hemisphereLight args={L.hemi} />
         <directionalLight position={L.moon[2]} intensity={L.moon[1]} color={L.moon[0]} />
-        <KeyLight cam={cam} color={L.key[0]} intensity={L.key[1]} />
+        <KeyLight cam={cam} color={L.key[0]} intensity={L.key[1]} shadow={L.keyShadow ?? true} />
         {set === 'street' ? <Street s={streetShim} camZ={cam.position[2]} /> : null}
         {set === 'lab' ? <Lab lanes={lanes} /> : null}
         {set === 'park' ? <Park camZ={cam.position[2]} /> : null}
+        {set === 'riad' ? <Riad lanes={lanes} /> : null}
         {children}
       </ThreeCanvas>
       {dim > 0 ? <div style={{position: 'absolute', inset: 0, background: `rgba(3,6,18,${dim})`}} /> : null}

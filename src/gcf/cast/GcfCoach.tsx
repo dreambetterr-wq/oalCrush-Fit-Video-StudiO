@@ -152,6 +152,7 @@ export const GcfCoach: React.FC<{
           bodyLook(root, false, legs);
           xrayPrepass(root, p.xray ?? 0);
           legSugar(root, legs);
+          if (probe) probeLog(root, frame, p.position);
           if (faceStyle === 'cartoon') return;
           const m = findFace(root);
           if (!m) return;
@@ -205,6 +206,7 @@ export const GcfCoach: React.FC<{
         legSugar(root, legs);
         // every body pass runs here: KitCoach calls attach with the rig right after posing, before the frame draws
         if (p.slope) rig.poseGait(0, p.gait.g, p.slope, p.gait.phase); // same gait, solved on the incline
+        if (probe) console.log(`SHORT ${frame} ${rig.shortfall.toFixed(4)}`);
         xrayPrepass(root, p.xray ?? 0);
         if (p.motion === 'draft3') {
           // draft 3: CoachRig.poseGait curls the fingers by 1.0 (run) or 0.45 (walk); poseHands undoes that amount
@@ -216,29 +218,7 @@ export const GcfCoach: React.FC<{
             poseHands(root, 0, 'a'); // thigh clearance only (upper-arm abduction)
           }
         }
-        if (probe) {
-          // QA probe (input prop `probe`): foot and hand positions in world space, logged per frame
-          root.updateMatrixWorld(true);
-          const r0 = root.getWorldPosition(new THREE.Vector3());
-          const out: Record<string, number[]> = {};
-          const hand = ['ForeArm', 'Hand', ...['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].flatMap((f) => [1, 2, 3, 4].map((j) => `Hand${f}${j}`))];
-          for (const b of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot', 'Hips', 'Spine', 'LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg', ...hand.map((h) => `Left${h}`), ...hand.map((h) => `Right${h}`)]) {
-            const o = root.getObjectByName(`mixamorig${b}`);
-            if (!o) continue;
-            const w = o.getWorldPosition(new THREE.Vector3()).sub(r0).add(new THREE.Vector3(...p.position));
-            out[b] = [w.x, w.y, w.z].map((v) => Math.round(v * 10000) / 10000);
-          }
-          const qs: Record<string, number[]> = {};
-          for (const b of ['Hips', 'Spine2', 'Head']) {
-            const o = root.getObjectByName(`mixamorig${b}`);
-            if (o) qs[b] = o.getWorldQuaternion(new THREE.Quaternion()).toArray().map((v) => Math.round(v * 1e5) / 1e5);
-          }
-          for (const b of ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'Head']) {
-            const o = root.getObjectByName(`mixamorig${b}`);
-            if (o) out[b] = o.getWorldPosition(new THREE.Vector3()).sub(r0).add(new THREE.Vector3(...p.position)).toArray().map((v) => Math.round(v * 10000) / 10000);
-          }
-          console.log('PROBE', JSON.stringify({f: frame, x: p.position[0], bones: out, q: qs}));
-        }
+        if (probe) probeLog(root, frame, p.position);
         return p.attach ? p.attach(root, rig) : null;
       }}
       onPose={(root) => {
@@ -452,3 +432,27 @@ const legSugar = (root: THREE.Object3D, legs?: {k: number; u: number; mode: 'off
     m.instanceColor!.needsUpdate = true;
   }
 };
+
+/** QA probe (input prop `probe`): foot, hand and hip positions in world space, logged per frame */
+const probeLog = (root: THREE.Object3D, frame: number, position: [number, number, number]) => {
+          root.updateMatrixWorld(true);
+          const r0 = root.getWorldPosition(new THREE.Vector3());
+          const out: Record<string, number[]> = {};
+          const hand = ['ForeArm', 'Hand', ...['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].flatMap((f) => [1, 2, 3, 4].map((j) => `Hand${f}${j}`))];
+          for (const b of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot', 'Hips', 'Spine', 'LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg', ...hand.map((h) => `Left${h}`), ...hand.map((h) => `Right${h}`)]) {
+            const o = root.getObjectByName(`mixamorig${b}`);
+            if (!o) continue;
+            const w = o.getWorldPosition(new THREE.Vector3()).sub(r0).add(new THREE.Vector3(...position));
+            out[b] = [w.x, w.y, w.z].map((v) => Math.round(v * 10000) / 10000);
+          }
+          const qs: Record<string, number[]> = {};
+          for (const b of ['Hips', 'Spine2', 'Head']) {
+            const o = root.getObjectByName(`mixamorig${b}`);
+            if (o) qs[b] = o.getWorldQuaternion(new THREE.Quaternion()).toArray().map((v) => Math.round(v * 1e5) / 1e5);
+          }
+          for (const b of ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'Head']) {
+            const o = root.getObjectByName(`mixamorig${b}`);
+            if (o) out[b] = o.getWorldPosition(new THREE.Vector3()).sub(r0).add(new THREE.Vector3(...position)).toArray().map((v) => Math.round(v * 10000) / 10000);
+          }
+          console.log('PROBE', JSON.stringify({f: frame, x: position[0], bones: out, q: qs}));
+        };
