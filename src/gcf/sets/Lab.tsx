@@ -10,6 +10,11 @@ import {SETS} from '../brand';
 export const BELT_Y = 0.11;
 const P = SETS.lab;
 
+/** machine body material: satin PBR in the lab; in the premium (photo-plate) look a non-specular matte, because a low
+ * camera sees the tops at grazing angles where even rough PBR reflects the warm room lights as a tan sheen */
+const FrameMat: React.FC<{color: string; premium: boolean; fm: {roughness: number; metalness: number}}> = ({color, premium, fm}) =>
+  premium ? <meshLambertMaterial color={color} /> : <meshStandardMaterial color={color} {...fm} />;
+
 const beltTexture = () => {
   const c = document.createElement('canvas');
   c.width = 64;
@@ -25,8 +30,9 @@ const beltTexture = () => {
   return t;
 };
 
-export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: number; /** lit incline edges (default GoalCrush green) */ accent?: string; /** frame colour (default: the lab's navy) */ frame?: string; /** belt tint (default white = the texture as is) */ belt?: string}> = ({x, z, dist, slope = 0, accent = '#8CF24A', frame = '#1a1f30', belt = '#ffffff'}) => {
+export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: number; /** lit incline edges (default GoalCrush green) */ accent?: string; /** frame colour (default: the lab's navy) */ frame?: string; /** belt tint (default white = the texture as is) */ belt?: string; /** satin-black gym look: matte frame, uprights + handrails, no floor wedge lines */ premium?: boolean}> = ({x, z, dist, slope = 0, accent = '#8CF24A', frame = '#1a1f30', belt = '#ffffff', premium = false}) => {
   const tex = useMemo(beltTexture, []);
+  const fm = premium ? {roughness: 0.95, metalness: 0} : {roughness: 0.5, metalness: 0.4};
   // belt surface moves toward −z: texture v grows toward +z, so shift by +dist / belt length
   tex.offset.y = (dist / 1.9) * 2;
   return (
@@ -35,12 +41,12 @@ export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: nu
       {slope > 0 ? (
         <mesh position={[0, (BELT_Y + Math.sin(slope) * 0.95) / 2, 0.82]} castShadow receiveShadow>
           <boxGeometry args={[0.7, BELT_Y + Math.sin(slope) * 0.95, 0.3]} />
-          <meshStandardMaterial color={frame} roughness={0.5} metalness={0.4} />
+          <FrameMat color={frame} premium={premium} fm={fm} />
         </mesh>
       ) : null}
       {/* inclined decks only: a lit floor line under each side edge, so the sloped edge above and this level line
           converge into a visible wedge, also from front shots */}
-      {slope > 0
+      {slope > 0 && !premium
         ? [-1, 1].map((s) => (
             <mesh key={`f${s}`} position={[s * 0.395, 0.006, 0]}>
               <boxGeometry args={[0.012, 0.012, 2.08]} />
@@ -49,7 +55,7 @@ export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: nu
           ))
         : null}
       {/* …closed by a vertical lit edge at each front corner: floor line, riser edge and deck edge make a triangle */}
-      {slope > 0
+      {slope > 0 && !premium
         ? [-1, 1].map((s) => {
             const h = BELT_Y + Math.sin(slope) * 1.04;
             return (
@@ -64,11 +70,11 @@ export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: nu
       <group position={[0, -BELT_Y, 0]}>
       <mesh position={[0, BELT_Y / 2 - 0.01, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.78, BELT_Y, 2.1]} />
-        <meshStandardMaterial color={frame} roughness={0.5} metalness={0.4} />
+        <FrameMat color={frame} premium={premium} fm={fm} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BELT_Y + 0.001, 0]} receiveShadow>
         <planeGeometry args={[0.6, 1.9]} />
-        <meshStandardMaterial map={tex} color={belt} roughness={0.85} />
+        {premium ? <meshLambertMaterial map={tex} color={belt} /> : <meshStandardMaterial map={tex} color={belt} roughness={0.85} />}
       </mesh>
       {/* inclined decks only: a lit edge along each side so the 12 % grade reads in a dark lab */}
       {slope > 0
@@ -79,15 +85,34 @@ export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: nu
             </mesh>
           ))
         : null}
-      {/* side rails only: posts and console would hide the legs in front shots */}
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh position={[s * 0.4, 0.92, -0.2]}>
-            <boxGeometry args={[0.03, 0.03, 0.7]} />
-            <meshStandardMaterial color="#2a3150" metalness={0.6} roughness={0.35} />
-          </mesh>
-        </group>
-      ))}
+      {premium ? (
+        // front uprights (outside the belt, so front shots still see the feet) and side handrails at hip height
+        [-1, 1].map((s) => (
+          <group key={s}>
+            <mesh position={[s * 0.41, BELT_Y + 0.55, 0.98]} rotation={[-0.12, 0, 0]} castShadow>
+              <boxGeometry args={[0.045, 1.1, 0.06]} />
+              <FrameMat color={frame} premium={premium} fm={fm} />
+            </mesh>
+            <mesh position={[s * 0.41, BELT_Y + 0.9, 0.62]} castShadow>
+              <boxGeometry args={[0.035, 0.035, 0.66]} />
+              <meshStandardMaterial color="#1d1d20" metalness={0.5} roughness={0.35} />
+            </mesh>
+            <mesh position={[s * 0.41, BELT_Y + 0.92, 0.62]}>
+              <boxGeometry args={[0.037, 0.006, 0.4]} />
+              <meshBasicMaterial color={accent} toneMapped={false} />
+            </mesh>
+          </group>
+        ))
+      ) : (
+        [-1, 1].map((s) => (
+          <group key={s}>
+            <mesh position={[s * 0.4, 0.92, -0.2]}>
+              <boxGeometry args={[0.03, 0.03, 0.7]} />
+              <meshStandardMaterial color="#2a3150" metalness={0.6} roughness={0.35} />
+            </mesh>
+          </group>
+        ))
+      )}
       </group>
       </group>
     </group>
@@ -102,7 +127,8 @@ const DARK = {color: '#1a1f30', roughness: 0.5, metalness: 0.4} as const;
  * return value): treads move down and back, appear under the console and disappear into the base. Lit nosings in the
  * coach's colour, side housings, a console with a glowing screen and two handrails outside the arm swing.
  */
-export const StairMaster: React.FC<{x: number; z: number; travel: number; accent?: string; frame?: string}> = ({x, z, travel, accent = '#8CF24A', frame = '#1a1f30'}) => {
+export const StairMaster: React.FC<{x: number; z: number; travel: number; accent?: string; frame?: string; /** satin-black gym look: graphite treads, matte frame */ premium?: boolean}> = ({x, z, travel, accent = '#8CF24A', frame = '#1a1f30', premium = false}) => {
+  const fm = premium ? {roughness: 0.95, metalness: 0} : {roughness: 0.45, metalness: 0.5};
   const {rise, run, topY, topZ} = PoseRig.STAIR;
   const fr = ((travel % 1) + 1) % 1;
   const ang = Math.atan2(rise, run);
@@ -115,12 +141,12 @@ export const StairMaster: React.FC<{x: number; z: number; travel: number; accent
       <group key={i} position={[0, topY - rise * sPos, topZ - run * sPos]}>
         <mesh position={[0, -0.016, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.52, 0.032, run - 0.008]} />
-          <meshStandardMaterial color="#4a5470" roughness={0.55} metalness={0.45} />
+          {premium ? <meshLambertMaterial color="#070707" /> : <meshStandardMaterial color="#4a5470" roughness={0.55} metalness={0.45} />}
         </mesh>
         {/* riser under the nosing */}
         <mesh position={[0, -rise / 2, run / 2 - 0.006]}>
           <boxGeometry args={[0.52, rise, 0.01]} />
-          <meshStandardMaterial color="#141826" roughness={0.7} metalness={0.3} />
+          {premium ? <meshLambertMaterial color="#0c0c0e" /> : <meshStandardMaterial color="#141826" roughness={0.7} metalness={0.3} />}
         </mesh>
         <mesh position={[0, -0.003, run / 2 - 0.002]}>
           <boxGeometry args={[0.5, 0.012, 0.014]} />
@@ -150,14 +176,14 @@ export const StairMaster: React.FC<{x: number; z: number; travel: number; accent
       {/* base */}
       <mesh position={[0, 0.07, topZ - run * 1.6]} castShadow receiveShadow>
         <boxGeometry args={[0.78, 0.14, 1.05]} />
-        <meshStandardMaterial color={frame} roughness={0.5} metalness={0.4} />
+        <FrameMat color={frame} premium={premium} fm={fm} />
       </mesh>
       {/* side housings along the staircase, below the treads */}
       {[-1, 1].map((sx) => (
         <group key={sx} position={[sx * 0.29, mid[1], mid[2]]} rotation={[-ang, 0, 0]}>
           <mesh castShadow>
             <boxGeometry args={[0.05, 0.34, len * 4.4]} />
-            <meshStandardMaterial color={frame} roughness={0.45} metalness={0.5} />
+            <FrameMat color={frame} premium={premium} fm={fm} />
           </mesh>
         </group>
       ))}
@@ -167,11 +193,11 @@ export const StairMaster: React.FC<{x: number; z: number; travel: number; accent
         <group key={`r${sx}`}>
           <mesh position={[sx * 0.37, 0.66, topZ + 0.32]} castShadow>
             <boxGeometry args={[0.05, 1.32, 0.05]} />
-            <meshStandardMaterial color={frame} roughness={0.45} metalness={0.5} />
+            <FrameMat color={frame} premium={premium} fm={fm} />
           </mesh>
           <mesh position={[sx * 0.37, 1.32, topZ - 0.04]}>
             <boxGeometry args={[0.035, 0.035, 0.76]} />
-            <meshStandardMaterial color="#2a3150" metalness={0.7} roughness={0.3} />
+            <meshStandardMaterial color={premium ? '#1d1d20' : '#2a3150'} metalness={0.5} roughness={0.35} />
           </mesh>
           <mesh position={[sx * 0.37, 1.1, topZ + 0.32]}>
             <boxGeometry args={[0.054, 0.012, 0.054]} />

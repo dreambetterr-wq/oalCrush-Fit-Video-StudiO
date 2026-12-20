@@ -13,7 +13,7 @@ import {StairMaster, Treadmill} from './Lab';
  *     neon trim).
  */
 export const RIAD = {camHeight: 1.42, fov: 45, wall: 10.9};
-const FRAME = '#131315';
+const FRAME = '#0c0c0d';
 
 const contactTex = () => {
   const c = document.createElement('canvas');
@@ -38,7 +38,7 @@ export const Riad: React.FC<{lanes: {x: number; z: number; dist: number; slope?:
       {/* shadow catcher: the photo's rubber floor shows through, only shadows darken it */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} receiveShadow>
         <planeGeometry args={[30, 30]} />
-        <shadowMaterial color="#1c1008" opacity={0.38} />
+        <shadowMaterial color="#1c1008" opacity={0.32} />
       </mesh>
       {lanes.map((l, i) => (
         <mesh key={`c${i}`} rotation={[-Math.PI / 2, 0, l.yaw ?? 0]} position={[l.x, 0.002, l.z]} renderOrder={-1}>
@@ -78,7 +78,7 @@ export const Riad: React.FC<{lanes: {x: number; z: number; dist: number; slope?:
       ))}
       {lanes.map((l, i) =>
         <group key={i} position={[l.x, 0, l.z]} rotation={[0, l.yaw ?? 0, 0]}>
-          {l.stair ? <StairMaster x={0} z={0} travel={l.dist} accent={l.accent} frame={FRAME} /> : <Treadmill x={0} z={0} dist={l.dist} slope={l.slope} accent={l.accent} frame={FRAME} belt="#262626" />}
+          {l.stair ? <StairMaster x={0} z={0} travel={l.dist} accent={l.accent} frame={FRAME} premium /> : <Treadmill x={0} z={0} dist={l.dist} slope={l.slope} accent={l.accent} frame={FRAME} belt="#3a3a3a" premium />}
         </group>,
       )}
     </group>
