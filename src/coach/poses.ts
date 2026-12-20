@@ -788,7 +788,7 @@ export class PoseRig extends CoachRig {
   }
 
   /** Stair-climber geometry (lane space, the climber faces +z): tread rise / run, the landing tread's top and centre */
-  static readonly STAIR = {rise: 0.2, run: 0.28, topY: 0.52, topZ: 0.2};
+  static readonly STAIR = {rise: 0.2, run: 0.28, topY: 0.72, topZ: 0.2}; // top step 0.72 m: 3–4 steps show above the base
 
   /**
    * Climbing a stair-climber (a revolving staircase whose treads move down and back at one tread per `period` s),
@@ -808,7 +808,7 @@ export class PoseRig extends CoachRig {
     // shifts over the stance foot.
     const D = 0.62; // stance share of one leg cycle (two treads): 1.24 treads of push, then a quick lift
     const ankleH = 0.08; // ankle above the tread surface (foot flat)
-    const ankleBack = 0.13; // ankle behind the tread centre: toes stop short of the riser above, the heel overhangs a little
+    const ankleBack = 0.08; // ankle behind the tread centre: heel on the tread's back edge, toes short of the riser above
     const smooth = (x: number) => {
       const k = Math.max(0, Math.min(1, x));
       return k * k * (3 - 2 * k);

@@ -115,8 +115,10 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
       <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} push={push} lanes={W.map((w) => {
         const c = e.characters[w.side];
         if (c.desk) return {x: c.x, z: 0, dist: 0, desk: true, ghost: legs ? xr : 0};
-        if (c.stair) return {x: w.x, z: w.z, dist: t / c.stair.period, stair: true, accent: c.color, yaw: w.heading};
-        return {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(c.incline ?? 0), accent: c.color, yaw: w.heading};
+        // machine-comparison episodes (a stair-climber in the cast) show real-machine geometry on both machines
+        const gym = Object.values(e.characters).some((k) => k.stair);
+        if (c.stair) return {x: w.x, z: w.z, dist: t / c.stair.period, stair: true, accent: c.color, yaw: w.heading, gym};
+        return {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(c.incline ?? 0), accent: c.color, yaw: w.heading, gym};
       })}>
         {W.map((w) =>
           w.hidden ? null : (
