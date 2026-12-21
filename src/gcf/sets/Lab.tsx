@@ -122,6 +122,23 @@ export const Treadmill: React.FC<{x: number; z: number; dist: number; slope?: nu
           ))
         : null}
       {premium || gym ? (
+        // commercial console across the upright tops, tilted toward the walker: dark screen, lit accent strip
+        <group position={[0, BELT_Y + 1.12, 0.93]} rotation={[0.75, 0, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.86, 0.05, 0.34]} />
+            <FrameMat color={frame} premium={premium} fm={fm} />
+          </mesh>
+          <mesh position={[0, 0.027, 0.01]}>
+            <boxGeometry args={[0.5, 0.004, 0.2]} />
+            <meshBasicMaterial color="#0e1a2a" toneMapped={false} />
+          </mesh>
+          <mesh position={[0, 0.03, -0.12]}>
+            <boxGeometry args={[0.44, 0.004, 0.012]} />
+            <meshBasicMaterial color={accent} toneMapped={false} />
+          </mesh>
+        </group>
+      ) : null}
+      {premium || gym ? (
         // front uprights (outside the belt, so front shots still see the feet) and side handrails at hip height
         [-1, 1].map((s) => (
           <group key={s}>
@@ -238,6 +255,23 @@ export const StairMaster: React.FC<{x: number; z: number; travel: number; accent
           </group>
         ))
       )}
+      {premium || gym ? (
+        // console between the front uprights, above the handrails, tilted toward the climber
+        <group position={[0, topY + 0.86, topZ + 0.3]} rotation={[0.7, 0, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.72, 0.05, 0.3]} />
+            <FrameMat color={frame} premium={premium} fm={fm} />
+          </mesh>
+          <mesh position={[0, 0.027, 0.01]}>
+            <boxGeometry args={[0.44, 0.004, 0.18]} />
+            <meshBasicMaterial color="#0e1a2a" toneMapped={false} />
+          </mesh>
+          <mesh position={[0, 0.03, -0.11]}>
+            <boxGeometry args={[0.4, 0.004, 0.012]} />
+            <meshBasicMaterial color={accent} toneMapped={false} />
+          </mesh>
+        </group>
+      ) : null}
       {/* two uprights at the front corners carry the handrails; no console in the middle, so front shots see the
           climber (as on the Ep 2 treadmill) */}
       {[-1, 1].map((sx) => (

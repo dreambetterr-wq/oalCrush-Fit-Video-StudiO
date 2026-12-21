@@ -78,7 +78,7 @@ export const Riad: React.FC<{lanes: {x: number; z: number; dist: number; slope?:
       ))}
       {lanes.map((l, i) =>
         <group key={i} position={[l.x, 0, l.z]} rotation={[0, l.yaw ?? 0, 0]}>
-          {l.stair ? <StairMaster x={0} z={0} travel={l.dist} accent={l.accent} frame={FRAME} premium /> : <Treadmill x={0} z={0} dist={l.dist} slope={l.slope} accent={l.accent} frame={FRAME} belt="#9a9a9a" premium />}
+          {l.stair ? <StairMaster x={0} z={0} travel={l.dist} accent={l.accent} frame={FRAME} premium gym /> : <Treadmill x={0} z={0} dist={l.dist} slope={l.slope} accent={l.accent} frame={FRAME} belt="#ffffff" premium gym />}
         </group>,
       )}
     </group>

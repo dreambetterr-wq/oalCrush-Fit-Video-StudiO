@@ -14,19 +14,19 @@ const SIDE = {a: {z0: -0.75, inPlace: true}, b: {z0: 0.75, inPlace: true}};
 /** the photo plate's camera (sets/Riad.tsx): level, eye 1.42 m, fov 45°, machines 7 m away, never moved in 3D */
 const PLATE = {follow: 'origin' as const, az: 0, dist: 7, height: 1.42, lookY: 1.42, fov: 45, to: {}};
 /** both machines turned ~30° inward (a V toward the camera): the incline and the steps read in profile, faces in 3/4 */
-/** each machine (and its coach) turned ~46° outward, a three-quarter view: the belt slope and the staircase read in
+/** each machine (and its coach) both turned ~60° to the left like the V3 side views (RED front-left, GREEN behind-right), a three-quarter view: the belt slope and the staircase read in
  * profile from the fixed plate camera, the faces stay readable; outward, so the two machines never meet in the middle */
-const RIAD_LANES = {a: {z0: 0, inPlace: true, heading: -0.8}, b: {z0: 0, inPlace: true, heading: 0.8}};
+const RIAD_LANES = {a: {z0: 0.35, inPlace: true, heading: -1.05}, b: {z0: -0.6, inPlace: true, heading: -1.05}};
 const cam = (az: number, dist: number, height: number, lookY: number, to: {az?: number; dist?: number; height?: number; lookY?: number} = {}, fov = 38) => ({follow: 'mid' as const, az, dist, height, lookY, fov, to});
 
 /** the same diagnostic in the Moroccan gym photo: wide, then a slow push toward the pair */
 export const DIAGNOSTIC_RIAD = (): EpisodeSpec => ({
   ...DIAGNOSTIC,
   id: 'incline-vs-stairmaster-diagnostic-riad',
-  characters: {a: {...DIAGNOSTIC.characters.a, x: -0.58}, b: {...DIAGNOSTIC.characters.b, x: 0.58}},
+  characters: {a: {...DIAGNOSTIC.characters.a, x: -0.3}, b: {...DIAGNOSTIC.characters.b, x: 0.72}},
   beats: [
     {id: 'wide', role: 'hook', from: 0, to: 4, set: 'riad', cam: PLATE, walkers: RIAD_LANES, push: {from: 1.0, to: 1.05, x: 0.5, y: 0.6}},
-    {id: 'push', role: 'setup', from: 4, to: 8, set: 'riad', cam: PLATE, walkers: RIAD_LANES, push: {from: 1.3, to: 1.38, x: 0.5, y: 0.62}},
+    {id: 'push', role: 'setup', from: 4, to: 8, set: 'riad', cam: PLATE, walkers: RIAD_LANES, push: {from: 1.12, to: 1.18, x: 0.5, y: 0.62}},
   ],
 });
 

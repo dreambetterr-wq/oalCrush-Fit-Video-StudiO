@@ -17,7 +17,7 @@ import type {SetId} from './types';
  * same light count (1 hemi + 2 directional + 6 point), so switching sets never recompiles the materials.
  * The night street is the GCF VS street (src/gcf-vs/City.tsx), reused as is.
  */
-export const LIGHTS: Record<SetId, {bg: string; fog: [string, number, number]; hemi: [string, string, number]; moon: [string, number, [number, number, number]]; key: [string, number]; /** the front key casts shadows (default true) */ keyShadow?: boolean}> = {
+export const LIGHTS: Record<SetId, {bg: string; fog: [string, number, number]; hemi: [string, string, number]; moon: [string, number, [number, number, number]]; key: [string, number]; /** the front key casts shadows (default true) */ keyShadow?: boolean; /** photo plates: blur the plate (px) for a shallow depth of field behind the 3D */ plateBlur?: number}> = {
   street: {
     bg: `linear-gradient(180deg, #050a1c 0%, ${SETS.street.sky} 45%, ${SETS.street.fog} 75%)`,
     fog: [SETS.street.fog, 14, 95],
@@ -40,6 +40,7 @@ export const LIGHTS: Record<SetId, {bg: string; fog: [string, number, number]; h
     moon: ['#ff9a50', 1.6, [-2.5, 3.5, -6]],
     key: ['#ffe2c0', 0.5],
     keyShadow: false,
+    plateBlur: 2.2,
   },
   park: {
     bg: `linear-gradient(180deg, #171a3f 0%, ${SETS.park.sky} 38%, #8a4f6e 62%, ${SETS.park.horizon} 78%)`,
@@ -108,7 +109,8 @@ export const Stage: React.FC<{
 }> = ({set, cam, dim = 0, lanes, width = BRAND.W, height = BRAND.H, dpr = 1, push, children}) => {
   const L = LIGHTS[set];
   return (
-    <div style={{position: 'absolute', inset: 0, background: L.bg, transform: push ? `scale(${push.s})` : undefined, transformOrigin: push ? `${push.x * 100}% ${push.y * 100}%` : undefined}}>
+    <div style={{position: 'absolute', inset: 0, background: L.plateBlur ? '#000' : L.bg, overflow: 'hidden', transform: push ? `scale(${push.s})` : undefined, transformOrigin: push ? `${push.x * 100}% ${push.y * 100}%` : undefined}}>
+      {L.plateBlur ? <div style={{position: 'absolute', inset: -12, background: L.bg, filter: `blur(${L.plateBlur}px)`}} /> : null}
       <ThreeCanvas
         width={width}
         height={height}
