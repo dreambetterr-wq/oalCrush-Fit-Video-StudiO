@@ -114,15 +114,21 @@ export const LineChart: React.FC<{o: Extract<Overlay, {kind: 'lineChart'}>; t: n
   const path = (sd: Side) => {
     const pts: string[] = [];
     const n = 90;
-    for (let i = 0; i <= n * draw; i++) {
-      const tt = t - (1 - i / n) * 4;
-      const lvl = o.level[sd] + o.wiggle[sd] * (Math.sin(tt * 2.3 + (sd === 'a' ? 0 : 1.7)) * 0.6 + Math.sin(tt * 5.1) * 0.4);
+    const ecg = o.ecg?.[sd];
+    const nn = ecg ? 360 : n;
+    for (let i = 0; i <= nn * draw; i++) {
+      const tt = t - (1 - i / nn) * 4;
+      // heart-rate trace: a sharp QRS spike once per beat (scrolling with time), a small T wave after it
+      const ph = ecg ? (((tt * ecg + (sd === 'a' ? 0 : 0.37)) % 1) + 1) % 1 : 0;
+      const spike = ecg ? Math.exp(-(((ph - 0.1) / 0.018) ** 2)) - 0.28 * Math.exp(-(((ph - 0.14) / 0.015) ** 2)) + 0.14 * Math.exp(-(((ph - 0.38) / 0.06) ** 2)) : 0;
+      const lvl = ecg ? o.level[sd] + o.wiggle[sd] * spike : o.level[sd] + o.wiggle[sd] * (Math.sin(tt * 2.3 + (sd === 'a' ? 0 : 1.7)) * 0.6 + Math.sin(tt * 5.1) * 0.4);
+      const n = nn;
       pts.push(`${i ? 'L' : 'M'} ${((i / n) * W).toFixed(1)} ${(Hh - lvl * Hh).toFixed(1)}`);
     }
     return pts.join(' ');
   };
   return (
-    <div style={{position: 'absolute', left: 60, top: 170, width: 960, opacity: k, transform: `translateY(${(1 - k) * -20}px)`, ...GLASS, padding: '26px 30px 30px'}}>
+    <div style={{position: 'absolute', left: 60, top: o.top ?? 170, width: 960, opacity: k, transform: `translateY(${(1 - k) * -20}px)`, ...GLASS, padding: '26px 30px 30px'}}>
       <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16}}>
         <div style={LABEL}>{o.title}</div>
         <div style={{display: 'flex', gap: 26}}>
@@ -138,12 +144,53 @@ export const LineChart: React.FC<{o: Extract<Overlay, {kind: 'lineChart'}>; t: n
           <line key={g} x1={0} x2={W} y1={Hh * g} y2={Hh * g} stroke="rgba(150,175,255,0.12)" strokeWidth={1.5} />
         ))}
         {(['a', 'b'] as Side[]).map((sd) => (
-          <path key={sd} d={path(sd)} fill="none" stroke={chars[sd].color} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" style={{filter: `drop-shadow(0 0 8px ${chars[sd].color})`}} />
+          <path key={sd} d={path(sd)} fill="none" stroke={chars[sd].color} strokeWidth={o.ecg ? 5 : 6} strokeLinecap="round" strokeLinejoin="round" style={{filter: `drop-shadow(0 0 8px ${chars[sd].color})`}} />
         ))}
       </svg>
+      {o.note ? <div style={{marginTop: 18, fontFamily: BRAND.body, fontWeight: 600, fontSize: 30, color: BRAND.labelHi, letterSpacing: '0.02em'}}>{o.note}</div> : null}
     </div>
   );
 };
+
+/** energy meters: a bar per character, filling in its colour; no numbers (the levels are illustrative and sway so
+ * the lead changes hands: the video never declares a winner) */
+export const Meter: React.FC<{o: Extract<Overlay, {kind: 'meter'}>; t: number; chars: Chars}> = ({o, t, chars}) => {
+  const k = inOut(t, o.from, o.to, 0.35);
+  if (k <= 0) return null;
+  const W = 600;
+  const fill = clampI(t, o.from + 0.15, o.from + 1.4, Easing.out(Easing.cubic));
+  const sway = o.sway ?? 0.08;
+  return (
+    <div style={{position: 'absolute', left: 60, top: o.top ?? 170, width: 960, opacity: k, transform: `translateY(${(1 - k) * -20}px)`, ...GLASS, padding: '24px 34px 26px'}}>
+      <div style={{...LABEL, marginBottom: 14}}>{o.title}</div>
+      {(['a', 'b'] as Side[]).map((sd, i) => {
+        const lv = Math.max(0.05, Math.min(1, o.level[sd] + sway * Math.sin(t * 1.9 + i * Math.PI)));
+        const c = chars[sd].color;
+        return (
+          <div key={sd} style={{display: 'flex', alignItems: 'center', gap: 22, marginTop: i ? 14 : 0}}>
+            <div style={{...LABEL, width: 250, color: c, letterSpacing: '0.12em', fontSize: 27, whiteSpace: 'nowrap'}}>{o.labels?.[sd] ?? chars[sd].label}</div>
+            <div style={{position: 'relative', width: W, height: 30, borderRadius: 15, background: 'rgba(150,175,255,0.1)', overflow: 'hidden'}}>
+              <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: W * lv * fill, borderRadius: 15, background: `linear-gradient(90deg, ${c}55, ${c})`, boxShadow: `0 0 18px ${c}`}} />
+              {[0.25, 0.5, 0.75].map((g) => (
+                <div key={g} style={{position: 'absolute', left: W * g, top: 6, bottom: 6, width: 2, background: 'rgba(5,10,28,0.45)'}} />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {o.note ? <div style={{marginTop: 16, fontFamily: BRAND.body, fontWeight: 600, fontSize: 27, color: BRAND.labelHi}}>{o.note}</div> : null}
+    </div>
+  );
+};
+
+/** split-screen tag: a team-coloured label pinned to one half of a split beat */
+export const SplitTag: React.FC<{text: string; color: string; y: number; k: number}> = ({text, color, y, k}) =>
+  k <= 0 ? null : (
+    <div style={{position: 'absolute', left: 50, top: y, opacity: k, transform: `translateX(${(1 - k) * -30}px)`, display: 'flex', alignItems: 'center', gap: 14, padding: '12px 26px 12px 18px', borderRadius: 14, background: 'rgba(8,12,30,0.72)', border: `2px solid ${color}`, boxShadow: `0 0 24px ${color}55`}}>
+      <div style={{width: 20, height: 20, borderRadius: 5, background: color, boxShadow: `0 0 14px ${color}`}} />
+      <div style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 44, letterSpacing: '0.04em', color: '#fff'}}>{text}</div>
+    </div>
+  );
 
 export const Pointer: React.FC<{at: {x: number; y: number}; text: string; k: number; color: string; dx: number; dy: number}> = ({at, text, k, color, dx, dy}) => {
   if (k <= 0) return null;

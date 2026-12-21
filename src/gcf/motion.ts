@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {mixGait, WALK_3MPH, GaitParams} from '../coach/gait';
 import {face, Face} from '../coach/face';
 import type {CameraState} from '../engine/camera';
-import type {Beat, EpisodeSpec, Side} from './types';
+import type {Beat, EpisodeSpec, Side, WalkerCue} from './types';
 
 /**
  * Walker motion and cameras: pure functions of (episode, time). Walkers move along +z. Position and gait phase are
@@ -27,7 +27,7 @@ const gaitAt = (e: EpisodeSpec, b: Beat, side: Side, u: number) => {
 };
 
 const DT = 1 / 120;
-export type WalkerState = {x: number; z: number; phase: number; dist: number; g: GaitParams; face: Face; hidden: boolean; inPlace: boolean; heading: number; seat?: {sleep?: number; open?: number; pose?: 'phone' | 'type'}; sugar?: 'off' | 'on'};
+export type WalkerState = {x: number; z: number; phase: number; dist: number; g: GaitParams; face: Face; hidden: boolean; inPlace: boolean; heading: number; seat?: {sleep?: number; open?: number; pose?: 'phone' | 'type'}; sugar?: 'off' | 'on'; muscles?: WalkerCue['muscles']};
 
 /** position, phase and distance travelled (belt distance on a treadmill) at local time u of a beat */
 export const walkerState = (e: EpisodeSpec, b: Beat, side: Side, u: number): WalkerState => {
@@ -47,7 +47,7 @@ export const walkerState = (e: EpisodeSpec, b: Beat, side: Side, u: number): Wal
   const h = w.heading ?? 0;
   // seated or on a treadmill the walker stays put; otherwise it travels `dist` along its heading
   const go = w.inPlace || w.seat ? 0 : dist;
-  return {x: x0 + Math.sin(h) * go, z: w.z0 + Math.cos(h) * go, phase, dist, g: gaitAt(e, b, side, u), face: face(fc), hidden: !!w.hidden, inPlace: !!w.inPlace, heading: h, seat: w.seat, sugar: w.sugar};
+  return {x: x0 + Math.sin(h) * go, z: w.z0 + Math.cos(h) * go, phase, dist, g: gaitAt(e, b, side, u), face: face(fc), hidden: !!w.hidden, inPlace: !!w.inPlace, heading: h, seat: w.seat, sugar: w.sugar, muscles: w.muscles};
 };
 
 /** foot-contact times (s, composition clock) of a walker in a beat: phase crosses 0 (left) and 0.5 (right) */

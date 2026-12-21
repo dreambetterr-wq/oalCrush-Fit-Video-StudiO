@@ -3,7 +3,7 @@ import {AbsoluteFill, Audio, Easing, getInputProps, Sequence, staticFile, useCur
 import {AnatomicalHeart} from './science/AnatomicalHeart';
 import {BRAND} from './brand';
 import {GcfCoach} from './cast/GcfCoach';
-import {Captions, Chip, Clock, CutDip, Cta, RuleCard, Gauge, HookTitle, Hud, IconRow, LineChart, Pointer, StatBars, StudyCard, TeamTag, Vignette, Word, clampI, inOut} from './mograph';
+import {Captions, Chip, Clock, CutDip, Cta, RuleCard, Gauge, HookTitle, Hud, IconRow, LineChart, Meter, Pointer, SplitTag, StatBars, StudyCard, TeamTag, Vignette, Word, clampI, inOut} from './mograph';
 import {beatAt, cameraAt, SIDES, smooth, walkerState, xrayAt} from './motion';
 import {BELT_Y} from './sets/Lab';
 import {project, Stage} from './Stage';
@@ -107,12 +107,9 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
     dip = Math.max(dip, 0.6 * (1 - clampI(d, 0, 0.08, Easing.inOut(Easing.quad))));
   }
 
-  const on = (o: Overlay) => t >= o.from - 0.01 && t <= o.to + 0.01;
-  const tagsK = Math.max(0, ...e.overlays.filter((o) => o.kind === 'tags').map((o) => inOut(t, o.from, o.to, 0.25)));
-
-  return (
-    <AbsoluteFill style={{background: '#050a1c'}}>
-      <Stage set={beat.set} cam={cam} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} push={push} lanes={W.map((w) => {
+  const split = beat.split;
+  const scene = (sc: typeof cam, only?: Side) => (
+      <Stage set={beat.set} cam={sc} dim={beat.dim ?? 0} dpr={draft ? 0.5 : 1} push={push} lanes={W.filter((w) => !only || w.side === only).map((w) => {
         const c = e.characters[w.side];
         if (c.desk) return {x: c.x, z: 0, dist: 0, desk: true, ghost: legs ? xr : 0};
         // machine-comparison episodes (a stair-climber in the cast) show real-machine geometry on both machines
@@ -121,7 +118,7 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
         return {x: w.x, z: w.z, dist: w.dist, slope: Math.atan(c.incline ?? 0), accent: c.color, yaw: w.heading, gym};
       })}>
         {W.map((w) =>
-          w.hidden ? null : (
+          w.hidden || (only && w.side !== only) ? null : (
             <GcfCoach
               key={w.side}
               gait={{g: w.g, phase: w.phase}}
@@ -137,14 +134,38 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
               seat={w.seat ? {t, ...w.seat} : undefined}
               climb={e.characters[w.side].stair ? {t, period: e.characters[w.side].stair!.period} : undefined}
               xray={xr}
-              legs={legs && xr > 0 ? {k: xr, u, mode: w.sugar ?? 'off'} : undefined}
+              legs={legs && xr > 0 ? (w.muscles ? {k: xr, u, mode: 'work', muscles: w.muscles, color: e.characters[w.side].color} : {k: xr, u, mode: w.sugar ?? 'off'}) : undefined}
               attach={xr > 0 && !legs ? (root, rig) => <AnatomicalHeart root={root} bones={rig.bones} k={xr} t={t} fps={fps} beatHz={e.heart.beatHz[w.side]} flow={e.heart.flow[w.side]} /> : undefined}
             />
           ),
         )}
       </Stage>
+  );
+
+  const on = (o: Overlay) => t >= o.from - 0.01 && t <= o.to + 0.01;
+  const tagsK = Math.max(0, ...e.overlays.filter((o) => o.kind === 'tags').map((o) => inOut(t, o.from, o.to, 0.25)));
+
+  return (
+    <AbsoluteFill style={{background: '#050a1c'}}>
+      {split ? (
+        (['a', 'b'] as Side[]).map((sd, i) => (
+          <div key={sd} style={{position: 'absolute', left: 0, width: 1080, top: i * 960, height: 960, overflow: 'hidden'}}>
+            <div style={{position: 'absolute', left: 0, top: -480, width: 1080, height: 1920}}>{scene(cameraAt(e, {...beat, cam: split[sd]}, u), sd)}</div>
+          </div>
+        ))
+      ) : (
+        scene(cam)
+      )}
       <Vignette />
-      {!close && tagsK > 0
+      {split ? (
+        <>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 957, height: 6, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.85), rgba(255,255,255,0))', boxShadow: '0 0 18px rgba(255,255,255,0.4)'}} />
+          {split.labels
+            ? (['a', 'b'] as Side[]).map((sd, i) => <SplitTag key={sd} text={split.labels![sd]} color={e.characters[sd].color} y={i ? 1770 : 120} k={clampI(u, 0.05, 0.35, Easing.out(Easing.cubic))} />)
+            : null}
+        </>
+      ) : null}
+      {!close && !split && tagsK > 0
         ? W.filter((w) => !w.hidden).map((w) => {
             const p = proj([w.x, 2.02 + y0, w.z]);
             return p.behind || p.y < 120 ? null : <TeamTag key={w.side} c={e.characters[w.side]} x={p.x} y={p.y} k={tagsK} />;
@@ -159,6 +180,8 @@ export const GcfEpisode: React.FC<{e: EpisodeSpec; vo: VoManifest; faceStyle?: E
             return <Gauge key={i} o={o} t={t} chars={e.characters} />;
           case 'lineChart':
             return <LineChart key={i} o={o} t={t} chars={e.characters} />;
+          case 'meter':
+            return <Meter key={i} o={o} t={t} chars={e.characters} />;
           case 'pointer': {
             const w = W.find((x) => x.side === o.side)!;
             const p = proj([w.x + o.at[0], y0 + o.at[1], w.z + o.at[2]]);

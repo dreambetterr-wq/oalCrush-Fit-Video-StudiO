@@ -33,7 +33,8 @@ for (const o of e.overlays) {
   const add = (x) => x && texts.push({where: `${o.kind} @${o.from.toFixed(1)}s`, text: x});
   if (o.kind === 'title') add(o.text), add(o.sub);
   if (o.kind === 'gauge') add(o.title), o.zones.forEach(add), add(o.source);
-  if (o.kind === 'lineChart') add(o.title);
+  if (o.kind === 'lineChart') add(o.title), add(o.note);
+  if (o.kind === 'meter') add(o.title), add(o.note), o.labels && (add(o.labels.a), add(o.labels.b));
   if (o.kind === 'pointer') add(o.text);
   if (o.kind === 'study') add(o.tag), add(o.title), o.lines.forEach(add);
   if (o.kind === 'bars') add(o.title), add(o.note), o.bars.forEach((b) => (add(b.label), add(b.text)));

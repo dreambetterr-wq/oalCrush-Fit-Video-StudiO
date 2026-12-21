@@ -1,0 +1,624 @@
+{
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-01.wav",
+   "text": "Which burns more calories: walking uphill, or climbing stairs?",
+   "duration": 3.21,
+   "words": [
+    {
+     "text": "Which",
+     "start": 0,
+     "end": 0.104
+    },
+    {
+     "text": "burns",
+     "start": 0.116,
+     "end": 0.387
+    },
+    {
+     "text": "more",
+     "start": 0.399,
+     "end": 0.564
+    },
+    {
+     "text": "calories:",
+     "start": 0.576,
+     "end": 1.13
+    },
+    {
+     "text": "walking",
+     "start": 1.437,
+     "end": 1.779
+    },
+    {
+     "text": "uphill,",
+     "start": 1.79,
+     "end": 2.073
+    },
+    {
+     "text": "or",
+     "start": 2.309,
+     "end": 2.38
+    },
+    {
+     "text": "climbing",
+     "start": 2.392,
+     "end": 2.734
+    },
+    {
+     "text": "stairs?",
+     "start": 2.746,
+     "end": 3.158
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-02.wav",
+   "text": "Red walks a steep incline. Green climbs the StairMaster.",
+   "duration": 3.15,
+   "words": [
+    {
+     "text": "Red",
+     "start": 0,
+     "end": 0.163
+    },
+    {
+     "text": "walks",
+     "start": 0.175,
+     "end": 0.446
+    },
+    {
+     "text": "a",
+     "start": 0.458,
+     "end": 0.493
+    },
+    {
+     "text": "steep",
+     "start": 0.505,
+     "end": 0.776
+    },
+    {
+     "text": "incline.",
+     "start": 0.788,
+     "end": 1.213
+    },
+    {
+     "text": "Green",
+     "start": 1.552,
+     "end": 1.941
+    },
+    {
+     "text": "climbs",
+     "start": 1.953,
+     "end": 2.283
+    },
+    {
+     "text": "the",
+     "start": 2.295,
+     "end": 2.377
+    },
+    {
+     "text": "StairMaster.",
+     "start": 2.389,
+     "end": 3.096
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-03.wav",
+   "text": "Both feel brutal. So who works harder?",
+   "duration": 2.11,
+   "words": [
+    {
+     "text": "Both",
+     "start": 0,
+     "end": 0.139
+    },
+    {
+     "text": "feel",
+     "start": 0.151,
+     "end": 0.352
+    },
+    {
+     "text": "brutal.",
+     "start": 0.364,
+     "end": 0.741
+    },
+    {
+     "text": "So",
+     "start": 1.08,
+     "end": 1.292
+    },
+    {
+     "text": "who",
+     "start": 1.304,
+     "end": 1.457
+    },
+    {
+     "text": "works",
+     "start": 1.469,
+     "end": 1.705
+    },
+    {
+     "text": "harder?",
+     "start": 1.717,
+     "end": 2.071
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-04.wav",
+   "text": "Walking uphill lifts your body with every step.",
+   "duration": 2.04,
+   "words": [
+    {
+     "text": "Walking",
+     "start": 0,
+     "end": 0.338
+    },
+    {
+     "text": "uphill",
+     "start": 0.35,
+     "end": 0.574
+    },
+    {
+     "text": "lifts",
+     "start": 0.586,
+     "end": 0.822
+    },
+    {
+     "text": "your",
+     "start": 0.833,
+     "end": 0.94
+    },
+    {
+     "text": "body",
+     "start": 0.951,
+     "end": 1.27
+    },
+    {
+     "text": "with",
+     "start": 1.282,
+     "end": 1.447
+    },
+    {
+     "text": "every",
+     "start": 1.47,
+     "end": 1.635
+    },
+    {
+     "text": "step.",
+     "start": 1.647,
+     "end": 1.989
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-05.wav",
+   "text": "Versus flat walking at the same speed, your glutes and calves work harder, and burn more energy.",
+   "duration": 4.95,
+   "words": [
+    {
+     "text": "Versus",
+     "start": 0,
+     "end": 0.315
+    },
+    {
+     "text": "flat",
+     "start": 0.326,
+     "end": 0.574
+    },
+    {
+     "text": "walking",
+     "start": 0.586,
+     "end": 0.928
+    },
+    {
+     "text": "at",
+     "start": 0.94,
+     "end": 0.998
+    },
+    {
+     "text": "the",
+     "start": 1.01,
+     "end": 1.081
+    },
+    {
+     "text": "same",
+     "start": 1.093,
+     "end": 1.376
+    },
+    {
+     "text": "speed,",
+     "start": 1.388,
+     "end": 1.741
+    },
+    {
+     "text": "your",
+     "start": 2.048,
+     "end": 2.142
+    },
+    {
+     "text": "glutes",
+     "start": 2.154,
+     "end": 2.602
+    },
+    {
+     "text": "and",
+     "start": 2.614,
+     "end": 2.744
+    },
+    {
+     "text": "calves",
+     "start": 2.756,
+     "end": 3.086
+    },
+    {
+     "text": "work",
+     "start": 3.098,
+     "end": 3.31
+    },
+    {
+     "text": "harder,",
+     "start": 3.322,
+     "end": 3.664
+    },
+    {
+     "text": "and",
+     "start": 3.947,
+     "end": 4.006
+    },
+    {
+     "text": "burn",
+     "start": 4.017,
+     "end": 4.3
+    },
+    {
+     "text": "more",
+     "start": 4.312,
+     "end": 4.536
+    },
+    {
+     "text": "energy.",
+     "start": 4.548,
+     "end": 4.89
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-06.wav",
+   "text": "The StairMaster makes you step up, again and again, against gravity.",
+   "duration": 3.82,
+   "words": [
+    {
+     "text": "The",
+     "start": 0,
+     "end": 0.055
+    },
+    {
+     "text": "StairMaster",
+     "start": 0.067,
+     "end": 0.668
+    },
+    {
+     "text": "makes",
+     "start": 0.68,
+     "end": 0.916
+    },
+    {
+     "text": "you",
+     "start": 0.928,
+     "end": 1.01
+    },
+    {
+     "text": "step",
+     "start": 1.022,
+     "end": 1.329
+    },
+    {
+     "text": "up,",
+     "start": 1.34,
+     "end": 1.482
+    },
+    {
+     "text": "again",
+     "start": 1.824,
+     "end": 2.154
+    },
+    {
+     "text": "and",
+     "start": 2.237,
+     "end": 2.319
+    },
+    {
+     "text": "again,",
+     "start": 2.331,
+     "end": 2.685
+    },
+    {
+     "text": "against",
+     "start": 3.027,
+     "end": 3.322
+    },
+    {
+     "text": "gravity.",
+     "start": 3.333,
+     "end": 3.758
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-07.wav",
+   "text": "Your quads lead, with glutes and calves driving every step.",
+   "duration": 3.02,
+   "words": [
+    {
+     "text": "Your",
+     "start": 0,
+     "end": 0.079
+    },
+    {
+     "text": "quads",
+     "start": 0.09,
+     "end": 0.397
+    },
+    {
+     "text": "lead,",
+     "start": 0.409,
+     "end": 0.704
+    },
+    {
+     "text": "with",
+     "start": 1.022,
+     "end": 1.152
+    },
+    {
+     "text": "glutes",
+     "start": 1.164,
+     "end": 1.553
+    },
+    {
+     "text": "and",
+     "start": 1.565,
+     "end": 1.671
+    },
+    {
+     "text": "calves",
+     "start": 1.682,
+     "end": 1.977
+    },
+    {
+     "text": "driving",
+     "start": 1.989,
+     "end": 2.366
+    },
+    {
+     "text": "every",
+     "start": 2.39,
+     "end": 2.602
+    },
+    {
+     "text": "step.",
+     "start": 2.614,
+     "end": 2.968
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-08.wav",
+   "text": "Heart rate shows effort, not calories. Calories depend on body weight, intensity and time.",
+   "duration": 5.17,
+   "words": [
+    {
+     "text": "Heart",
+     "start": 0,
+     "end": 0.139
+    },
+    {
+     "text": "rate",
+     "start": 0.151,
+     "end": 0.304
+    },
+    {
+     "text": "shows",
+     "start": 0.316,
+     "end": 0.611
+    },
+    {
+     "text": "effort,",
+     "start": 0.623,
+     "end": 0.929
+    },
+    {
+     "text": "not",
+     "start": 1.189,
+     "end": 1.342
+    },
+    {
+     "text": "calories.",
+     "start": 1.354,
+     "end": 1.92
+    },
+    {
+     "text": "Calories",
+     "start": 2.259,
+     "end": 2.755
+    },
+    {
+     "text": "depend",
+     "start": 2.766,
+     "end": 3.12
+    },
+    {
+     "text": "on",
+     "start": 3.132,
+     "end": 3.238
+    },
+    {
+     "text": "body",
+     "start": 3.25,
+     "end": 3.592
+    },
+    {
+     "text": "weight,",
+     "start": 3.604,
+     "end": 3.875
+    },
+    {
+     "text": "intensity",
+     "start": 4.087,
+     "end": 4.618
+    },
+    {
+     "text": "and",
+     "start": 4.63,
+     "end": 4.736
+    },
+    {
+     "text": "time.",
+     "start": 4.747,
+     "end": 5.101
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-09.wav",
+   "text": "So, which one wins? The one that lets you work harder, and stay consistent.",
+   "duration": 3.86,
+   "words": [
+    {
+     "text": "So,",
+     "start": 0,
+     "end": 0.246
+    },
+    {
+     "text": "which",
+     "start": 0.281,
+     "end": 0.422
+    },
+    {
+     "text": "one",
+     "start": 0.434,
+     "end": 0.599
+    },
+    {
+     "text": "wins?",
+     "start": 0.611,
+     "end": 0.988
+    },
+    {
+     "text": "The",
+     "start": 1.328,
+     "end": 1.504
+    },
+    {
+     "text": "one",
+     "start": 1.516,
+     "end": 1.658
+    },
+    {
+     "text": "that",
+     "start": 1.67,
+     "end": 1.764
+    },
+    {
+     "text": "lets",
+     "start": 1.776,
+     "end": 1.941
+    },
+    {
+     "text": "you",
+     "start": 1.953,
+     "end": 2.012
+    },
+    {
+     "text": "work",
+     "start": 2.023,
+     "end": 2.224
+    },
+    {
+     "text": "harder,",
+     "start": 2.236,
+     "end": 2.625
+    },
+    {
+     "text": "and",
+     "start": 2.931,
+     "end": 2.99
+    },
+    {
+     "text": "stay",
+     "start": 3.002,
+     "end": 3.226
+    },
+    {
+     "text": "consistent.",
+     "start": 3.238,
+     "end": 3.816
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/gcf/incline-vs-stairmaster/vo-10.wav",
+   "text": "Incline walk or StairMaster? Tell me in the comments.",
+   "duration": 2.9,
+   "words": [
+    {
+     "text": "Incline",
+     "start": 0,
+     "end": 0.364
+    },
+    {
+     "text": "walk",
+     "start": 0.375,
+     "end": 0.694
+    },
+    {
+     "text": "or",
+     "start": 0.717,
+     "end": 0.776
+    },
+    {
+     "text": "StairMaster?",
+     "start": 0.788,
+     "end": 1.46
+    },
+    {
+     "text": "Tell",
+     "start": 1.799,
+     "end": 2.023
+    },
+    {
+     "text": "me",
+     "start": 2.035,
+     "end": 2.118
+    },
+    {
+     "text": "in",
+     "start": 2.13,
+     "end": 2.188
+    },
+    {
+     "text": "the",
+     "start": 2.2,
+     "end": 2.271
+    },
+    {
+     "text": "comments.",
+     "start": 2.283,
+     "end": 2.849
+    }
+   ]
+  }
+ ]
+}

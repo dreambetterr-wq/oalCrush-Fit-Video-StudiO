@@ -109,7 +109,10 @@ for (const b of e.beats) {
     if (b.walkers[side].hidden) continue;
     const near = close ? (b.cam.follow === side ? 1 : 0.4) : Math.min(1, 3.2 / b.cam.dist);
     const g = (b.set === 'lab' ? 0.09 : b.set === 'park' ? 0.11 : 0.14) * near * (b.dim ? 0.6 : 1) * MIX.steps;
-    for (const at of motion.footContacts(e, b, side)) {
+    // stair-climber (PoseRig.stairClimb): a foot lands on a tread at every whole tread of travel (t = k·period)
+    const st = e.characters[side].stair;
+    const contacts = st ? Array.from({length: Math.ceil((b.to - b.from) / st.period) + 1}, (_, i) => (Math.ceil(b.from / st.period) + i) * st.period).filter((x) => x >= b.from && x < b.to) : motion.footContacts(e, b, side);
+    for (const at of contacts) {
       add(step, at, g * (0.85 + 0.3 * Math.abs(rnd())));
       steps++;
     }

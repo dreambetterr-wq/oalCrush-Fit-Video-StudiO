@@ -56,6 +56,8 @@ export type WalkerCue = {
   sugar?: 'off' | 'on';
   /** walking direction (rad about +y; 0 = +z toward the front camera, π = away) */
   heading?: number;
+  /** x-ray legs beat: light only these muscles, in the character's colour (mode 'work', no sugar particles) */
+  muscles?: ('glutes' | 'quads' | 'hamstrings' | 'calves' | 'shins')[];
 };
 
 export type CameraSpec = {
@@ -84,6 +86,9 @@ export type Beat = {
   /** photo-plate sets: a slow 2D push on the whole frame (plate + 3D together, so they never drift): scale from → to,
    * centred on (x, y) as a fraction of the frame */
   push?: {from: number; to: number; x?: number; y?: number};
+  /** split screen (9:16 stacked): the top half shows character a through camera `a`, the bottom half character b
+   * through camera `b`; each half is the middle band of a full-frame render. `labels`: a tag in each half */
+  split?: {a: CameraSpec; b: CameraSpec; labels?: Record<Side, string>};
   /** what this beat is for (shown in the rhythm report) */
   role: 'hook' | 'setup' | 'mechanism' | 'data' | 'study' | 'result' | 'nuance' | 'rule' | 'cta';
 };
@@ -93,7 +98,9 @@ export type Overlay =
   | {kind: 'title'; from: number; to: number; text: string; sub?: string}
   | {kind: 'tags'; from: number; to: number}
   | {kind: 'gauge'; from: number; to: number; title: string; zones: string[]; needles: Record<Side, number>; source: string}
-  | {kind: 'lineChart'; from: number; to: number; title: string; level: Record<Side, number>; wiggle: Record<Side, number>}
+  | {kind: 'lineChart'; from: number; to: number; title: string; level: Record<Side, number>; wiggle: Record<Side, number>; /** heart-rate trace: a pulse spike per beat at this rate (beats per second of the chart's 4 s window) */ ecg?: Record<Side, number>; /** small note under the chart */ note?: string; /** card top (px, default 170) */ top?: number}
+  /** energy meters: one bar per character in its colour, no numbers; levels sway so neither bar stays ahead */
+  | {kind: 'meter'; from: number; to: number; title: string; level: Record<Side, number>; /** sway amplitude (0..1, default 0.08) */ sway?: number; note?: string; /** card top (px) */ top?: number; labels?: Record<Side, string>}
   | {kind: 'pointer'; from: number; to: number; side: Side; text: string; at: [number, number, number]; dx: number; dy: number}
   | {kind: 'study'; from: number; to: number; tag: string; title: string; lines: string[]; /** spoken word that reveals each line ('' = after the previous) */ cues?: string[]}
   | {kind: 'bars'; from: number; to: number; title: string; bars: {label: string; value: number; text: string; cue: string; /** this bar's colour (default: the card's) */ color?: string}[]; note: string; color: string; /** note colour (default: label grey) */ noteColor?: string}

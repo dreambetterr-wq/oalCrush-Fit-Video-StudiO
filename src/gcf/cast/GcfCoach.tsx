@@ -128,7 +128,7 @@ export const GcfCoach: React.FC<{
    * left hand on the knee with the fingers together; the gait is ignored */
   seat?: {t: number; sleep?: number; open?: number; pose?: 'phone' | 'type'};
   /** x-ray legs beat: leg muscles lit (grey 'off' / green 'on') and blood-sugar particles in the leg vessels */
-  legs?: {k: number; u: number; mode: 'off' | 'on'};
+  legs?: LegsXray;
   /** climbing a stair-climber in place (PoseRig.stairClimb at time `t`, one tread per `period` s); the gait is ignored */
   climb?: {t: number; period: number};
 }> = ({faceStyle = 'cartoon', face, seat, legs, climb, ...p}) => {
@@ -136,10 +136,14 @@ export const GcfCoach: React.FC<{
   const ip = getInputProps() as {probe?: boolean; hands?: 'gait' | 'relaxed'; handSteps?: string};
   const probe = Boolean(ip.probe);
   const relaxedHands = ip.hands !== 'gait';
-  const act = legs ? legAct(legs, p.gait.phase) : undefined;
+  const act = legs ? legAct(legs, climb ? climb.t / climb.period / 2 : p.gait.phase) : undefined;
   const f = faceStyle === 'subtle' ? ({...face, ...SUBTLE, smile: Math.min(0.15, face.smile), brow: face.brow * 0.5, tilt: face.tilt * 0.5} as Face) : faceStyle === 'refined' ? refine(face) : face;
   if (climb) {
+    // KitCoach (src/reels, kept as is) renders no `attach` in pose mode: the heart is drawn here, in a sibling that
+    // React renders right after KitCoach's subtree (so after the pose), placed in the same body frame
+    const cap: LateCap = {root: null, rig: null};
     return (
+      <>
       <KitCoach
         {...p}
         face={f}
@@ -147,8 +151,12 @@ export const GcfCoach: React.FC<{
         attach={undefined}
         pose={(rig) => {
           rig.stairClimb(climb.t, {period: climb.period});
+          cap.rig = rig;
         }}
         onPose={(root) => {
+          cap.root = root;
+          // KitCoach can pose after a later, self-triggered render (its kit logo loads async): tell the heart
+          if (cap.notify) queueMicrotask(cap.notify);
           bodyLook(root, false, legs);
           xrayPrepass(root, p.xray ?? 0);
           legSugar(root, legs);
@@ -160,6 +168,21 @@ export const GcfCoach: React.FC<{
           else (m.material as THREE.MeshStandardMaterial).opacity = faceStyle === 'refined' ? 0.86 : 0.72;
         }}
       />
+      {p.attach ? (
+        <Late
+          cap={cap}
+          render={() => (
+            cap.root && cap.rig ? (
+              <group position={p.position} rotation={[0, p.rotationY ?? 0, 0]}>
+                <group position={cap.rig.bodyPos.toArray()} quaternion={cap.rig.bodyQ.toArray() as [number, number, number, number]}>
+                  {p.attach!(cap.root, cap.rig)}
+                </group>
+              </group>
+            ) : null)
+          }
+        />
+      ) : null}
+      </>
     );
   }
   if (seat) {
@@ -244,6 +267,15 @@ export const GcfCoach: React.FC<{
   );
 };
 
+/** renders `render()` after the coach has posed: at its own turn in React's work loop, and again whenever the coach
+ * poses later on its own (cap.notify) */
+type LateCap = {root: THREE.Object3D | null; rig: PoseRig | null; notify?: () => void};
+const Late: React.FC<{cap: LateCap; render: () => React.ReactNode}> = ({cap, render}) => {
+  const [, bump] = React.useState(0);
+  cap.notify = () => bump((n) => n + 1);
+  return <>{render()}</>;
+};
+
 /** the phone in a seated coach's hand(s): a child of the root, at the lane-space frame mapped through the body */
 const placePhone = (root: THREE.Object3D, held: {pos: THREE.Vector3; quat: THREE.Quaternion} | null, body: {pos: THREE.Vector3; quat: THREE.Quaternion} | null) => {
   let ph = root.userData.gcfPhone as THREE.Group | undefined;
@@ -277,22 +309,32 @@ const placePhone = (root: THREE.Object3D, held: {pos: THREE.Vector3; quat: THREE
 };
 
 /** leg-muscle activation for the x-ray legs beat: idle grey ('off'), working green with the steps ('on') */
-const legAct = (legs: {k: number; mode: 'off' | 'on'}, phase: number) => {
-  const a = legs.mode === 'on' ? (0.82 + 0.18 * Math.abs(Math.sin(phase * Math.PI * 2))) * legs.k : 0.5 * legs.k;
-  return {glutes: a, quads: a, hamstrings: a, calves: a, shins: a};
+const legAct = (legs: LegsXray, phase: number) => {
+  const a = legs.mode !== 'off' ? (0.82 + 0.18 * Math.abs(Math.sin(phase * Math.PI * 2))) * legs.k : 0.5 * legs.k;
+  if (legs.mode !== 'work') return {glutes: a, quads: a, hamstrings: a, calves: a, shins: a};
+  // 'work': only the listed muscles light up (in the team colour); the rest stay faint
+  const lo = 0.12 * legs.k;
+  const on = new Set(legs.muscles ?? []);
+  return {glutes: on.has('glutes') ? a : lo, quads: on.has('quads') ? a : lo, hamstrings: on.has('hamstrings') ? a : lo, calves: on.has('calves') ? a : lo, shins: on.has('shins') ? a : lo};
 };
+
+export type LegMuscle = 'glutes' | 'quads' | 'hamstrings' | 'calves' | 'shins';
+/** x-ray legs beat: 'off' grey idle muscles + sugar · 'on' green working + sugar · 'work' the listed muscles lit in `color`, no sugar */
+export type LegsXray = {k: number; u: number; mode: 'off' | 'on' | 'work'; muscles?: LegMuscle[]; color?: string};
 
 const MUSCLE_ON = new THREE.Color('#8CF24A');
 const MUSCLE_OFF = new THREE.Color('#5d6474');
 const MUSCLE_DEFAULT = new THREE.Color('#3D7BFF');
 /** per-frame material state: shirt hem (raised when seated), muscle colour of the legs beat */
-const bodyLook = (root: THREE.Object3D, seated: boolean, legs?: {mode: 'off' | 'on'}) => {
+const WORK = new THREE.Color();
+const bodyLook = (root: THREE.Object3D, seated: boolean, legs?: LegsXray) => {
+  if (legs?.mode === 'work') WORK.set(legs.color ?? '#8CF24A');
   root.traverse((o) => {
     const sm = o as THREE.SkinnedMesh;
     if (!sm.isSkinnedMesh || sm.userData.gcfPre === true) return;
     const ud = (sm.material as THREE.Material).userData as Record<string, {value: unknown}>;
     if (ud.uHem) ud.uHem.value = seated ? 0.582 : 0.555;
-    if (ud.uBlue) (ud.uBlue.value as THREE.Color).copy(legs ? (legs.mode === 'on' ? MUSCLE_ON : MUSCLE_OFF) : MUSCLE_DEFAULT);
+    if (ud.uBlue) (ud.uBlue.value as THREE.Color).copy(legs ? (legs.mode === 'work' ? WORK : legs.mode === 'on' ? MUSCLE_ON : MUSCLE_OFF) : MUSCLE_DEFAULT);
   });
 };
 
@@ -313,10 +355,10 @@ const hash = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
-const legSugar = (root: THREE.Object3D, legs?: {k: number; u: number; mode: 'off' | 'on'}) => {
+const legSugar = (root: THREE.Object3D, legs?: LegsXray) => {
   type Sugar = {grp: THREE.Group; core: THREE.InstancedMesh; halo: THREE.InstancedMesh; vessels: THREE.Mesh[]};
   let S = root.userData.gcfSugar as Sugar | undefined;
-  if (!legs) {
+  if (!legs || legs.mode === 'work') {
     if (S) S.grp.visible = false;
     return;
   }
