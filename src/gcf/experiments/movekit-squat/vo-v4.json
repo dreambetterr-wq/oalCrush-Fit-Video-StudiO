@@ -1,0 +1,455 @@
+{
+ "voice": "en-US-AndrewMultilingualNeural",
+ "duration": 33.14,
+ "phrases": [
+  {
+   "id": "hook",
+   "text": "Deep squat or half squat?",
+   "start": 0.12,
+   "end": 1.64,
+   "words": [
+    {
+     "text": "Deep",
+     "start": 0.12,
+     "end": 0.234
+    },
+    {
+     "text": "squat",
+     "start": 0.246,
+     "end": 0.647
+    },
+    {
+     "text": "or",
+     "start": 0.812,
+     "end": 0.894
+    },
+    {
+     "text": "half",
+     "start": 0.894,
+     "end": 1.13
+    },
+    {
+     "text": "squat",
+     "start": 1.13,
+     "end": 1.555
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "text": "Which one actually builds more muscle?",
+   "start": 1.94,
+   "end": 3.58,
+   "words": [
+    {
+     "text": "Which",
+     "start": 1.94,
+     "end": 1.995
+    },
+    {
+     "text": "one",
+     "start": 1.995,
+     "end": 2.101
+    },
+    {
+     "text": "actually",
+     "start": 2.101,
+     "end": 2.349
+    },
+    {
+     "text": "builds",
+     "start": 2.361,
+     "end": 2.762
+    },
+    {
+     "text": "more",
+     "start": 2.773,
+     "end": 2.986
+    },
+    {
+     "text": "muscle",
+     "start": 2.986,
+     "end": 3.516
+    }
+   ]
+  },
+  {
+   "id": "study",
+   "text": "Researchers followed 17 men for 10 weeks.",
+   "start": 4.08,
+   "end": 7.3,
+   "words": [
+    {
+     "text": "Researchers",
+     "start": 4.08,
+     "end": 4.627
+    },
+    {
+     "text": "followed",
+     "start": 4.627,
+     "end": 5.101
+    },
+    {
+     "text": "17",
+     "start": 5.222,
+     "end": 5.829
+    },
+    {
+     "text": "men",
+     "start": 5.829,
+     "end": 6.169
+    },
+    {
+     "text": "for",
+     "start": 6.339,
+     "end": 6.472
+    },
+    {
+     "text": "10",
+     "start": 6.472,
+     "end": 6.739
+    },
+    {
+     "text": "weeks",
+     "start": 6.739,
+     "end": 7.225
+    }
+   ]
+  },
+  {
+   "id": "twist",
+   "text": "And here\u2019s the twist\u2026",
+   "start": 7.7,
+   "end": 8.9,
+   "words": [
+    {
+     "text": "And",
+     "start": 7.7,
+     "end": 7.739
+    },
+    {
+     "text": "here\u2019s",
+     "start": 7.739,
+     "end": 8.104
+    },
+    {
+     "text": "the",
+     "start": 8.104,
+     "end": 8.195
+    },
+    {
+     "text": "twist",
+     "start": 8.195,
+     "end": 8.807
+    }
+   ]
+  },
+  {
+   "id": "quads",
+   "text": "Both groups grew their quads.",
+   "start": 9.55,
+   "end": 11.08,
+   "words": [
+    {
+     "text": "Both",
+     "start": 9.55,
+     "end": 9.754
+    },
+    {
+     "text": "groups",
+     "start": 9.755,
+     "end": 10.091
+    },
+    {
+     "text": "grew",
+     "start": 10.103,
+     "end": 10.307
+    },
+    {
+     "text": "their",
+     "start": 10.307,
+     "end": 10.44
+    },
+    {
+     "text": "quads",
+     "start": 10.452,
+     "end": 11.017
+    }
+   ]
+  },
+  {
+   "id": "glutes",
+   "text": "But the deep squat group had bigger gains in glutes:",
+   "start": 11.53,
+   "end": 14.33,
+   "words": [
+    {
+     "text": "But",
+     "start": 11.53,
+     "end": 11.587
+    },
+    {
+     "text": "the",
+     "start": 11.587,
+     "end": 11.682
+    },
+    {
+     "text": "deep",
+     "start": 11.694,
+     "end": 11.908
+    },
+    {
+     "text": "squat",
+     "start": 11.908,
+     "end": 12.265
+    },
+    {
+     "text": "group",
+     "start": 12.277,
+     "end": 12.563
+    },
+    {
+     "text": "had",
+     "start": 12.741,
+     "end": 12.92
+    },
+    {
+     "text": "bigger",
+     "start": 13.015,
+     "end": 13.301
+    },
+    {
+     "text": "gains",
+     "start": 13.301,
+     "end": 13.61
+    },
+    {
+     "text": "in",
+     "start": 13.61,
+     "end": 13.682
+    },
+    {
+     "text": "glutes",
+     "start": 13.694,
+     "end": 14.265
+    }
+   ]
+  },
+  {
+   "id": "glutesNum",
+   "text": "6.7% versus 2.2%.",
+   "start": 14.51,
+   "end": 17.85,
+   "words": [
+    {
+     "text": "6.7%",
+     "start": 14.51,
+     "end": 15.807
+    },
+    {
+     "text": "versus",
+     "start": 15.82,
+     "end": 16.309
+    },
+    {
+     "text": "2.2%",
+     "start": 16.323,
+     "end": 17.777
+    }
+   ]
+  },
+  {
+   "id": "adductors",
+   "text": "And inner thighs?",
+   "start": 18.4,
+   "end": 19.55,
+   "words": [
+    {
+     "text": "And",
+     "start": 18.4,
+     "end": 18.503
+    },
+    {
+     "text": "inner",
+     "start": 18.613,
+     "end": 18.846
+    },
+    {
+     "text": "thighs",
+     "start": 18.858,
+     "end": 19.496
+    }
+   ]
+  },
+  {
+   "id": "adductorsNum",
+   "text": "6.2% versus 2.7%.",
+   "start": 19.77,
+   "end": 23.51,
+   "words": [
+    {
+     "text": "6.2%",
+     "start": 19.77,
+     "end": 21.026
+    },
+    {
+     "text": "versus",
+     "start": 21.135,
+     "end": 21.664
+    },
+    {
+     "text": "2.7%",
+     "start": 21.8,
+     "end": 23.431
+    }
+   ]
+  },
+  {
+   "id": "conclusion",
+   "text": "So, deeper squats had an advantage for glutes and adductors in this study.",
+   "start": 24.11,
+   "end": 28.43,
+   "words": [
+    {
+     "text": "So",
+     "start": 24.11,
+     "end": 24.256
+    },
+    {
+     "text": "deeper",
+     "start": 24.256,
+     "end": 24.613
+    },
+    {
+     "text": "squats",
+     "start": 24.625,
+     "end": 25.316
+    },
+    {
+     "text": "had",
+     "start": 25.53,
+     "end": 25.709
+    },
+    {
+     "text": "an",
+     "start": 25.709,
+     "end": 25.768
+    },
+    {
+     "text": "advantage",
+     "start": 25.768,
+     "end": 26.244
+    },
+    {
+     "text": "for",
+     "start": 26.244,
+     "end": 26.387
+    },
+    {
+     "text": "glutes",
+     "start": 26.387,
+     "end": 26.97
+    },
+    {
+     "text": "and",
+     "start": 27.078,
+     "end": 27.209
+    },
+    {
+     "text": "adductors",
+     "start": 27.209,
+     "end": 27.709
+    },
+    {
+     "text": "in",
+     "start": 27.709,
+     "end": 27.816
+    },
+    {
+     "text": "this",
+     "start": 27.828,
+     "end": 27.97
+    },
+    {
+     "text": "study",
+     "start": 27.97,
+     "end": 28.363
+    }
+   ]
+  },
+  {
+   "id": "quadsAgain",
+   "text": "But your quads?",
+   "start": 28.83,
+   "end": 29.61,
+   "words": [
+    {
+     "text": "But",
+     "start": 28.83,
+     "end": 28.869
+    },
+    {
+     "text": "your",
+     "start": 28.869,
+     "end": 28.943
+    },
+    {
+     "text": "quads",
+     "start": 28.943,
+     "end": 29.543
+    }
+   ]
+  },
+  {
+   "id": "similar",
+   "text": "Pretty similar.",
+   "start": 29.79,
+   "end": 30.54,
+   "words": [
+    {
+     "text": "Pretty",
+     "start": 29.79,
+     "end": 29.943
+    },
+    {
+     "text": "similar",
+     "start": 29.943,
+     "end": 30.459
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "text": "Team Deep or Team Half?",
+   "start": 31.14,
+   "end": 33.09,
+   "words": [
+    {
+     "text": "Team",
+     "start": 31.14,
+     "end": 31.332
+    },
+    {
+     "text": "Deep",
+     "start": 31.345,
+     "end": 31.633
+    },
+    {
+     "text": "or",
+     "start": 31.982,
+     "end": 32.138
+    },
+    {
+     "text": "Team",
+     "start": 32.246,
+     "end": 32.546
+    },
+    {
+     "text": "Half",
+     "start": 32.546,
+     "end": 33.003
+    }
+   ]
+  }
+ ]
+}

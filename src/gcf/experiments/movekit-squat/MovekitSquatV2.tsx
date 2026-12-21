@@ -16,37 +16,37 @@ import META from '../../../../public/gcf/movekit/barbell-squat/meta.json';
  */
 const FPS = 30;
 export const MK3_SECONDS = 24;
-type Team = 'deep' | 'half';
-type Track = {img: string[]; depth: number[]; glutes: number[][]; quads: number[][]};
-const TR = MOTION as unknown as Record<Team, Track>;
-const C = META.crop as {w: number; h: number};
-const N = TR.deep.img.length; // 123, the shared cycle
-const OFFSET = 51; // cycle index at frame 0 → first bottom (index 87) lands at 1.2 s
+export type Team = 'deep' | 'half';
+export type Track = {img: string[]; depth: number[]; glutes: number[][]; quads: number[][]};
+export const TR = MOTION as unknown as Record<Team, Track>;
+export const C = META.crop as {w: number; h: number};
+export const N = TR.deep.img.length; // 123, the shared cycle
+export const OFFSET = 51; // cycle index at frame 0 → first bottom (index 87) lands at 1.2 s
 const BOTTOM_IDX = TR.deep.depth.indexOf(Math.max(...TR.deep.depth));
-const idx = (f: number) => (((f + OFFSET) % N) + N) % N;
+export const idx = (f: number) => (((f + OFFSET) % N) + N) % N;
 /** composition times (s) of every bottom, for beats */
 export const BOTTOMS = Array.from({length: 7}, (_, k) => (BOTTOM_IDX - OFFSET + k * N) / FPS).filter((t) => t >= 0 && t < MK3_SECONDS);
 
-const GREEN = BRAND.green;
-const RED = BRAND.red;
-const COL = {deep: GREEN, half: RED};
-const NAME = {deep: 'TEAM DEEP', half: 'TEAM HALF'};
+export const GREEN = BRAND.green;
+export const RED = BRAND.red;
+export const COL = {deep: GREEN, half: RED};
+export const NAME = {deep: 'TEAM DEEP', half: 'TEAM HALF'};
 
 // ── stage: both figures on one floor
-const S = 0.84;
-const FLOOR = 1480;
-const FEET = 1022;
-const X0 = {deep: 20, half: 565};
-const stagePt = (t: Team, p: number[]) => ({x: X0[t] + p[0] * S, y: FLOOR - (FEET - p[1]) * S});
+export const S = 0.84;
+export const FLOOR = 1480;
+export const FEET = 1022;
+export const X0 = {deep: 20, half: 565};
+export const stagePt = (t: Team, p: number[]) => ({x: X0[t] + p[0] * S, y: FLOOR - (FEET - p[1]) * S});
 
 // ── easing helpers
-const cl = (v: number) => Math.min(1, Math.max(0, v));
-const k01 = (t: number, a: number, b: number, e = Easing.out(Easing.cubic)) => e(cl((t - a) / (b - a)));
-const win = (t: number, a: number, b: number, d = 0.3) => Math.min(k01(t, a, a + d), 1 - k01(t, b - d, b));
+export const cl = (v: number) => Math.min(1, Math.max(0, v));
+export const k01 = (t: number, a: number, b: number, e = Easing.out(Easing.cubic)) => e(cl((t - a) / (b - a)));
+export const win = (t: number, a: number, b: number, d = 0.3) => Math.min(k01(t, a, a + d), 1 - k01(t, b - d, b));
 const near = (t: number, at: number, d: number) => Math.max(0, 1 - Math.abs(t - at) / d);
 
 // ── 2D camera: shots (hard cut at each `from`), eased between two framings, plus handheld drift and impact shake
-type Cam = {s: number; cx: number; cy: number; r: number};
+export type Cam = {s: number; cx: number; cy: number; r: number};
 type Shot = {from: number; to: number; a: Cam; b: Cam; e?: (x: number) => number};
 const io = Easing.inOut(Easing.cubic);
 const SHOTS: Shot[] = [
@@ -83,11 +83,11 @@ const camAt = (t: number): Cam => {
   };
 };
 /** CSS transform for a layer with parallax p (1 = moves with the figures) */
-const layerTf = (c: Cam, p: number) => {
+export const layerTf = (c: Cam, p: number) => {
   const s = 1 + (c.s - 1) * p;
   return `translate(540px, 960px) rotate(${c.r * p}deg) scale(${s}) translate(${-(540 + (c.cx - 540) * p)}px, ${-(960 + (c.cy - 960) * p)}px)`;
 };
-const toScreen = (c: Cam, p: {x: number; y: number}) => {
+export const toScreen = (c: Cam, p: {x: number; y: number}) => {
   const dx = (p.x - c.cx) * c.s;
   const dy = (p.y - c.cy) * c.s;
   const a = (c.r * Math.PI) / 180;
@@ -101,7 +101,7 @@ const rnd = (i: number) => {
 };
 
 // ── layers
-const Backdrop: React.FC<{cam: Cam; t: number; lights: number; deepBoost: number}> = ({cam, t, lights, deepBoost}) => (
+export const Backdrop: React.FC<{cam: Cam; t: number; lights: number; deepBoost: number}> = ({cam, t, lights, deepBoost}) => (
   <AbsoluteFill style={{background: '#04060c', overflow: 'hidden'}}>
     <AbsoluteFill style={{transform: layerTf(cam, 0.45), transformOrigin: '0 0'}}>
       {/* back wall haze, two coloured washes */}
@@ -142,7 +142,7 @@ const Backdrop: React.FC<{cam: Cam; t: number; lights: number; deepBoost: number
 );
 
 /** top-down volumetric beam over each lifter (stage space, slightly behind the figures) */
-const Beams: React.FC<{cam: Cam; lights: number; pulse: Record<Team, number>; deepBoost: number}> = ({cam, lights, pulse, deepBoost}) => (
+export const Beams: React.FC<{cam: Cam; lights: number; pulse: Record<Team, number>; deepBoost: number}> = ({cam, lights, pulse, deepBoost}) => (
   <AbsoluteFill style={{transform: layerTf(cam, 0.96), transformOrigin: '0 0', mixBlendMode: 'screen', pointerEvents: 'none'}}>
     {(['deep', 'half'] as Team[]).map((tm) => {
       const cx = X0[tm] + 300 * S;
@@ -154,7 +154,7 @@ const Beams: React.FC<{cam: Cam; lights: number; pulse: Record<Team, number>; de
   </AbsoluteFill>
 );
 
-const Dust: React.FC<{cam: Cam; t: number; front: boolean; lights: number}> = ({cam, t, front, lights}) => (
+export const Dust: React.FC<{cam: Cam; t: number; front: boolean; lights: number}> = ({cam, t, front, lights}) => (
   <AbsoluteFill style={{transform: layerTf(cam, front ? 1.35 : 0.7), transformOrigin: '0 0', pointerEvents: 'none'}}>
     {Array.from({length: front ? 9 : 34}, (_, i) => {
       const j = i + (front ? 100 : 0);
@@ -196,17 +196,17 @@ const Lifter: React.FC<{team: Team; k: number; dim: number; glowMax: number}> = 
 };
 
 // ── graphics
-const H1: React.CSSProperties = {fontFamily: BRAND.title, fontWeight: 800, color: '#fff', letterSpacing: '-0.01em', lineHeight: 1.0, textShadow: '0 6px 34px rgba(0,0,0,0.8)'};
-const BODY: React.CSSProperties = {fontFamily: BRAND.body, fontWeight: 600, fontSize: 42, color: BRAND.labelHi, lineHeight: 1.25};
+export const H1: React.CSSProperties = {fontFamily: BRAND.title, fontWeight: 800, color: '#fff', letterSpacing: '-0.01em', lineHeight: 1.0, textShadow: '0 6px 34px rgba(0,0,0,0.8)'};
+export const BODY: React.CSSProperties = {fontFamily: BRAND.body, fontWeight: 600, fontSize: 42, color: BRAND.labelHi, lineHeight: 1.25};
 
-const Slam: React.FC<{t: number; at: number; children: React.ReactNode; style?: React.CSSProperties; poster?: boolean}> = ({t, at, children, style, poster}) => {
+export const Slam: React.FC<{t: number; at: number; children: React.ReactNode; style?: React.CSSProperties; poster?: boolean}> = ({t, at, children, style, poster}) => {
   if (poster) return <span style={{display: 'inline-block', ...style}}>{children}</span>;
   if (t < at) return null;
   const k = k01(t, at, at + 0.18, Easing.out(Easing.back(2.2)));
   return <span style={{display: 'inline-block', transform: `scale(${1.6 - 0.6 * k})`, opacity: cl((t - at) / 0.06), ...style}}>{children}</span>;
 };
 
-const TeamTag: React.FC<{team: Team; x: number; y: number; k: number}> = ({team, x, y, k}) =>
+export const TeamTag: React.FC<{team: Team; x: number; y: number; k: number}> = ({team, x, y, k}) =>
   k <= 0 ? null : (
     <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, ${(1 - k) * -26}px)`, opacity: k, display: 'flex', alignItems: 'center', gap: 14, padding: '12px 26px', borderRadius: 14, background: 'rgba(6,9,20,0.8)', border: `2px solid ${COL[team]}`, boxShadow: `0 0 26px ${COL[team]}55`, whiteSpace: 'nowrap'}}>
       <div style={{width: 18, height: 18, borderRadius: 5, background: COL[team], boxShadow: `0 0 12px ${COL[team]}`}} />
