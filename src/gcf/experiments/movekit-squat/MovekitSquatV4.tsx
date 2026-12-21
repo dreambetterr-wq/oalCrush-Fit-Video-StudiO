@@ -98,6 +98,7 @@ const focus = (t: number) => ({
 });
 type Focus = ReturnType<typeof focus>;
 
+const hex = (a: number) => Math.round(cl(a) * 255).toString(16).padStart(2, '0');
 const maskCss = (url: string): React.CSSProperties => ({WebkitMaskImage: `url(${url})`, maskImage: `url(${url})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat'});
 
 /** the adductor group seen "through" the thigh: from the pubis (front of the hip crease) along the back of the femur
@@ -146,7 +147,8 @@ const AdductorXray: React.FC<{img: string; team: Team; k: number}> = ({img, team
   );
 };
 
-const Lifter: React.FC<{team: Team; k: number; fo: Focus; depthGlow: number}> = ({team, k, fo, depthGlow}) => {
+/** bloom: 1 = V4 as approved; < 1 scales every glow layer (halo, muscle highlight, depth glow), nothing else */
+const Lifter: React.FC<{team: Team; k: number; fo: Focus; depthGlow: number; bloom?: number}> = ({team, k, fo, depthGlow, bloom = 1}) => {
   const tr = TR[team];
   const img = tr.img[k];
   const c = COL[team];
@@ -163,7 +165,7 @@ const Lifter: React.FC<{team: Team; k: number; fo: Focus; depthGlow: number}> = 
   return (
     <div>
       <div style={{position: 'absolute', left: X0[team] + 300 * S - 200, top: FLOOR - 26, width: 400, height: 52, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.35) 45%, transparent 72%)'}} />
-      <Img src={url('')} style={{...box, filter: `drop-shadow(0 0 1.5px ${c}) drop-shadow(0 0 20px ${c}66) brightness(${0.9 + 0.05 * d}) contrast(1.12)`}} />
+      <Img src={url('')} style={{...box, filter: `drop-shadow(0 0 ${1.5 * Math.min(1, bloom * 1.6)}px ${c}${hex(Math.min(1, bloom * 1.6))}) drop-shadow(0 0 ${20 * Math.sqrt(bloom)}px ${c}${hex(0.4 * bloom)}) brightness(${0.9 + 0.05 * d}) contrast(1.12)`}} />
       {/* masks must be decoded before capture */}
       {['m_', 'mq_', 'mg_'].map((m) => <Img key={m} src={url(m)} style={{position: 'absolute', width: 1, height: 1, opacity: 0}} />)}
       {layers.map((l) => (
@@ -171,16 +173,16 @@ const Lifter: React.FC<{team: Team; k: number; fo: Focus; depthGlow: number}> = 
           {l.mute > 0.01 ? <div style={{...box, ...maskCss(url(l.m)), background: '#8a8f99', mixBlendMode: 'saturation', opacity: 0.9 * l.mute}} /> : null}
           {l.glow > 0.01 ? (
             <>
-              <div style={{...box, ...maskCss(url(l.m)), background: '#ff4a2a', mixBlendMode: 'screen', opacity: 0.6 * l.glow}} />
-              <div style={{...box, ...maskCss(url(l.m)), background: '#ff7040', mixBlendMode: 'screen', opacity: 0.7 * l.glow, filter: 'blur(10px)'}} />
+              <div style={{...box, ...maskCss(url(l.m)), background: '#ff4a2a', mixBlendMode: 'screen', opacity: 0.6 * l.glow * bloom}} />
+              <div style={{...box, ...maskCss(url(l.m)), background: '#ff7040', mixBlendMode: 'screen', opacity: 0.7 * l.glow * bloom, filter: `blur(${10 * Math.sqrt(bloom)}px)`}} />
             </>
           ) : null}
         </React.Fragment>
       ))}
       {depthOnly > 0.01 ? (
         <>
-          <div style={{...box, ...maskCss(url('m_')), background: '#ff4a2a', mixBlendMode: 'screen', opacity: 0.55 * depthOnly}} />
-          <div style={{...box, ...maskCss(url('m_')), background: '#ff6a3a', mixBlendMode: 'screen', opacity: 0.6 * depthOnly, filter: 'blur(9px)'}} />
+          <div style={{...box, ...maskCss(url('m_')), background: '#ff4a2a', mixBlendMode: 'screen', opacity: 0.55 * depthOnly * bloom}} />
+          <div style={{...box, ...maskCss(url('m_')), background: '#ff6a3a', mixBlendMode: 'screen', opacity: 0.6 * depthOnly * bloom, filter: `blur(${9 * Math.sqrt(bloom)}px)`}} />
         </>
       ) : null}
       <AdductorXray img={img} team={team} k={fo.adductors} />
@@ -241,7 +243,7 @@ const Chart: React.FC<{row: Row; t: number; big: boolean; hl: number}> = ({row, 
 };
 const NOTE = 'Change in muscle volume after 10 weeks · Kubo et al. 2019 · 17 young men · MRI';
 
-export const MovekitSquatV4: React.FC = () => {
+export const MovekitSquatV4: React.FC<{bloom?: number}> = ({bloom = 1}) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const cam = camAt(t);
@@ -261,12 +263,12 @@ export const MovekitSquatV4: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: '#04060c', overflow: 'hidden'}}>
-      <Backdrop cam={cam} t={t} lights={lights} deepBoost={deepBoost} />
+      <Backdrop cam={cam} t={t} lights={lights} deepBoost={deepBoost} pool={bloom === 1 ? 1 : 0.6} />
       <Dust cam={cam} t={t} front={false} lights={lights} />
       <Beams cam={cam} lights={lights} pulse={{deep: cl(d.deep), half: cl(d.half / 0.5)}} deepBoost={deepBoost} />
       <AbsoluteFill style={{transform: layerTf(cam, 1), transformOrigin: '0 0'}}>
         {(['deep', 'half'] as Team[]).map((tm) => (
-          <Lifter key={tm} team={tm} k={k} fo={fo} depthGlow={depthGlow} />
+          <Lifter key={tm} team={tm} k={k} fo={fo} depthGlow={depthGlow} bloom={bloom} />
         ))}
       </AbsoluteFill>
       <Dust cam={cam} t={t} front lights={lights} />
@@ -368,3 +370,7 @@ export const MovekitSquatV4: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** V4 with one change: glow / bloom reduced (figure halo, muscle highlight glow, depth glow, floor light pools). */
+export const MK4B_BLOOM = 0.4;
+export const MovekitSquatV4b: React.FC = () => <MovekitSquatV4 bloom={MK4B_BLOOM} />;

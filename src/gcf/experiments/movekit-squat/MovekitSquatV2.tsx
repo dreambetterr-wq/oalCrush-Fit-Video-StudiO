@@ -101,7 +101,7 @@ const rnd = (i: number) => {
 };
 
 // ── layers
-export const Backdrop: React.FC<{cam: Cam; t: number; lights: number; deepBoost: number}> = ({cam, t, lights, deepBoost}) => (
+export const Backdrop: React.FC<{cam: Cam; t: number; lights: number; deepBoost: number; pool?: number}> = ({cam, t, lights, deepBoost, pool = 1}) => (
   <AbsoluteFill style={{background: '#04060c', overflow: 'hidden'}}>
     <AbsoluteFill style={{transform: layerTf(cam, 0.45), transformOrigin: '0 0'}}>
       {/* back wall haze, two coloured washes */}
@@ -135,7 +135,7 @@ export const Backdrop: React.FC<{cam: Cam; t: number; lights: number; deepBoost:
       </svg>
       {/* light pools under each lifter */}
       {(['deep', 'half'] as Team[]).map((tm) => (
-        <div key={tm} style={{position: 'absolute', left: X0[tm] + 300 * S - 330, top: FLOOR - 70, width: 660, height: 140, borderRadius: '50%', background: `radial-gradient(ellipse, ${COL[tm]}${tm === 'deep' ? '50' : '44'} 0%, transparent 70%)`, opacity: lights * (tm === 'deep' ? 1 + 0.6 * deepBoost : 1)}} />
+        <div key={tm} style={{position: 'absolute', left: X0[tm] + 300 * S - 330, top: FLOOR - 70, width: 660, height: 140, borderRadius: '50%', background: `radial-gradient(ellipse, ${COL[tm]}${tm === 'deep' ? '50' : '44'} 0%, transparent 70%)`, opacity: pool * lights * (tm === 'deep' ? 1 + 0.6 * deepBoost : 1)}} />
       ))}
     </AbsoluteFill>
   </AbsoluteFill>
