@@ -56,7 +56,7 @@ export const SCRIPT: EpisodeSpec = {
     {id: 'stair', role: 'mechanism', from: B[8], to: B[9], set: 'lab', cam: cam('b', -1.5, 4.0, 1.3, 1.25, {az: -1.36, dist: 3.7}, 42), walkers: ONLY_B},
     {id: 'stair-xray', role: 'mechanism', from: B[9], to: B[10], set: 'lab', cam: cam('b', -1.15, 3.6, 1.25, 1.1, {az: -0.95, dist: 3.3}, 42), walkers: XRAY_B, xray: {at: 0.15, dur: 0.5, anatomy: 'legs'}},
     // SCIENCE C: effort — heart x-ray on both, heart-rate trace; then what calories depend on
-    {id: 'heart', role: 'data', from: B[10], to: B[11], set: 'lab', cam: cam('mid', 0.15, 4.8, 2.15, 1.45, {az: 0.05, dist: 4.5}), walkers: FRONT, xray: {at: 0.1, dur: 0.5}},
+    {id: 'heart', role: 'data', from: B[10], to: B[11], set: 'lab', cam: cam('mid', 0.15, 4.8, 2.3, 1.75, {az: 0.05, dist: 4.6}), walkers: FRONT, xray: {at: 0.1, dur: 0.5}},
     {id: 'rule', role: 'rule', from: B[11], to: B[12], set: 'lab', cam: cam('mid', -0.35, 6.4, 1.2, 1.0, {az: -0.25}), walkers: FRONT, dim: 0.45},
     // PAYOFF
     {id: 'payoff', role: 'result', from: B[12], to: B[13], set: 'lab', cam: cam('mid', 1.45, 6.0, 1.2, 1.1, {az: 1.3, dist: 5.5}, 40), walkers: SIDE},

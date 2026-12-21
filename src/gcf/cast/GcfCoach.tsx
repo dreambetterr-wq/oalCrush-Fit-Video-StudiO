@@ -1,4 +1,5 @@
 import React from 'react';
+import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import type {Face} from '../../coach/face';
 import type {GaitParams} from '../../coach/gait';
@@ -271,8 +272,13 @@ export const GcfCoach: React.FC<{
  * poses later on its own (cap.notify) */
 type LateCap = {root: THREE.Object3D | null; rig: PoseRig | null; notify?: () => void};
 const Late: React.FC<{cap: LateCap; render: () => React.ReactNode}> = ({cap, render}) => {
-  const [, bump] = React.useState(0);
-  cap.notify = () => bump((n) => n + 1);
+  const [n, bump] = React.useState(0);
+  cap.notify = () => bump((k) => k + 1);
+  // a late re-render is not drawn on its own (the canvas renders on demand): redraw, as KitCoach does after its logo loads
+  const advance = useThree((st) => st.advance);
+  React.useLayoutEffect(() => {
+    if (n > 0) advance(performance.now());
+  }, [n, advance]);
   return <>{render()}</>;
 };
 
