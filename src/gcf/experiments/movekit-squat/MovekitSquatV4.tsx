@@ -243,7 +243,7 @@ const Chart: React.FC<{row: Row; t: number; big: boolean; hl: number}> = ({row, 
 };
 const NOTE = 'Change in muscle volume after 10 weeks · Kubo et al. 2019 · 17 young men · MRI';
 
-export const MovekitSquatV4: React.FC<{bloom?: number}> = ({bloom = 1}) => {
+export const MovekitSquatV4: React.FC<{bloom?: number; audio?: string}> = ({bloom = 1, audio = 'gcf/movekit/v4/mix.wav'}) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const cam = camAt(t);
@@ -366,7 +366,7 @@ export const MovekitSquatV4: React.FC<{bloom?: number}> = ({bloom = 1}) => {
       {t >= T.ctaEnd + 0.7 ? <Logo x={540} y={1430} k={k01(t, T.ctaEnd + 0.7, T.ctaEnd + 1.6, (x) => x)} scale={0.8} /> : null}
 
       <AbsoluteFill style={{background: '#fff', opacity: flash, pointerEvents: 'none'}} />
-      <Audio src={staticFile('gcf/movekit/v4/mix.wav')} />
+      <Audio src={staticFile(audio)} />
     </AbsoluteFill>
   );
 };
@@ -374,3 +374,5 @@ export const MovekitSquatV4: React.FC<{bloom?: number}> = ({bloom = 1}) => {
 /** V4 with one change: glow / bloom reduced (figure halo, muscle highlight glow, depth glow, floor light pools). */
 export const MK4B_BLOOM = 0.4;
 export const MovekitSquatV4b: React.FC = () => <MovekitSquatV4 bloom={MK4B_BLOOM} />;
+/** V4b + the dark documentary music bed (public/gcf/movekit/v4c/mix.wav: build-music-dark.py, build-mix-v4c.py). */
+export const MovekitSquatV4c: React.FC = () => <MovekitSquatV4 bloom={MK4B_BLOOM} audio="gcf/movekit/v4c/mix.wav" />;
