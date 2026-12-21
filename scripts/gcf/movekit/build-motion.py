@@ -8,9 +8,8 @@ turned around earlier. No pose is swapped, translated or warped.
   TEAM DEEP  every movement frame is a real source frame, at the source's own timing: standing 114 → descent
              128 → 204 (bottom, hip drop 158 px in source pixels) → real ascent → 231, then 5 in-betweens settle the
              last frame (still a few px off) onto standing frame 114 and the loop repeats.
-  TEAM HALF  real descent 128 → 150 at the source's timing, then a constant deceleration to a stop at frame 157
-             (hip drop 69 px, 44 % of DEEP), then back up the same pose path with a smooth (cosine) accelerate /
-             decelerate into lockout at 128, a 4-frame lockout, repeat.
+  TEAM HALF  the same real descent pose path, turned around at frame 157 (hip drop 70 px, 44 % of DEEP), moving in
+             lockstep with DEEP (see below).
              Fractional path positions (the slow-down and the way up) are quantized to 1/4 frame. The in-between
              images are made from the two neighbouring real frames with dense optical flow (OpenCV DIS):
              each neighbour is shifted along the measured motion by its share and the two are blended. Neighbouring
@@ -37,19 +36,26 @@ quads = np.array([q if q else [np.nan, np.nan] for q in meta['anchors']['quads']
 # ── TEAM DEEP: real frames, real timing
 DEEP = list(range(114, 232))  # 118 frames, 3.93 s; loops 231 → 114
 
-# ── TEAM HALF
-TOP, CRUISE_END, TURN = 128, 150, 157
-half = list(range(TOP, CRUISE_END))  # real timing, 22 frames
-dist = TURN - CRUISE_END  # 7 path frames to stop from v = 1 → constant deceleration over 2·dist output frames
-n_dec = 2 * dist
-for k in range(n_dec + 1):
-    half.append(CRUISE_END + k - k * k / (2 * n_dec))  # ends exactly at TURN with v = 0
-N_UP = 26  # 0.87 s back to lockout
-for k in range(1, N_UP + 1):
-    half.append(TURN - (TURN - TOP) * (1 - np.cos(np.pi * k / N_UP)) / 2)
-half += [TOP] * 4  # lockout
-q = lambda s: round(s * 4) / 4
-HALF = [q(s) for s in half]
+# ── TEAM HALF (iteration 3: synchronized with DEEP)
+# HALF moves in lockstep with DEEP: at every output frame its hip depth is a fixed fraction of DEEP's (smoothed,
+# measured) hip depth, and its pose is the real descent-path pose at that depth. Both teams start down, reach the
+# bottom, turn and lock out on the same frame; HALF inherits DEEP's real slow-down into the bottom and its real
+# tempo out of it. The path and the turn depth (frame 157, hip drop 70 px) are the approved iteration-2 ones.
+TOP, TURN = 128, 157
+SETTLE = 6
+d_deep = np.concatenate([depth[DEEP], np.zeros(SETTLE - 1)])  # depth of every DEEP output frame (settle = standing)
+n = len(d_deep)
+ker = np.exp(-0.5 * (np.arange(-4, 5) / 1.6) ** 2)
+ker /= ker.sum()
+d_s = np.clip(np.array([sum(ker[j] * d_deep[(i + j - 4) % n] for j in range(9)) for i in range(n)]), 0, 1)
+d_s = d_s * d_s / (d_s + 0.02)  # soft floor: standing measurement noise (< 0.01) fades out without a snap
+path = np.arange(TOP, 205)
+d_path = np.maximum.accumulate(np.convolve(np.pad(depth[TOP - 2:207], 0), np.ones(5) / 5, 'valid')[: len(path)])  # monotone
+d_path -= d_path[0]
+K = float(np.interp(TURN, path, d_path)) / d_s.max()
+q = lambda v: round(v * 4) / 4
+HALF = [q(float(np.interp(K * d, d_path, path))) for d in d_s]
+HALF[0] = max(HALF[0], TOP)
 
 
 def name(s):
@@ -88,7 +94,6 @@ def inbetween(i, a, j=None):
 force = '--force' in sys.argv
 # DEEP loop settle: the clip's last frame (231) is still settling a few px away from standing frame 114,
 # so 5 in-betweens of those two standing poses close the loop
-SETTLE = 6
 for k in range(1, SETTLE):
     p = DIR / f'l231_114_{k}.webp'
     if force or not p.exists():
@@ -101,6 +106,32 @@ for s in sorted(set(HALF)):
             i = int(np.floor(s))
             Image.fromarray(inbetween(i, s - i), 'RGBA').save(p, quality=92, method=6)
             made += 1
+
+
+used = {name(v) for v in HALF} | {f'f{i:03d}' for i in DEEP} | {f'l231_114_{k}' for k in range(1, SETTLE)}
+for p in DIR.glob('i*.webp'):
+    if p.stem not in used:
+        p.unlink()
+
+
+def muscle_mask(nm):
+    """alpha = the baked red muscle overlay of this exact image (so a glow can follow the muscles frame by frame)"""
+    X = np.asarray(Image.open(DIR / f'{nm}.webp').convert('RGBA')).astype(np.float32)
+    r, g, b, a = (X[..., k] for k in range(4))
+    red = np.clip((r - (g + b) / 2 - 18) / 55, 0, 1) * (a / 255)
+    red = cv2.GaussianBlur(red, (0, 0), 1.2)
+    m = np.zeros(X.shape[:2] + (4,), np.uint8)
+    m[..., :3] = 255
+    m[..., 3] = (red * 255).astype(np.uint8)
+    Image.fromarray(m, 'RGBA').resize((X.shape[1] // 2, X.shape[0] // 2), Image.BILINEAR).save(DIR / f'm_{nm}.webp', quality=80, method=6)
+
+
+for nm in sorted(used):
+    if force or not (DIR / f'm_{nm}.webp').exists():
+        muscle_mask(nm)
+for p in DIR.glob('m_*.webp'):
+    if p.stem[2:] not in used:
+        p.unlink()
 
 
 def lerp(arr, s):
@@ -126,5 +157,5 @@ out = {
     'hipDropPx': {'deep': round(float(glutes[204][1] - glutes[TOP][1]), 1), 'half': round(float(glutes[TURN][1] - glutes[TOP][1]), 1)},
 }
 (DIR / 'motion.json').write_text(json.dumps(out))
-print(f'deep cycle {len(DEEP) + SETTLE - 1} f, half cycle {len(HALF)} f, in-betweens made {made}, used {sum(1 for s in set(HALF) if s != int(s))}')
+print(f'deep cycle {len(DEEP) + SETTLE - 1} f, half cycle {len(HALF)} f, K {K:.3f}, in-betweens made {made}, used {sum(1 for s in set(HALF) if s != int(s))}')
 print('hip drop px', out['hipDropPx'])

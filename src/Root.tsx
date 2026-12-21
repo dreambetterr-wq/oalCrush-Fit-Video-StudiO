@@ -15,6 +15,7 @@ import {SittingVsWalkBreaks, SITTING_VS_WALK} from './gcf/episodes/sitting-vs-wa
 import {InclineVsStairDiagnostic, InclineVsStairmaster, InclineVsStairRiad, INCLINE_VS_STAIR, INCLINE_VS_STAIR_DIAG} from './gcf/episodes/incline-vs-stairmaster';
 import {MovekitSquat, MK_SECONDS} from './gcf/experiments/movekit-squat/MovekitSquat';
 import {MovekitMotionTest, MT_SECONDS} from './gcf/experiments/movekit-squat/MotionTest';
+import {MovekitSquatV3, MK3_SECONDS} from './gcf/experiments/movekit-squat/MovekitSquatV2';
 import {Run12330, RUN_12330} from './gcf/episodes/12-3-30-vs-running';
 import {FaceStyles} from './gcf/dev/FaceStyles';
 import {HeartPreview} from './gcf/dev/HeartPreview';
@@ -62,6 +63,7 @@ export const Root: React.FC = () => (
       <Composition id="GcfSittingVsWalkBreaks" component={SittingVsWalkBreaks} durationInFrames={Math.round(SITTING_VS_WALK.seconds * SITTING_VS_WALK.fps)} fps={SITTING_VS_WALK.fps} width={SITTING_VS_WALK.width} height={SITTING_VS_WALK.height} defaultProps={{faceStyle: 'cartoon' as 'cartoon' | 'subtle' | 'none', draft: false}} />
       <Composition id="GcfInclineVsStairmaster" component={InclineVsStairmaster} durationInFrames={Math.round(INCLINE_VS_STAIR.seconds * INCLINE_VS_STAIR.fps)} fps={INCLINE_VS_STAIR.fps} width={INCLINE_VS_STAIR.width} height={INCLINE_VS_STAIR.height} defaultProps={{faceStyle: 'cartoon' as 'cartoon' | 'subtle' | 'none', draft: false}} />
       <Composition id="GcfInclineVsStairDiag" component={InclineVsStairDiagnostic} durationInFrames={Math.round(INCLINE_VS_STAIR_DIAG.seconds * INCLINE_VS_STAIR_DIAG.fps)} fps={30} width={1080} height={1920} defaultProps={{faceStyle: 'cartoon' as 'cartoon' | 'subtle' | 'none', draft: false}} />
+      <Composition id="ExpMovekitDeepVsHalfV3" component={MovekitSquatV3} durationInFrames={MK3_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitMotionTest" component={MovekitMotionTest} durationInFrames={MT_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitDeepVsHalf" component={MovekitSquat} durationInFrames={MK_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="GcfInclineVsStairRiad" component={InclineVsStairRiad} durationInFrames={240} fps={30} width={1080} height={1920} defaultProps={{faceStyle: 'cartoon' as 'cartoon' | 'subtle' | 'none', draft: false}} />
