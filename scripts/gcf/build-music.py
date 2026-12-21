@@ -14,8 +14,11 @@ import json, os, subprocess, sys, wave
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-ID = sys.argv[1] if len(sys.argv) > 1 else 'slow-vs-brisk'
-E = json.loads(subprocess.run(['node', os.path.join(ROOT, 'scripts/gcf/load.mjs'), ID], capture_output=True, text=True, check=True).stdout)
+# optional: --spec=<json with seconds + beats[{from,to,role}]> --out=<wav>, for a timeline that is not an EpisodeSpec
+OPT = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
+POS = [a for a in sys.argv[1:] if not a.startswith('--')]
+ID = POS[0] if POS else 'slow-vs-brisk'
+E = json.load(open(OPT['spec'])) if 'spec' in OPT else json.loads(subprocess.run(['node', os.path.join(ROOT, 'scripts/gcf/load.mjs'), ID], capture_output=True, text=True, check=True).stdout)
 SR = 48000
 DUR = float(E['seconds'])
 N = int(DUR * SR)
@@ -187,7 +190,7 @@ rms = np.sqrt((np.concatenate([L, R]) ** 2).mean())
 g = 10 ** (-18 / 20) / rms
 L, R = np.tanh(L * g * 1.05) / 1.05, np.tanh(R * g * 1.05) / 1.05
 
-out = os.path.join(ROOT, 'public/audio/gcf', ID, 'music.wav')
+out = OPT['out'] if 'out' in OPT else os.path.join(ROOT, 'public/audio/gcf', ID, 'music.wav')
 os.makedirs(os.path.dirname(out), exist_ok=True)
 pcm = (np.stack([L, R], 1).clip(-1, 1) * 32767).astype('<i2')
 with wave.open(out, 'wb') as w:
