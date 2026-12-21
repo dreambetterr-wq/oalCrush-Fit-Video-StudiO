@@ -38,13 +38,13 @@ detected cuts vs planned cuts, longest shot, frozen and black frames. The reel's
 
 | check | rule | caught on the reel (and the fix) |
 |---|---|---|
-| safe zone | all text at x < 950, y < 1536 (x ≥ 60, y ≥ 150) | STEEP INCLINE and STEP UP vs GRAVITY clipped at the frame edge → anchor moved / `dx` mirrored |
+| safe zone | x ≥ 60, y ≥ 150, y < 1536; x < 1020, and x < 950 where y > 1100 (Instagram buttons) | STEEP INCLINE and STEP UP vs GRAVITY clipped at the frame edge → anchor moved / `dx` mirrored |
 | text overlap | no card over a caption, title or tag; no two labels touching | team tags over the hook title → tags removed from the hook; meter over the split tag → tag moved to y 1770 |
-| faces / heads covered | no card over a head; new work is faceless (`faceStyle: 'none'`) | heart-rate card and payoff chip over heads → camera `lookY` raised, chip to y 210 |
+| faces / heads covered | no card over a head; approved cartoon face on every coach; no real person on screen | heart-rate card and payoff chip over heads → camera `lookY` raised, chip to y 210 |
 | subject blocked | nothing between camera and subject | the other machine in front of the close-ups → camera moved to the far side, partner `hidden` |
 | organ hidden | the organ the voice names is visible | GREEN's heart behind the console → higher camera; and the climber drew no heart at all (KitCoach pose mode renders no `attach`) → workaround in `GcfCoach`, still to be verified on a still |
 | clipping | hands rest on rails without passing through; feet on the belt or the tread, never through or floating | probe: `--props='{"probe":true}' --log=1` logs `SHORT <frame> <shortfall>` (leg IK) and bone positions |
-| text size | every label ≥ 42 px at 1080×1920 | pointers are 30 px today: raise in new work |
+| text size | every label ≥ 42 px at 1080×1920 in new episodes | published episodes keep 30 px pointers: not touched |
 | x-ray read | idle muscles faint, working muscles bright, labels on the right muscle | check `incline-xray`, `stair-xray` stills |
 
 ## Contact sheet
@@ -68,6 +68,6 @@ plainly (what, where, why it was left). Then wait. Do not start the final render
 ## Checklist
 
 - [ ] lint 0 fail; stills for every beat; sheet made.
-- [ ] Safe zone, overlap, heads, blocked subjects, hidden organs, clipping, text ≥ 42 px all checked.
+- [ ] Safe zone, overlap, heads, blocked subjects, hidden organs, clipping, text ≥ 42 px (new episodes) all checked.
 - [ ] Stills sent, approval received, then one final render.
 - [ ] Final QA report read and the video watched before saying it is done.

@@ -30,26 +30,26 @@ Compare against the style reference in `refs/style/` (`refs/style/README.md`) be
 | 31.7–35.9 | payoff ×2 | chip "The one YOU work harder at and stick with" |
 | 35.9–40 | cta | "INCLINE WALK or STAIRMASTER? Which one are you? 👇" + logo |
 
-## Captions (spec for new work)
+## Captions (the house style: keep it)
 
-- **White pill, black bold 60 px text, max 2 lines (~6 words), the word being spoken in green `#2E9E4A`.**
-- Chunking is done by `src/gcf/captions.ts` (a chunk never spans two voice lines or a clause break; no chunk ends on a
-  weak word; min 0.8 s on screen). Its limits today are `MAX_WORDS = 5`, `MAX_CHARS = 28` (one line at 66 px); for the
-  2-line spec raise them to ~6 words / 2 lines in a new opt-in caption style.
-- *Current code differs*: `Captions` in `src/gcf/mograph/index.tsx` draws white 66 px text on a dark pill, the spoken
-  word white and the rest dim, key words underlined. Approved episodes keep that look; add the new style as an option, do not restyle them.
+- `Captions` in `src/gcf/mograph/index.tsx`: **white 66 px text (`BRAND.title`, 800) on a dark pill**
+  (`rgba(6,10,28,0.5)`), at `BRAND.captionY` = 1300. Spoken words white, words not yet spoken dim, key words
+  (`keys` in the VO line) underlined. Do not restyle it.
+- Chunking by `src/gcf/captions.ts`: one line, `MAX_WORDS = 5`, `MAX_CHARS = 28`, min 0.8 s on screen; a chunk never spans
+  two voice lines or a clause break and never ends on a weak word. The lint warns on single words and short chunks.
 
 ## Safe zone
 
-Text and labels stay at **x < 950 and y < 1536** (and x ≥ 60, y ≥ 150: platform UI covers the top). `BRAND.safe` in
-`src/gcf/brand.ts` is `{top: 150, bottom: 1540, left: 60, right: 1020}`: use 950 as the right edge for new work.
+**Safe zone**: x ≥ 60, y ≥ 150 (platform UI at the top), y < 1536; right edge **x < 1020**, except in the bottom area **y > 1100 (Instagram buttons), where the right edge is x < 950**.
+`BRAND.safe` in `src/gcf/brand.ts` is `{top: 150, bottom: 1540, left: 60, right: 1020}`; the 950 edge below y 1100 is
+not in the code: check it on the stills (pointers with `dy > 0` and labels low in the frame are the usual offenders).
 On the reel, pointer labels at the frame edge were clipped twice (STEEP INCLINE, STEP UP vs GRAVITY); fix by moving the
 anchor or mirroring `dx`, never by shrinking text below 42 px.
 
 ## Text on screen
 
-- Titles white heavy (`BRAND.title`), team colours only for the two characters (red = the other option, green = GCF).
-- Labels and pointers ≥ 42 px (the reel's 30 px pointers are below this: raise for new episodes).
+- Titles white heavy (`BRAND.title`), team colours only for the two characters (red `#E5322D` = the other option, green `BRAND.green` `#8CF24A` = GCF).
+- Labels and pointers ≥ 42 px in **new** episodes (published ones keep their 30 px pointers; do not touch them).
 - One idea per card; card copy ≤ 6 words per line. Cards from `src/gcf/mograph/index.tsx`: `HookTitle`, `Chip`, `Pointer`,
   `LineChart` (`ecg` heart-rate trace, `note`), `Meter`, `RuleCard`, `StudyCard`, `StatBars`, `Gauge`, `IconRow`, `Cta`, `SplitTag`.
 
@@ -92,6 +92,6 @@ Footsteps and heartbeats come from `scripts/gcf/build-foley.mjs` (stair climbers
 ## Checklist
 
 - [ ] Something new on screen every 1.5–2.5 s; hook readable on frame 0.
-- [ ] All text inside x < 950, y < 1536; labels ≥ 42 px; captions ≤ 2 lines.
+- [ ] All text inside the safe zone (x < 1020, x < 950 below y 1100, y < 1536); labels ≥ 42 px (new episodes); captions in the house style.
 - [ ] Mid CTA question + end CTA with logo.
 - [ ] SFX on every cut and impact; lint 0 fail.

@@ -9,14 +9,14 @@ Look at the style reference in `refs/style/` first (`refs/style/README.md`).
 
 ## Hard rules
 
-1. **The 3D coach is faceless in new work: never add facial features** (no eyes, mouth, brows, sweat). Render with
-   `faceStyle: 'none'` (supported by `GcfEpisode` / `GcfCoach`, hides the face decal).
-   *Existing approved episodes (slow-vs-brisk, 12-3-30-vs-running, sitting-vs-walk-breaks, incline-vs-stairmaster)
-   use the approved `cartoon` face. Changing an approved episode's face needs the owner's explicit approval; never do it silently.*
+1. **Keep the approved cartoon face on every coach** (`faceStyle: 'cartoon'`, the default; `src/coach/face.ts`).
+   "Faceless" means **no real person on screen** (no photo, video, likeness or voice of the owner or anyone else);
+   it does not mean removing the coach's face. Never change the default face without the owner's explicit approval.
+   (`faceStyle: 'none'` exists for diagnostics only.)
 2. **No women or girls.** The cast is the male coach model `public/coach/coach3.glb` only. Do not add other models.
-3. **Labels ≥ 42 px** on the 1080×1920 frame. *The current `Pointer` (`src/gcf/mograph/index.tsx`) draws 30 px text:
-   raise its font size for new episodes (an opt-in prop, so approved episodes keep their look).*
-4. Colour code: **green = working muscle**, **red = cardio (heart, blood, vessels)**, grey = idle. In a VS episode a
+3. **Labels ≥ 42 px in NEW episodes** (1080×1920 frame). The current `Pointer` (`src/gcf/mograph/index.tsx`) draws
+   30 px text: give it an opt-in size prop for new episodes. **Published episodes are not touched.**
+4. Colour code: **green (`BRAND.green` `#8CF24A`) = working muscle**, **red = cardio (heart, blood, vessels)**, grey = idle. In a VS episode a
    character's muscles may glow in its team colour (`mode 'work'`); the heart stays red either way.
 
 ## Real assets (do not invent others)
@@ -79,8 +79,8 @@ the coach, `anatomy.json` ids for `AnatomyFigure`).
 
 ## Checklist
 
-- [ ] Face hidden (`faceStyle: 'none'`) in new work, or the approved face untouched in existing episodes.
+- [ ] Approved cartoon face on every coach; no real person on screen.
 - [ ] Only male coach model; no women or girls.
 - [ ] Green = working, red = heart/blood; idle muscles grey or faint.
-- [ ] Every label ≥ 42 px, outside the body, inside the safe zone, not on the caption band.
+- [ ] Every label ≥ 42 px (new episodes), outside the body, inside the safe zone, not on the caption band.
 - [ ] Every highlighted muscle has a claim with a PMID.
