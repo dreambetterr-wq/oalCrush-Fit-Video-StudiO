@@ -1,0 +1,320 @@
+{
+ "voice": "en-US-AndrewMultilingualNeural",
+ "duration": 20.52,
+ "phrases": [
+  {
+   "id": "hook",
+   "text": "Heavy or light weights?",
+   "start": 0.06,
+   "end": 1.5,
+   "words": [
+    {
+     "text": "Heavy",
+     "start": 0.06,
+     "end": 0.353
+    },
+    {
+     "text": "or",
+     "start": 0.506,
+     "end": 0.648
+    },
+    {
+     "text": "light",
+     "start": 0.648,
+     "end": 0.895
+    },
+    {
+     "text": "weights",
+     "start": 0.907,
+     "end": 1.426
+    }
+   ]
+  },
+  {
+   "id": "study",
+   "text": "Twenty-eight studies, seven hundred forty-seven people.",
+   "start": 1.6,
+   "end": 4.43,
+   "words": [
+    {
+     "text": "Twenty-eight",
+     "start": 1.6,
+     "end": 1.953
+    },
+    {
+     "text": "studies",
+     "start": 1.953,
+     "end": 2.448
+    },
+    {
+     "text": "seven",
+     "start": 2.761,
+     "end": 2.987
+    },
+    {
+     "text": "hundred",
+     "start": 2.998,
+     "end": 3.289
+    },
+    {
+     "text": "forty-seven",
+     "start": 3.3,
+     "end": 3.957
+    },
+    {
+     "text": "people",
+     "start": 3.957,
+     "end": 4.356
+    }
+   ]
+  },
+  {
+   "id": "failure",
+   "text": "Every group trained to failure.",
+   "start": 4.53,
+   "end": 6.37,
+   "words": [
+    {
+     "text": "Every",
+     "start": 4.53,
+     "end": 4.742
+    },
+    {
+     "text": "group",
+     "start": 4.742,
+     "end": 5.113
+    },
+    {
+     "text": "trained",
+     "start": 5.298,
+     "end": 5.703
+    },
+    {
+     "text": "to",
+     "start": 5.703,
+     "end": 5.761
+    },
+    {
+     "text": "failure",
+     "start": 5.773,
+     "end": 6.317
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "text": "Heavy: eight reps or less. Medium: nine to fifteen. Light: fifteen plus.",
+   "start": 6.53,
+   "end": 11.79,
+   "words": [
+    {
+     "text": "Heavy",
+     "start": 6.53,
+     "end": 6.717
+    },
+    {
+     "text": "eight",
+     "start": 7.077,
+     "end": 7.214
+    },
+    {
+     "text": "reps",
+     "start": 7.214,
+     "end": 7.511
+    },
+    {
+     "text": "or",
+     "start": 7.606,
+     "end": 7.691
+    },
+    {
+     "text": "less",
+     "start": 7.702,
+     "end": 8.147
+    },
+    {
+     "text": "Medium",
+     "start": 8.475,
+     "end": 8.856
+    },
+    {
+     "text": "nine",
+     "start": 9.206,
+     "end": 9.386
+    },
+    {
+     "text": "to",
+     "start": 9.386,
+     "end": 9.428
+    },
+    {
+     "text": "fifteen",
+     "start": 9.428,
+     "end": 9.937
+    },
+    {
+     "text": "Light",
+     "start": 10.276,
+     "end": 10.498
+    },
+    {
+     "text": "fifteen",
+     "start": 10.816,
+     "end": 11.198
+    },
+    {
+     "text": "plus",
+     "start": 11.208,
+     "end": 11.727
+    }
+   ]
+  },
+  {
+   "id": "muscle",
+   "text": "Muscle growth? The same.",
+   "start": 11.97,
+   "end": 13.55,
+   "words": [
+    {
+     "text": "Muscle",
+     "start": 11.97,
+     "end": 12.179
+    },
+    {
+     "text": "growth",
+     "start": 12.179,
+     "end": 12.642
+    },
+    {
+     "text": "The",
+     "start": 13.013,
+     "end": 13.071
+    },
+    {
+     "text": "same",
+     "start": 13.082,
+     "end": 13.464
+    }
+   ]
+  },
+  {
+   "id": "strength",
+   "text": "Strength? Heavy wins.",
+   "start": 13.75,
+   "end": 15.38,
+   "words": [
+    {
+     "text": "Strength",
+     "start": 13.75,
+     "end": 14.171
+    },
+    {
+     "text": "Heavy",
+     "start": 14.553,
+     "end": 14.738
+    },
+    {
+     "text": "wins",
+     "start": 14.738,
+     "end": 15.305
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "text": "Want muscle? Any weight, close to failure. Want strength? Go heavier.",
+   "start": 15.58,
+   "end": 19.62,
+   "words": [
+    {
+     "text": "Want",
+     "start": 15.58,
+     "end": 15.695
+    },
+    {
+     "text": "muscle",
+     "start": 15.706,
+     "end": 16.03
+    },
+    {
+     "text": "Any",
+     "start": 16.364,
+     "end": 16.514
+    },
+    {
+     "text": "weight",
+     "start": 16.514,
+     "end": 16.816
+    },
+    {
+     "text": "close",
+     "start": 17.021,
+     "end": 17.269
+    },
+    {
+     "text": "to",
+     "start": 17.269,
+     "end": 17.333
+    },
+    {
+     "text": "failure",
+     "start": 17.333,
+     "end": 17.786
+    },
+    {
+     "text": "Want",
+     "start": 18.12,
+     "end": 18.239
+    },
+    {
+     "text": "strength",
+     "start": 18.249,
+     "end": 18.67
+    },
+    {
+     "text": "Go",
+     "start": 19.014,
+     "end": 19.133
+    },
+    {
+     "text": "heavier",
+     "start": 19.133,
+     "end": 19.542
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "text": "So, what do you lift?",
+   "start": 19.76,
+   "end": 20.47,
+   "words": [
+    {
+     "text": "So",
+     "start": 19.76,
+     "end": 19.844
+    },
+    {
+     "text": "what",
+     "start": 19.844,
+     "end": 19.928
+    },
+    {
+     "text": "do",
+     "start": 19.928,
+     "end": 19.952
+    },
+    {
+     "text": "you",
+     "start": 19.952,
+     "end": 20.037
+    },
+    {
+     "text": "lift",
+     "start": 20.037,
+     "end": 20.397
+    }
+   ]
+  }
+ ]
+}
