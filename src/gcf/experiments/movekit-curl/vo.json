@@ -1,0 +1,494 @@
+{
+ "voice": "en-US-AndrewMultilingualNeural",
+ "duration": 32.09,
+ "phrases": [
+  {
+   "id": "hook",
+   "text": "Training your biceps\u2026 but they\u2019re still not growing?",
+   "start": 0.12,
+   "end": 2.54,
+   "words": [
+    {
+     "text": "Training",
+     "start": 0.12,
+     "end": 0.349
+    },
+    {
+     "text": "your",
+     "start": 0.349,
+     "end": 0.457
+    },
+    {
+     "text": "biceps",
+     "start": 0.457,
+     "end": 1.214
+    },
+    {
+     "text": "but",
+     "start": 1.394,
+     "end": 1.49
+    },
+    {
+     "text": "they\u2019re",
+     "start": 1.502,
+     "end": 1.599
+    },
+    {
+     "text": "still",
+     "start": 1.599,
+     "end": 1.875
+    },
+    {
+     "text": "not",
+     "start": 1.875,
+     "end": 2.055
+    },
+    {
+     "text": "growing",
+     "start": 2.055,
+     "end": 2.452
+    }
+   ]
+  },
+  {
+   "id": "genetics",
+   "text": "Maybe it\u2019s not your genetics.",
+   "start": 2.99,
+   "end": 4.39,
+   "words": [
+    {
+     "text": "Maybe",
+     "start": 2.99,
+     "end": 3.186
+    },
+    {
+     "text": "it\u2019s",
+     "start": 3.186,
+     "end": 3.309
+    },
+    {
+     "text": "not",
+     "start": 3.321,
+     "end": 3.566
+    },
+    {
+     "text": "your",
+     "start": 3.579,
+     "end": 3.677
+    },
+    {
+     "text": "genetics",
+     "start": 3.677,
+     "end": 4.314
+    }
+   ]
+  },
+  {
+   "id": "how",
+   "text": "Maybe it\u2019s how you train.",
+   "start": 4.59,
+   "end": 5.64,
+   "words": [
+    {
+     "text": "Maybe",
+     "start": 4.59,
+     "end": 4.732
+    },
+    {
+     "text": "it\u2019s",
+     "start": 4.733,
+     "end": 4.808
+    },
+    {
+     "text": "how",
+     "start": 4.82,
+     "end": 4.92
+    },
+    {
+     "text": "you",
+     "start": 4.932,
+     "end": 5.07
+    },
+    {
+     "text": "train",
+     "start": 5.07,
+     "end": 5.545
+    }
+   ]
+  },
+  {
+   "id": "bend",
+   "text": "Your biceps do more than bend your elbow.",
+   "start": 6.19,
+   "end": 8.72,
+   "words": [
+    {
+     "text": "Your",
+     "start": 6.19,
+     "end": 6.276
+    },
+    {
+     "text": "biceps",
+     "start": 6.276,
+     "end": 6.883
+    },
+    {
+     "text": "do",
+     "start": 6.895,
+     "end": 7.065
+    },
+    {
+     "text": "more",
+     "start": 7.065,
+     "end": 7.575
+    },
+    {
+     "text": "than",
+     "start": 7.587,
+     "end": 7.769
+    },
+    {
+     "text": "bend",
+     "start": 7.781,
+     "end": 8.06
+    },
+    {
+     "text": "your",
+     "start": 8.072,
+     "end": 8.182
+    },
+    {
+     "text": "elbow",
+     "start": 8.194,
+     "end": 8.631
+    }
+   ]
+  },
+  {
+   "id": "rotate",
+   "text": "They also help rotate your forearm.",
+   "start": 8.97,
+   "end": 10.8,
+   "words": [
+    {
+     "text": "They",
+     "start": 8.97,
+     "end": 9.044
+    },
+    {
+     "text": "also",
+     "start": 9.044,
+     "end": 9.299
+    },
+    {
+     "text": "help",
+     "start": 9.299,
+     "end": 9.529
+    },
+    {
+     "text": "rotate",
+     "start": 9.542,
+     "end": 10.064
+    },
+    {
+     "text": "your",
+     "start": 10.077,
+     "end": 10.192
+    },
+    {
+     "text": "forearm",
+     "start": 10.192,
+     "end": 10.702
+    }
+   ]
+  },
+  {
+   "id": "control",
+   "text": "To train them effectively, control the movement,",
+   "start": 13.4,
+   "end": 16.06,
+   "words": [
+    {
+     "text": "To",
+     "start": 13.4,
+     "end": 13.458
+    },
+    {
+     "text": "train",
+     "start": 13.458,
+     "end": 13.807
+    },
+    {
+     "text": "them",
+     "start": 13.807,
+     "end": 13.903
+    },
+    {
+     "text": "effectively",
+     "start": 13.903,
+     "end": 14.66
+    },
+    {
+     "text": "control",
+     "start": 14.864,
+     "end": 15.321
+    },
+    {
+     "text": "the",
+     "start": 15.321,
+     "end": 15.393
+    },
+    {
+     "text": "movement",
+     "start": 15.393,
+     "end": 15.982
+    }
+   ]
+  },
+  {
+   "id": "rom",
+   "text": "use a comfortable full range of motion,",
+   "start": 16.21,
+   "end": 18.57,
+   "words": [
+    {
+     "text": "use",
+     "start": 16.21,
+     "end": 16.367
+    },
+    {
+     "text": "a",
+     "start": 16.367,
+     "end": 16.44
+    },
+    {
+     "text": "comfortable",
+     "start": 16.44,
+     "end": 17.059
+    },
+    {
+     "text": "full",
+     "start": 17.18,
+     "end": 17.593
+    },
+    {
+     "text": "range",
+     "start": 17.605,
+     "end": 17.92
+    },
+    {
+     "text": "of",
+     "start": 17.92,
+     "end": 17.981
+    },
+    {
+     "text": "motion",
+     "start": 17.981,
+     "end": 18.491
+    }
+   ]
+  },
+  {
+   "id": "swing",
+   "text": "and avoid swinging the weight.",
+   "start": 18.72,
+   "end": 20.13,
+   "words": [
+    {
+     "text": "and",
+     "start": 18.72,
+     "end": 18.76
+    },
+    {
+     "text": "avoid",
+     "start": 18.76,
+     "end": 19.148
+    },
+    {
+     "text": "swinging",
+     "start": 19.16,
+     "end": 19.635
+    },
+    {
+     "text": "the",
+     "start": 19.635,
+     "end": 19.71
+    },
+    {
+     "text": "weight",
+     "start": 19.71,
+     "end": 20.048
+    }
+   ]
+  },
+  {
+   "id": "overload",
+   "text": "And over time, gradually challenge your muscles with more reps or resistance.",
+   "start": 20.63,
+   "end": 25.06,
+   "words": [
+    {
+     "text": "And",
+     "start": 20.63,
+     "end": 20.724
+    },
+    {
+     "text": "over",
+     "start": 20.736,
+     "end": 20.962
+    },
+    {
+     "text": "time",
+     "start": 20.962,
+     "end": 21.379
+    },
+    {
+     "text": "gradually",
+     "start": 21.843,
+     "end": 22.331
+    },
+    {
+     "text": "challenge",
+     "start": 22.331,
+     "end": 22.712
+    },
+    {
+     "text": "your",
+     "start": 22.712,
+     "end": 22.784
+    },
+    {
+     "text": "muscles",
+     "start": 22.784,
+     "end": 23.224
+    },
+    {
+     "text": "with",
+     "start": 23.236,
+     "end": 23.367
+    },
+    {
+     "text": "more",
+     "start": 23.379,
+     "end": 23.641
+    },
+    {
+     "text": "reps",
+     "start": 23.641,
+     "end": 24.117
+    },
+    {
+     "text": "or",
+     "start": 24.212,
+     "end": 24.308
+    },
+    {
+     "text": "resistance",
+     "start": 24.308,
+     "end": 25.01
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "text": "Remember: better reps beat ego lifting.",
+   "start": 25.56,
+   "end": 28.59,
+   "words": [
+    {
+     "text": "Remember",
+     "start": 25.56,
+     "end": 26.055
+    },
+    {
+     "text": "better",
+     "start": 26.438,
+     "end": 26.744
+    },
+    {
+     "text": "reps",
+     "start": 26.744,
+     "end": 27.037
+    },
+    {
+     "text": "beat",
+     "start": 27.05,
+     "end": 27.42
+    },
+    {
+     "text": "ego",
+     "start": 27.624,
+     "end": 27.93
+    },
+    {
+     "text": "lifting",
+     "start": 27.93,
+     "end": 28.504
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "text": "How many times do you train biceps per week? Comment below!",
+   "start": 29.14,
+   "end": 32.04,
+   "words": [
+    {
+     "text": "How",
+     "start": 29.14,
+     "end": 29.175
+    },
+    {
+     "text": "many",
+     "start": 29.187,
+     "end": 29.341
+    },
+    {
+     "text": "times",
+     "start": 29.341,
+     "end": 29.663
+    },
+    {
+     "text": "do",
+     "start": 29.663,
+     "end": 29.71
+    },
+    {
+     "text": "you",
+     "start": 29.71,
+     "end": 29.818
+    },
+    {
+     "text": "train",
+     "start": 29.83,
+     "end": 30.139
+    },
+    {
+     "text": "biceps",
+     "start": 30.151,
+     "end": 30.556
+    },
+    {
+     "text": "per",
+     "start": 30.556,
+     "end": 30.687
+    },
+    {
+     "text": "week",
+     "start": 30.699,
+     "end": 31.02
+    },
+    {
+     "text": "Comment",
+     "start": 31.401,
+     "end": 31.603
+    },
+    {
+     "text": "below",
+     "start": 31.603,
+     "end": 31.949
+    }
+   ]
+  }
+ ]
+}

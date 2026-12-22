@@ -1,0 +1,67 @@
+[
+  {
+    "id": "94",
+    "slug": "dumbbell-curl",
+    "aliases": [
+      "DB Curl",
+      "Standing Dumbbell Curl",
+      "Bicep Curl with Dumbbells",
+      "Dumbbell Bicep Curl"
+    ],
+    "name": "Dumbbell Curl",
+    "primaryMuscles": [
+      "Biceps"
+    ],
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "equipment": [
+      "Dumbbell"
+    ],
+    "implementsNeeded": 2,
+    "movementPattern": [
+      "Isolation"
+    ],
+    "difficulty": "beginner",
+    "durationSeconds": 6.4,
+    "tags": [
+      "dumbbell curl",
+      "biceps",
+      "arm day",
+      "dumbbells",
+      "isolation",
+      "upper body"
+    ],
+    "benefits": [
+      "Builds biceps size and arm strength with a simple, scalable lift.",
+      "Trains both arms independently to prevent left-right strength gaps.",
+      "Works at any level with any pair of dumbbells, anywhere."
+    ],
+    "useCases": [
+      "Arm-day blocks in strength training apps",
+      "Pull-day accessory work in coaching platforms",
+      "Home and travel arm tracks in fitness apps",
+      "Beginner biceps onboarding modules"
+    ],
+    "instructions": [
+      "Stand tall with a dumbbell in each hand at your sides, palms facing forward.",
+      "Set your feet shoulder-width apart, brace your core, and pull your shoulders back and down.",
+      "Curl both dumbbells up toward your shoulders by bending at the elbows, keeping the upper arms pinned to your sides.",
+      "Squeeze the biceps hard at the top with the dumbbells in front of your upper chest and forearms angled upward for a brief pause.",
+      "Lower the dumbbells slowly to full arm extension over 2 to 3 seconds.",
+      "Reset at the bottom with the arms straight and the shoulders set, then repeat for reps."
+    ],
+    "commonMistakes": [
+      "Swinging the torso back to throw the dumbbells up, which removes the biceps from the lift.",
+      "Letting the elbows drift forward on the way up, turning the curl into a partial front raise.",
+      "Cutting the range short at the bottom by never fully straightening the arms between reps.",
+      "Dropping the dumbbells fast on the way down and skipping the slow lowering phase where most growth lives."
+    ],
+    "description": "The standard standing dumbbell biceps curl — the most-used arm exercise in any program, anywhere.",
+    "shortDescription": "The standard standing dumbbell biceps curl — the most-used arm exercise in any program, anywhere.",
+    "longDescription": "The dumbbell curl is the default biceps exercise in nearly every program ever written. Standing tall with a dumbbell in each hand, the elbows stay pinned to the sides while both forearms curl up past horizontal to bring the dumbbells toward the shoulders. Simple, scalable, and effective at any level.\n\nFor any strength app's core library, this is the most reached-for biceps clip you can ship. It belongs in arm-day blocks, in pull-day finishers, in beginner onboarding, and in home and travel programs. App builders should treat it as default inventory the same way they treat the bench press and squat. Users expect to see it when they tap into arm content.",
+    "posterFile": "posters/dumbbell-curl.png",
+    "videoFile": "dumbbell-curl.mp4",
+    "printPosterFile": "print-posters/dumbbell-curl.png"
+  }
+]
