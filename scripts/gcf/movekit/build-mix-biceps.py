@@ -26,10 +26,11 @@ ROOT = Path(__file__).resolve().parents[3]
 # --v2: the refined 27.5 s cut (BicepsNotGrowingV2.tsx): its voice, music, cut times and output folder
 V2 = '--v2' in sys.argv
 V3 = '--v3' in sys.argv  # the 28.7 s V3 (BicepsNotGrowingV3.tsx)
-TAG = 'v3' if V3 else 'v2' if V2 else ''
+V4 = '--v4' in sys.argv  # the 19.8 s V4 (BicepsNotGrowingV4.tsx)
+TAG = 'v4' if V4 else 'v3' if V3 else 'v2' if V2 else ''
 OUT = ROOT / (f'public/gcf/movekit/biceps-{TAG}' if TAG else 'public/gcf/movekit/biceps')
 SR = 48000
-DUR = 28.7 if V3 else 27.5 if V2 else 34.0
+DUR = 19.7 if V4 else 28.7 if V3 else 27.5 if V2 else 34.0
 N = int(SR * DUR)
 rng = np.random.default_rng(5)
 out = np.zeros((N, 2))
@@ -90,43 +91,62 @@ def thump_low():
 
 
 whoosh, thump, blip, xray = (load(f'sfx-{k}.wav') for k in ('whoosh', 'thump', 'blip', 'xray'))
-sci = PH['bend']['start'] - 0.44
-back = PH['control']['start'] - 0.1 if V3 else W('control', 'control') - 0.45 if V2 else PH['control']['start'] - 0.35
-others = PH['rotate']['end'] + 0.12
-# transitions
-if V3:  # cuts: hook → problem, overload → payoff (the other shot changes are continuous moves)
-    place(whoosh, PH['genetics']['start'] - 0.11 - 0.15, 0.22)
-    place(whoosh, PH['payoff']['start'] - 0.2 - 0.15, 0.14, -0.3)
-elif V2:
-    place(whoosh, PH['genetics']['start'] - 0.11 - 0.15, 0.22)
-    place(whoosh, PH['how']['start'] - 0.05 - 0.12, 0.14, 0.3)
-    place(whoosh, PH['payoff']['start'] - 0.2 - 0.15, 0.14, -0.3)
+if V4:
+    sci = PH['heads']['start'] - 0.2
+    back = PH['control']['start'] - 0.1
+    place(whoosh, PH['how']['start'] - 0.08 - 0.15, 0.2)
+    place(xray, sci - 0.05, 0.4)
+    place(xray[::-1].copy(), back - 0.2, 0.25)
+    for t0 in (W('heads', 'two'), W('heads', 'heads'), W('bend', 'bends'), W('bend', 'turns'), PH['flexors']['start'], W('flexors', 'brachialis'), W('flexors', 'brachioradialis')):
+        place(blip, t0, 0.16, rng.uniform(-0.3, 0.3))
+    place(blip, W('control', 'control'), 0.25)
+    place(blip, W('control', 'full'), 0.25)
+    place(thump_low(), PH['swing']['start'], 0.55)
+    place(thump, PH['swing']['start'], 0.25)
+    over, tend = PH['overload']['start'], W('overload', 'time')
+    for i in range(5):
+        place(tick(), over + 0.15 + i * ((tend - over - 0.15) / 4), 0.22)
+    place(blip, W('overload', 'reps'), 0.25)
+    place(blip, W('overload', 'resistance'), 0.25)
+    place(blip, W('cta', 'comment'), 0.35)
 else:
-    place(whoosh, 2.95 - 0.15, 0.22)
-place(xray, sci - 0.05, 0.4)
-place(whoosh, back - 0.1, 0.2)
-place(xray[::-1].copy(), back - 0.2, 0.25)
-# anatomy labels
-if V3:  # the other flexors light on their own words
-    others = PH['flexors']['start']
-    flex_blips = (others + 0.1, W('flexors', 'brachialis'), W('flexors', 'brachioradialis'))
-else:
-    flex_blips = (others + 0.25, others + 0.55, others + 0.95)
-for t0 in (W('bend', 'biceps') + 0.45, W('bend', 'biceps') + 0.75, W('bend', 'bend'), W('rotate', 'rotate')) + flex_blips:
-    place(blip, t0, 0.16, rng.uniform(-0.3, 0.3))
-# principles, mistake, overload
-place(blip, W('control', 'control'), 0.25)
-place(blip, W('rom', 'comfortable'), 0.25)
-place(thump_low(), W('swing', 'avoid'), 0.55)
-place(thump, W('swing', 'avoid'), 0.25)
-place(blip, PH['swing']['end'] - 0.25, 0.22)
-over, res = W('overload', 'over'), W('overload', 'resistance')
-for i in range(5):
-    place(tick(), over + (0.2 if V3 else 0.5) + i * ((res - over - (0.2 if V3 else 0.5)) / 4), 0.22)
-place(blip, W('overload', 'reps'), 0.25)
-place(blip, res, 0.25)
-place(thump, W('payoff', 'better'), 0.3)
-place(blip, W('cta', 'comment'), 0.35)
+    sci = PH['bend']['start'] - 0.44
+    back = PH['control']['start'] - 0.1 if V3 else W('control', 'control') - 0.45 if V2 else PH['control']['start'] - 0.35
+    others = PH['rotate']['end'] + 0.12
+    # transitions
+    if V3:  # cuts: hook → problem, overload → payoff (the other shot changes are continuous moves)
+        place(whoosh, PH['genetics']['start'] - 0.11 - 0.15, 0.22)
+        place(whoosh, PH['payoff']['start'] - 0.2 - 0.15, 0.14, -0.3)
+    elif V2:
+        place(whoosh, PH['genetics']['start'] - 0.11 - 0.15, 0.22)
+        place(whoosh, PH['how']['start'] - 0.05 - 0.12, 0.14, 0.3)
+        place(whoosh, PH['payoff']['start'] - 0.2 - 0.15, 0.14, -0.3)
+    else:
+        place(whoosh, 2.95 - 0.15, 0.22)
+    place(xray, sci - 0.05, 0.4)
+    place(whoosh, back - 0.1, 0.2)
+    place(xray[::-1].copy(), back - 0.2, 0.25)
+    # anatomy labels
+    if V3:  # the other flexors light on their own words
+        others = PH['flexors']['start']
+        flex_blips = (others + 0.1, W('flexors', 'brachialis'), W('flexors', 'brachioradialis'))
+    else:
+        flex_blips = (others + 0.25, others + 0.55, others + 0.95)
+    for t0 in (W('bend', 'biceps') + 0.45, W('bend', 'biceps') + 0.75, W('bend', 'bend'), W('rotate', 'rotate')) + flex_blips:
+        place(blip, t0, 0.16, rng.uniform(-0.3, 0.3))
+    # principles, mistake, overload
+    place(blip, W('control', 'control'), 0.25)
+    place(blip, W('rom', 'comfortable'), 0.25)
+    place(thump_low(), W('swing', 'avoid'), 0.55)
+    place(thump, W('swing', 'avoid'), 0.25)
+    place(blip, PH['swing']['end'] - 0.25, 0.22)
+    over, res = W('overload', 'over'), W('overload', 'resistance')
+    for i in range(5):
+        place(tick(), over + (0.2 if V3 else 0.5) + i * ((res - over - (0.2 if V3 else 0.5)) / 4), 0.22)
+    place(blip, W('overload', 'reps'), 0.25)
+    place(blip, res, 0.25)
+    place(thump, W('payoff', 'better'), 0.3)
+    place(blip, W('cta', 'comment'), 0.35)
 # dumbbell foley: the clip's dumbbells reach the bottom at loop index 95
 for f in range(int(DUR * 30)):
     if (f + OFFSET) % LOOP == 95:

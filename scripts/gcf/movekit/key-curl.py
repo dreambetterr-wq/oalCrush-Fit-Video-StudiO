@@ -17,12 +17,21 @@ import json
 import subprocess
 from pathlib import Path
 
+import sys
+
 import numpy as np
 from PIL import Image
+from scipy.ndimage import label, median_filter
 
 ROOT = Path(__file__).resolve().parents[3]
 SRC = ROOT / 'assets/movekit/dumbbell-curl.mp4'
-OUT = ROOT / 'public/gcf/movekit/dumbbell-curl'
+# --clean (used from V3 on): the clip's baked red glow tints the light background pink around the arms; the plain
+# colour-distance key keeps that tint as a whitish fringe. With --clean a reddish pixel only counts as figure in
+# proportion to how strongly coloured it is (the muscles are strongly red, the haze is a faint tint of the background),
+# and the matte gets a 3×3 median (no specks in the shaded gap between forearm and torso). Frames only, written to
+# dumbbell-curl-clean/ (the original folder and its meta.json are left as they are).
+CLEAN = '--clean' in sys.argv
+OUT = ROOT / ('public/gcf/movekit/dumbbell-curl-clean' if CLEAN else 'public/gcf/movekit/dumbbell-curl')
 W, H = 1936, 1072
 
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(SRC), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
@@ -35,6 +44,20 @@ alphas, union = [], np.zeros((H, W), bool)
 for f in frames:
     d = np.sqrt(((f.astype(float) - bg) ** 2).sum(-1))
     a = np.clip((d - 5.0) / 20.0, 0, 1)
+    if CLEAN:
+        ff = f.astype(float)
+        dr = bg[0] - ff[..., 0]  # red darkening vs the background
+        chroma = (bg[1] - ff[..., 1] + bg[2] - ff[..., 2]) / 2 - np.maximum(dr, 0)
+        tint = (ff[..., 0] >= ff[..., 1] + 6) & (dr < 14)  # bright reddish: the glow haze or the red muscles
+        a = np.where(tint, np.clip((chroma - 40.0) / 34.0, 0, 1), a)
+        a = median_filter(a, size=3)
+        a = np.where(a < 0.5, np.minimum(a, median_filter(a, size=7)), a)  # thin semi-transparent wisps off the edge
+        # drop small detached islands (leftover haze crumbs); the figure is one large component
+        lab, nl = label(a > 0.06)
+        if nl > 1:
+            sizes = np.bincount(lab.ravel())
+            sizes[0] = 0
+            a = a * (sizes[lab] >= 1500)
     alphas.append(a)
     union |= a > 0.02
 ys, xs = np.nonzero(union)
@@ -55,6 +78,8 @@ for i, (f, a) in enumerate(zip(frames, alphas)):
     col = np.clip((im - (1 - a[..., None]) * bg) / aa, 0, 255)
     rgba = np.dstack([col, a * 255]).astype(np.uint8)[y0:y1, x0:x1]
     Image.fromarray(rgba, 'RGBA').save(OUT / f'f{i:03d}.webp', quality=94, method=6)
+    if CLEAN:
+        continue
     # front dumbbell tip: the left-most opaque column of the figure, mean of its opaque rows
     m = a[y0:y1, x0:x1] > 0.5
     cols = np.nonzero(m.any(0))[0]
@@ -62,6 +87,9 @@ for i, (f, a) in enumerate(zip(frames, alphas)):
     rows = np.nonzero(m[:, cx:cx + 6].any(1))[0]
     tips.append([cx, float(rows.mean())])
 
+if CLEAN:
+    print(f'{n} clean frames → {OUT.relative_to(ROOT)}')
+    raise SystemExit
 tip = np.array(tips)
 yy = tip[:, 1]
 phase = np.clip((yy.max() - yy) / (yy.max() - yy.min()), 0, 1)  # dumbbell height: 0 = down, 1 = top

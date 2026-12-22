@@ -77,7 +77,22 @@ if V3:
         ('payoff', 'Remember: better reps beat ego lifting.', '+8%', '+1Hz', '+6%', 0.24),
         ('cta', 'How many times do you train biceps per week? Comment below!', '+14%', '+2Hz', '+4%', 0.0),
     ]
-TAG = 'v3' if V3 else 'v2' if V2 else ''
+# --v4 (18-20 s cut): a shorter script with the same meaning and the same voice, at a natural pace.
+V4 = '--v4' in sys.argv
+if V4:
+    LEAD = 0.06
+    PHRASES = [
+        ('hook', 'Biceps still not growing?', '+4%', '+1Hz', '+2%', 0.14),
+        ('how', 'It might be your form.', '+2%', '+1Hz', '+4%', 0.20),
+        ('heads', 'Your biceps has two heads.', '+4%', '+0Hz', '+0%', 0.06),
+        ('bend', 'It bends your elbow, and turns your palm up.', '+4%', '+0Hz', '+0%', 0.14),
+        ('flexors', 'The brachialis and brachioradialis bend the elbow too.', '+8%', '+0Hz', '+2%', 0.16),
+        ('control', 'Control every rep, and use a full range of motion.', '+6%', '+0Hz', '+0%', 0.06),
+        ('swing', 'Don’t swing the weight.', '+2%', '+0Hz', '+4%', 0.16),
+        ('overload', 'Then add reps or resistance over time.', '+5%', '+0Hz', '+0%', 0.20),
+        ('cta', 'How often do you train biceps? Comment below!', '+6%', '+2Hz', '+4%', 0.0),
+    ]
+TAG = 'v4' if V4 else 'v3' if V3 else 'v2' if V2 else ''
 OUT_DIR = f'public/gcf/movekit/biceps-{TAG}' if TAG else 'public/gcf/movekit/biceps'
 OUT_JSON = f'src/gcf/experiments/movekit-curl/vo-{TAG}.json' if TAG else 'src/gcf/experiments/movekit-curl/vo.json'
 proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')

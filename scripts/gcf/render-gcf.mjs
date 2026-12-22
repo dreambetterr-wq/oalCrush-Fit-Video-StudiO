@@ -2,7 +2,7 @@
 /**
  * GoalCrush Fit renderer (master template), separate from scripts/render.mjs.
  *   node scripts/gcf/render-gcf.mjs --comp=GcfSlowVsBrisk --out=f.mp4 [--props=file.json] [--frames=a-b]
- *     [--scale=0.5] [--crf=18] [--png] [--codec=h264|wav] [--log=probe.log] [--concurrency=4]
+ *     [--scale=0.5] [--crf=18] [--png] [--codec=h264|wav] [--log=probe.log] [--concurrency=4] [--bt709] [--audio-bitrate=192k]
  * --png: lossless PNG frames (one lossy encode in total). --codec=wav: audio only (stems).
  * --log: writes every browser console line that starts with PROBE to the file (QA probes, run at tiny scale).
  */
@@ -37,7 +37,9 @@ await renderMedia({
   composition,
   inputProps,
   codec,
-  ...(codec === 'h264' ? {crf: Number(args.crf ?? 18), pixelFormat: 'yuv420p', audioCodec: 'aac', audioBitrate: '320k', x264Preset: 'slow'} : {}),
+  ...(codec === 'h264' ? {crf: Number(args.crf ?? 18), pixelFormat: 'yuv420p', audioCodec: 'aac', audioBitrate: args['audio-bitrate'] ?? '320k', x264Preset: 'slow'} : {}),
+  // --bt709: tag and convert as Rec.709 limited (TV) range instead of the default (optional; default unchanged)
+  ...(args.bt709 ? {colorSpace: 'bt709'} : {}),
   outputLocation: out,
   scale: Number(args.scale ?? 1),
   frameRange,

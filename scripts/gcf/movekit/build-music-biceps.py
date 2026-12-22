@@ -35,13 +35,14 @@ W = lambda pid, k: next(w['start'] for w in PH[pid]['words'] if w['text'].lower(
 
 DROP = PH['control']['start']
 CTA = PH['cta']['start']
-BAR = (CTA - DROP) / 6
+NB = int(OPT.get('bars', 6))  # bars from the drop to the CTA (6; the 19.8 s V4 uses 3)
+BAR = (CTA - DROP) / NB
 BEAT = BAR / 4
 BPM = 60 / BEAT
 bar = lambda k: DROP + k * BAR  # k < 0: before the drop
-SCI = PH['bend']['start'] - 0.24  # x-ray reveal (the composition's scan line)
+SCI = PH[OPT.get('sci', 'bend')]['start'] - 0.24  # x-ray reveal (the composition's scan line)
 TWIST = SCI
-END_HIT = CTA + 5 * BEAT
+END_HIT = float(OPT['endhit']) if 'endhit' in OPT else CTA + 5 * BEAT
 L = np.zeros(N)
 R = np.zeros(N)
 
@@ -80,7 +81,7 @@ def section_gain(t, pts):
 # ── drone: D1 sub + D2/A2 fifth pad (detuned saws, low-passed, breathing filter)
 sub = np.sin(2 * np.pi * mid(26) * tt) + 0.35 * np.sin(2 * np.pi * mid(38) * tt)
 sub = np.tanh(1.6 * sub) / np.tanh(1.6)
-sub_g = section_gain(tt, [(0, 0), (0.1, 0.9), (2.4, 0.7), (SCI, 0.9), (DROP - 1.2, 0.8), (DROP, 0.55), (bar(5), 0.55), (bar(5) + 0.3, 0.9),
+sub_g = section_gain(tt, [(0, 0), (0.1, 0.9), (2.4, 0.7), (SCI, 0.9), (DROP - 1.2, 0.8), (DROP, 0.55), (bar(NB - 1), 0.55), (bar(NB - 1) + 0.3, 0.9),
                           (CTA, 0.7), (END_HIT, 0.9), (DUR - 0.2, 0)])
 add(sub * sub_g * 0.16, 0)
 
@@ -106,17 +107,17 @@ blk = int(0.05 * SR)
 out_pad = np.zeros(N)
 for i in range(0, N, blk):
     seg = pad[max(0, i - blk):i + blk]
-    fc = 420 + 260 * np.sin(2 * np.pi * (i / SR) / 7.2) + 260 * section_gain(i / SR, [(0, 0), (SCI, 0.3), (DROP, 1), (bar(5), 0.2), (CTA, 1), (DUR, 0.6)])
+    fc = 420 + 260 * np.sin(2 * np.pi * (i / SR) / 7.2) + 260 * section_gain(i / SR, [(0, 0), (SCI, 0.3), (DROP, 1), (bar(NB - 1), 0.2), (CTA, 1), (DUR, 0.6)])
     y = filt(seg, 'low', fc, 2)
     off = i - max(0, i - blk)
     out_pad[i:i + blk] = y[off:off + blk][: N - i]
-pad_g = section_gain(tt, [(0, 0), (0.6, 0.5), (SCI, 0.9), (DROP, 0.7), (bar(5), 0.85), (CTA, 0.8), (DUR - 0.3, 0)])
+pad_g = section_gain(tt, [(0, 0), (0.6, 0.5), (SCI, 0.9), (DROP, 0.7), (bar(NB - 1), 0.85), (CTA, 0.8), (DUR - 0.3, 0)])
 add(out_pad * pad_g * 0.018, 0, pan=-0.2)
 add(np.roll(out_pad, 1777) * pad_g * 0.018, 0, pan=0.2)
 
 # ── tension: very quiet high cluster (D6 + Eb6 beating), tremolo, only before drops and in the break
 ten = (np.sin(2 * np.pi * mid(86) * tt) + 0.7 * np.sin(2 * np.pi * mid(87) * tt)) * (0.6 + 0.4 * np.sin(2 * np.pi * 5.5 * tt))
-ten_g = section_gain(tt, [(0, 0), (1.5, 0.0), (4, 0.4), (SCI, 0.9), (SCI + 0.5, 0.45), (DROP - 2.6, 0.7), (DROP - 0.1, 1), (DROP, 0), (bar(5), 0), (bar(5) + 1, 0.6), (CTA - 0.1, 1), (CTA, 0)])
+ten_g = section_gain(tt, [(0, 0), (1.5, 0.0), (4, 0.4), (SCI, 0.9), (SCI + 0.5, 0.45), (DROP - 2.6, 0.7), (DROP - 0.1, 1), (DROP, 0), (bar(NB - 1), 0), (bar(NB - 1) + 1, 0.6), (CTA - 0.1, 1), (CTA, 0)])
 add(filt(ten, 'high', 900) * ten_g * 0.006, 0)
 
 # ── drums
@@ -259,19 +260,19 @@ roll(DROP - BAR / 2, DROP, 0.42)
 add(swell(0.6, 0.18), DROP - 0.6)
 # groove
 add(boom(1.8, 0.75), DROP)
-for k in range(0, 5):
+for k in range(0, NB - 1):
     drums(k, (0, 1, 2, 3))
     if k % 2 == 1:
         for j, f0 in enumerate((110, 90, 72)):
             add(tom(f0, 0.25), bar(k) + 3 * BEAT + j * BEAT / 3, pan=0.3 - 0.3 * j)
 # break: the payoff line over sub + pad; riser + roll into the CTA
-add(boom(2.0, 0.5), bar(5))
+add(boom(2.0, 0.5), bar(NB - 1))
 add(riser(BAR, 0.08), CTA - BAR)
 roll(CTA - BAR / 2, CTA, 0.4)
 add(swell(1.2, 0.22), CTA - 1.2)
 # cta: impact + groove, final hit after "Comment below!"
 add(boom(2.4, 1.0), CTA)
-drums(6, (0, 1, 2, 3), g=0.9)
+drums(NB, (0, 1, 2, 3), g=0.9)
 add(boom(DUR - END_HIT, 1.0), END_HIT)
 add(kick(1.0), END_HIT)
 add(clap(0.5), END_HIT)
