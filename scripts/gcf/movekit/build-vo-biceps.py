@@ -58,8 +58,28 @@ if V2:
         ('payoff', 'Remember: better reps beat ego lifting.', '+8%', '+1Hz', '+6%', 0.32),
         ('cta', 'How many times do you train biceps per week? Comment below!', '+14%', '+2Hz', '+4%', 0.0),
     ]
-OUT_DIR = 'public/gcf/movekit/biceps-v2' if V2 else 'public/gcf/movekit/biceps'
-OUT_JSON = 'src/gcf/experiments/movekit-curl/vo-v2.json' if V2 else 'src/gcf/experiments/movekit-curl/vo.json'
+# --v3: as --v2, with one added line naming the other elbow flexors (so the anatomy's brachialis / brachioradialis
+# highlights are said as they light), and slightly tighter pauses. Writes biceps-v3/vo.wav and vo-v3.json.
+V3 = '--v3' in sys.argv
+if V3:
+    LEAD = 0.08
+    PHRASES = [
+        ('hook', 'Training your biceps… but they’re still not growing?', '+14%', '+1Hz', '+0%', 0.16),
+        ('genetics', 'Maybe it’s not your genetics.', '+12%', '+0Hz', '+0%', 0.07),
+        ('how', 'Maybe it’s how you train.', '+10%', '+1Hz', '+4%', 0.20),
+        ('bend', 'Your biceps do more than bend your elbow.', '+13%', '+0Hz', '+0%', 0.10),
+        ('rotate', 'They also help rotate your forearm.', '+6%', '+1Hz', '+4%', 0.16),
+        ('flexors', 'But the brachialis and brachioradialis bend your elbow too.', '+20%', '+0Hz', '+2%', 0.18),
+        ('control', 'To train them effectively, control the movement,', '+14%', '+0Hz', '+0%', 0.08),
+        ('rom', 'use a comfortable full range of motion,', '+13%', '+0Hz', '+0%', 0.08),
+        ('swing', 'and avoid swinging the weight.', '+10%', '+0Hz', '+4%', 0.20),
+        ('overload', 'And over time, gradually challenge your muscles with more reps or resistance.', '+15%', '+0Hz', '+0%', 0.20),
+        ('payoff', 'Remember: better reps beat ego lifting.', '+8%', '+1Hz', '+6%', 0.24),
+        ('cta', 'How many times do you train biceps per week? Comment below!', '+14%', '+2Hz', '+4%', 0.0),
+    ]
+TAG = 'v3' if V3 else 'v2' if V2 else ''
+OUT_DIR = f'public/gcf/movekit/biceps-{TAG}' if TAG else 'public/gcf/movekit/biceps'
+OUT_JSON = f'src/gcf/experiments/movekit-curl/vo-{TAG}.json' if TAG else 'src/gcf/experiments/movekit-curl/vo.json'
 proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
 
 

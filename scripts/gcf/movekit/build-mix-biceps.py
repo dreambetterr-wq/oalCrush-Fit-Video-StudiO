@@ -25,13 +25,15 @@ from scipy.signal import butter, sosfilt
 ROOT = Path(__file__).resolve().parents[3]
 # --v2: the refined 27.5 s cut (BicepsNotGrowingV2.tsx): its voice, music, cut times and output folder
 V2 = '--v2' in sys.argv
-OUT = ROOT / ('public/gcf/movekit/biceps-v2' if V2 else 'public/gcf/movekit/biceps')
+V3 = '--v3' in sys.argv  # the 28.7 s V3 (BicepsNotGrowingV3.tsx)
+TAG = 'v3' if V3 else 'v2' if V2 else ''
+OUT = ROOT / (f'public/gcf/movekit/biceps-{TAG}' if TAG else 'public/gcf/movekit/biceps')
 SR = 48000
-DUR = 27.5 if V2 else 34.0
+DUR = 28.7 if V3 else 27.5 if V2 else 34.0
 N = int(SR * DUR)
 rng = np.random.default_rng(5)
 out = np.zeros((N, 2))
-VO = json.loads((ROOT / ('src/gcf/experiments/movekit-curl/vo-v2.json' if V2 else 'src/gcf/experiments/movekit-curl/vo.json')).read_text())
+VO = json.loads((ROOT / (f'src/gcf/experiments/movekit-curl/vo-{TAG}.json' if TAG else 'src/gcf/experiments/movekit-curl/vo.json')).read_text())
 PH = {p['id']: p for p in VO['phrases']}
 META = json.loads((ROOT / 'public/gcf/movekit/dumbbell-curl/meta.json').read_text())
 LOOP, OFFSET = META['loop'], 8  # as in BicepsNotGrowing.tsx
@@ -89,10 +91,13 @@ def thump_low():
 
 whoosh, thump, blip, xray = (load(f'sfx-{k}.wav') for k in ('whoosh', 'thump', 'blip', 'xray'))
 sci = PH['bend']['start'] - 0.44
-back = W('control', 'control') - 0.45 if V2 else PH['control']['start'] - 0.35
+back = PH['control']['start'] - 0.1 if V3 else W('control', 'control') - 0.45 if V2 else PH['control']['start'] - 0.35
 others = PH['rotate']['end'] + 0.12
 # transitions
-if V2:
+if V3:  # cuts: hook → problem, overload → payoff (the other shot changes are continuous moves)
+    place(whoosh, PH['genetics']['start'] - 0.11 - 0.15, 0.22)
+    place(whoosh, PH['payoff']['start'] - 0.2 - 0.15, 0.14, -0.3)
+elif V2:
     place(whoosh, PH['genetics']['start'] - 0.11 - 0.15, 0.22)
     place(whoosh, PH['how']['start'] - 0.05 - 0.12, 0.14, 0.3)
     place(whoosh, PH['payoff']['start'] - 0.2 - 0.15, 0.14, -0.3)
@@ -102,7 +107,12 @@ place(xray, sci - 0.05, 0.4)
 place(whoosh, back - 0.1, 0.2)
 place(xray[::-1].copy(), back - 0.2, 0.25)
 # anatomy labels
-for t0 in (W('bend', 'biceps') + 0.45, W('bend', 'biceps') + 0.75, W('bend', 'bend'), W('rotate', 'rotate'), others + 0.25, others + 0.55, others + 0.95):
+if V3:  # the other flexors light on their own words
+    others = PH['flexors']['start']
+    flex_blips = (others + 0.1, W('flexors', 'brachialis'), W('flexors', 'brachioradialis'))
+else:
+    flex_blips = (others + 0.25, others + 0.55, others + 0.95)
+for t0 in (W('bend', 'biceps') + 0.45, W('bend', 'biceps') + 0.75, W('bend', 'bend'), W('rotate', 'rotate')) + flex_blips:
     place(blip, t0, 0.16, rng.uniform(-0.3, 0.3))
 # principles, mistake, overload
 place(blip, W('control', 'control'), 0.25)
@@ -112,7 +122,7 @@ place(thump, W('swing', 'avoid'), 0.25)
 place(blip, PH['swing']['end'] - 0.25, 0.22)
 over, res = W('overload', 'over'), W('overload', 'resistance')
 for i in range(5):
-    place(tick(), over + 0.5 + i * ((res - over - 0.5) / 4), 0.22)
+    place(tick(), over + (0.2 if V3 else 0.5) + i * ((res - over - (0.2 if V3 else 0.5)) / 4), 0.22)
 place(blip, W('overload', 'reps'), 0.25)
 place(blip, res, 0.25)
 place(thump, W('payoff', 'better'), 0.3)

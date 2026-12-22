@@ -240,7 +240,8 @@ for k in (-5,):
 # problem: kick 1+3, 8th hats, bass pulse
 drums(-4, (0, 2), clap_on=False, hats='8', bass=True, rims=False, g=0.8)
 # science: riser into the reveal, impact, drums out (ticks only), sparse low kick
-add(riser(SCI - bar(-3), 0.06), bar(-3))
+R0 = bar(-3) if bar(-3) < SCI else SCI - 1.6  # a longer pre-drop section (V3) pushes bar -3 past the reveal
+add(riser(SCI - R0, 0.06), R0)
 add(swell(0.9, 0.2), SCI - 0.9)
 add(boom(2.6, 1.0), SCI)
 add(tom(68, 0.3), SCI, pan=-0.3)
