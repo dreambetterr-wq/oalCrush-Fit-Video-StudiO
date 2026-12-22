@@ -24,6 +24,7 @@ import {BicepsNotGrowingV3, BICEPS_V3_SECONDS} from './gcf/experiments/movekit-c
 import {BicepsNotGrowingV4, BICEPS_V4_SECONDS} from './gcf/experiments/movekit-curl/BicepsNotGrowingV4';
 import {HeavyMediumLight, HML_SECONDS} from './gcf/experiments/load-curls/HeavyMediumLight';
 import {HeavyMediumLightV2, HML_V2_SECONDS} from './gcf/experiments/load-curls/HeavyMediumLightV2';
+import {HeavyMediumLightV3, HML_V3_SECONDS} from './gcf/experiments/load-curls/HeavyMediumLightV3';
 import {Run12330, RUN_12330} from './gcf/episodes/12-3-30-vs-running';
 import {FaceStyles} from './gcf/dev/FaceStyles';
 import {HeartPreview} from './gcf/dev/HeartPreview';
@@ -81,6 +82,7 @@ export const Root: React.FC = () => (
       <Composition id="GcfBicepsNotGrowingV4" component={BicepsNotGrowingV4} durationInFrames={Math.round(BICEPS_V4_SECONDS * 30)} fps={30} width={1080} height={1920} />
       <Composition id="GcfHeavyMediumLight" component={HeavyMediumLight} durationInFrames={Math.round(HML_SECONDS * 30)} fps={30} width={1080} height={1920} />
       <Composition id="GcfHeavyMediumLightV2" component={HeavyMediumLightV2} durationInFrames={Math.round(HML_V2_SECONDS * 30)} fps={30} width={1080} height={1920} />
+      <Composition id="GcfHeavyMediumLightV3" component={HeavyMediumLightV3} durationInFrames={Math.round(HML_V3_SECONDS * 30)} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitDeepVsHalfV3" component={MovekitSquatV3} durationInFrames={MK3_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitMotionTest" component={MovekitMotionTest} durationInFrames={MT_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitDeepVsHalf" component={MovekitSquat} durationInFrames={MK_SECONDS * 30} fps={30} width={1080} height={1920} />
