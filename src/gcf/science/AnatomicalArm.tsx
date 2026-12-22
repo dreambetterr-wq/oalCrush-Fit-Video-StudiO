@@ -33,6 +33,7 @@ export type ArmLook = {
   brachioradialis: number;
   bicepsOpacity: number; // to show the brachialis through it
   context: number; // opacity of the grey context muscles
+  glow?: number; // scales the self-lit highlight of the coloured muscles (default 1)
   palm: number; // palm tint
 };
 
@@ -212,7 +213,8 @@ export const AnatomicalArm: React.FC<{pose: ArmPose; look: ArmLook}> = ({pose, l
   const bi = look.biceps;
   const colLong = mix(ARM_COL.grey, mix(ARM_COL.biceps, ARM_COL.long, look.heads), bi);
   const colShort = mix(ARM_COL.grey, mix(ARM_COL.biceps, ARM_COL.short, look.heads), bi);
-  const eB = 0.18 * bi;
+  const gl = look.glow ?? 1;
+  const eB = 0.18 * bi * gl;
   const bop = look.bicepsOpacity;
 
   // brachioradialis: origin on the ridge, crosses the elbow laterally, inserts on the radial styloid
@@ -260,7 +262,7 @@ export const AnatomicalArm: React.FC<{pose: ArmPose; look: ArmLook}> = ({pose, l
       ) : null}
 
       {/* ── deep: brachialis */}
-      <Tube pts={bra} prof={spindle(0.35, 2.3 * Math.sqrt(shorten), 0.5, 0.45, 0.33, 1.35)} color={mix(ARM_COL.grey, ARM_COL.brachialis, look.brachialis)} emissive={ARM_COL.brachialis} ei={0.25 * look.brachialis} up={V(0, 0, 1)} />
+      <Tube pts={bra} prof={spindle(0.35, 2.3 * Math.sqrt(shorten), 0.5, 0.45, 0.33, 1.35)} color={mix(ARM_COL.grey, ARM_COL.brachialis, look.brachialis)} emissive={ARM_COL.brachialis} ei={0.25 * look.brachialis * gl} up={V(0, 0, 1)} />
       {/* ── biceps: long head (tendon over the head, down the groove), short head (from the coracoid) */}
       <Tube pts={[L.sgt, V(-0.4, 2.9, 1.6), V(0.9, 1.0, 2.75), L.groove]} prof={() => [0.28, 0.28]} color={mix('#cfd3da', colLong, 0.5)} fib={false} opacity={bop} />
       <Tube pts={[L.groove, V(1.15, -7, 2.9 + 0.3 * swell), V(0.95, -14, 3.6 + 0.8 * swell), V(0.45, -21, 3.7 + 0.6 * swell), V(0.25, -26.8, 3.0)]} prof={spindle(0.35, 1.95 * swell, 0.9, 0.55, 0.3, 1.05)} color={colLong} emissive={ARM_COL.long} ei={eB} opacity={bop} />
@@ -269,7 +271,7 @@ export const AnatomicalArm: React.FC<{pose: ArmPose; look: ArmLook}> = ({pose, l
       <Tube pts={tendonPts} prof={(u) => [0.75 - 0.3 * u, 0.55 - 0.2 * u]} color={mix('#d8dbe2', ARM_COL.biceps, 0.35 * bi)} fib={false} opacity={bop} />
       <Tube pts={[half(V(0.0, -29.8, 2.7)), F(V(-1.2, -33, 2.0)), F(V(-2.6, -36, 1.2))]} prof={() => [0.9, 0.12]} color={'#d8dbe2'} fib={false} opacity={0.6 * bop} />
       {/* ── brachioradialis */}
-      <Tube pts={br} prof={spindle(0.4, 1.55, 0.3, 0.42, 0.28, 1.25)} color={mix(ARM_COL.grey, ARM_COL.brachioradialis, look.brachioradialis)} emissive={ARM_COL.brachioradialis} ei={0.25 * look.brachioradialis} />
+      <Tube pts={br} prof={spindle(0.4, 1.55, 0.3, 0.42, 0.28, 1.25)} color={mix(ARM_COL.grey, ARM_COL.brachioradialis, look.brachioradialis)} emissive={ARM_COL.brachioradialis} ei={0.25 * look.brachioradialis * gl} />
 
       {/* ── neutral context */}
       <Tube pts={[V(-0.5, -3, -1.8), V(0, -12, -2.8), V(0, -22, -2.7), F(V(-0.4, -29.5, -2.3))]} prof={spindle(0.4, 2.3, 0.5, 0.45, 0.36, 1.1)} color={ARM_COL.grey} opacity={ctx} />

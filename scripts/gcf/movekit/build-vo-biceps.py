@@ -40,6 +40,26 @@ PHRASES = [
     ('payoff', 'Remember: better reps beat ego lifting.', '-2%', '+1Hz', '+6%', 0.55),
     ('cta', 'How many times do you train biceps per week? Comment below!', '+5%', '+2Hz', '+4%', 0.0),
 ]
+# --v2 (refined, 25-28 s cut): the same words and voice, delivered a little faster, with the pauses tightened; the
+# 2.6 s anatomy pause shrinks to 0.9 s. Writes public/gcf/movekit/biceps-v2/vo.wav and movekit-curl/vo-v2.json.
+V2 = '--v2' in sys.argv
+if V2:
+    LEAD = 0.08
+    PHRASES = [
+        ('hook', 'Training your biceps… but they’re still not growing?', '+14%', '+1Hz', '+0%', 0.22),
+        ('genetics', 'Maybe it’s not your genetics.', '+12%', '+0Hz', '+0%', 0.10),
+        ('how', 'Maybe it’s how you train.', '+10%', '+1Hz', '+4%', 0.30),
+        ('bend', 'Your biceps do more than bend your elbow.', '+13%', '+0Hz', '+0%', 0.12),
+        ('rotate', 'They also help rotate your forearm.', '+6%', '+1Hz', '+4%', 0.90),
+        ('control', 'To train them effectively, control the movement,', '+14%', '+0Hz', '+0%', 0.08),
+        ('rom', 'use a comfortable full range of motion,', '+13%', '+0Hz', '+0%', 0.08),
+        ('swing', 'and avoid swinging the weight.', '+10%', '+0Hz', '+4%', 0.28),
+        ('overload', 'And over time, gradually challenge your muscles with more reps or resistance.', '+15%', '+0Hz', '+0%', 0.28),
+        ('payoff', 'Remember: better reps beat ego lifting.', '+8%', '+1Hz', '+6%', 0.32),
+        ('cta', 'How many times do you train biceps per week? Comment below!', '+14%', '+2Hz', '+4%', 0.0),
+    ]
+OUT_DIR = 'public/gcf/movekit/biceps-v2' if V2 else 'public/gcf/movekit/biceps'
+OUT_JSON = 'src/gcf/experiments/movekit-curl/vo-v2.json' if V2 else 'src/gcf/experiments/movekit-curl/vo.json'
 proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
 
 
@@ -86,7 +106,7 @@ async def synth(text, rate, pitch, volume):
 
 
 async def main():
-    out = ROOT / 'public/gcf/movekit/biceps'
+    out = ROOT / OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
     t = LEAD
     pieces, man = [], []
@@ -106,7 +126,7 @@ async def main():
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes((np.clip(y / max(1e-6, np.abs(y).max()) * 0.9, -1, 1) * 32767).astype(np.int16).tobytes())
-    (ROOT / 'src/gcf/experiments/movekit-curl/vo.json').write_text(json.dumps({'voice': VOICE, 'duration': round(total, 3), 'phrases': man}, indent=1))
+    (ROOT / OUT_JSON).write_text(json.dumps({'voice': VOICE, 'duration': round(total, 3), 'phrases': man}, indent=1))
     print(f'{VOICE}: {total:.2f} s')
     for p in man:
         print(f"{p['start']:6.2f}-{p['end']:6.2f} {p['id']:13s} {[w['text'] for w in p['words']]}")

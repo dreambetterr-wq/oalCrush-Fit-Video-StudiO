@@ -19,6 +19,7 @@ import {MovekitSquatV3, MK3_SECONDS} from './gcf/experiments/movekit-squat/Movek
 import {MovekitSquatV4, MovekitSquatV4b, MovekitSquatV4c, MK4_SECONDS} from './gcf/experiments/movekit-squat/MovekitSquatV4';
 import {ArmTest} from './gcf/dev/ArmTest';
 import {BicepsNotGrowing, BICEPS_SECONDS} from './gcf/experiments/movekit-curl/BicepsNotGrowing';
+import {BicepsNotGrowingV2, BICEPS_V2_SECONDS} from './gcf/experiments/movekit-curl/BicepsNotGrowingV2';
 import {Run12330, RUN_12330} from './gcf/episodes/12-3-30-vs-running';
 import {FaceStyles} from './gcf/dev/FaceStyles';
 import {HeartPreview} from './gcf/dev/HeartPreview';
@@ -71,6 +72,7 @@ export const Root: React.FC = () => (
       <Composition id="ExpMovekitDeepVsHalfV4c" component={MovekitSquatV4c} durationInFrames={MK4_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="DevArmTest" component={ArmTest} durationInFrames={6} fps={30} width={1080} height={1920} />
       <Composition id="GcfBicepsNotGrowing" component={BicepsNotGrowing} durationInFrames={BICEPS_SECONDS * 30} fps={30} width={1080} height={1920} />
+      <Composition id="GcfBicepsNotGrowingV2" component={BicepsNotGrowingV2} durationInFrames={Math.round(BICEPS_V2_SECONDS * 30)} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitDeepVsHalfV3" component={MovekitSquatV3} durationInFrames={MK3_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitMotionTest" component={MovekitMotionTest} durationInFrames={MT_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitDeepVsHalf" component={MovekitSquat} durationInFrames={MK_SECONDS * 30} fps={30} width={1080} height={1920} />
