@@ -16,6 +16,7 @@ Writes public/gcf/loads/{music,sfx,mix}.wav.
 """
 import json
 import subprocess
+import sys
 import wave
 from pathlib import Path
 
@@ -23,7 +24,10 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'public/gcf/loads'
+# --v4: HEAVY curls slower (its 8 reps run on to just before the LIGHT spotlight); writes reps-v4.json and
+# public/gcf/loads-v4/ so V1-V3's schedule and sound stay as they are
+V4 = '--v4' in sys.argv
+OUT = ROOT / ('public/gcf/loads-v4' if V4 else 'public/gcf/loads')
 SR = 48000
 DUR = 21.6
 N = int(SR * DUR)
@@ -40,7 +44,7 @@ def W(pid, key):
 T0 = 0.4  # the curls start under the hook
 FAIL_WORD = W('failure', 'failure')
 FIGS = [  # id, reps, end of the last completed rep (the FAILURE pill pops 0.4 s later, around the word "failure")
-    ('heavy', 8, FAIL_WORD - 0.75),
+    ('heavy', 8, (W('groups', 'light') - 0.4) if V4 else FAIL_WORD - 0.75),
     ('medium', 12, FAIL_WORD - 0.5),
     ('light', 20, FAIL_WORD - 0.25),
 ]
@@ -67,7 +71,7 @@ cues = {
     'cta': PH['cta']['start'] - 0.15,
 }
 cues['barStagger'] = 0.14
-(ROOT / 'src/gcf/experiments/load-curls/reps.json').write_text(json.dumps({'figs': sched, 'cues': cues, 'duration': DUR}, indent=1))
+(ROOT / ('src/gcf/experiments/load-curls/reps-v4.json' if V4 else 'src/gcf/experiments/load-curls/reps.json')).write_text(json.dumps({'figs': sched, 'cues': cues, 'duration': DUR}, indent=1))
 
 # ── helpers ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def env(n, a, d):
@@ -233,7 +237,7 @@ graph = (
     f'[vo][duck][mduck]amix=inputs=3:duration=longest:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR}[mix]'
 )
 tmp = OUT / 'mix-pre.wav'
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(OUT / 'vo.wav'), '-i', str(OUT / 'sfx.wav'), '-i', str(OUT / 'music.wav'), '-filter_complex', graph, '-map', '[mix]', '-ar', str(SR), str(tmp)], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(ROOT / 'public/gcf/loads/vo.wav'), '-i', str(OUT / 'sfx.wav'), '-i', str(OUT / 'music.wav'), '-filter_complex', graph, '-map', '[mix]', '-ar', str(SR), str(tmp)], check=True)
 meas = subprocess.run(['ffmpeg', '-nostats', '-i', str(tmp), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
 j = json.loads(meas[meas.rindex('{'):meas.rindex('}') + 1])
 ln = f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true"
