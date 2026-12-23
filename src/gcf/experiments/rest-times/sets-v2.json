@@ -1,0 +1,138 @@
+{
+ "sides": {
+  "left": {
+   "sets": [
+    {
+     "start": 0.0,
+     "end": 1.56,
+     "reps": [
+      {
+       "start": 0.0,
+       "end": 0.78
+      },
+      {
+       "start": 0.78,
+       "end": 1.56
+      }
+     ],
+     "result": 10
+    },
+    {
+     "start": 3.06,
+     "end": 4.62,
+     "reps": [
+      {
+       "start": 3.06,
+       "end": 3.84
+      },
+      {
+       "start": 3.84,
+       "end": 4.62
+      }
+     ],
+     "result": 8
+    },
+    {
+     "start": 6.12,
+     "end": 7.68,
+     "reps": [
+      {
+       "start": 6.12,
+       "end": 6.9
+      },
+      {
+       "start": 6.9,
+       "end": 7.68
+      }
+     ],
+     "result": 6
+    }
+   ],
+   "rests": [
+    {
+     "start": 1.56,
+     "end": 3.06,
+     "seconds": 60
+    },
+    {
+     "start": 4.62,
+     "end": 6.12,
+     "seconds": 60
+    }
+   ]
+  },
+  "right": {
+   "sets": [
+    {
+     "start": 0.0,
+     "end": 1.56,
+     "reps": [
+      {
+       "start": 0.0,
+       "end": 0.78
+      },
+      {
+       "start": 0.78,
+       "end": 1.56
+      }
+     ],
+     "result": 10
+    },
+    {
+     "start": 3.06,
+     "end": 4.62,
+     "reps": [
+      {
+       "start": 3.06,
+       "end": 3.84
+      },
+      {
+       "start": 3.84,
+       "end": 4.62
+      }
+     ],
+     "result": 10
+    },
+    {
+     "start": 6.12,
+     "end": 7.68,
+     "reps": [
+      {
+       "start": 6.12,
+       "end": 6.9
+      },
+      {
+       "start": 6.9,
+       "end": 7.68
+      }
+     ],
+     "result": 9
+    }
+   ],
+   "rests": [
+    {
+     "start": 1.56,
+     "end": 3.06,
+     "seconds": 180
+    },
+    {
+     "start": 4.62,
+     "end": 6.12,
+     "seconds": 180
+    }
+   ]
+  }
+ },
+ "cues": {
+  "study": 6.2,
+  "result": 9.412,
+  "rowStrength": 11.0,
+  "rowMuscle": 12.172,
+  "advice": 15.2,
+  "advice2": 16.372,
+  "cta": 18.25,
+  "resultEnd": 15.2
+ },
+ "rep": 0.78,
+ "duration": 20.8
+}

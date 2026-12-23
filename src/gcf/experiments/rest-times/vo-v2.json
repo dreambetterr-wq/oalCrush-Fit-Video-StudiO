@@ -1,0 +1,299 @@
+{
+ "voice": "en-US-AndrewMultilingualNeural",
+ "duration": 19.92,
+ "phrases": [
+  {
+   "id": "hook",
+   "text": "One minute or three? Your rest time changes your gains.",
+   "start": 0.06,
+   "end": 3.37,
+   "words": [
+    {
+     "text": "One",
+     "start": 0.06,
+     "end": 0.183
+    },
+    {
+     "text": "minute",
+     "start": 0.183,
+     "end": 0.426
+    },
+    {
+     "text": "or",
+     "start": 0.472,
+     "end": 0.565
+    },
+    {
+     "text": "three",
+     "start": 0.565,
+     "end": 0.97
+    },
+    {
+     "text": "Your",
+     "start": 1.34,
+     "end": 1.491
+    },
+    {
+     "text": "rest",
+     "start": 1.502,
+     "end": 1.711
+    },
+    {
+     "text": "time",
+     "start": 1.711,
+     "end": 2.116
+    },
+    {
+     "text": "changes",
+     "start": 2.359,
+     "end": 2.718
+    },
+    {
+     "text": "your",
+     "start": 2.718,
+     "end": 2.81
+    },
+    {
+     "text": "gains",
+     "start": 2.81,
+     "end": 3.308
+    }
+   ]
+  },
+  {
+   "id": "sets",
+   "text": "Rest too little, and your next sets lose reps.",
+   "start": 3.55,
+   "end": 6.09,
+   "words": [
+    {
+     "text": "Rest",
+     "start": 3.55,
+     "end": 3.723
+    },
+    {
+     "text": "too",
+     "start": 3.723,
+     "end": 3.935
+    },
+    {
+     "text": "little",
+     "start": 3.935,
+     "end": 4.277
+    },
+    {
+     "text": "and",
+     "start": 4.643,
+     "end": 4.69
+    },
+    {
+     "text": "your",
+     "start": 4.702,
+     "end": 4.784
+    },
+    {
+     "text": "next",
+     "start": 4.784,
+     "end": 5.008
+    },
+    {
+     "text": "sets",
+     "start": 5.008,
+     "end": 5.221
+    },
+    {
+     "text": "lose",
+     "start": 5.221,
+     "end": 5.48
+    },
+    {
+     "text": "reps",
+     "start": 5.492,
+     "end": 6.023
+    }
+   ]
+  },
+  {
+   "id": "study",
+   "text": "Researchers tested it on trained lifters for eight weeks.",
+   "start": 6.3,
+   "end": 9.47,
+   "words": [
+    {
+     "text": "Researchers",
+     "start": 6.3,
+     "end": 6.836
+    },
+    {
+     "text": "tested",
+     "start": 6.836,
+     "end": 7.209
+    },
+    {
+     "text": "it",
+     "start": 7.209,
+     "end": 7.329
+    },
+    {
+     "text": "on",
+     "start": 7.428,
+     "end": 7.56
+    },
+    {
+     "text": "trained",
+     "start": 7.56,
+     "end": 7.911
+    },
+    {
+     "text": "lifters",
+     "start": 7.911,
+     "end": 8.448
+    },
+    {
+     "text": "for",
+     "start": 8.568,
+     "end": 8.744
+    },
+    {
+     "text": "eight",
+     "start": 8.755,
+     "end": 8.908
+    },
+    {
+     "text": "weeks",
+     "start": 8.908,
+     "end": 9.402
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "text": "Three minutes won. More strength, and more muscle.",
+   "start": 9.512,
+   "end": 12.762,
+   "words": [
+    {
+     "text": "Three",
+     "start": 9.515,
+     "end": 9.711
+    },
+    {
+     "text": "minutes",
+     "start": 9.711,
+     "end": 10.036
+    },
+    {
+     "text": "won",
+     "start": 10.049,
+     "end": 10.388
+    },
+    {
+     "text": "More",
+     "start": 10.791,
+     "end": 10.987
+    },
+    {
+     "text": "strength",
+     "start": 11.0,
+     "end": 11.638
+    },
+    {
+     "text": "and",
+     "start": 11.859,
+     "end": 11.963
+    },
+    {
+     "text": "more",
+     "start": 11.963,
+     "end": 12.171
+    },
+    {
+     "text": "muscle",
+     "start": 12.172,
+     "end": 12.692
+    }
+   ]
+  },
+  {
+   "id": "advice",
+   "text": "Big lifts? Rest two to three minutes.",
+   "start": 15.35,
+   "end": 18.06,
+   "words": [
+    {
+     "text": "Big",
+     "start": 15.35,
+     "end": 15.47
+    },
+    {
+     "text": "lifts",
+     "start": 15.47,
+     "end": 15.999
+    },
+    {
+     "text": "Rest",
+     "start": 16.372,
+     "end": 16.6
+    },
+    {
+     "text": "two",
+     "start": 16.6,
+     "end": 16.949
+    },
+    {
+     "text": "to",
+     "start": 16.961,
+     "end": 17.105
+    },
+    {
+     "text": "three",
+     "start": 17.117,
+     "end": 17.442
+    },
+    {
+     "text": "minutes",
+     "start": 17.442,
+     "end": 17.994
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "text": "Follow for one study a day.",
+   "start": 18.4,
+   "end": 19.87,
+   "words": [
+    {
+     "text": "Follow",
+     "start": 18.404,
+     "end": 18.621
+    },
+    {
+     "text": "for",
+     "start": 18.633,
+     "end": 18.801
+    },
+    {
+     "text": "one",
+     "start": 18.801,
+     "end": 19.065
+    },
+    {
+     "text": "study",
+     "start": 19.065,
+     "end": 19.342
+    },
+    {
+     "text": "a",
+     "start": 19.354,
+     "end": 19.402
+    },
+    {
+     "text": "day",
+     "start": 19.414,
+     "end": 19.786
+    }
+   ]
+  }
+ ]
+}

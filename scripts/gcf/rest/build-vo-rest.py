@@ -34,8 +34,24 @@ PHRASES = [
     ('advice', 'Big lifts? Rest two to three minutes.', '+4%', '+0Hz', '+2%', 0.35),
     ('cta', 'Follow for one study a day.', '+4%', '+2Hz', '+4%', 0.0),
 ]
+# --v2: the same lines placed on the V2 timeline: each phrase at a set time, or anchored so that one of its words
+# lands on a given time ('result': "strength" at 11.0 s, with the result card's rows). Writes rest-v2/ and vo-v2.json.
+V2 = '--v2' in sys.argv
+AT = {}
+if V2:
+    PHRASES = [
+        ('hook', 'One minute or three? Your rest time changes your gains.', '+8%', '+1Hz', '+4%', 0.0),
+        ('sets', 'Rest too little, and your next sets lose reps.', '+6%', '+0Hz', '+2%', 0.0),
+        ('study', 'Researchers tested it on trained lifters for eight weeks.', '+14%', '+0Hz', '+0%', 0.0),
+        ('result', 'Three minutes won. More strength, and more muscle.', '-4%', '+1Hz', '+4%', 0.0),
+        ('advice', 'Big lifts? Rest two to three minutes.', '+4%', '+0Hz', '+2%', 0.0),
+        ('cta', 'Follow for one study a day.', '+4%', '+2Hz', '+4%', 0.0),
+    ]
+    AT = {'hook': 0.06, 'sets': 3.55, 'study': 6.3, 'result': ('strength', 11.0), 'advice': 15.35, 'cta': 18.4}
 OUT_DIR = 'public/gcf/rest'
 OUT_JSON = 'src/gcf/experiments/rest-times/vo.json'
+if V2:
+    OUT_DIR, OUT_JSON = 'public/gcf/rest-v2', 'src/gcf/experiments/rest-times/vo-v2.json'
 proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
 
 
@@ -88,6 +104,9 @@ async def main():
     pieces, man = [], []
     for pid, text, rate, pitch, vol, pause in PHRASES:
         x, words = await synth(text, rate, pitch, vol)
+        if pid in AT:
+            a = AT[pid]
+            t = a if isinstance(a, float) else a[1] - next(w['start'] for w in words if w['text'].lower().startswith(a[0]))
         man.append({'id': pid, 'text': text, 'start': round(t, 3), 'end': round(t + len(x) / SR, 3), 'words': [{**w, 'start': round(w['start'] + t, 3), 'end': round(w['end'] + t, 3)} for w in words]})
         pieces.append((t, x))
         t += len(x) / SR + pause

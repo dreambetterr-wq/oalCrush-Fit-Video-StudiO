@@ -21,12 +21,15 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'public/gcf/rest'
+# --v2: 2 squats per set (0.78 s each, in sync), 1.5 s rests for both (1:00 and 3:00 timers end together), set results
+# shown when each set ends (no live count); the V2 voice; writes sets-v2.json and public/gcf/rest-v2/
+V2 = '--v2' in sys.argv
+OUT = ROOT / ('public/gcf/rest-v2' if V2 else 'public/gcf/rest')
 SR = 48000
-DUR = 20.0
+DUR = 20.8 if V2 else 20.0
 N = int(SR * DUR)
 rng = np.random.default_rng(11)
-VO = json.loads((ROOT / 'src/gcf/experiments/rest-times/vo.json').read_text())
+VO = json.loads((ROOT / ('src/gcf/experiments/rest-times/vo-v2.json' if V2 else 'src/gcf/experiments/rest-times/vo.json')).read_text())
 PH = {p['id']: p for p in VO['phrases']}
 
 
@@ -37,6 +40,10 @@ def W(pid, key):
 # ── 1. set / rest schedule ───────────────────────────────────────────────────────────────────────────────────────
 REP = 0.2
 SIDES = {'left': ([10, 8, 6], 0.7, 60), 'right': ([10, 10, 9], 1.4, 180)}  # reps per set, rest on screen, rest in s
+if V2:
+    REP = 0.78
+    SIDES = {'left': ([2, 2, 2], 1.5, 60), 'right': ([2, 2, 2], 1.5, 180)}
+    RESULTS = {'left': [10, 8, 6], 'right': [10, 10, 9]}
 sched = {}
 for side, (sets, rest, rest_s) in SIDES.items():
     t, out, rests = 0.0, [], []
@@ -47,6 +54,9 @@ for side, (sets, rest, rest_s) in SIDES.items():
         if k < len(sets) - 1:
             rests.append({'start': round(t, 4), 'end': round(t + rest, 4), 'seconds': rest_s})
             t += rest
+    if V2:
+        for st, n in zip(out, RESULTS[side]):
+            st['result'] = n
     sched[side] = {'sets': out, 'rests': rests}
 
 cues = {
@@ -54,11 +64,13 @@ cues = {
     'result': PH['result']['start'] - 0.1,
     'rowStrength': W('result', 'strength'),
     'rowMuscle': [w['start'] for w in PH['result']['words'] if w['text'].lower().startswith('muscle')][0],
-    'advice': PH['advice']['start'] - 0.1,
+    'advice': (15.2 if V2 else PH['advice']['start'] - 0.1),
     'advice2': W('advice', 'rest'),
     'cta': PH['cta']['start'] - 0.15,
 }
-(ROOT / 'src/gcf/experiments/rest-times/sets.json').write_text(json.dumps({'sides': sched, 'cues': cues, 'rep': REP, 'duration': DUR}, indent=1))
+if V2:
+    cues['resultEnd'] = 15.2
+(ROOT / ('src/gcf/experiments/rest-times/sets-v2.json' if V2 else 'src/gcf/experiments/rest-times/sets.json')).write_text(json.dumps({'sides': sched, 'cues': cues, 'rep': REP, 'duration': DUR}, indent=1))
 
 # ── helpers ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def env(n, a, d):
@@ -195,6 +207,8 @@ for side, sd in sched.items():
     for st in sd['sets']:
         for r in st['reps']:
             place(sfx, tick(1700 if side == 'left' else 2100), r['end'], 0.22, PAN[side])
+        if V2:
+            place(sfx, pop(560 if side == 'left' else 660), st['end'], 0.4, PAN[side])
     for r in sd['rests']:
         k = 0
         while r['start'] + k * 0.1 < r['end'] - 0.05:
