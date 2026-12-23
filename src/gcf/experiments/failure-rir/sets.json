@@ -1,0 +1,111 @@
+{
+ "sides": {
+  "right": {
+   "reps": [
+    {
+     "n": 5,
+     "start": 0.0,
+     "end": 0.8,
+     "grind": false
+    },
+    {
+     "n": 6,
+     "start": 0.8,
+     "end": 1.6,
+     "grind": false
+    },
+    {
+     "n": 7,
+     "start": 1.6,
+     "end": 2.4,
+     "grind": false
+    },
+    {
+     "n": 8,
+     "start": 2.4,
+     "end": 3.2,
+     "grind": false
+    },
+    {
+     "n": 9,
+     "start": 3.2,
+     "end": 4.0,
+     "grind": false
+    },
+    {
+     "n": 10,
+     "start": 4.0,
+     "end": 4.8,
+     "grind": false
+    }
+   ],
+   "stop": 4.8,
+   "final": 10
+  },
+  "left": {
+   "reps": [
+    {
+     "n": 5,
+     "start": 0.0,
+     "end": 0.8,
+     "grind": false
+    },
+    {
+     "n": 6,
+     "start": 0.8,
+     "end": 1.6,
+     "grind": false
+    },
+    {
+     "n": 7,
+     "start": 1.6,
+     "end": 2.4,
+     "grind": false
+    },
+    {
+     "n": 8,
+     "start": 2.4,
+     "end": 3.2,
+     "grind": false
+    },
+    {
+     "n": 9,
+     "start": 3.2,
+     "end": 4.0,
+     "grind": false
+    },
+    {
+     "n": 10,
+     "start": 4.0,
+     "end": 4.8,
+     "grind": false
+    },
+    {
+     "n": 11,
+     "start": 4.8,
+     "end": 5.8,
+     "grind": true
+    },
+    {
+     "n": 12,
+     "start": 5.8,
+     "end": 7.0,
+     "grind": true
+    }
+   ],
+   "stop": 7.0,
+   "final": 12
+  }
+ },
+ "cues": {
+  "reps": 3.0,
+  "study": 7.5,
+  "muscle": 11.0,
+  "fatigue": 15.0,
+  "advice": 18.0,
+  "cta": 21.5
+ },
+ "startCount": 4,
+ "rep": 0.8,
+ "duration": 25.0
+}

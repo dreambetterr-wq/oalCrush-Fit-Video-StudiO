@@ -1,0 +1,352 @@
+{
+ "voice": "en-US-AndrewMultilingualNeural",
+ "duration": 24.24,
+ "phrases": [
+  {
+   "id": "hook",
+   "text": "Do you really need to train to failure?",
+   "start": 0.06,
+   "end": 1.82,
+   "words": [
+    {
+     "text": "Do",
+     "start": 0.06,
+     "end": 0.077
+    },
+    {
+     "text": "you",
+     "start": 0.077,
+     "end": 0.268
+    },
+    {
+     "text": "really",
+     "start": 0.268,
+     "end": 0.533
+    },
+    {
+     "text": "need",
+     "start": 0.533,
+     "end": 0.695
+    },
+    {
+     "text": "to",
+     "start": 0.695,
+     "end": 0.739
+    },
+    {
+     "text": "train",
+     "start": 0.739,
+     "end": 1.106
+    },
+    {
+     "text": "to",
+     "start": 1.106,
+     "end": 1.165
+    },
+    {
+     "text": "failure",
+     "start": 1.165,
+     "end": 1.754
+    }
+   ]
+  },
+  {
+   "id": "reps",
+   "text": "One goes all the way. The other stops two reps short.",
+   "start": 2.27,
+   "end": 5.73,
+   "words": [
+    {
+     "text": "One",
+     "start": 2.27,
+     "end": 2.345
+    },
+    {
+     "text": "goes",
+     "start": 2.345,
+     "end": 2.575
+    },
+    {
+     "text": "all",
+     "start": 2.575,
+     "end": 2.719
+    },
+    {
+     "text": "the",
+     "start": 2.719,
+     "end": 2.791
+    },
+    {
+     "text": "way",
+     "start": 2.805,
+     "end": 3.164
+    },
+    {
+     "text": "The",
+     "start": 3.624,
+     "end": 3.739
+    },
+    {
+     "text": "other",
+     "start": 3.754,
+     "end": 3.983
+    },
+    {
+     "text": "stops",
+     "start": 3.983,
+     "end": 4.501
+    },
+    {
+     "text": "two",
+     "start": 4.515,
+     "end": 4.845
+    },
+    {
+     "text": "reps",
+     "start": 4.846,
+     "end": 5.133
+    },
+    {
+     "text": "short",
+     "start": 5.133,
+     "end": 5.65
+    }
+   ]
+  },
+  {
+   "id": "study",
+   "text": "Researchers tested both on trained lifters, for eight weeks.",
+   "start": 6.18,
+   "end": 10.58,
+   "words": [
+    {
+     "text": "Researchers",
+     "start": 6.18,
+     "end": 6.832
+    },
+    {
+     "text": "tested",
+     "start": 6.832,
+     "end": 7.479
+    },
+    {
+     "text": "both",
+     "start": 7.689,
+     "end": 8.026
+    },
+    {
+     "text": "on",
+     "start": 8.04,
+     "end": 8.181
+    },
+    {
+     "text": "trained",
+     "start": 8.181,
+     "end": 8.56
+    },
+    {
+     "text": "lifters",
+     "start": 8.574,
+     "end": 9.304
+    },
+    {
+     "text": "for",
+     "start": 9.515,
+     "end": 9.754
+    },
+    {
+     "text": "eight",
+     "start": 9.754,
+     "end": 9.908
+    },
+    {
+     "text": "weeks",
+     "start": 9.922,
+     "end": 10.512
+    }
+   ]
+  },
+  {
+   "id": "muscle",
+   "text": "Muscle growth? Almost identical.",
+   "start": 11.03,
+   "end": 13.43,
+   "words": [
+    {
+     "text": "Muscle",
+     "start": 11.03,
+     "end": 11.271
+    },
+    {
+     "text": "growth",
+     "start": 11.271,
+     "end": 11.813
+    },
+    {
+     "text": "Almost",
+     "start": 12.271,
+     "end": 12.591
+    },
+    {
+     "text": "identical",
+     "start": 12.591,
+     "end": 13.341
+    }
+   ]
+  },
+  {
+   "id": "fatigue",
+   "text": "But going to failure caused more fatigue.",
+   "start": 13.88,
+   "end": 16.83,
+   "words": [
+    {
+     "text": "But",
+     "start": 13.88,
+     "end": 13.933
+    },
+    {
+     "text": "going",
+     "start": 13.947,
+     "end": 14.143
+    },
+    {
+     "text": "to",
+     "start": 14.143,
+     "end": 14.171
+    },
+    {
+     "text": "failure",
+     "start": 14.171,
+     "end": 14.817
+    },
+    {
+     "text": "caused",
+     "start": 15.0,
+     "end": 15.534
+    },
+    {
+     "text": "more",
+     "start": 15.604,
+     "end": 16.053
+    },
+    {
+     "text": "fatigue",
+     "start": 16.067,
+     "end": 16.742
+    }
+   ]
+  },
+  {
+   "id": "advice",
+   "text": "So push hard, but leave one or two reps in the tank.",
+   "start": 17.28,
+   "end": 20.68,
+   "words": [
+    {
+     "text": "So",
+     "start": 17.28,
+     "end": 17.421
+    },
+    {
+     "text": "push",
+     "start": 17.421,
+     "end": 17.688
+    },
+    {
+     "text": "hard",
+     "start": 17.688,
+     "end": 18.081
+    },
+    {
+     "text": "but",
+     "start": 18.404,
+     "end": 18.573
+    },
+    {
+     "text": "leave",
+     "start": 18.587,
+     "end": 18.896
+    },
+    {
+     "text": "one",
+     "start": 18.896,
+     "end": 19.247
+    },
+    {
+     "text": "or",
+     "start": 19.261,
+     "end": 19.345
+    },
+    {
+     "text": "two",
+     "start": 19.345,
+     "end": 19.696
+    },
+    {
+     "text": "reps",
+     "start": 19.696,
+     "end": 20.005
+    },
+    {
+     "text": "in",
+     "start": 20.005,
+     "end": 20.075
+    },
+    {
+     "text": "the",
+     "start": 20.075,
+     "end": 20.146
+    },
+    {
+     "text": "tank",
+     "start": 20.146,
+     "end": 20.609
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "text": "Team failure, or team two reps left?",
+   "start": 21.13,
+   "end": 24.19,
+   "words": [
+    {
+     "text": "Team",
+     "start": 21.13,
+     "end": 21.369
+    },
+    {
+     "text": "failure",
+     "start": 21.369,
+     "end": 21.917
+    },
+    {
+     "text": "or",
+     "start": 22.198,
+     "end": 22.338
+    },
+    {
+     "text": "team",
+     "start": 22.352,
+     "end": 22.844
+    },
+    {
+     "text": "two",
+     "start": 23.041,
+     "end": 23.293
+    },
+    {
+     "text": "reps",
+     "start": 23.293,
+     "end": 23.588
+    },
+    {
+     "text": "left",
+     "start": 23.588,
+     "end": 24.108
+    }
+   ]
+  }
+ ]
+}
