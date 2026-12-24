@@ -4,7 +4,7 @@ import '@fontsource/barlow-condensed/700.css';
 import '@fontsource/barlow-condensed/800.css';
 import {Logo} from '../../../reels/kit';
 import {BRAND} from '../../brand';
-import {Captions} from '../../mograph';
+import {captionChunks, chunkTimes} from '../../captions';
 import VO from './vo.json';
 import CUES from './cues.json';
 import FLAT from '../../../../public/gcf/movekit/bench-flat-card/meta.json';
@@ -14,8 +14,9 @@ import INCLINE from '../../../../public/gcf/movekit/bench-incline-card/meta.json
  * GoalCrush Fit "Flat, incline or both?" (science reel, 27 s, 1080×1920, 30 fps), on the heavy-medium-light V3 template
  * (background, fonts, glow, captions, voice, export; nearest-frame retiming, no frame blending).
  *
- * Three stacked rows (y 400–1480), the same all video: a looping MoveKit clip on the left, in a rounded card on its own
- * studio background (slightly darkened, border in the row colour), and a result bar on the right.
+ * Three stacked rows (y 405–1470), the same all video: label, mix line, result bar and result on the left (x 40–400);
+ * the looping MoveKit clip on the right (x 430–1050) in a rounded card on its own studio background (slightly darkened,
+ * border in the row colour). Nothing but the cards sits right of x 940 below y 950 (Instagram buttons).
  * FLAT ONLY (red, "Barbell Bench Press" mirrored so all heads point right), HALF & HALF (yellow, flat and incline reps
  * alternating), INCLINE ONLY (green, "Barbell Incline Bench Press"). All rows do one rep every 1.5 s in sync, each rep
  * one real rep of its clip picked frame by frame (nearest frame only). Card frames and bar-height phase:
@@ -54,18 +55,19 @@ const win = (t: number, a: number, b: number, d = 0.2) => Math.min(k01(t, a, a +
 
 // ── the clips: one real rep each (top → bar on the chest → top), found from the bar height in meta.json
 type Meta = {frames: number; crop: {w: number; h: number}; phase: number[]};
-type Clip = {dir: string; meta: Meta; bottom: number; top: number; mirror: boolean};
-const clip = (dir: string, meta: Meta, mirror: boolean): Clip => {
+type Clip = {dir: string; meta: Meta; bottom: number; top: number; figY: number; name: string};
+const clip = (dir: string, meta: Meta, figY: number, name: string): Clip => {
   const p = meta.phase;
   const half = Math.floor(p.length * 0.7);
   let bottom = 0;
   for (let i = 0; i < half; i++) if (p[i] > p[bottom]) bottom = i;
   let top = bottom;
   for (let i = bottom; i < Math.min(p.length, bottom + 60); i++) if (p[i] < p[top]) top = i;
-  return {dir, meta, bottom, top, mirror};
+  return {dir, meta, bottom, top, figY, name};
 };
-const FLAT_CLIP = clip('bench-flat-card', FLAT as Meta, false); // frames already mirrored (head points right)
-const INCLINE_CLIP = clip('bench-incline-card', INCLINE as Meta, false);
+// figY: the vertical centre of the lifter incl. plates and feet over the whole clip (source rows 20–1059 / 15–1047)
+const FLAT_CLIP = clip('bench-flat-card', FLAT as Meta, 539.5 / 1072, 'FLAT'); // frames already mirrored (head points right)
+const INCLINE_CLIP = clip('bench-incline-card', INCLINE as Meta, 531 / 1072, 'INCLINE');
 const DOWN = 0.6; // share of the rep spent lowering the bar
 /** clip frame at time t: lowering 0 → bottom, pressing bottom → top (the clip's own next lock-out) */
 const frameOf = (c: Clip, t: number) => {
@@ -73,25 +75,62 @@ const frameOf = (c: Clip, t: number) => {
   return Math.round(u < DOWN ? c.bottom * (u / DOWN) : c.bottom + (c.top - c.bottom) * ((u - DOWN) / (1 - DOWN)));
 };
 
-type Row = {label: string; color: string; mm: number; value: string; clips: Clip[]};
+type Row = {label: string; mix: string; color: string; mm: number; value: string; clips: Clip[]};
 const ROWS: Row[] = [
-  {label: 'FLAT ONLY', color: RED, mm: 4, value: '+4 mm', clips: [FLAT_CLIP]},
-  {label: 'HALF & HALF', color: YELLOW, mm: 4.5, value: '+4.5 mm', clips: [FLAT_CLIP, INCLINE_CLIP]},
-  {label: 'INCLINE ONLY', color: GREEN, mm: 9, value: '+9 mm 🏆', clips: [INCLINE_CLIP]},
+  {label: 'FLAT ONLY', mix: '100% FLAT', color: RED, mm: 4, value: '+4 mm', clips: [FLAT_CLIP]},
+  {label: 'HALF & HALF', mix: '50% FLAT · 50% INCLINE', color: YELLOW, mm: 4.5, value: '+4.5 mm', clips: [FLAT_CLIP, INCLINE_CLIP]},
+  {label: 'INCLINE ONLY', mix: '100% INCLINE', color: GREEN, mm: 9, value: '+9 mm', clips: [INCLINE_CLIP]},
 ];
-const ROW_TOP = 400;
-const ROW_H = 360;
-const CARD = {x: 30, y: 10, w: 614, h: 340}; // the full clip frame (1936×1072) at 0.317
-const BAR_X = 700;
+const ROW_TOP = 405; // 30 px below the title band (150–375)
+const ROW_H = 355;
+// cards on the right (x 430–1050); labels, bars and results on the left (x 40–400): the bottom right stays free of
+// text for the Instagram buttons. The card shows the full frame width (cover fit, ~1.03× zoom): any tighter would cut
+// the plates or the feet, which span the frame's height.
+const CARD = {x: 430, y: 5, w: 620, h: 335};
+const BAR_X = 40;
 const BAR_W = 340; // 9 mm = full width: the bars are to true scale
 
-/** the clip in a rounded card on its own (slightly darkened) studio background, with the row's colour as border */
-const Lift: React.FC<{row: Row; t: number; lit: number}> = ({row, t, lit}) => {
+/** the clip in a rounded card on its own studio background, border in the row colour; dimming darkens the image
+ * itself (the card stays opaque, the floor grid never shows through) */
+const Lift: React.FC<{row: Row; t: number; lit: number; dim: number; tag?: boolean}> = ({row, t, lit, dim, tag}) => {
   const c = row.clips[Math.floor(t / C.rep) % row.clips.length];
   const id = String(frameOf(c, t)).padStart(3, '0');
+  const ih = (CARD.w / 960) * 532; // image height at full card width
+  const top = Math.min(0, Math.max(CARD.h - ih, CARD.h / 2 - c.figY * ih));
   return (
-    <div style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: 24, overflow: 'hidden', border: `4px solid ${row.color}`, boxShadow: `0 0 ${18 + 30 * lit}px ${row.color}${lit > 0.5 ? 'aa' : '55'}`, background: '#cfcfcc'}}>
-      <Img src={staticFile(`gcf/movekit/${c.dir}/f${id}.webp`)} style={{position: 'absolute', left: -2, top: -2, width: CARD.w, height: CARD.h, objectFit: 'cover', filter: 'brightness(0.84) contrast(1.04)'}} />
+    <div style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: 24, overflow: 'hidden', border: `4px solid ${row.color}`, boxSizing: 'border-box', boxShadow: `0 0 ${18 + 30 * lit}px ${row.color}${lit > 0.5 ? 'aa' : '44'}`, background: '#0b0d14'}}>
+      <Img src={staticFile(`gcf/movekit/${c.dir}/f${id}.webp`)} style={{position: 'absolute', left: -4, top: top - 4, width: CARD.w, height: ih, filter: `brightness(${0.84 * (1 - 0.68 * dim)}) contrast(1.04)`}} />
+      {tag ? (
+        <div style={{position: 'absolute', left: 10, top: 8, padding: '2px 12px 0', borderRadius: 8, background: 'rgba(10,12,20,0.82)', color: row.color, fontFamily: COND, fontWeight: 800, fontSize: 30, lineHeight: 1.15, opacity: 1 - 0.6 * dim}}>{c.name}</div>
+      ) : null}
+    </div>
+  );
+};
+
+/** captions for this reel: the shared style (phrase chunks, spoken words white, key words underlined) with the
+ * unspoken words at 70 % white, the underline on the word only (not the space after it), and the block kept within
+ * x 40–940 (the bottom right is under the Instagram buttons) */
+type CapW = {text: string; start: number; end: number; key: boolean; line: number};
+const ReelCaptions: React.FC<{words: CapW[]; t: number; y: number}> = ({words, t, y}) => {
+  const chunks = React.useMemo(() => captionChunks(words) as CapW[][], [words]);
+  const times = React.useMemo(() => chunkTimes(chunks), [chunks]);
+  const idx = times.findIndex((c) => t >= c.from && t < c.to);
+  if (idx < 0) return null;
+  const c = chunks[idx];
+  const k = c[0].start < 0.25 ? 1 : k01(t, c[0].start - 0.08, c[0].start + 0.06, (x) => x);
+  return (
+    <div style={{position: 'absolute', left: 40, width: 900, top: y, display: 'flex', justifyContent: 'center', opacity: k}}>
+      <div style={{padding: '12px 26px 18px', borderRadius: 18, background: 'rgba(6,10,28,0.5)', textAlign: 'center'}}>
+        {c.map((w, i) => {
+          const col = t >= w.start - 0.03 ? '#ffffff' : 'rgba(255,255,255,0.7)';
+          return (
+            <React.Fragment key={i}>
+              <span style={{fontFamily: BRAND.title, fontWeight: 800, fontSize: 62, lineHeight: 1.18, color: col, textShadow: '0 4px 18px rgba(0,0,0,0.6)', textDecoration: w.key ? 'underline' : 'none', textDecorationThickness: 6, textUnderlineOffset: 10, textDecorationColor: col}}>{w.text}</span>
+              {i < c.length - 1 ? <span style={{display: 'inline-block', width: '0.32em'}} /> : null}
+            </React.Fragment>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -136,8 +175,8 @@ const Background: React.FC<{t: number}> = ({t}) => {
 // ── text blocks
 const Title: React.FC<{lines: [React.ReactNode, string, number?][]; o: number}> = ({lines, o}) =>
   o <= 0.01 ? null : (
-    <div style={{position: 'absolute', left: 30, right: 30, top: 264, height: 128, display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: 'center', fontFamily: COND, fontWeight: 800, lineHeight: 0.9, color: '#fff', textShadow: SHADOW, opacity: o, transform: `translateY(${(1 - o) * 12}px)`}}>
-      {lines.map(([txt, col, size = 72], i) => <div key={i} style={{fontSize: size, color: col, whiteSpace: 'nowrap', marginTop: size < 72 ? 10 : 0}}>{txt}</div>)}
+    <div style={{position: 'absolute', left: 20, right: 20, top: 150, height: 225, display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: 'center', fontFamily: COND, fontWeight: 800, lineHeight: 0.92, color: '#fff', textShadow: SHADOW, opacity: o, transform: `translateY(${(1 - o) * 12}px)`}}>
+      {lines.map(([txt, col, size = 105], i) => <div key={i} style={{fontSize: size, color: col, whiteSpace: 'nowrap', marginTop: size < 105 ? 12 : 0}}>{txt}</div>)}
     </div>
   );
 
@@ -163,27 +202,35 @@ export const FlatInclineBoth: React.FC = () => {
     <AbsoluteFill style={{background: '#05060a', overflow: 'hidden'}}>
       <Background t={t} />
 
-      {/* ── the three rows */}
+      {/* ── the three rows: labels, bars and results on the left, cards on the right */}
       {ROWS.map((r, i) => {
         const top = ROW_TOP + i * ROW_H;
-        const lit = spotOn > 0 ? (i === spotIdx ? 1 : 1 - 0.65 * spotOn) : 1;
+        const dim = spotOn > 0 && i !== spotIdx ? spotOn : 0;
         const fill = k01(t, C.fill[i], C.value[i], Easing.inOut(Easing.cubic)) * barsOut;
         const vk = t >= C.value[i] ? k01(t, C.value[i], C.value[i] + 0.25, Easing.out(Easing.back(2.2))) * barsOut : 0;
         const big = i === 2 ? 1 + 0.06 * Math.sin(Math.PI * cl((t - C.value[2]) / 0.5)) : 1;
         const glowOn = spotOn > 0 && i === spotIdx ? spotOn : 0;
+        const textO = 1 - 0.65 * dim;
+        const mixO = 1 - k01(t, C.fill[i] - 0.2, C.fill[i]) * barsOut; // the mix line makes room for the result
         return (
-          <div key={r.label} style={{position: 'absolute', left: 0, right: 0, top, height: ROW_H, opacity: lit}}>
-            <Lift row={r} t={t} lit={glowOn} />
-            {/* label, bar, value */}
-            <div style={{position: 'absolute', left: BAR_X, top: 46}}>
+          <div key={r.label} style={{position: 'absolute', left: 0, right: 0, top, height: ROW_H}}>
+            <Lift row={r} t={t} lit={glowOn} dim={dim} tag={r.clips.length > 1} />
+            <div style={{position: 'absolute', left: BAR_X, top: 28, opacity: textO}}>
               <span style={{display: 'inline-block', padding: '4px 18px 2px', borderRadius: 12, background: r.color, color: '#0a0c14', fontFamily: COND, fontWeight: 800, fontSize: 48, lineHeight: 1.1, whiteSpace: 'nowrap', boxShadow: `0 0 24px ${r.color}55`}}>{r.label}</span>
             </div>
-            <div style={{position: 'absolute', left: BAR_X + shake * (i % 2 ? -1 : 1), top: 140, width: BAR_W, height: 62, borderRadius: 14, background: 'rgba(255,255,255,0.08)', border: '2px solid rgba(255,255,255,0.14)', opacity: resultsDim}}>
+            {mixO > 0.01 ? (
+              <div style={{position: 'absolute', left: BAR_X + 2, top: 100, fontFamily: COND, fontWeight: 700, fontSize: 34, lineHeight: 1, color: 'rgba(235,240,255,0.9)', whiteSpace: 'nowrap', opacity: textO * mixO}}>{r.mix}</div>
+            ) : null}
+            <div style={{position: 'absolute', left: BAR_X + shake * (i % 2 ? -1 : 1), top: 160, width: BAR_W, height: 62, borderRadius: 14, background: 'rgba(255,255,255,0.08)', border: '2px solid rgba(255,255,255,0.14)', boxSizing: 'border-box', opacity: resultsDim * textO}}>
               <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: (BAR_W - 4) * (r.mm / 9) * fill, borderRadius: 12, background: r.color, boxShadow: `0 0 26px ${r.color}aa`}} />
               {shake !== 0 ? <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: COND, fontWeight: 800, fontSize: 50, color: 'rgba(255,255,255,0.8)'}}>?</div> : null}
             </div>
             {vk > 0.01 ? (
-              <div style={{position: 'absolute', left: BAR_X, top: 214, fontFamily: COND, fontWeight: 800, fontSize: 96, lineHeight: 1, color: r.color, whiteSpace: 'nowrap', textShadow: `0 0 24px ${r.color}88, ${SHADOW}`, transformOrigin: 'left center', transform: `scale(${vk * big})`, opacity: cl(vk) * resultsDim}}>{r.value}</div>
+              <div style={{position: 'absolute', left: BAR_X, top: 236, fontFamily: COND, fontWeight: 800, fontSize: 96, lineHeight: 1, color: r.color, whiteSpace: 'nowrap', textShadow: `0 0 24px ${r.color}88, ${SHADOW}`, transformOrigin: 'left center', transform: `scale(${vk * big})`, opacity: cl(vk) * resultsDim}}>{r.value}</div>
+            ) : null}
+            {/* trophy on the green card's top-left corner */}
+            {i === 2 && vk > 0.01 ? (
+              <div style={{position: 'absolute', left: CARD.x - 30, top: CARD.y - 4, fontSize: 72, lineHeight: 1, transform: `scale(${vk * big}) rotate(-12deg)`, opacity: cl(vk) * resultsDim, filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.7))'}}>🏆</div>
             ) : null}
           </div>
         );
@@ -194,7 +241,7 @@ export const FlatInclineBoth: React.FC = () => {
       <Title o={win(t, C.setup, C.groups, 0.15)} lines={[['SAME SETS', '#fff'], ['8 WEEKS', GREEN]]} />
       {/* week counter 1 → 8, right of the title */}
       {win(t, C.setup, C.groups, 0.15) > 0.01 ? (
-        <div style={{position: 'absolute', left: 840, top: 266, width: 200, height: 124, textAlign: 'center', fontFamily: COND, fontWeight: 800, lineHeight: 1, color: '#fff', opacity: win(t, C.setup, C.groups, 0.15)}}>
+        <div style={{position: 'absolute', left: 840, top: 200, width: 200, height: 124, textAlign: 'center', fontFamily: COND, fontWeight: 800, lineHeight: 1, color: '#fff', opacity: win(t, C.setup, C.groups, 0.15)}}>
           <div style={{fontSize: 42, color: 'rgba(222,230,255,0.8)', letterSpacing: '0.08em'}}>WEEK</div>
           <div style={{fontSize: 80, color: GREEN, textShadow: `0 0 20px ${GREEN}66`}}>{week}<span style={{fontSize: 42, color: 'rgba(222,230,255,0.6)'}}> / 8</span></div>
         </div>
@@ -203,11 +250,11 @@ export const FlatInclineBoth: React.FC = () => {
       <Title o={win(t, C.scan, C.rest, 0.15)} lines={[[<><span style={{color: GREEN}}>UPPER CHEST</span> GROWTH{t < C.fill[0] ? '?' : ''}</>, '#fff'], ...(t >= C.fill[0] - 0.1 ? [['AVERAGE CHANGE', 'rgba(222,230,255,0.8)', 42] as [string, string, number]] : [])]} />
       <Title o={win(t, C.rest, C.cta, 0.15)} lines={[['REST OF THE CHEST:', '#fff'], ['NO CLEAR DIFFERENCE', YELLOW]]} />
       <Title o={k01(t, C.cta, C.cta + 0.25)} lines={[['SEND THIS TO YOUR', '#fff'], ['CHEST DAY PARTNER', GREEN]]} />
-      {t >= C.cta + 0.2 ? <Logo x={930} y={328} k={k01(t, C.cta + 0.2, C.cta + 0.9, (x) => x)} scale={0.34} wordmark={false} /> : null}
+      {t >= C.cta + 0.2 ? <Logo x={1004} y={262} k={k01(t, C.cta + 0.2, C.cta + 0.9, (x) => x)} scale={0.3} wordmark={false} /> : null}
 
       {/* captions + source line */}
-      <Captions words={CAP_WORDS} t={t} y={1484} />
-      <div style={{position: 'absolute', left: 30, right: 30, top: 1602, textAlign: 'center', fontFamily: BRAND.body, fontWeight: 600, fontSize: 32, lineHeight: 1.1, color: 'rgba(222,230,255,0.88)', textShadow: SHADOW}}>
+      <ReelCaptions words={CAP_WORDS} t={t} y={1462} />
+      <div style={{position: 'absolute', left: 30, right: 30, top: 1592, textAlign: 'center', fontFamily: BRAND.body, fontWeight: 600, fontSize: 32, lineHeight: 1.1, color: 'rgba(222,230,255,0.88)', textShadow: SHADOW}}>
         Chaves et al., 2020 · untrained men · 30 scanned
       </div>
       <Audio src={staticFile('gcf/bench/mix.wav')} />
