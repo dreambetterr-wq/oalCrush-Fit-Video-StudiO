@@ -1,0 +1,70 @@
+[
+  {
+    "id": "19",
+    "slug": "barbell-bench-press",
+    "aliases": [
+      "Bench Press",
+      "BB Bench Press",
+      "Flat Barbell Bench Press",
+      "Flat Barbell Chest Press",
+      "Flat Bench Press"
+    ],
+    "name": "Barbell Bench Press",
+    "primaryMuscles": [
+      "Chest"
+    ],
+    "secondaryMuscles": [
+      "Triceps",
+      "Shoulders"
+    ],
+    "equipment": [
+      "Barbell",
+      "Bench"
+    ],
+    "implementsNeeded": null,
+    "movementPattern": [
+      "Push"
+    ],
+    "difficulty": "intermediate",
+    "durationSeconds": 6.67,
+    "tags": [
+      "barbell bench press",
+      "chest exercise",
+      "push day",
+      "barbell",
+      "compound lift",
+      "upper body"
+    ],
+    "benefits": [
+      "Builds raw horizontal pressing strength for sport and lifting.",
+      "Develops chest mass, triceps thickness, and front-delt size.",
+      "Reinforces full-body stability and bracing under heavy load."
+    ],
+    "useCases": [
+      "Push-day workout flows in strength training apps",
+      "Hypertrophy program assets for coaching platforms",
+      "Beginner-to-advanced strength education modules",
+      "Hero clips and thumbnails for chest and pressing content"
+    ],
+    "instructions": [
+      "Lie on the bench with your eyes directly under the bar and your feet planted flat on the floor.",
+      "Pull your shoulder blades back and down into the bench to create a stable pressing platform.",
+      "Grip the bar slightly wider than shoulder width with wrists stacked over elbows, then unrack and hold the bar above your chest.",
+      "Lower the bar slowly to your lower chest with elbows tracked at about 60 to 75 degrees from your torso.",
+      "Pause briefly with the bar touching the chest, keeping full-body tension and a tight upper back.",
+      "Drive the bar back up explosively by pressing through the chest and triceps, stopping just short of locking your elbows."
+    ],
+    "commonMistakes": [
+      "Letting the elbows flare to 90 degrees, which strains the front shoulders and reduces chest engagement.",
+      "Losing the shoulder-blade squeeze mid-rep, causing the shoulders to roll forward under load.",
+      "Bouncing the bar off the chest to use momentum instead of a controlled touch or pause.",
+      "Lifting the glutes off the bench for leverage, which destabilizes the lift and risks back strain."
+    ],
+    "description": "The classic horizontal press for chest, triceps, and front-delt strength — the cornerstone of every push day.",
+    "shortDescription": "The classic horizontal press for chest, triceps, and front-delt strength — the cornerstone of every push day.",
+    "longDescription": "The barbell bench press is the most recognized strength exercise in the world. It builds the chest, triceps, and front shoulders through a controlled horizontal press, and it remains the gold standard for measuring upper-body pressing strength in both training programs and powerlifting competitions.\n\nFor any fitness app or coaching platform, the bench press isn't optional inventory — it's table stakes. Users expect to see it in any push-day workout, every strength program, and any beginner-to-advanced track. Ship this clip in your core library and use it as a recognizable thumbnail or hero piece for your strength content.",
+    "posterFile": "posters/barbell-bench-press.png",
+    "videoFile": "barbell-bench-press.mp4",
+    "printPosterFile": "print-posters/barbell-bench-press.png"
+  }
+]

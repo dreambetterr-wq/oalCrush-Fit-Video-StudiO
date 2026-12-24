@@ -1,0 +1,363 @@
+{
+ "voice": "en-US-AndrewMultilingualNeural",
+ "duration": 25.9,
+ "phrases": [
+  {
+   "id": "hook",
+   "text": "You hit every bench angle? You may be wasting sets.",
+   "start": 0.06,
+   "end": 3.15,
+   "words": [
+    {
+     "text": "You",
+     "start": 0.06,
+     "end": 0.174
+    },
+    {
+     "text": "hit",
+     "start": 0.174,
+     "end": 0.433
+    },
+    {
+     "text": "every",
+     "start": 0.599,
+     "end": 0.823
+    },
+    {
+     "text": "bench",
+     "start": 0.823,
+     "end": 1.106
+    },
+    {
+     "text": "angle",
+     "start": 1.106,
+     "end": 1.436
+    },
+    {
+     "text": "You",
+     "start": 1.813,
+     "end": 1.86
+    },
+    {
+     "text": "may",
+     "start": 1.872,
+     "end": 1.99
+    },
+    {
+     "text": "be",
+     "start": 1.99,
+     "end": 2.096
+    },
+    {
+     "text": "wasting",
+     "start": 2.096,
+     "end": 2.533
+    },
+    {
+     "text": "sets",
+     "start": 2.533,
+     "end": 3.087
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "text": "Three groups. Same number of sets. Eight weeks.",
+   "start": 3.35,
+   "end": 6.96,
+   "words": [
+    {
+     "text": "Three",
+     "start": 3.367,
+     "end": 3.625
+    },
+    {
+     "text": "groups",
+     "start": 3.625,
+     "end": 4.195
+    },
+    {
+     "text": "Same",
+     "start": 4.63,
+     "end": 4.848
+    },
+    {
+     "text": "number",
+     "start": 4.848,
+     "end": 5.051
+    },
+    {
+     "text": "of",
+     "start": 5.065,
+     "end": 5.133
+    },
+    {
+     "text": "sets",
+     "start": 5.133,
+     "end": 5.758
+    },
+    {
+     "text": "Eight",
+     "start": 6.166,
+     "end": 6.329
+    },
+    {
+     "text": "weeks",
+     "start": 6.329,
+     "end": 6.886
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "text": "Flat only. Half and half. Incline only.",
+   "start": 8.1,
+   "end": 11.57,
+   "words": [
+    {
+     "text": "Flat",
+     "start": 8.117,
+     "end": 8.394
+    },
+    {
+     "text": "only",
+     "start": 8.408,
+     "end": 8.811
+    },
+    {
+     "text": "Half",
+     "start": 9.269,
+     "end": 9.547
+    },
+    {
+     "text": "and",
+     "start": 9.561,
+     "end": 9.617
+    },
+    {
+     "text": "half",
+     "start": 9.617,
+     "end": 10.117
+    },
+    {
+     "text": "Incline",
+     "start": 10.575,
+     "end": 11.033
+    },
+    {
+     "text": "only",
+     "start": 11.047,
+     "end": 11.478
+    }
+   ]
+  },
+  {
+   "id": "scan",
+   "text": "Then they scanned the upper chest.",
+   "start": 12.1,
+   "end": 13.61,
+   "words": [
+    {
+     "text": "Then",
+     "start": 12.1,
+     "end": 12.13
+    },
+    {
+     "text": "they",
+     "start": 12.143,
+     "end": 12.236
+    },
+    {
+     "text": "scanned",
+     "start": 12.236,
+     "end": 12.648
+    },
+    {
+     "text": "the",
+     "start": 12.648,
+     "end": 12.728
+    },
+    {
+     "text": "upper",
+     "start": 12.728,
+     "end": 12.927
+    },
+    {
+     "text": "chest",
+     "start": 12.927,
+     "end": 13.526
+    }
+   ]
+  },
+  {
+   "id": "flat",
+   "text": "Flat: four millimeters.",
+   "start": 14.1,
+   "end": 15.92,
+   "words": [
+    {
+     "text": "Flat",
+     "start": 14.118,
+     "end": 14.468
+    },
+    {
+     "text": "four",
+     "start": 14.855,
+     "end": 15.018
+    },
+    {
+     "text": "millimeters",
+     "start": 15.018,
+     "end": 15.855
+    }
+   ]
+  },
+  {
+   "id": "both",
+   "text": "Both: four and a half.",
+   "start": 16.1,
+   "end": 17.54,
+   "words": [
+    {
+     "text": "Both",
+     "start": 16.1,
+     "end": 16.422
+    },
+    {
+     "text": "four",
+     "start": 16.585,
+     "end": 16.898
+    },
+    {
+     "text": "and",
+     "start": 16.911,
+     "end": 16.965
+    },
+    {
+     "text": "a",
+     "start": 16.965,
+     "end": 16.993
+    },
+    {
+     "text": "half",
+     "start": 16.993,
+     "end": 17.495
+    }
+   ]
+  },
+  {
+   "id": "incline",
+   "text": "Incline only? Nine.",
+   "start": 18.1,
+   "end": 19.91,
+   "words": [
+    {
+     "text": "Incline",
+     "start": 18.1,
+     "end": 18.539
+    },
+    {
+     "text": "only",
+     "start": 18.553,
+     "end": 18.956
+    },
+    {
+     "text": "Nine",
+     "start": 19.401,
+     "end": 19.817
+    }
+   ]
+  },
+  {
+   "id": "rest",
+   "text": "The rest of the chest? No clear difference.",
+   "start": 21.1,
+   "end": 23.65,
+   "words": [
+    {
+     "text": "The",
+     "start": 21.1,
+     "end": 21.12
+    },
+    {
+     "text": "rest",
+     "start": 21.133,
+     "end": 21.425
+    },
+    {
+     "text": "of",
+     "start": 21.425,
+     "end": 21.465
+    },
+    {
+     "text": "the",
+     "start": 21.465,
+     "end": 21.518
+    },
+    {
+     "text": "chest",
+     "start": 21.518,
+     "end": 22.104
+    },
+    {
+     "text": "No",
+     "start": 22.516,
+     "end": 22.662
+    },
+    {
+     "text": "clear",
+     "start": 22.662,
+     "end": 22.901
+    },
+    {
+     "text": "difference",
+     "start": 22.915,
+     "end": 23.58
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "text": "Send this to your chest day partner.",
+   "start": 24.1,
+   "end": 25.85,
+   "words": [
+    {
+     "text": "Send",
+     "start": 24.1,
+     "end": 24.369
+    },
+    {
+     "text": "this",
+     "start": 24.382,
+     "end": 24.555
+    },
+    {
+     "text": "to",
+     "start": 24.568,
+     "end": 24.661
+    },
+    {
+     "text": "your",
+     "start": 24.662,
+     "end": 24.755
+    },
+    {
+     "text": "chest",
+     "start": 24.755,
+     "end": 25.074
+    },
+    {
+     "text": "day",
+     "start": 25.087,
+     "end": 25.247
+    },
+    {
+     "text": "partner",
+     "start": 25.247,
+     "end": 25.765
+    }
+   ]
+  }
+ ]
+}

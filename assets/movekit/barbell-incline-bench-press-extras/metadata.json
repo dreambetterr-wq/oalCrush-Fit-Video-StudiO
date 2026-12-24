@@ -1,0 +1,69 @@
+[
+  {
+    "id": "28",
+    "slug": "barbell-incline-bench-press",
+    "aliases": [
+      "Incline Bench Press",
+      "Incline Barbell Press",
+      "Incline BB Bench Press"
+    ],
+    "name": "Barbell Incline Bench Press",
+    "primaryMuscles": [
+      "Chest"
+    ],
+    "secondaryMuscles": [
+      "Shoulders",
+      "Triceps"
+    ],
+    "equipment": [
+      "Barbell",
+      "Bench",
+      "Squat Rack"
+    ],
+    "implementsNeeded": null,
+    "movementPattern": [
+      "Push"
+    ],
+    "difficulty": "intermediate",
+    "durationSeconds": 5.87,
+    "tags": [
+      "barbell incline bench press",
+      "upper chest",
+      "push day",
+      "barbell",
+      "compound lift",
+      "chest exercise"
+    ],
+    "benefits": [
+      "Builds upper-chest size for a fuller, squarer torso.",
+      "Strengthens the front shoulders alongside the chest in one lift.",
+      "Reinforces controlled pressing form that carries over to flat bench."
+    ],
+    "useCases": [
+      "Push-day workout flows in strength training apps",
+      "Hypertrophy split assets for bodybuilding platforms",
+      "Upper-chest education modules in coaching apps",
+      "Aesthetic-focused content for physique trainer Reels"
+    ],
+    "instructions": [
+      "Set the bench to about 30 to 45 degrees and lie back with feet planted flat on the floor.",
+      "Grip the bar slightly wider than shoulder width and pull the shoulder blades back into the pad.",
+      "Unrack the bar to full arm extension with the wrists stacked directly over the elbows.",
+      "Lower the bar slowly to the upper chest with elbows tracked at about 60 to 75 degrees from the torso.",
+      "Pause briefly at the chest, keeping a tight upper back and full body tension.",
+      "Drive the bar back up by pressing through the upper chest and triceps until the arms lock out."
+    ],
+    "commonMistakes": [
+      "Setting the bench too flat or too steep, which dilutes the upper-chest target either way.",
+      "Letting the elbows flare wide to 90 degrees, which strains the front shoulders.",
+      "Lifting the hips off the bench for leverage, which destabilizes the press and stresses the back.",
+      "Bouncing the bar off the chest to use momentum instead of a controlled touch and press."
+    ],
+    "description": "The 30-to-45-degree incline press that builds the upper chest, front delts, and triceps — the second pillar of any push day.",
+    "shortDescription": "The 30-to-45-degree incline press that builds the upper chest, front delts, and triceps — the second pillar of any push day.",
+    "longDescription": "The barbell incline bench press is the upper-chest counterpart to the flat bench. With the bench set to roughly 30 to 45 degrees, the press path lengthens through the upper chest and front shoulders, building the part of the pec that gives the torso its full, square shape. It's a staple in every serious chest program from beginner to advanced.\n\nFor any fitness app or coaching platform, the incline bench is the second pressing clip you ship after the flat bench. It's a default in push-day flows, hypertrophy splits, and aesthetics-focused tracks, and it doubles as a clean teaching reference for trainers explaining the upper-chest angle to clients.",
+    "posterFile": "posters/barbell-incline-bench-press.png",
+    "videoFile": "barbell-incline-bench-press.mp4",
+    "printPosterFile": "print-posters/barbell-incline-bench-press.png"
+  }
+]
