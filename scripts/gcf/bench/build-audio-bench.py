@@ -1,7 +1,7 @@
 """
 GoalCrush Fit "Flat, incline or both?" (27 s): cue times, music, sound effects and the final mix.
 
-    python3 scripts/gcf/bench/build-audio-bench.py   (after build-vo-bench.py)
+    python3 scripts/gcf/bench/build-audio-bench.py [--v2]   (after build-vo-bench.py [--v2])
 
 1. Cues (src/gcf/experiments/bench-angles/cues.json): section starts from the brief (3, 8, 12, 14, 16, 18, 21, 24 s),
    the row spotlights on "Flat", "Half", "Incline", the result numbers on the spoken numbers. Reps: one rep every
@@ -12,6 +12,7 @@ GoalCrush Fit "Flat, incline or both?" (27 s): cue times, music, sound effects a
 """
 import json
 import subprocess
+import sys
 import wave
 from pathlib import Path
 
@@ -19,12 +20,13 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'public/gcf/bench'
+V2 = '--v2' in sys.argv  # V2: 28.5 s, new timeline, the "swap" line; V1's files are left as they are
+OUT = ROOT / ('public/gcf/bench-v2' if V2 else 'public/gcf/bench')
 SR = 48000
-DUR = 27.0
+DUR = 28.5 if V2 else 27.0
 N = int(SR * DUR)
 rng = np.random.default_rng(17)
-VO = json.loads((ROOT / 'src/gcf/experiments/bench-angles/vo.json').read_text())
+VO = json.loads((ROOT / f"src/gcf/experiments/bench-angles/{'vo-v2' if V2 else 'vo'}.json").read_text())
 PH = {p['id']: p for p in VO['phrases']}
 
 
@@ -39,7 +41,16 @@ cues = {
     'scan': 12.0, 'fill': [14.0, 16.0, 18.0], 'value': [W('flat', 'four'), W('both', 'four'), W('incline', 'nine')],
     'rest': 21.0, 'cta': 24.0, 'rep': REP, 'duration': DUR,
 }
-(ROOT / 'src/gcf/experiments/bench-angles/cues.json').write_text(json.dumps(cues, indent=1))
+if V2:
+    # 28.5 s = 19 reps (seamless loop). Cuts follow the voice: setup 3.0, spotlights 6.85, scan 10.75, results 12.5,
+    # rest 19.05, swap 22.0, CTA 26.05; the bars reset in the last 0.3 s.
+    cues = {
+        'setup': 3.0, 'weeks': [3.2, 6.4], 'groups': 6.85,
+        'spot': [W('groups', 'flat'), W('groups', 'half'), W('groups', 'incline')], 'spotEnd': 10.6,
+        'scan': 10.75, 'fill': [12.5, 14.8, 16.72], 'value': [W('flat', 'four'), W('both', 'four'), W('incline', 'nine')],
+        'rest': 19.05, 'swap': 22.0, 'cta': 26.05, 'reset': DUR - 0.3, 'rep': REP, 'duration': DUR,
+    }
+(ROOT / f"src/gcf/experiments/bench-angles/{'cues-v2' if V2 else 'cues'}.json").write_text(json.dumps(cues, indent=1))
 
 # ── helpers ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def env(n, a, d):
@@ -177,7 +188,7 @@ while k * REP < DUR - 0.2:
     k += 1
 for i in range(8):
     place(sfx, tick(2400), cues['weeks'][0] + i * (cues['weeks'][1] - cues['weeks'][0]) / 7, 0.3)
-for key in ('setup', 'groups', 'scan', 'rest', 'cta'):
+for key in ('setup', 'groups', 'scan', 'rest', 'swap', 'cta') if V2 else ('setup', 'groups', 'scan', 'rest', 'cta'):
     place(sfx, whoosh, cues[key] - 0.25, 0.22)
 for i, ts in enumerate(cues['spot']):
     place(sfx, pop(520 + 110 * i), ts, 0.4, (i - 1) * 0.3)

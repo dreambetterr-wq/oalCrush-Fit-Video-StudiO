@@ -2,7 +2,7 @@
 GoalCrush Fit "Flat, incline or both?" (science reel, 27 s): voice-over with edge-tts (free), same voice as the other
 science reels. Each line starts at its section's time (AT); real per-word timings drive captions, bars and sound.
 
-    SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 scripts/gcf/bench/build-vo-bench.py
+    SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 scripts/gcf/bench/build-vo-bench.py [--v2]
 
 Claims: Chaves et al. 2020, Int J Exerc Sci 13(6):859-872 (PMID 32922646): untrained young men, 8 weeks, flat vs
 incline vs both, sets equalised; upper-chest (2nd intercostal) thickness grew most with incline only; the other chest
@@ -39,6 +39,15 @@ PHRASES = [
 AT = {'hook': 0.06, 'setup': 3.35, 'groups': 8.1, 'scan': 12.1, 'flat': 14.1, 'both': 16.1, 'incline': 18.1, 'rest': 21.1, 'cta': 24.1}
 OUT_DIR = 'public/gcf/bench'
 OUT_JSON = 'src/gcf/experiments/bench-angles/vo.json'
+# V2 (--v2, 28.5 s): shorter setup, everything after it earlier, and a new line before the CTA. Same voice and rates.
+# V1's files are left as they are.
+if '--v2' in sys.argv:
+    PHRASES.insert(-1, ('swap', 'Upper chest lagging? Swap one flat set for incline.', '-6%', '+0Hz', '+2%', 0.0))
+    # every gap between lines under 0.6 s (the results lines spread out, the rest line 0.35 s earlier than in V1)
+    AT = {'hook': 0.06, 'setup': 3.2, 'groups': 6.95, 'scan': 10.85, 'flat': 12.6, 'both': 14.9, 'incline': 16.82,
+          'rest': 19.15, 'swap': 22.1, 'cta': 26.15}
+    OUT_DIR = 'public/gcf/bench-v2'
+    OUT_JSON = 'src/gcf/experiments/bench-angles/vo-v2.json'
 proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
 
 
