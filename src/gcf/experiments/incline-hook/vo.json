@@ -1,0 +1,274 @@
+{
+ "voice": "en-US-AndrewMultilingualNeural",
+ "duration": 20.18,
+ "phrases": [
+  {
+   "id": "hook",
+   "text": "This bench angle grew the upper chest about twice as much.",
+   "start": 0.03,
+   "end": 3.0,
+   "words": [
+    {
+     "text": "This",
+     "start": 0.03,
+     "end": 0.14
+    },
+    {
+     "text": "bench",
+     "start": 0.152,
+     "end": 0.51
+    },
+    {
+     "text": "angle",
+     "start": 0.638,
+     "end": 0.962
+    },
+    {
+     "text": "grew",
+     "start": 0.962,
+     "end": 1.135
+    },
+    {
+     "text": "the",
+     "start": 1.135,
+     "end": 1.239
+    },
+    {
+     "text": "upper",
+     "start": 1.251,
+     "end": 1.436
+    },
+    {
+     "text": "chest",
+     "start": 1.436,
+     "end": 1.749
+    },
+    {
+     "text": "about",
+     "start": 1.76,
+     "end": 1.98
+    },
+    {
+     "text": "twice",
+     "start": 1.992,
+     "end": 2.362
+    },
+    {
+     "text": "as",
+     "start": 2.362,
+     "end": 2.443
+    },
+    {
+     "text": "much",
+     "start": 2.455,
+     "end": 2.929
+    }
+   ]
+  },
+  {
+   "id": "verdict",
+   "text": "Not flat. Incline.",
+   "start": 3.4,
+   "end": 5.15,
+   "words": [
+    {
+     "text": "Not",
+     "start": 3.4,
+     "end": 3.549
+    },
+    {
+     "text": "flat",
+     "start": 3.563,
+     "end": 4.028
+    },
+    {
+     "text": "Incline",
+     "start": 4.454,
+     "end": 5.052
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "text": "Beginners trained eight weeks, same number of sets.",
+   "start": 5.75,
+   "end": 8.74,
+   "words": [
+    {
+     "text": "Beginners",
+     "start": 5.75,
+     "end": 6.117
+    },
+    {
+     "text": "trained",
+     "start": 6.13,
+     "end": 6.5
+    },
+    {
+     "text": "eight",
+     "start": 6.5,
+     "end": 6.666
+    },
+    {
+     "text": "weeks",
+     "start": 6.666,
+     "end": 7.227
+    },
+    {
+     "text": "same",
+     "start": 7.457,
+     "end": 7.75
+    },
+    {
+     "text": "number",
+     "start": 7.75,
+     "end": 7.967
+    },
+    {
+     "text": "of",
+     "start": 7.967,
+     "end": 8.031
+    },
+    {
+     "text": "sets",
+     "start": 8.031,
+     "end": 8.668
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "text": "Flat: four millimeters. Incline: nine.",
+   "start": 9.65,
+   "end": 12.87,
+   "words": [
+    {
+     "text": "Flat",
+     "start": 9.653,
+     "end": 10.005
+    },
+    {
+     "text": "four",
+     "start": 10.395,
+     "end": 10.552
+    },
+    {
+     "text": "millimeters",
+     "start": 10.552,
+     "end": 11.411
+    },
+    {
+     "text": "Incline",
+     "start": 11.828,
+     "end": 12.362
+    },
+    {
+     "text": "nine",
+     "start": 12.375,
+     "end": 12.765
+    }
+   ]
+  },
+  {
+   "id": "rest",
+   "text": "The rest of the chest? No clear difference.",
+   "start": 13.4,
+   "end": 15.94,
+   "words": [
+    {
+     "text": "The",
+     "start": 13.4,
+     "end": 13.416
+    },
+    {
+     "text": "rest",
+     "start": 13.416,
+     "end": 13.69
+    },
+    {
+     "text": "of",
+     "start": 13.69,
+     "end": 13.742
+    },
+    {
+     "text": "the",
+     "start": 13.742,
+     "end": 13.794
+    },
+    {
+     "text": "chest",
+     "start": 13.807,
+     "end": 14.393
+    },
+    {
+     "text": "No",
+     "start": 14.81,
+     "end": 14.953
+    },
+    {
+     "text": "clear",
+     "start": 14.953,
+     "end": 15.187
+    },
+    {
+     "text": "difference",
+     "start": 15.187,
+     "end": 15.864
+    }
+   ]
+  },
+  {
+   "id": "swap",
+   "text": "Upper chest lagging? Swap one flat set for incline.",
+   "start": 16.45,
+   "end": 20.13,
+   "words": [
+    {
+     "text": "Upper",
+     "start": 16.45,
+     "end": 16.626
+    },
+    {
+     "text": "chest",
+     "start": 16.626,
+     "end": 17.03
+    },
+    {
+     "text": "lagging",
+     "start": 17.043,
+     "end": 17.486
+    },
+    {
+     "text": "Swap",
+     "start": 17.902,
+     "end": 18.176
+    },
+    {
+     "text": "one",
+     "start": 18.176,
+     "end": 18.384
+    },
+    {
+     "text": "flat",
+     "start": 18.384,
+     "end": 18.736
+    },
+    {
+     "text": "set",
+     "start": 18.749,
+     "end": 19.166
+    },
+    {
+     "text": "for",
+     "start": 19.244,
+     "end": 19.439
+    },
+    {
+     "text": "incline",
+     "start": 19.452,
+     "end": 20.025
+    }
+   ]
+  }
+ ]
+}

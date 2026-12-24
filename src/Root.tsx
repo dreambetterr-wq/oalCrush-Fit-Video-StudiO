@@ -31,6 +31,7 @@ import {RestOneVsThreeV2, REST_V2_SECONDS} from './gcf/experiments/rest-times/Re
 import {FailureVsTwoLeft, FAILURE_SECONDS} from './gcf/experiments/failure-rir/FailureVsTwoLeft';
 import {FlatInclineBoth, BENCH_SECONDS} from './gcf/experiments/bench-angles/FlatInclineBoth';
 import {FlatInclineBothV2, BENCH_V2_SECONDS} from './gcf/experiments/bench-angles/FlatInclineBothV2';
+import {InclineHook, HOOK_SECONDS} from './gcf/experiments/incline-hook/InclineHook';
 import {Run12330, RUN_12330} from './gcf/episodes/12-3-30-vs-running';
 import {FaceStyles} from './gcf/dev/FaceStyles';
 import {HeartPreview} from './gcf/dev/HeartPreview';
@@ -95,6 +96,7 @@ export const Root: React.FC = () => (
       <Composition id="GcfFailureVsTwoLeft" component={FailureVsTwoLeft} durationInFrames={Math.round(FAILURE_SECONDS * 30)} fps={30} width={1080} height={1920} />
       <Composition id="GcfFlatInclineBoth" component={FlatInclineBoth} durationInFrames={Math.round(BENCH_SECONDS * 30)} fps={30} width={1080} height={1920} />
       <Composition id="GcfFlatInclineBothV2" component={FlatInclineBothV2} durationInFrames={Math.round(BENCH_V2_SECONDS * 30)} fps={30} width={1080} height={1920} />
+      <Composition id="GcfInclineHookV1" component={InclineHook} durationInFrames={Math.round(HOOK_SECONDS * 30)} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitDeepVsHalfV3" component={MovekitSquatV3} durationInFrames={MK3_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitMotionTest" component={MovekitMotionTest} durationInFrames={MT_SECONDS * 30} fps={30} width={1080} height={1920} />
       <Composition id="ExpMovekitDeepVsHalf" component={MovekitSquat} durationInFrames={MK_SECONDS * 30} fps={30} width={1080} height={1920} />
