@@ -113,6 +113,7 @@ python scripts/build-voice-darija.py src/reels/triceps-overhead/vo-script.json  
 node scripts/render.mjs --comp=GCF-04-OverheadVsPushdown --concurrency=4
 ```
 
-- `src/mannequin2d/Mannequin2D.tsx`: a reusable side-view vector mannequin. A `Pose2D` (joint angles) drives it, `legTo` plants the feet, and the triceps highlight changes shape with `stretch`. A new exercise is a new pose function, like `pushdownPose` and `overheadPose`. Only the triceps are drawn as a working muscle so far.
+- `src/mannequin2d/Mannequin2D.tsx`: a reusable side-view vector mannequin. A `Pose2D` (joint angles) drives it and `legTo` plants the feet. `MannequinDefs` holds the lighting filters (render it once per `<svg>`). `xray` shows the arm bones, and `longHead` solves the triceps long head from scapula to olecranon, so its length follows the pose. A new exercise is a new pose function, like `pushdownPose` and `overheadPose`. Only the triceps are drawn as a working muscle so far.
 - `src/reels/triceps-overhead/ReelTriceps.tsx`: the reel. Every cue is keyed to the narration.
 - Source: Maeo et al. 2023, doi:10.1080/17461391.2022.2100279 (whole triceps +19.9% vs +13.9%, load 34–39% lower overhead).
+- Audio master: two-pass `ffmpeg loudnorm` to -14 LUFS, -1.5 dBTP on the rendered MP4 (`render.mjs` does not do this).
