@@ -90,7 +90,7 @@ const PAGES: (number[][] | null)[] = [
 ];
 /** Whole sentence on screen at once. Line 3 leaves the numbers to the bars. */
 const FIXED: Record<number, string[][]> = {
-  0: [['Overhead', 'extensions'], ['built', '43%'], ['more', 'muscle!']],
+  0: [['Overhead', 'training'], ['produced', '~43%', 'greater'], ['triceps', 'growth!']],
   2: [['Measured'], ['triceps', 'growth']],
 };
 type Page = {fixed?: boolean; rows: TimedWord[][]; start: number; end: number};
@@ -124,7 +124,7 @@ const Headline: React.FC<{t: number}> = ({t}) => {
                 style={{
                   fontFamily: reel.title,
                   fontWeight: 800,
-                  fontSize: p.rows.length > 2 ? 80 : 112,
+                  fontSize: p.start < 0 ? 72 : p.rows.length > 2 ? 80 : 112,
                   lineHeight: 1.04,
                   letterSpacing: '-0.01em',
                   textTransform: 'uppercase',
