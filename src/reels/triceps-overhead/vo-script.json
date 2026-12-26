@@ -1,0 +1,14 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "audioDir": "audio/reel-triceps",
+ "manifest": "src/reels/triceps-overhead/vo.json",
+ "lines": [
+  ["Overhead", "extensions", "grew", ["40%", "forty percent"], "more", "triceps", "than", "pushdowns."],
+  ["Same", "people.", "One", "arm", "each.", ["12", "Twelve"], "weeks."],
+  ["The", "pushdown", "arm", "grew", ["14%.", "fourteen percent."], "The", "overhead", "arm,", ["20%.", "twenty percent."]],
+  ["The", "likely", "reason?", "Arm", "overhead,", "the", "long", "head", "works", "while", "it's", "stretched."],
+  ["And", "it", "won", "with", "lighter", "weights."],
+  ["So", "add", "overhead", "extensions", "to", "your", "arm", "day."]
+ ]
+}

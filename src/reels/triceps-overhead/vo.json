@@ -1,0 +1,305 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-triceps/vo-01.wav",
+   "text": "Overhead extensions grew 40% more triceps than pushdowns.",
+   "duration": 3.63,
+   "words": [
+    {
+     "text": "Overhead",
+     "start": 0.0,
+     "end": 0.432
+    },
+    {
+     "text": "extensions",
+     "start": 0.432,
+     "end": 1.046
+    },
+    {
+     "text": "grew",
+     "start": 1.046,
+     "end": 1.289
+    },
+    {
+     "text": "40%",
+     "start": 1.289,
+     "end": 1.972
+    },
+    {
+     "text": "more",
+     "start": 1.972,
+     "end": 2.157
+    },
+    {
+     "text": "triceps",
+     "start": 2.157,
+     "end": 2.701
+    },
+    {
+     "text": "than",
+     "start": 2.701,
+     "end": 2.84
+    },
+    {
+     "text": "pushdowns.",
+     "start": 2.84,
+     "end": 3.581
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-triceps/vo-02.wav",
+   "text": "Same people. One arm each. 12 weeks.",
+   "duration": 4.35,
+   "words": [
+    {
+     "text": "Same",
+     "start": 0.0,
+     "end": 0.33
+    },
+    {
+     "text": "people.",
+     "start": 0.33,
+     "end": 1.0430000000000001
+    },
+    {
+     "text": "One",
+     "start": 1.588,
+     "end": 1.9
+    },
+    {
+     "text": "arm",
+     "start": 1.9,
+     "end": 2.132
+    },
+    {
+     "text": "each.",
+     "start": 2.132,
+     "end": 2.833
+    },
+    {
+     "text": "12",
+     "start": 3.382,
+     "end": 3.764
+    },
+    {
+     "text": "weeks.",
+     "start": 3.764,
+     "end": 4.284
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-triceps/vo-03.wav",
+   "text": "The pushdown arm grew 14%. The overhead arm, 20%.",
+   "duration": 5.1,
+   "words": [
+    {
+     "text": "The",
+     "start": 0.0,
+     "end": 0.105
+    },
+    {
+     "text": "pushdown",
+     "start": 0.105,
+     "end": 0.638
+    },
+    {
+     "text": "arm",
+     "start": 0.638,
+     "end": 0.915
+    },
+    {
+     "text": "grew",
+     "start": 0.915,
+     "end": 1.17
+    },
+    {
+     "text": "14%.",
+     "start": 1.17,
+     "end": 2.415
+    },
+    {
+     "text": "The",
+     "start": 2.96,
+     "end": 3.134
+    },
+    {
+     "text": "overhead",
+     "start": 3.134,
+     "end": 3.666
+    },
+    {
+     "text": "arm,",
+     "start": 3.666,
+     "end": 4.199
+    },
+    {
+     "text": "20%.",
+     "start": 4.199,
+     "end": 5.02
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-triceps/vo-04.wav",
+   "text": "The likely reason? Arm overhead, the long head works while it's stretched.",
+   "duration": 4.52,
+   "words": [
+    {
+     "text": "The",
+     "start": 0.0,
+     "end": 0.107
+    },
+    {
+     "text": "likely",
+     "start": 0.107,
+     "end": 0.489
+    },
+    {
+     "text": "reason?",
+     "start": 0.489,
+     "end": 1.167
+    },
+    {
+     "text": "Arm",
+     "start": 1.712,
+     "end": 2.001
+    },
+    {
+     "text": "overhead,",
+     "start": 2.001,
+     "end": 2.696
+    },
+    {
+     "text": "the",
+     "start": 2.696,
+     "end": 2.811
+    },
+    {
+     "text": "long",
+     "start": 2.811,
+     "end": 3.101
+    },
+    {
+     "text": "head",
+     "start": 3.101,
+     "end": 3.321
+    },
+    {
+     "text": "works",
+     "start": 3.321,
+     "end": 3.622
+    },
+    {
+     "text": "while",
+     "start": 3.622,
+     "end": 3.807
+    },
+    {
+     "text": "it's",
+     "start": 3.807,
+     "end": 3.946
+    },
+    {
+     "text": "stretched.",
+     "start": 3.946,
+     "end": 4.455
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-triceps/vo-05.wav",
+   "text": "And it won with lighter weights.",
+   "duration": 1.48,
+   "words": [
+    {
+     "text": "And",
+     "start": 0.0,
+     "end": 0.118
+    },
+    {
+     "text": "it",
+     "start": 0.118,
+     "end": 0.222
+    },
+    {
+     "text": "won",
+     "start": 0.222,
+     "end": 0.442
+    },
+    {
+     "text": "with",
+     "start": 0.442,
+     "end": 0.581
+    },
+    {
+     "text": "lighter",
+     "start": 0.581,
+     "end": 0.928
+    },
+    {
+     "text": "weights.",
+     "start": 0.928,
+     "end": 1.426
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-triceps/vo-06.wav",
+   "text": "So add overhead extensions to your arm day.",
+   "duration": 2.39,
+   "words": [
+    {
+     "text": "So",
+     "start": 0.0,
+     "end": 0.247
+    },
+    {
+     "text": "add",
+     "start": 0.247,
+     "end": 0.49
+    },
+    {
+     "text": "overhead",
+     "start": 0.49,
+     "end": 0.907
+    },
+    {
+     "text": "extensions",
+     "start": 0.907,
+     "end": 1.509
+    },
+    {
+     "text": "to",
+     "start": 1.509,
+     "end": 1.601
+    },
+    {
+     "text": "your",
+     "start": 1.601,
+     "end": 1.763
+    },
+    {
+     "text": "arm",
+     "start": 1.763,
+     "end": 1.995
+    },
+    {
+     "text": "day.",
+     "start": 1.995,
+     "end": 2.342
+    }
+   ]
+  }
+ ]
+}

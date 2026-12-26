@@ -101,3 +101,18 @@ node scripts/render.mjs --comp=GCF-03-1230vsRunning --concurrency=4
 Colour rules are enforced by the kit: electric blue `#3D7BFF` only for working muscles (in the shader), lime `#B5FF3A` only for numbers and data, and white line-art on `#050505`.
 
 **Missing asset → solution used.** The coach kit has no walking clip, and Mixamo cannot be reached from the build machine (it needs an Adobe login). Retargeting the `jog` clip from `coach.glb` needs a −90° root fix-up, and it is a jog-in-place without belt-locked feet. So both gaits are generated procedurally on the real rig. To use mocap later, export Mixamo "Walking" / "Running" (In Place) for `coach3.glb` as glTF and drop them into `public/coach/anims/`. `scripts/dev/probe-clip.mjs` shows how to inspect and fix up a clip.
+
+---
+
+# Reel #04 "Overhead vs Pushdown" (2D mannequin)
+
+`GCF-04-OverheadVsPushdown`: 1080×1920, 30 fps, pure SVG (no WebGL, so it renders quickly).
+
+```bash
+python scripts/build-voice-darija.py src/reels/triceps-overhead/vo-script.json   # edge-tts voice + word timings
+node scripts/render.mjs --comp=GCF-04-OverheadVsPushdown --concurrency=4
+```
+
+- `src/mannequin2d/Mannequin2D.tsx`: a reusable side-view vector mannequin. A `Pose2D` (joint angles) drives it, `legTo` plants the feet, and the triceps highlight changes shape with `stretch`. A new exercise is a new pose function, like `pushdownPose` and `overheadPose`. Only the triceps are drawn as a working muscle so far.
+- `src/reels/triceps-overhead/ReelTriceps.tsx`: the reel. Every cue is keyed to the narration.
+- Source: Maeo et al. 2023, doi:10.1080/17461391.2022.2100279 (whole triceps +19.9% vs +13.9%, load 34–39% lower overhead).
