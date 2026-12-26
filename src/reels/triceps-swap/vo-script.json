@@ -1,0 +1,16 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 12,
+ "audioDir": "audio/reel-triceps-swap",
+ "manifest": "src/reels/triceps-swap/vo.json",
+ "lines": [
+  ["Swap", "this", "triceps", "exercise.", "Your", "arms", "may", "grow", "more."],
+  [["21", "Twenty-one"], "people.", "One", "arm", "did", "pushdowns.", "The", "other", "went", "overhead."],
+  ["Twelve", "weeks", "later..."],
+  ["Pushdown:", "plus", "fourteen", "percent."],
+  ["Overhead:"],
+  ["Plus", "twenty."],
+  ["Why?", "Arms", "down,", "the", "long", "head", "is", "short.", "Arms", "up,", "it's", "stretched."],
+  ["So", "next", "arm", "day,", "go", "overhead."]
+ ]
+}

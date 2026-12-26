@@ -6,6 +6,8 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/outfit/700.css';
 import '@fontsource/outfit/800.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/800.css';
 import '@fontsource/cairo/600.css';
 import '@fontsource/cairo/800.css';
 import '@fontsource/jetbrains-mono/400.css';
@@ -21,7 +23,7 @@ export const ensureFonts = () => {
   const faces = [
     '400 40px "Space Grotesk"', '500 40px "Space Grotesk"', '700 40px "Space Grotesk"',
     '400 40px "Inter"', '500 40px "Inter"', '600 40px "Inter"',
-    '700 40px "Outfit"', '800 40px "Outfit"', '400 40px "JetBrains Mono"', '500 40px "JetBrains Mono"',
+    '700 40px "Outfit"', '800 40px "Outfit"', '600 40px "Barlow Condensed"', '800 40px "Barlow Condensed"', '400 40px "JetBrains Mono"', '500 40px "JetBrains Mono"',
   ];
   // Cairo carries the Arabic glyphs (Darija cuts); load it with Arabic sample text
   const arabic = ['600 40px "Cairo"', '800 40px "Cairo"'];

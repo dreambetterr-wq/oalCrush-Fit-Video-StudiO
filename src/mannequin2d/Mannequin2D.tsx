@@ -173,7 +173,20 @@ const ribbon = (pts: P2[], half: number, shift = 0) => {
   return {edge, area: `M${edge(1).join('L')}L${edge(-1).reverse().join('L')}Z`};
 };
 
-const Triceps: React.FC<{pose: Pose2D; on: number; green: number}> = ({pose, on, green}) => {
+export type MuscleColors = {
+  /** triceps in the normal view, and its fibre lines */
+  main: string;
+  mainHi: string;
+  /** long head when singled out */
+  long: string;
+  longHi: string;
+  /** the other heads in the x-ray view */
+  side: string;
+  sideHi: string;
+};
+const DEFAULT_COLORS: MuscleColors = {main: C.blue, mainHi: C.blueHi, long: C.green, longHi: C.greenHi, side: C.blue, sideHi: C.blueHi};
+
+const Triceps: React.FC<{pose: Pose2D; on: number; green: number; colors: MuscleColors}> = ({pose, on, green, colors}) => {
   const j = solve(pose);
   const lh = longHead(pose);
   const half = 13.5 * Math.sqrt(130 / lh.length);
@@ -183,12 +196,12 @@ const Triceps: React.FC<{pose: Pose2D; on: number; green: number}> = ({pose, on,
     <g>
       {/* lateral head: humerus to elbow only, never crosses the shoulder */}
       <Bone p={j.shoulder} deg={pose.nearArm.upper}>
-        <path d="M-5 30 C-17 46 -21 64 -19 84 C-17 102 -14 114 -10 128 C2 110 7 84 5 60 C4 46 0 36 -5 30 Z" fill={C.blue} opacity={on * (0.85 - 0.3 * green)} />
-        <path d="M-6 44 C-12 64 -12 88 -9 114 M0 50 C-4 68 -5 86 -6 102" fill="none" stroke={C.blueHi} strokeWidth={1.4} strokeLinecap="round" opacity={on * 0.5} />
+        <path d="M-5 30 C-17 46 -21 64 -19 84 C-17 102 -14 114 -10 128 C2 110 7 84 5 60 C4 46 0 36 -5 30 Z" fill={colors.main} opacity={on * (0.85 - 0.3 * green)} />
+        <path d="M-6 44 C-12 64 -12 88 -9 114 M0 50 C-4 68 -5 86 -6 102" fill="none" stroke={colors.mainHi} strokeWidth={1.4} strokeLinecap="round" opacity={on * 0.5} />
       </Bone>
-      <path d={area} fill={C.blue} opacity={on} />
-      <path d={area} fill={C.green} opacity={green} />
-      <g fill="none" stroke={green > 0.5 ? C.greenHi : C.blueHi} strokeWidth={1.5} strokeLinecap="round" opacity={on * 0.6}>
+      <path d={area} fill={colors.main} opacity={on} />
+      <path d={area} fill={colors.long} opacity={green} />
+      <g fill="none" stroke={green > 0.5 ? colors.longHi : colors.mainHi} strokeWidth={1.5} strokeLinecap="round" opacity={on * 0.6}>
         {[-0.55, -0.05, 0.45].map((k) => <path key={k} d={fibre(k)} />)}
       </g>
     </g>
@@ -196,7 +209,7 @@ const Triceps: React.FC<{pose: Pose2D; on: number; green: number}> = ({pose, on,
 };
 
 /** Bones of the shoulder and arm, shown with the triceps in the science beat. */
-const Anatomy: React.FC<{pose: Pose2D; k: number; green: number}> = ({pose, k, green}) => {
+const Anatomy: React.FC<{pose: Pose2D; k: number; green: number; colors: MuscleColors}> = ({pose, k, green, colors}) => {
   if (k <= 0.001) return null;
   const j = solve(pose);
   const bone = {fill: C.bone, stroke: C.boneLine, strokeWidth: 1.5, strokeLinejoin: 'round' as const};
@@ -213,7 +226,7 @@ const Anatomy: React.FC<{pose: Pose2D; k: number; green: number}> = ({pose, k, g
       <Bone p={j.shoulder} deg={pose.nearArm.upper}>
         <path d="M-12 -8 C-13 6 -6 14 -5 30 C-5 66 -5 94 -6 116 C-12 124 -13 134 -8 140 C0 145 10 143 13 137 C15 128 8 122 7 112 C6 84 7 54 8 28 C15 18 16 2 11 -8 C5 -17 -7 -17 -12 -8 Z" {...bone} />
       </Bone>
-      <Triceps pose={pose} on={1} green={green} />
+      <Triceps pose={pose} on={1} green={green} colors={{...colors, main: colors.side, mainHi: colors.sideHi}} />
     </g>
   );
 };
@@ -261,11 +274,12 @@ export const Mannequin2D: React.FC<{
   activation: number;
   /** 0..1 turns the long head green */
   longHeadK?: number;
+  colors?: MuscleColors;
   /** 0..1 dims the skin and shows bones + triceps */
   xray?: number;
   /** anything held in the near hand (drawn behind the fingers) */
   held?: React.ReactNode;
-}> = ({pose, activation, longHeadK = 0, xray = 0, held}) => {
+}> = ({pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held}) => {
   const j = solve(pose);
   const up = 180 - pose.lean;
   return (
@@ -302,9 +316,9 @@ export const Mannequin2D: React.FC<{
         </g>
       </g>
       {held}
-      <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} muscle={<Triceps pose={pose} on={activation} green={longHeadK} />} />
+      <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} muscle={<Triceps pose={pose} on={activation} green={longHeadK} colors={colors} />} />
       </g>
-      <Anatomy pose={pose} k={xray} green={longHeadK} />
+      <Anatomy pose={pose} k={xray} green={longHeadK} colors={colors} />
     </g>
   );
 };
