@@ -3,6 +3,7 @@ import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConf
 import {along, longHead, Mannequin2D, MannequinDefs, overheadPose, pushdownPose, solve, type MuscleColors, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
 import {env, pr} from '../kit';
 import {buildVoTimeline, kf, type VoManifest} from '../voTimeline';
+import timing from './timing.json';
 import vo from './vo.json';
 
 /**
@@ -11,9 +12,10 @@ import vo from './vo.json';
  * one arm per exercise, 12 weeks, MRI: whole triceps +13.9% pushdown,
  * +19.9% overhead (43% more in relative terms).
  */
-const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.12, pauseAfter: {2: 0.05, 3: 0.4, 4: 0.2, 5: 0.28, 6: 0.8, 7: 0.1}});
+// timing.json is shared with scripts/build-suspense.py
+const T = buildVoTimeline(vo as VoManifest, timing);
 const {S, word: W} = T;
-export const TRICEPS_SWAP_SECONDS = Math.ceil((T.speechEnd + 0.3) * 30) / 30;
+export const TRICEPS_SWAP_SECONDS = Math.ceil((T.speechEnd + timing.tail) * 30) / 30;
 
 const WHITE = '#FFFFFF';
 const LIME = '#8CF046';
@@ -177,11 +179,11 @@ export const TricepsSwap: React.FC = () => {
   const poseA = pushdownPose(flex);
   const poseB = overheadPose(flex);
   const A: Place = {x: FIG.push, floor: FLOOR, scale: SCALE};
-  const B: Place = solo ? {x: 560, floor: 1640, scale: SCALE * 1.22} : {x: FIG.over, floor: FLOOR, scale: SCALE};
+  const B: Place = solo ? {x: 610, floor: 1850, scale: SCALE * 1.45} : {x: FIG.over, floor: FLOOR, scale: SCALE};
   const handA = toWorld(A, solve(poseA).near.hand);
   const handB = toWorld(B, solve(poseB).near.hand);
   const pulA = {x: 112, y: 640};
-  const pulB = solo ? {x: 985, y: 900} : {x: 962, y: 890};
+  const pulB = solo ? {x: 1000, y: 960} : {x: 962, y: 890};
   const lift = (f: Place, make: (a: number) => Pose2D, pul: P2, hand: P2) => {
     const rest = toWorld(f, solve(make(92)).near.hand);
     return Math.max(0, Math.hypot(hand.x - pul.x, hand.y - pul.y) - Math.hypot(rest.x - pul.x, rest.y - pul.y));
@@ -189,7 +191,8 @@ export const TricepsSwap: React.FC = () => {
 
   // ── camera ──
   const push = pr(t, s6 + 0.1, s6 + 1.1, 'power3.inOut') * (solo ? 0 : 1);
-  const z = 1 + (0.34 + 0.05 * pr(t, s6 + 1.1, s7, 'none')) * push;
+  const punch = t >= hit && !solo ? 0.022 * Math.exp(-(t - hit) * 9) : 0; // short kick on the impact
+  const z = 1 + punch + (0.34 + 0.05 * pr(t, s6 + 1.1, s7, 'none')) * push;
   const focus = {x: 540 + (505 - 540) * push, y: 860 + (800 - 860) * push};
   const sy = 860 + 100 * push;
   const project = (p: P2): P2 => ({x: 540 + (p.x - focus.x) * z, y: sy + (p.y - focus.y) * z});
@@ -239,6 +242,11 @@ export const TricepsSwap: React.FC = () => {
             <stop offset="0.6" stopColor="#101C15" stopOpacity={0.7} />
             <stop offset="1" stopColor="#040605" stopOpacity={0} />
           </radialGradient>
+          <linearGradient id="soloShade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#040605" stopOpacity={0} />
+            <stop offset="0.34" stopColor="#040605" stopOpacity={0.94} />
+            <stop offset="0.45" stopColor="#040605" />
+          </linearGradient>
           <linearGradient id="dataShade" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#040605" stopOpacity={0} />
             <stop offset="0.3" stopColor="#040605" stopOpacity={0.86} />
@@ -274,6 +282,7 @@ export const TricepsSwap: React.FC = () => {
           </g>
         ) : null}
         {data + weekK > 0 ? <rect y={1130} width={1080} height={420} fill="url(#dataShade)" opacity={Math.max(data, weekK * 0.85)} /> : null}
+        {solo ? <rect y={1230} width={1080} height={690} fill="url(#soloShade)" /> : null}
         <Gauge {...gA} k={kA} />
         <Gauge {...gB} k={kB} />
       </svg>
@@ -300,15 +309,26 @@ export const TricepsSwap: React.FC = () => {
       <div style={{position: 'absolute', left: 90, width: 900, top: 1484, textAlign: 'center', fontFamily: FONT, fontWeight: 600, fontSize: 30, lineHeight: 1.1, color: 'rgba(255,255,255,0.78)', textShadow: '0 1px 8px #000, 0 0 4px #000'}}>
         Maeo et al., 2023 · 21 untrained adults · 12 weeks · MRI
       </div>
-      <Voice />
+      <Sound />
     </AbsoluteFill>
   );
 };
 
-const Voice: React.FC = () => {
+const Sound: React.FC = () => {
   const {fps} = useVideoConfig();
+  const hits: [string, number][] = [
+    ['hit-swap', W(1, 'Swap')],
+    ['hit-red', W(4, 'plus')],
+    ['hit-lime', hit],
+  ];
   return (
     <>
+      <Audio src={staticFile('audio/reel-triceps-swap/music.wav')} />
+      {hits.map(([name, at]) => (
+        <Sequence key={name} from={Math.round(at * fps)} layout="none">
+          <Audio src={staticFile(`audio/reel-triceps-swap/${name}.wav`)} />
+        </Sequence>
+      ))}
       {T.lines.map((l) => (
         <Sequence key={l.id} from={Math.round(l.start * fps)} layout="none">
           <Audio src={staticFile(l.file)} />

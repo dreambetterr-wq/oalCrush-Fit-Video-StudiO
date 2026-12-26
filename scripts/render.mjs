@@ -36,7 +36,8 @@ await renderMedia({
   composition,
   inputProps,
   codec: 'h264',
-  crf: preview ? 26 : 18,
+  crf: args.crf ? Number(args.crf) : preview ? 26 : 18,
+  colorSpace: args['color-space'] ?? 'default',
   pixelFormat: 'yuv420p',
   audioCodec: 'aac',
   audioBitrate: '256k',
@@ -47,7 +48,7 @@ await renderMedia({
   browserExecutable,
   chromiumOptions,
   imageFormat: 'jpeg',
-  jpegQuality: preview ? 85 : 95,
+  jpegQuality: preview ? 85 : args.crf ? 100 : 95,
   timeoutInMilliseconds: 120000,
   onProgress: ({renderedFrames, encodedFrames, progress}) => {
     const now = Date.now();
