@@ -4,13 +4,12 @@
  "audioDir": "audio/reel-triceps",
  "manifest": "src/reels/triceps-overhead/vo.json",
  "lines": [
-  ["Overhead", "extensions", "grew", ["40%", "forty percent"], "more", "triceps", "than", "pushdowns."],
-  ["Same", "people.", "One", "arm", "each.", ["12", "Twelve"], "weeks."],
-  ["The", "pushdown", "arm", "grew", ["14%.", "fourteen percent."], "The", "overhead", "arm,", ["20%.", "twenty percent."]],
-  ["The", "likely", "reason?", "The", "long", "head", "crosses", "your", "shoulder."],
-  ["Arm", "down,", "it's", "shorter.", "Arm", "overhead,", "it's", "stretched."],
+  ["Overhead", "extensions", "built", ["43%", "forty three percent"], "more", "muscle!"],
+  ["Compared", "with", "pushdowns,", "in", "the", "same", "people.", "One", "arm", "each,", "for", ["12", "twelve"], "weeks."],
+  ["The", "pushdown", "arm", "grew", ["13.9%.", "thirteen point nine percent."], "The", "overhead", "arm,", ["19.9%.", "nineteen point nine."]],
+  ["The", "likely", "reason?", "Overhead", "positioning", "stretches", "the", "triceps", "long", "head", "at", "longer", "muscle", "lengths."],
+  ["Arm", "down,", "shorter.", "Arm", "overhead,", "longer."],
   ["And", "muscles", "loaded", "at", "longer", "lengths", "often", "grow", "more."],
-  ["It", "even", "won", "with", "lighter", "weights."],
   ["Which", "one", "are", ["YOU", "you"], "choosing", "for", "bigger", "triceps?"]
  ]
 }

@@ -14,18 +14,18 @@ import vo from './vo.json';
  * neutral arm position. Eur J Sport Sci 2023. doi:10.1080/17461391.2022.2100279
  * 21 adults, one arm per condition, 5x10 at 70% 1RM, 2x/week, 12 weeks.
  * Whole triceps volume (MRI): +19.9% overhead vs +13.9% neutral (1.4x).
- * Absolute load was 34-39% lower in the overhead arm. The stretch
+ * 43% = 19.9 / 13.9 - 1: a relative difference, not percentage points. The stretch
  * explanation is the authors' interpretation, hence "likely". "Often grow
  * more" at long lengths follows the 2026 review doi:10.1055/a-2733-7605.
  * The muscle-length gauges come from the rig's geometry: no numbers shown.
  */
-const T = buildVoTimeline(vo as VoManifest, {start: 0.25, gap: 0.22, pauseAfter: {3: 0.25, 5: 0.2, 6: 0.15, 7: 0.3}});
+const T = buildVoTimeline(vo as VoManifest, {start: 0.25, gap: 0.22, pauseAfter: {1: 0.15, 3: 0.5, 6: 0.2}});
 const {S, word: W} = T;
 /** The question holds on screen after the voice, then the signature takes over. */
-const END = T.speechEnd + 1.5;
-export const REEL_TRICEPS_SECONDS = Math.ceil((END + 3.6) * 10) / 10;
+const END = T.speechEnd + 1.0;
+export const REEL_TRICEPS_SECONDS = Math.ceil((END + 2.8) * 10) / 10;
 
-const science = W(4, 'The', 1) - 0.15; // both upper bodies, x-ray on
+const science = W(4, 'Overhead') - 0.15; // both upper bodies, x-ray on
 const closeUp = S(6) - 0.2; // push in on the stretched arm
 const wideAgain = S(7) - 0.2;
 const FLOOR = 1325;
@@ -78,23 +78,32 @@ const Handle: React.FC<{pose: Pose2D}> = ({pose}) => {
 };
 
 // ── kinetic headline: the narration itself, 1-2 lines per page ──────────
-/** Words per line, per page, for every narration line. */
-const PAGES: number[][][] = [
-  [[1, 1], [2, 2], [1, 1]],
-  [[2], [3], [2]],
-  [[2, 1], [2], [2, 1], [1]],
-  [[2, 1], [3], [1, 2]],
-  [[2], [1, 1], [2], [1, 1]],
+/** Words per line, per page. null = a fixed headline from FIXED. */
+const PAGES: (number[][] | null)[] = [
+  null,
+  [[2, 1], [2, 2], [3], [1, 2]],
+  null,
+  [[2, 1], [1, 1], [2, 1], [2], [2, 2]],
+  [[2, 1], [2, 1]],
   [[2, 1], [2, 1], [1, 2]],
-  [[3], [2, 1]],
   [[4, 2, 2]],
 ];
-type Page = {rows: TimedWord[][]; start: number; end: number};
+/** Whole sentence on screen at once. Line 3 leaves the numbers to the bars. */
+const FIXED: Record<number, string[][]> = {
+  0: [['Overhead', 'extensions'], ['built', '43%'], ['more', 'muscle!']],
+  2: [['Measured'], ['triceps', 'growth']],
+};
+type Page = {fixed?: boolean; rows: TimedWord[][]; start: number; end: number};
 const pages: Page[] = T.lines.flatMap((l, li) => {
+  const plan = PAGES[li];
+  if (!plan) {
+    const start = li === 0 ? -1 : l.start; // the hook is there from frame 0
+    return [{fixed: true, rows: FIXED[li].map((row) => row.map((text) => ({text, start, end: l.end}))), start, end: 0}];
+  }
   let i = 0;
-  const own = PAGES[li].map((rows) => rows.map((n) => l.words.slice(i, (i += n))));
+  const own = plan.map((rows) => rows.map((n) => l.words.slice(i, (i += n))));
   if (i !== l.words.length) throw new Error(`headline pages of line ${li + 1} cover ${i}/${l.words.length} words`);
-  return own.map((rows) => ({rows, start: rows[0][0].start, end: 0}));
+  return own.map((rows): Page => ({rows, start: rows[0][0].start, end: 0}));
 });
 pages.forEach((p, i) => (p.end = pages[i + 1]?.start ?? END));
 
@@ -102,19 +111,20 @@ const Headline: React.FC<{t: number}> = ({t}) => {
   const p = pages.find((q) => t >= q.start - 0.05 && t < q.end - 0.05);
   if (!p) return null;
   return (
-    <div style={{position: 'absolute', left: 40, right: 40, top: p.rows.length > 2 ? 176 : 200, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
+    <div style={{position: 'absolute', left: 40, right: 40, top: p.rows.length > 2 ? 182 : 200, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
       {p.rows.map((row, r) => (
         <div key={r} style={{display: 'flex', gap: 26}}>
           {row.map((w, i) => {
             const k = pr(t, w.start - 0.05, w.start + 0.13);
             const data = isData(w.text);
+            const punch = data && p.fixed ? 0.1 * env(t, W(1, '43') - 0.05, W(1, '43') + 0.6, 0.12, 0.45) : 0;
             return (
               <span
                 key={i}
                 style={{
                   fontFamily: reel.title,
                   fontWeight: 800,
-                  fontSize: p.rows.length > 2 ? 84 : 112,
+                  fontSize: p.rows.length > 2 ? 80 : 112,
                   lineHeight: 1.04,
                   letterSpacing: '-0.01em',
                   textTransform: 'uppercase',
@@ -123,7 +133,7 @@ const Headline: React.FC<{t: number}> = ({t}) => {
                   textDecorationThickness: 8,
                   textUnderlineOffset: 12,
                   opacity: k,
-                  transform: `translateY(${(1 - k) * 22}px) scale(${0.92 + 0.08 * k})`,
+                  transform: `translateY(${(1 - k) * 22}px) scale(${0.92 + 0.08 * k + punch})`,
                   textShadow: '0 4px 26px rgba(0,0,0,0.95)',
                 }}
               >
@@ -137,11 +147,16 @@ const Headline: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Tag: React.FC<{text: string; x: number; y: number; k: number}> = ({text, x, y, k}) => (
-  <div style={{position: 'absolute', left: x, top: y, transform: 'translate(-50%, -50%)', opacity: k, padding: '9px 20px', border: '2px solid rgba(255,255,255,0.75)', borderRadius: 8, background: 'rgba(5,5,5,0.8)', color: '#fff', fontFamily: reel.title, fontWeight: 800, fontSize: 30, letterSpacing: '0.09em', whiteSpace: 'nowrap'}}>
-    {text}
-  </div>
-);
+const Tag: React.FC<{text: string; x: number; y: number; k: number; on: number}> = ({text, x, y, k, on}) => {
+  const box: React.CSSProperties = {padding: '9px 20px', borderRadius: 8, fontFamily: reel.title, fontWeight: 800, fontSize: 32, letterSpacing: '0.05em', whiteSpace: 'nowrap'};
+  return (
+    <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${1 + 0.05 * on})`, opacity: k}}>
+      <div style={{...box, border: '2px solid rgba(255,255,255,0.75)', background: 'rgba(5,5,5,0.8)', color: '#fff'}}>{text}</div>
+      {/* solid while this exercise is being named; wiped, so the text never fades */}
+      <div style={{...box, position: 'absolute', inset: 0, border: '2px solid #fff', background: '#fff', color: '#050505', clipPath: `inset(0 ${(1 - on) * 100}% 0 0)`}}>{text}</div>
+    </div>
+  );
+};
 
 /** Both bars share one scale, so their lengths compare honestly. */
 const Growth: React.FC<{label: string; value: number; y: number; k: number}> = ({label, value, y, k}) => (
@@ -167,8 +182,8 @@ const Gauge: React.FC<{a: P2; b: P2; k: number}> = ({a, b, k}) => {
     <path d={`M${p.x} ${p.y} L${q.x} ${q.y} M${p.x - nx} ${p.y - ny} L${p.x + nx} ${p.y + ny} M${q.x - nx} ${q.y - ny} L${q.x + nx} ${q.y + ny}`} stroke={SCIENCE_GREEN} strokeWidth={5} strokeLinecap="round" fill="none" opacity={Math.min(1, k * 2)} />
   );
 };
-const GaugeLabel: React.FC<{text: string; x: number; y: number; k: number; align: 'left' | 'right'}> = ({text, x, y, k, align}) => (
-  <div style={{position: 'absolute', left: x, top: y, transform: `translate(${align === 'right' ? '-100%' : '0'}, -50%)`, opacity: k, fontFamily: reel.title, fontWeight: 800, fontSize: 38, color: '#fff', letterSpacing: '0.02em', whiteSpace: 'nowrap', textShadow: '0 2px 14px #000, 0 0 5px #000'}}>{text}</div>
+const GaugeLabel: React.FC<{text: React.ReactNode; x: number; y: number; k: number; align: 'left' | 'right'}> = ({text, x, y, k, align}) => (
+  <div style={{position: 'absolute', left: x, top: y, transform: `translate(${align === 'right' ? '-100%' : '0'}, -50%)`, opacity: k, fontFamily: reel.title, fontWeight: 800, fontSize: 38, color: '#fff', letterSpacing: '0.02em', lineHeight: 1.05, textAlign: align, whiteSpace: 'nowrap', textShadow: '0 2px 14px #000, 0 0 5px #000'}}>{text}</div>
 );
 
 /** Dim studio behind the stage. It moves slower than the stage (parallax). */
@@ -195,12 +210,12 @@ const Studio: React.FC<{fx: number; fy: number; z: number; sy: number}> = ({fx, 
 
 /** Closing signature: the mark draws in while the studio is still fading. */
 const Signature: React.FC<{t: number}> = ({t}) => {
-  const line = pr(t, END + 1.5, END + 2.1, 'power3.inOut');
-  const follow = pr(t, END + 1.75, END + 2.25);
+  const line = pr(t, END + 1.1, END + 1.6, 'power3.inOut');
+  const follow = pr(t, END + 1.25, END + 1.65);
   const settle = 1 + 0.025 * pr(t, END + 0.3, REEL_TRICEPS_SECONDS, 'none');
   return (
-    <AbsoluteFill style={{transform: `scale(${settle})`, opacity: pr(t, END + 0.5, END + 0.95, 'power2.inOut')}}>
-      <Logo x={540} y={870} k={pr(t, END + 0.3, END + 1.6, 'none')} />
+    <AbsoluteFill style={{transform: `scale(${settle})`, opacity: pr(t, END + 0.3, END + 0.7, 'power2.inOut')}}>
+      <Logo x={540} y={870} k={pr(t, END + 0.15, END + 1.25, 'none')} />
       <div style={{position: 'absolute', left: 540 - 130 * line, width: 260 * line, top: 1128, height: 4, borderRadius: 2, background: MARK_LIME}} />
       <div style={{...small, top: 1164, fontSize: 38, letterSpacing: '0.14em', color: '#fff', opacity: follow, transform: `translateY(${(1 - follow) * 14}px)`}}>FOLLOW FOR MORE</div>
     </AbsoluteFill>
@@ -246,8 +261,8 @@ export const ReelTriceps: React.FC = () => {
     const inOut = ease('power3.inOut');
     return kf(t, [
       [0, wide[i]],
-      [W(1, 'than') - 0.1, drift[i]],
-      [W(1, 'than') + 0.45, left[i], inOut],
+      [W(2, 'with') - 0.1, drift[i]],
+      [W(2, 'with') + 0.5, left[i], inOut],
       [W(2, 'One') - 0.2, leftIn[i]],
       [W(2, 'One') + 0.45, wide[i], inOut],
       [science, drift[i]],
@@ -264,15 +279,16 @@ export const ReelTriceps: React.FC = () => {
 
   // ── overlays ──
   const wideK = 1 - Math.min(1, Math.max(0, (z - 1.06) / 0.25));
-  const introK = pr(t, 0, 0.35);
-  const outK = 1 - pr(t, END, END + 0.75, 'power2.inOut');
+  const introK = 1; // first frame doubles as the cover
+  const outK = 1 - pr(t, END, END + 0.55, 'power2.inOut');
   const weekK = env(t, W(2, 'One') + 0.25, S(3) + 0.1, 0.3, 0.25);
   const week = Math.round(kf(t, [[W(2, 'One') + 0.5, 1], [W(2, '12') - 0.05, 12, (x) => x]]));
   const barsK = env(t, S(3), science + 0.2, 0.3, 0.3);
-  const loadK = env(t, W(7, 'won'), S(8) + 0.1, 0.3, 0.3);
+
+  const relK = pr(t, W(3, '19') + 0.75, W(3, '19') + 1.15);
   const xray = env(t, science + 0.35, wideAgain + 0.35, 0.55, 0.5);
-  const green = env(t, W(4, 'long') - 0.1, wideAgain + 0.35, 0.4, 0.5);
-  const studyK = env(t, 0.4, END, 0.5, 0.3);
+  const green = env(t, W(4, 'triceps') - 0.1, wideAgain + 0.35, 0.4, 0.5);
+  const studyK = env(t, -1, END, 0.5, 0.3);
   const act = (f: number) => 0.72 + 0.28 * (1 - f / 97);
 
   // muscle-length gauge: attachment to attachment, set off to the triceps side
@@ -287,7 +303,20 @@ export const ReelTriceps: React.FC = () => {
   const gaugeOut = env(t, 0, wideAgain, 0.1, 0.3);
   const kGA = pr(t, W(5, 'down') - 0.05, W(5, 'down') + 0.5) * env(t, 0, closeUp + 0.25, 0.1, 0.3);
   const kGB = pr(t, W(5, 'overhead') - 0.05, W(5, 'overhead') + 0.5) * gaugeOut;
-  const nameK = env(t, W(4, 'long'), S(5) + 0.1, 0.35, 0.3);
+  const nameK = env(t, W(4, 'triceps'), S(5) + 0.1, 0.35, 0.3);
+  // shoulder angle: arc from the trunk line to the upper arm
+  const arcK = pr(t, science + 0.9, science + 1.7, 'power2.inOut') * env(t, 0, S(5) + 0.05, 0.1, 0.3);
+  const arc = (pose: Pose2D, x0: number) => {
+    const c = solve(pose).shoulder;
+    const from = -pose.lean;
+    const to = from + (pose.nearArm.upper - from) * arcK;
+    const n = 40;
+    const at = (deg: number, len: number) => project(toWorld(x0, along(c, deg, len)));
+    const d = Array.from({length: n + 1}, (_, i) => at(from + ((to - from) * i) / n, 88)).map((q, i) => `${i ? 'L' : 'M'}${q.x} ${q.y}`).join('');
+    const [a, b, e] = [at(from, 0), at(from, 150), at(to, 112)];
+    return {d: `${d} M${a.x} ${a.y} L${e.x} ${e.y}`, trunk: `M${a.x} ${a.y} L${b.x} ${b.y}`, c: a};
+  };
+  const [aA, aB] = [arc(poseA, FIG.push), arc(poseB, FIG.over)];
 
   const world = (
     <g id="triceps-world">
@@ -357,12 +386,21 @@ export const ReelTriceps: React.FC = () => {
             </g>
           </g>
           <rect width={1080} height={640} fill="url(#topShade)" opacity={1 - wideK} />
+          {arcK > 0
+            ? [aA, aB].map((q, i) => (
+                <g key={i} fill="none" stroke="#fff" strokeWidth={4.5} strokeLinecap="round" opacity={Math.min(1, arcK * 3)}>
+                  <path d={q.trunk} strokeDasharray="4 11" />
+                  <path d={q.d} />
+                  <circle cx={q.c.x} cy={q.c.y} r={7} fill="#fff" stroke="none" />
+                </g>
+              ))
+            : null}
           <Gauge {...gA} k={kGA} />
           <Gauge {...gB} k={kGB} />
         </svg>
 
-        <Tag text="PUSHDOWN" x={project({x: 392, y: 0}).x} y={548} k={wideK} />
-        <Tag text="OVERHEAD" x={project({x: 760, y: 0}).x} y={548} k={wideK} />
+        <Tag text="PUSHDOWN" x={project({x: 372, y: 0}).x} y={552} k={wideK} on={env(t, W(3, 'pushdown') - 0.05, W(3, 'overhead') - 0.1, 0.2, 0.2)} />
+        <Tag text="OVERHEAD EXTENSION" x={project({x: 748, y: 0}).x} y={552} k={wideK} on={Math.max(env(t, 0.25, W(1, 'built'), 0.2, 0.3), env(t, W(3, 'overhead') - 0.05, science, 0.2, 0.2))} />
 
         {weekK > 0 ? (
           <div style={{...small, top: 1420, opacity: weekK, fontFamily: reel.title, fontWeight: 800, fontSize: 64, color: '#fff', letterSpacing: '0.04em'}}>
@@ -372,26 +410,25 @@ export const ReelTriceps: React.FC = () => {
 
         {barsK > 0 ? (
           <div style={{position: 'absolute', inset: 0, opacity: barsK}}>
-            <Growth label="PUSHDOWN" value={14} y={1376} k={pr(t, W(3, '14') - 0.05, W(3, '14') + 0.6)} />
-            <Growth label="OVERHEAD" value={20} y={1444} k={pr(t, W(3, '20') - 0.05, W(3, '20') + 0.6)} />
+            <Growth label="PUSHDOWN" value={13.9} y={1350} k={pr(t, W(3, '13') - 0.05, W(3, '13') + 0.6)} />
+            <Growth label="OVERHEAD" value={19.9} y={1412} k={pr(t, W(3, '19') - 0.05, W(3, '19') + 0.6)} />
+            <div style={{...small, top: 1476, fontFamily: reel.title, fontWeight: 800, fontSize: 44, color: '#fff', opacity: relK, transform: `translateY(${(1 - relK) * 14}px)`}}>
+              <span style={{color: reel.lime}}>~43%</span> GREATER MEASURED GROWTH
+            </div>
           </div>
         ) : null}
-        <div style={{...small, top: 1516, fontSize: 26, lineHeight: 1.35, color: 'rgba(255,255,255,0.74)', opacity: studyK * wideK}}>
-          {t < S(3) - 0.05 ? '21 adults, 12 weeks · Maeo et al., 2023' : t < science + 0.8 ? 'Average whole-triceps growth, MRI · Maeo et al., 2023' : 'Study averages · individual results vary'}
+        <div style={{...small, top: t > S(3) - 0.05 && t < science + 0.8 ? 1540 : 1516, fontSize: 26, lineHeight: 1.35, color: 'rgba(255,255,255,0.74)', opacity: studyK * wideK}}>
+          {t < S(2) - 0.05 ? 'Triceps growth vs pushdowns · 12-week study · Maeo et al., 2023' : t < S(3) - 0.05 ? '21 adults, 12 weeks · Maeo et al., 2023' : t < science + 0.8 ? 'Study average, whole triceps (MRI) · Maeo et al., 2023 · Results vary' : 'Study averages (Maeo et al., 2023) · Individual results vary'}
         </div>
         <div style={{...small, top: 1500, fontSize: 28, color: 'rgba(255,255,255,0.8)', textShadow: '0 2px 12px #000, 0 0 4px #000', opacity: env(t, W(5, 'down'), wideAgain, 0.3, 0.3)}}>{t < closeUp ? 'Illustration · same elbow angle' : 'Illustration'}</div>
 
+        <GaugeLabel text={<>SHOULDER<br />NEUTRAL</>} x={aA.c.x + 66} y={aA.c.y + 150} k={arcK} align="left" />
+        <GaugeLabel text={<>SHOULDER<br />FLEXED</>} x={aB.c.x - 128} y={aB.c.y - 40} k={arcK} align="right" />
         <GaugeLabel text="SHORTER" x={gA.a.x + 26} y={(gA.a.y + gA.b.y) / 2 + 16} k={kGA} align="left" />
         <GaugeLabel text="LONGER" x={Math.min(gB.a.x, gB.b.x) - 26} y={(gB.a.y + gB.b.y) / 2 - 16} k={kGB} align="right" />
         <div style={{...small, top: 1380, opacity: nameK, fontFamily: reel.title, fontWeight: 800, fontSize: 60, color: '#fff', textShadow: '0 3px 18px #000, 0 0 6px #000'}}>
           TRICEPS <span style={{color: SCIENCE_GREEN}}>LONG HEAD</span>
         </div>
-
-        {loadK > 0 ? (
-          <div style={{...small, top: 1396, opacity: loadK, fontFamily: reel.title, fontWeight: 800, fontSize: 54, color: '#fff'}}>
-            OVERHEAD LOAD: <span style={{color: reel.lime}}>34–39%</span> LIGHTER
-          </div>
-        ) : null}
 
         <Headline t={t} />
         <div style={{...small, top: 118, fontSize: 24, letterSpacing: '0.26em', color: 'rgba(255,255,255,0.86)'}}>
@@ -409,21 +446,22 @@ const ReelAudio: React.FC = () => {
   const {fps} = useVideoConfig();
   const f = (s: number) => Math.max(0, Math.round(s * fps));
   const sfx: [string, number, number][] = [
-    ['hit', W(1, '40') - 0.02, 0.35],
-    ['whoosh', W(1, 'than') - 0.05, 0.35],
+    ['hit', W(1, '43') - 0.02, 0.35],
+    ['whoosh', W(2, 'with') - 0.05, 0.35],
     ['whoosh', W(2, 'One') - 0.15, 0.35],
     ['hit', W(2, '12'), 0.3],
-    ['swish', W(3, '14') - 0.05, 0.35],
-    ['hit', W(3, '20') - 0.02, 0.4],
+    ['swish', W(3, '13') - 0.05, 0.35],
+    ['hit', W(3, '19') - 0.02, 0.4],
     ['whoosh', science, 0.38],
     ['swish', W(5, 'down') - 0.05, 0.3],
     ['swish', W(5, 'overhead') - 0.05, 0.3],
     ['whoosh', closeUp, 0.35],
     ['whoosh', wideAgain, 0.35],
-    ['tick', W(7, 'lighter'), 0.3],
-    ['riser', S(8) - 0.95, 0.22],
-    ['hit', W(8, 'YOU') - 0.02, 0.32],
-    ['sting', END + 0.35, 0.36],
+    ['tick', W(3, '19') + 0.8, 0.3],
+    ['swish', science + 0.9, 0.3],
+    ['riser', S(7) - 0.95, 0.22],
+    ['hit', W(7, 'YOU') - 0.02, 0.32],
+    ['sting', END + 0.2, 0.36],
   ];
   const music = (frame: number) => {
     const s = frame / fps;
