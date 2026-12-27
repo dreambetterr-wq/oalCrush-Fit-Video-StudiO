@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {along, longHead, Mannequin2D, MannequinDefs, overheadPose, pushdownPose, solve, type MuscleColors, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
-import {env, Logo, pr} from '../kit';
+import {env, pr} from '../kit';
 import {CableMachine, CableMachineDefs} from './CableMachine';
 import {buildVoTimeline, kf, type VoManifest} from '../voTimeline';
 import timing from './timing.json';
@@ -16,7 +16,8 @@ import vo from './vo.json';
 // timing.json is shared with scripts/build-suspense.py
 const T = buildVoTimeline(vo as VoManifest, timing);
 const {S, word: W} = T;
-export const TRICEPS_SWAP_SECONDS = Math.ceil((T.speechEnd + timing.tail) * 30) / 30;
+/** ends with the closing question, on the same frame as the posted version */
+export const TRICEPS_SWAP_SECONDS = 700 / 30;
 
 const WHITE = '#FFFFFF';
 const LIME = '#8CF046';
@@ -41,7 +42,6 @@ const hit = S(6);
 const s6 = S(7) - 0.06;
 const s7 = S(8) - 0.06;
 const s8 = S(9) - 0.06; // closing question
-const sLogo = T.speechEnd + 0.05;
 
 /** Same rep as in reel #04. */
 const flexAt = (t: number) => kf(((t % REP) + REP) % REP, [[0, 90], [0.12, 90], [0.85, 4], [1.05, 4], [1.95, 90], [REP, 90]]);
@@ -67,7 +67,6 @@ const TITLES: Title[] = [
   {at: W(7, "it's") - 0.05, rows: ['LONG HEAD', 'IS STRETCHED'], size: 132},
   {at: s7, rows: ['GO OVERHEAD'], size: 178, color: LIME},
   {at: s8, rows: ['WOULD YOU SWAP', 'YOUR PUSHDOWNS?'], size: 132},
-  {at: sLogo, rows: [], size: 132}, // the logo takes over
 ];
 
 TITLES.forEach(({at, rows}, i) => {
@@ -81,7 +80,7 @@ const Titles: React.FC<{t: number}> = ({t}) => {
   const {at, rows, size, color} = TITLES[i];
   const k = i === 0 ? 1 : pr(t, at, at + 0.16); // the first title is whole on frame 0
   return (
-    <div style={{position: 'absolute', left: 90, width: 900, top: 252, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 0.92, color: color ?? WHITE, opacity: 0.35 + 0.65 * k, transform: `scale(${1.06 - 0.06 * k})`, transformOrigin: '50% 40%', textShadow: '0 4px 24px rgba(0,0,0,0.9)', whiteSpace: 'nowrap'}}>
+    <div style={{position: 'absolute', left: 40, width: 1000, top: 252, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 0.92, color: color ?? WHITE, opacity: 0.35 + 0.65 * k, transform: `scale(${1.06 - 0.06 * k})`, transformOrigin: '50% 40%', textShadow: '0 4px 24px rgba(0,0,0,0.9)', whiteSpace: 'nowrap'}}>
       {rows.map((r) => (
         <div key={r}>
           {r.split(/(43%)/).map((p, n) => (p === '43%' ? <span key={n} style={{color: LIME}}>{p}</span> : p))}
@@ -167,8 +166,6 @@ export const TricepsSwap: React.FC = () => {
   const t = useCurrentFrame() / useVideoConfig().fps;
   const after = t >= s7;
   const solo = after && t < s8; // hard cut to one large overhead figure
-  const logo = pr(t, sLogo, sLogo + 1.0, 'none');
-  const dim = pr(t, sLogo - 0.05, sLogo + 0.4);
 
   // ── motion ──
   const rep = flexAt(t + 0.3); // already moving on frame 0
@@ -181,7 +178,7 @@ export const TricepsSwap: React.FC = () => {
   const handA = toWorld(A, solve(poseA).near.hand);
   const handB = toWorld(B, solve(poseB).near.hand);
   const pulA = {x: 216, y: TOWER.top + 54};
-  const pulB = solo ? {x: 862, y: 960} : {x: 862, y: 890};
+  const pulB = solo ? {x: 862, y: 960} : {x: 862 + 123 * (t < s7 ? pr(t, s6 + 0.4, s6 + 1.1, 'power2.inOut') : 0), y: 890}; // out of frame in the x-ray scene
   const lift = (f: Place, make: (a: number) => Pose2D, pul: P2, hand: P2) => {
     const rest = toWorld(f, solve(make(92)).near.hand);
     return Math.max(0, Math.hypot(hand.x - pul.x, hand.y - pul.y) - Math.hypot(rest.x - pul.x, rest.y - pul.y));
@@ -189,8 +186,8 @@ export const TricepsSwap: React.FC = () => {
 
   // ── camera ──
   const push = pr(t, s6 + 0.1, s6 + 1.1, 'power3.inOut') * (after ? 0 : 1);
-  // the ending is one slow pull-back, from the question into the logo
-  const back = t >= s8 ? -0.07 * pr(t, s8, sLogo + 1.4, 'sine.inOut') : 0;
+  // the ending is one slow pull-back
+  const back = t >= s8 ? -0.052 * pr(t, s8, TRICEPS_SWAP_SECONDS, 'sine.inOut') : 0;
   const punch = t >= hit && !solo ? 0.022 * Math.exp(-(t - hit) * 9) : 0; // short kick on the impact
   const z = 1 + back + punch + (0.457 + 0.054 * pr(t, s6 + 1.1, s7, 'none')) * push;
   const focus = {x: 540 + (562 - 540) * push, y: t >= s8 ? 500 : 860 + (853 - 860) * push};
@@ -198,6 +195,8 @@ export const TricepsSwap: React.FC = () => {
   const project = (p: P2): P2 => ({x: 540 + (p.x - focus.x) * z, y: sy + (p.y - focus.y) * z});
 
   // ── state ──
+  // the machines leave for the x-ray scene, the cables stay
+  const frameK = after ? 1 : 1 - pr(t, s6, s6 + 0.55);
   const xray = after ? 0 : pr(t, s6 + 0.45, s6 + 1.0);
   // scene 2: each figure lights up as it is named
   const duo = env(t, s2 - 0.05, s3, 0.25, 0.25);
@@ -205,8 +204,8 @@ export const TricepsSwap: React.FC = () => {
   const onB = pr(t, W(2, 'other') - 0.05, W(2, 'other') + 0.2);
   const lit = (on: number) => 1 - duo * 0.68 * (1 - on);
   const cross = pr(t, W(1, 'Swap'), W(1, 'Swap') + 0.32, 'power2.inOut') * (1 - pr(t, s2 - 0.2, s2));
-  const tags = solo ? 0 : (1 - push) * (1 - dim) * (t >= s8 ? pr(t, s8 + 0.1, s8 + 0.35) : 1);
-  const arcs = after ? 1 - dim : 1 - pr(t, s6, s6 + 0.3);
+  const tags = solo ? 0 : (1 - push) * (t >= s8 ? pr(t, s8 + 0.1, s8 + 0.35) : 1);
+  const arcs = after ? 1 : 1 - pr(t, s6, s6 + 0.3);
   const weekK = env(t, s3, s4, 0.12, 0.12);
   const week = Math.round(kf(t, [[s3 + 0.1, 1], [s4 - 0.3, 12, (x) => x]]));
   const data = after ? 0 : env(t, s4, s6 + 0.15, 0.25, 0.2);
@@ -214,9 +213,6 @@ export const TricepsSwap: React.FC = () => {
   const small = 1 - env(t, s6 - 0.03, s6 + 1.15, 0.15, 0.25);
   const barA = pr(t, W(4, 'plus') - 0.02, W(4, 'plus') + 0.45);
   const barB = pr(t, hit, hit + 0.35);
-
-  const word = pr(t, sLogo + 0.25, sLogo + 0.6);
-  const tagline = pr(t, sLogo + 0.5, sLogo + 0.85);
 
   const gauge = (f: Place, pose: Pose2D, off: number) => {
     const {origin, insertion} = longHead(pose);
@@ -270,8 +266,8 @@ export const TricepsSwap: React.FC = () => {
         <g transform={`translate(540 ${sy}) scale(${z}) translate(${-focus.x} ${-focus.y})`}>
           <ellipse cx={540} cy={930} rx={760} ry={720} fill="url(#glow)" />
           {solo ? null : <ellipse cx={540} cy={B.floor + 14} rx={640} ry={96} fill="url(#pool)" />}
-          {solo ? null : <CableMachine side={1} high x={TOWER.push} top={TOWER.top} pulley={pulA} hand={handA} lift={lift(A, pushdownPose, pulA, handA)} floor={FLOOR} used={8} />}
-          <CableMachine side={-1} high={false} x={TOWER.over} top={TOWER.top} pulley={pulB} hand={handB} lift={lift(B, overheadPose, pulB, handB)} floor={FLOOR} used={5} />
+          {solo ? null : <CableMachine frame={frameK} side={1} high x={TOWER.push} top={TOWER.top} pulley={pulA} hand={handA} lift={lift(A, pushdownPose, pulA, handA)} floor={FLOOR} used={8} />}
+          <CableMachine frame={frameK} side={-1} high={false} x={TOWER.over} top={TOWER.top} pulley={pulB} hand={handB} lift={lift(B, overheadPose, pulB, handB)} floor={FLOOR} used={5} />
           {solo ? null : <Shadow f={A} feet={[2, 34]} />}
           {solo ? null : <Shadow f={B} feet={[-92, 92]} />}
           {solo ? null : (
@@ -322,7 +318,7 @@ export const TricepsSwap: React.FC = () => {
       {/* scientific qualification, on screen for as long as the results are discussed */}
       <div style={{...SMALL, top: 1434, fontSize: 36, opacity: small * env(t, W(4, 'plus'), s7, 0.2, 0.1)}}>Results from a 12-week study. Individual results vary.</div>
       {solo ? (
-        <div style={{...SMALL, top: 1324, fontWeight: 800, fontSize: 60, lineHeight: 1.02, color: WHITE, opacity: pr(t, s7 + 0.1, s7 + 0.3)}}>
+        <div style={{...SMALL, left: 66, top: 1324, fontWeight: 800, fontSize: 60, lineHeight: 1.02, color: WHITE, opacity: pr(t, s7 + 0.1, s7 + 0.3)}}>
           TRAINING AT A <span style={{color: LIME}}>LONGER</span> LENGTH
           <br />
           MAY BUILD MORE MUSCLE
@@ -330,18 +326,8 @@ export const TricepsSwap: React.FC = () => {
       ) : null}
 
       <Titles t={t} />
-      <div style={{...SMALL, top: 1484, fontSize: 30, opacity: small * (1 - dim)}}>
+      <div style={{...SMALL, top: 1484, fontSize: 30, opacity: small}}>
         Maeo et al., 2023 · 21 untrained adults · 12 weeks · MRI
-      </div>
-      {dim > 0 ? (
-        <AbsoluteFill style={{background: 'radial-gradient(circle 640px at 540px 860px, rgba(24,82,44,0.90), rgba(9,30,17,0.93) 45%, rgba(4,6,5,0.95) 100%)', opacity: dim}} />
-      ) : null}
-      <Logo x={540} y={745} k={logo} scale={1.45} wordmark={false} />
-      <div style={{position: 'absolute', left: 90, width: 900, top: 955, textAlign: 'center', fontFamily: FONT, fontWeight: 800, color: WHITE, whiteSpace: 'nowrap'}}>
-        <div style={{fontSize: 150, lineHeight: 1, opacity: word, transform: `translateY(${18 * (1 - word)}px)`}}>
-          GOALCRUSH <span style={{color: LIME}}>FIT</span>
-        </div>
-        <div style={{marginTop: 18, fontSize: 62, lineHeight: 1, opacity: tagline, transform: `translateY(${14 * (1 - tagline)}px)`}}>TRAIN SMARTER. BUILD BETTER.</div>
       </div>
       <Sound />
     </AbsoluteFill>
@@ -354,7 +340,6 @@ const Sound: React.FC = () => {
     ['hit-swap', W(1, 'Swap')],
     ['hit-red', W(4, 'plus')],
     ['hit-lime', hit],
-    ['hit-logo', sLogo],
   ];
   return (
     <>
