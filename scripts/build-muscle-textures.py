@@ -93,6 +93,37 @@ def muscle():
     save('muscle', rgb, a)
 
 
+def calf():
+    """Inner head of the calf, side view: back edge (left) round, front edge flat, ending in the Achilles sheet."""
+    rng = np.random.default_rng(41)
+    h, w = 2400, 1000
+    y, x = np.mgrid[0:h, 0:w].astype('f4')
+    v = y / h
+    env = np.sin(np.pi * np.clip(v, 0, 1) ** 0.80) ** 0.78
+    left = 560 - 520 * env * (1 - 0.10 * v)
+    right = 610 + 330 * env * (1 - 0.35 * v) + 10
+    half, mid = np.maximum((right - left) / 2, 22), (left + right) / 2
+    u = (x - mid) / half
+    a = 1 - step(0.975, 1.0, np.abs(u))
+    uu = u + noise(rng, h, w, 260, 60) * 0.028
+    # pennate: fascicles run slightly from the back edge down to the tendon sheet
+    fan = uu + 0.16 * (v - 0.5) * (1 - uu ** 2)
+    ridges = np.zeros_like(u)
+    for n, amp in ((13, 7.0), (37, 2.8), (108, 1.0)):
+        ridges += amp * np.sqrt(np.abs(np.sin(np.pi * (fan * n + noise(rng, h, w, 420, 90) * 0.28) / 2)) + 0.02)
+    groove = np.exp(-((uu - 0.42 + 0.3 * (v - 0.4)) / 0.03) ** 2) * 0.8
+    belly = np.sqrt(np.clip(1 - np.clip(u, -1, 1) ** 2, 0, 1)) * half * 0.6
+    d, s = light(belly + ridges - 20 * groove, 34)
+    base = mix(np.broadcast_to(C('8A1517'), (h, w, 3)), C('E0483F'), step(-1.5, 1.6, noise(rng, h, w, 190, 3.2) * 0.7 + noise(rng, h, w, 300, 40) * 0.6))
+    reach = noise(rng, h, w, 240, 7) * 0.04
+    ten = np.maximum(step(0.86, 0.97, v + reach), 0.9 * (1 - step(0.02, 0.09, v + reach)))
+    base = mix(base, C('EADFCB') * 0.95, ten)
+    rgb = base * (0.17 + 1.02 * d[..., None]) + s[..., None] * np.array([1, 0.86, 0.8]) * 0.40
+    rgb *= (1 - 0.5 * groove * (1 - ten))[..., None]
+    rgb *= (0.5 + 0.5 * np.sqrt(np.clip(1 - np.abs(u) ** 4, 0, 1)))[..., None]
+    save('calf', rgb, a)
+
+
 def tubes(rng, h, w, edges, wob):
     """Side-by-side cylinders. Returns per-pixel (index, u in -1..1, half width)."""
     y, x = np.mgrid[0:h, 0:w].astype('f4')
@@ -316,5 +347,5 @@ def cell(seed):
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(3) as ex:
-        for j in [ex.submit(f) for f in (muscle, bundle, fibre, quad)] + [ex.submit(fibre, True)] + [ex.submit(cell, k) for k in (1, 2, 3)]:
+        for j in [ex.submit(f) for f in (muscle, bundle, fibre, quad, calf)] + [ex.submit(fibre, True)] + [ex.submit(cell, k) for k in (1, 2, 3)]:
             j.result()

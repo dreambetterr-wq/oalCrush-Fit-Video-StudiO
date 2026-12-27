@@ -391,7 +391,15 @@ const SetTracker: React.FC<{t: number}> = ({t}) => {
 
 /** Two sealed tubes: same scale for both, 12% = full. */
 const TUBE = {x: [292, 788], top: 742, h: 500, w: 188};
-const Lock: React.FC<{t: number; x: number; y: number; open: number; seed: number}> = ({t, x, y, open, seed}) => {
+/** gradients of the lock and the glass */
+export const TubeDefs: React.FC = () => (
+  <>
+    <linearGradient id="shackle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8A958F" /><stop offset="0.4" stopColor="#F4F8F5" /><stop offset="1" stopColor="#66726B" /></linearGradient>
+    <linearGradient id="lockBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B9FF85" /><stop offset="0.35" stopColor={LIME} /><stop offset="1" stopColor="#4F9E1D" /></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity={0.3} /><stop offset="0.16" stopColor="#fff" stopOpacity={0.05} /><stop offset="0.8" stopColor="#fff" stopOpacity={0.02} /><stop offset="1" stopColor="#fff" stopOpacity={0.18} /></linearGradient>
+  </>
+);
+export const Lock: React.FC<{t: number; x: number; y: number; open: number; seed: number}> = ({t, x, y, open, seed}) => {
   if (open >= 1) return null;
   const turn = pr(open, 0, 0.35, 'back.out(2)');
   const fall = clamp((open - 0.35) / 0.65);
@@ -423,9 +431,7 @@ const Tubes: React.FC<{t: number}> = ({t}) => {
   return (
     <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: all * (1 - aside)}}>
       <defs>
-        <linearGradient id="shackle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8A958F" /><stop offset="0.4" stopColor="#F4F8F5" /><stop offset="1" stopColor="#66726B" /></linearGradient>
-        <linearGradient id="lockBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B9FF85" /><stop offset="0.35" stopColor={LIME} /><stop offset="1" stopColor="#4F9E1D" /></linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity={0.3} /><stop offset="0.16" stopColor="#fff" stopOpacity={0.05} /><stop offset="0.8" stopColor="#fff" stopOpacity={0.02} /><stop offset="1" stopColor="#fff" stopOpacity={0.18} /></linearGradient>
+        <TubeDefs />
         {RESULT.map((r, i) => <linearGradient key={i} id={`fill${i}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={r.fill[0]} /><stop offset="0.45" stopColor={r.fill[1]} /><stop offset="1" stopColor={r.fill[2]} /></linearGradient>)}
       </defs>
       {RESULT.map((r, i) => {

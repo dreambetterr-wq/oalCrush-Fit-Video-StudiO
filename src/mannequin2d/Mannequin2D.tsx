@@ -49,7 +49,7 @@ export const solve = (p: Pose2D) => {
   return {shoulder, near: arm(p.nearArm), far: arm(p.farArm), nearLeg: leg(p.nearLeg), farLeg: leg(p.farLeg)};
 };
 
-const C = {
+export const C = {
   body: '#F3F5F7',
   shade: '#CDD3DA',
   far: '#8B939D',
@@ -108,8 +108,8 @@ const Bone: React.FC<{p: P2; deg: number; children: React.ReactNode}> = ({p, deg
 // The top of each shorts leg is an arc around the hip joint, and the pelvis
 // piece ends in the same arc: whatever the thigh angle, the two overlap in one
 // smooth outline and no corner can swing out past the waistband.
-const SHORTS_LEG = 'M-48 106 C-55 72 -56 34 -50 0 A50 50 0 0 1 50 0 C53 34 52 70 47 104 C22 115 -18 116 -48 106 Z';
-const SHORTS_HEM = 'M-48 99 C-18 109 22 108 47 97';
+export const SHORTS_LEG = 'M-48 106 C-55 72 -56 34 -50 0 A50 50 0 0 1 50 0 C53 34 52 70 47 104 C22 115 -18 116 -48 106 Z';
+export const SHORTS_HEM = 'M-48 99 C-18 109 22 108 47 97';
 // trunk frame, y up
 const PELVIS = 'M-43 58 C-18 51 20 51 45 58 C49 40 50 18 50 0 C50 -27 27 -50 0 -50 C-27 -50 -50 -27 -50 0 C-51 20 -49 40 -43 58 Z';
 const WAISTBAND = 'M-43 59 C-18 52 20 52 45 59 C47 53 48 47 49 41 C22 33 -20 33 -48 41 C-47 47 -45 53 -43 59 Z';
