@@ -70,15 +70,15 @@ const L = Math.log;
 const logZoom = (t: number) =>
   kf(t, [
     [0, 0],
-    [cut.mills, 0.07, (x) => x],
-    [cut.mills + 0.001, 0.09],
+    [cut.mills - 0.001, 0.07, (x) => x],
+    [cut.mills, 0.09],
     [cut.mills + 0.5, 0],
     [cut.flat, 0.03, (x) => x],
     [cut.flat + 0.7, L(1.27)],
     [cut.hill, L(1.3), (x) => x],
     [cut.hill + 0.7, L(1.27)],
-    [cut.day2, L(1.3), (x) => x],
-    [cut.day2 + 0.001, 0],
+    [cut.day2 - 0.001, L(1.3), (x) => x],
+    [cut.day2, 0],
     [cut.dive1, 0.1, (x) => x],
     [cut.dive1 + 1.15, L(86), inOut],
     [cut.dive2, L(108), (x) => x],
@@ -362,7 +362,7 @@ const TITLES: Title[] = [
   {from: S(3), to: S(4) - 0.12, rows: [[w('SAME', W(3, 'same')), w('PEOPLE', W(3, 'people'))]]},
   {from: S(4) - 0.05, to: S(5) - 0.05, rows: [[w('FLAT:', W(4, 'flat')), w('LACTIC', W(4, 'lactic'))], [w('ACID', W(4, 'acid')), w('GOES UP', W(4, 'acid') + 0.12, LIME)]]},
   {from: S(5), to: S(6) - 0.12, rows: [[w('NO', W(5, 'no')), w('REAL', W(5, 'real'))], [w('SORENESS', W(5, 'soreness'))]]},
-  {from: S(6) - 0.05, to: S(7) - 0.05, rows: [[w('DOWNHILL:', W(6, 'Downhill'))], [w('IT', W(6, "didn't")), w('STAYS', W(6, "didn't") + 0.1), w('LOW', W(6, 'raise'), LIME)]]},
+  {from: S(6) - 0.05, to: cut.day2, rows: [[w('DOWNHILL:', W(6, 'Downhill'))], [w('IT', W(6, "didn't")), w('STAYS', W(6, "didn't") + 0.1), w('LOW', W(6, 'raise'), LIME)]]},
   {from: cut.day2, to: S(8) - 0.08, size: 172, rows: [[w('SORE', W(7, 'later'), RED), w('LATER', W(7, 'later') + 0.22)]]},
   {from: S(8), to: S(9) - 0.08, size: 140, rows: [[w('SO', W(8, 'so')), w('WHAT', W(8, 'what')), w('HURTS?', W(8, 'hurts'), RED)]]},
   {from: S(9), to: W(10, 'tiny') - 0.06, size: 112, rows: [[w('DOWNHILL,', W(9, 'Downhill')), w('MUSCLES', W(9, 'muscles'))], [w('WORK', W(9, 'work')), w('WHILE', W(9, 'while'))], [w('THEY', W(9, 'they')), w('LENGTHEN', W(9, 'lengthen'), LIME)]]},
@@ -380,7 +380,7 @@ const Titles: React.FC<{t: number}> = ({t}) => {
         <div key={r}>
           {row.map((x, i) => {
             const k = x.at < 0 ? 1 : pr(t, x.at - 0.06, x.at + 0.1);
-            return <span key={i} style={{display: 'inline-block', marginRight: i < row.length - 1 ? '0.22em' : 0, opacity: k, transform: `translateY(${(1 - k) * 22}px)`, color: x.color ?? '#fff'}}>{x.text}</span>;
+            return <span key={i} style={{display: 'inline-block', marginRight: i < row.length - 1 ? '0.22em' : 0, visibility: k > 0 ? 'visible' : 'hidden', opacity: k, transform: `translateY(${(1 - k) * 22}px)`, color: x.color ?? '#fff'}}>{x.text}</span>;
           })}
         </div>
       ))}
@@ -436,7 +436,7 @@ export const Soreness: React.FC<{samples: number}> = ({samples}) => {
   const pulse = jolt(returning ? stairS(t) : walkS(t));
 
   const gaugeA = env(t, cut.flat + 0.35, cut.hill + 0.05, 0.3, 0.25);
-  const gaugeB = env(t, cut.hill + 0.4, cut.day2 + 0.01, 0.3, 0.01);
+  const gaugeB = env(t, cut.hill + 0.4, cut.day2 - 0.001, 0.3, 0.01);
   const levelA = 0.12 + 0.74 * pr(t, W(4, 'raised'), W(4, 'acid') + 0.3, 'power2.inOut') + 0.012 * Math.sin(t * 6);
   const levelB = 0.12 + 0.035 * Math.sin(t * 3.1) * env(t, S(6), S(8), 0.3, 0.3);
   const minutes = Math.round(45 * pr(t, W(3, 'ran'), W(3, 'minutes') + 0.35, 'power1.inOut'));
@@ -472,6 +472,9 @@ export const Soreness: React.FC<{samples: number}> = ({samples}) => {
 
       <AbsoluteFill style={{background: `linear-gradient(rgba(3,5,4,0.8) 8%, rgba(3,5,4,0.42) 22%, rgba(3,5,4,0) 34%, rgba(3,5,4,0) 68%, rgba(3,5,4,${0.25 + 0.5 * fade(6, 20)}) 78%, rgba(3,5,4,0.7) 100%)`}} />
 
+      {/* keyed by frame: the text layer is rebuilt for every frame, otherwise
+          Chromium can leave pieces of a removed title on screen */}
+      <AbsoluteFill key={f} style={{willChange: 'transform'}}>
       {/* lengthening: two markers pushed apart by the fibres */}
       {lengthen > 0 && bundleK > 0.5 ? (
         <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: lengthen, filter: 'drop-shadow(0 0 7px #000)'}}>
@@ -500,13 +503,49 @@ export const Soreness: React.FC<{samples: number}> = ({samples}) => {
       <Titles t={t} />
       {t < cut.day2 ? <div style={{...SMALL, top: t < cut.mills ? 1462 : 1436, fontSize: 34}}>Schwane et al., 1983 · small study</div> : null}
       <div style={{...SMALL, top: t < cut.day2 ? 1477 : 1440, fontSize: 32, opacity: Math.max(fade(8, 30), gaugeA, gaugeB)}}>Illustration, not to scale</div>
+      </AbsoluteFill>
       {samples === 1 ? <Voice /> : null}
     </AbsoluteFill>
   );
 };
 
+const range = (a: number, b: number) => Array.from({length: Math.max(0, b - a + 1)}, (_, i) => a + i);
+const FX: [string, number, number][] = [
+  // footsteps, on the frames where a foot lands
+  ...range(0, 1).map((k): [string, number, number] => [`step${(k % 3) + 1}`, (k + 0.4) / STEP, 0.55]),
+  ...range(-7, -1).map((k): [string, number, number] => [`step${(((k % 3) + 3) % 3) + 1}`, END + (k + 0.4) / STEP, 0.4]).filter(([, at]) => at > cut.back + 1.2),
+  ...range(0, 2).map((k): [string, number, number] => [`step${(k % 3) + 1}`, cut.day2 + (k + 0.1) / 0.92, 0.55]),
+  ...range(0, 60)
+    .map((k): [string, number, number] => {
+      const at = (k / 2 - 0.93) / RATE;
+      const flat = at > cut.flat + 0.35 && at < cut.hill + 0.2;
+      return [`belt${(k % 2) + 1}`, flat ? at + (0.5 - 0.27) / RATE : at, 0.34];
+    })
+    .filter(([, at]) => at > cut.mills + 0.05 && at < cut.day2 - 0.05),
+  ['cut', cut.mills - 0.08, 0.6],
+  ['tick', W(2, '1983'), 0.6],
+  ['tick', W(3, 'flat'), 0.6],
+  ['tick', W(3, 'downhill'), 0.6],
+  ['cut', cut.flat, 0.3],
+  ['rise', W(4, 'raised'), 0.42],
+  ['cut', cut.hill, 0.3],
+  ['tick', W(6, 'raise'), 0.5],
+  ['cut', cut.day2 - 0.08, 0.6],
+  ['hit', W(7, 'later'), 0.45],
+  ['../reel-macro-test/dive', cut.dive1 + 0.05, 0.8],
+  ['../reel-macro-test/dive', cut.dive2 - 0.1, 0.7],
+  ...TEARS.map((q, i): [string, number, number] => [`tear${(i % 3) + 1}`, q.at, 0.25 + 0.35 * (q.len / 330)]),
+  ['repair', healAt, 0.65],
+  ['../reel-macro-test/pull', cut.back + 0.05, 0.8],
+  ['hit', W(13, 'DOMS') - 0.04, 0.8],
+];
+
 const Voice: React.FC = () => (
   <>
+    <Audio src={staticFile('audio/reel-soreness/bed.wav')} />
+    {FX.map(([name, at, volume], i) => (
+      <Sequence key={i} from={Math.max(0, Math.round(at * 30))} layout="none"><Audio src={staticFile(name.startsWith('../') ? `audio/${name.slice(3)}.wav` : `audio/reel-soreness/${name}.wav`)} volume={volume} /></Sequence>
+    ))}
     {T.lines.map((l) => (
       <Sequence key={l.id} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>
     ))}
