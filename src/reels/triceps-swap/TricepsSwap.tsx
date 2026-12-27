@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {along, longHead, Mannequin2D, MannequinDefs, overheadPose, pushdownPose, solve, type MuscleColors, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
 import {env, Logo, pr} from '../kit';
+import {CableMachine, CableMachineDefs} from './CableMachine';
 import {buildVoTimeline, kf, type VoManifest} from '../voTimeline';
 import timing from './timing.json';
 import vo from './vo.json';
@@ -25,9 +26,11 @@ const RED_MUSCLE: MuscleColors = {main: RED, mainHi: '#FFB0B0', long: LIME, long
 const LIME_MUSCLE: MuscleColors = {...RED_MUSCLE, main: LIME, mainHi: '#E2FFCB'};
 
 const FLOOR = 1468;
-const SCALE = 0.82 * 1.35;
+const SCALE = 0.82 * 1.35 * 0.92; // 8% smaller than the first version: room for the machines
 const REP = 2.1;
-const FIG = {push: 335, over: 712};
+const FIG = {push: 412, over: 745};
+/** centre lines of the machines; both stay inside x 60-1020 even on the zoom kick */
+const TOWER = {push: 132, over: 948, top: 604};
 
 // scene cuts
 const s2 = S(2) - 0.06;
@@ -87,20 +90,6 @@ const Titles: React.FC<{t: number}> = ({t}) => {
     </div>
   );
 };
-
-/** Thin-line cable tower, kept dark so that the figures lead. */
-const Machine: React.FC<{x: number; pulley: P2; hand: P2; lift: number; floor: number; top: number; plates: number}> = ({x, pulley, hand, lift, floor, top, plates}) => (
-  <g fill="none" stroke="#59625D" strokeWidth={2}>
-    <path d={`M${x - 46} ${floor} V${top} H${x + 46} V${floor} M${x - 70} ${floor} H${x + 70}`} />
-    <line x1={x} y1={top} x2={x} y2={floor - 330 - lift} />
-    {Array.from({length: 11}, (_, i) => (
-      <rect key={i} x={x - 34} y={floor - 330 + i * 30 - (i < plates ? lift : 0)} width={68} height={24} rx={2} fill={i < plates ? '#343B37' : '#171C19'} stroke={i < plates ? '#949E98' : '#4F5853'} />
-    ))}
-    <line x1={x + (pulley.x > x ? 46 : -46)} y1={pulley.y} x2={pulley.x} y2={pulley.y} />
-    <line x1={pulley.x} y1={pulley.y} x2={hand.x} y2={hand.y} stroke="#8E9691" strokeWidth={3} />
-    <circle cx={pulley.x} cy={pulley.y} r={17} fill="#090C0A" stroke="#5A625D" />
-  </g>
-);
 
 const Handle: React.FC<{pose: Pose2D}> = ({pose}) => {
   const {near} = solve(pose);
@@ -165,12 +154,12 @@ const Gauge: React.FC<{a: P2; b: P2; k: number}> = ({a, b, k}) => {
 };
 
 /** 19.9 fills BAR_W; 13.9 is drawn at 13.9/19.9 = 70% of it. */
-const BAR_W = 530;
+const BAR_W = 370;
 const Bar: React.FC<{value: number; y: number; k: number; color: string}> = ({value, y, k, color}) =>
   k <= 0.001 ? null : (
-    <div style={{position: 'absolute', left: 90, top: y, height: 92, display: 'flex', alignItems: 'center'}}>
+    <div style={{position: 'absolute', left: 214, top: y, height: 92, display: 'flex', alignItems: 'center'}}>
       <div style={{width: BAR_W * (value / 19.9) * k, height: 74, borderRadius: 6, background: color}} />
-      <div style={{marginLeft: 22, fontFamily: FONT, fontWeight: 800, fontSize: 112, lineHeight: 1, color, opacity: Math.min(1, k * 3), textShadow: '0 3px 18px #000'}}>+{value}%</div>
+      <div style={{marginLeft: 18, fontFamily: FONT, fontWeight: 800, fontSize: 100, lineHeight: 1, color, opacity: Math.min(1, k * 3), textShadow: '0 3px 18px #000'}}>+{value}%</div>
     </div>
   );
 
@@ -191,8 +180,8 @@ export const TricepsSwap: React.FC = () => {
   const B: Place = solo ? {x: 610, floor: 1850, scale: SCALE * 1.45} : {x: FIG.over, floor: FLOOR, scale: SCALE};
   const handA = toWorld(A, solve(poseA).near.hand);
   const handB = toWorld(B, solve(poseB).near.hand);
-  const pulA = {x: 112, y: 640};
-  const pulB = solo ? {x: 985, y: 960} : {x: 962, y: 890};
+  const pulA = {x: 216, y: TOWER.top + 54};
+  const pulB = solo ? {x: 862, y: 960} : {x: 862, y: 890};
   const lift = (f: Place, make: (a: number) => Pose2D, pul: P2, hand: P2) => {
     const rest = toWorld(f, solve(make(92)).near.hand);
     return Math.max(0, Math.hypot(hand.x - pul.x, hand.y - pul.y) - Math.hypot(rest.x - pul.x, rest.y - pul.y));
@@ -203,8 +192,8 @@ export const TricepsSwap: React.FC = () => {
   // the ending is one slow pull-back, from the question into the logo
   const back = t >= s8 ? -0.07 * pr(t, s8, sLogo + 1.4, 'sine.inOut') : 0;
   const punch = t >= hit && !solo ? 0.022 * Math.exp(-(t - hit) * 9) : 0; // short kick on the impact
-  const z = 1 + back + punch + (0.34 + 0.05 * pr(t, s6 + 1.1, s7, 'none')) * push;
-  const focus = {x: 540 + (505 - 540) * push, y: t >= s8 ? 500 : 860 + (800 - 860) * push};
+  const z = 1 + back + punch + (0.457 + 0.054 * pr(t, s6 + 1.1, s7, 'none')) * push;
+  const focus = {x: 540 + (562 - 540) * push, y: t >= s8 ? 500 : 860 + (853 - 860) * push};
   const sy = t >= s8 ? 500 : 860 + 100 * push;
   const project = (p: P2): P2 => ({x: 540 + (p.x - focus.x) * z, y: sy + (p.y - focus.y) * z});
 
@@ -246,6 +235,7 @@ export const TricepsSwap: React.FC = () => {
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
         <defs>
           <MannequinDefs />
+          <CableMachineDefs />
           <filter id="blurL" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation={12} /></filter>
           <filter id="blurS" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation={3.5} /></filter>
           <radialGradient id="glow">
@@ -260,10 +250,10 @@ export const TricepsSwap: React.FC = () => {
           </radialGradient>
           {/* leaves the weight stacks at both edges in the light */}
           <linearGradient id="sideFade">
-            <stop offset="0.066" stopColor="#000" />
-            <stop offset="0.12" stopColor="#fff" />
-            <stop offset="0.875" stopColor="#fff" />
-            <stop offset="0.93" stopColor="#000" />
+            <stop offset="0.178" stopColor="#000" />
+            <stop offset="0.2" stopColor="#fff" />
+            <stop offset="0.8" stopColor="#fff" />
+            <stop offset="0.822" stopColor="#000" />
           </linearGradient>
           <mask id="sides"><rect width={1080} height={1920} fill="url(#sideFade)" /></mask>
           <linearGradient id="soloShade" x1="0" y1="0" x2="0" y2="1">
@@ -280,8 +270,8 @@ export const TricepsSwap: React.FC = () => {
         <g transform={`translate(540 ${sy}) scale(${z}) translate(${-focus.x} ${-focus.y})`}>
           <ellipse cx={540} cy={930} rx={760} ry={720} fill="url(#glow)" />
           {solo ? null : <ellipse cx={540} cy={B.floor + 14} rx={640} ry={96} fill="url(#pool)" />}
-          {solo ? null : <Machine x={34} top={600} pulley={pulA} hand={handA} lift={lift(A, pushdownPose, pulA, handA)} floor={FLOOR} plates={8} />}
-          <Machine x={1046} top={solo ? 560 : 600} pulley={pulB} hand={handB} lift={lift(B, overheadPose, pulB, handB)} floor={FLOOR} plates={5} />
+          {solo ? null : <CableMachine side={1} high x={TOWER.push} top={TOWER.top} pulley={pulA} hand={handA} lift={lift(A, pushdownPose, pulA, handA)} floor={FLOOR} used={8} />}
+          <CableMachine side={-1} high={false} x={TOWER.over} top={TOWER.top} pulley={pulB} hand={handB} lift={lift(B, overheadPose, pulB, handB)} floor={FLOOR} used={5} />
           {solo ? null : <Shadow f={A} feet={[2, 34]} />}
           {solo ? null : <Shadow f={B} feet={[-92, 92]} />}
           {solo ? null : (
@@ -311,7 +301,7 @@ export const TricepsSwap: React.FC = () => {
         <Gauge {...gB} k={kB} />
       </svg>
 
-      <Tag n={1} text="PUSHDOWN" x={project({x: 300, y: 0}).x} y={532} k={tags * lit(onA)} color={RED} />
+      <Tag n={1} text="PUSHDOWN" x={project({x: 345, y: 0}).x} y={532} k={tags * lit(onA)} color={RED} />
       <Tag n={2} text="OVERHEAD" x={project({x: 886, y: 0}).x} y={530} k={tags * lit(onB)} color={LIME} />
 
       {data > 0 ? (
