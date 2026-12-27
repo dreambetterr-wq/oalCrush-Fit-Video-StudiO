@@ -3,7 +3,7 @@ Procedural muscle textures for the macro zoom (no photos, no third-party art).
 
     python scripts/build-muscle-textures.py      # needs numpy + pillow
 
-Writes public/textures/{muscle,bundle,fibre,cell1-3}.webp. Every surface is a height
+Writes public/textures/{muscle,bundle,fibre,fibre-torn,fibre-glow,quad,cell1-3}.webp. Every surface is a height
 field that is lit from the upper left, so the three scales share one light.
 """
 from concurrent.futures import ProcessPoolExecutor
@@ -133,16 +133,48 @@ def bundle():
     save('bundle', rgb, vignette(h, w))
 
 
-def fibre():
+# x, y, length, half width, seed: thin irregular splits between myofibrils
+TEARS = [
+    (842, 1560, 330, 13, 1), (1105, 1735, 250, 17, 2), (716, 1905, 210, 9, 3), (985, 1330, 170, 8, 4), (1012, 1985, 280, 11, 5),
+    (1232, 1455, 130, 6, 6), (628, 1500, 120, 5, 7), (905, 1800, 95, 5, 8), (566, 1735, 110, 6, 9), (1062, 1560, 80, 4, 10),
+]
+
+
+def tears(h, w):
+    """How open the fibre is at each pixel, the pull on the stripes around it and the torn threads left inside."""
+    y, x = np.mgrid[0:h, 0:w].astype('f4')
+    gap, sag, near = np.zeros((h, w), 'f4'), np.zeros((h, w), 'f4'), np.zeros((h, w), 'f4')
+    for cx, cy, ln, hw, seed in TEARS:
+        rng = np.random.default_rng(900 + seed)
+        a, b, l, r = cy - ln, cy + ln, cx - 130, cx + 130
+        yy, xx = y[a:b, l:r], x[a:b, l:r]
+        n = b - a
+        t = (yy - cy) / (ln / 2)
+        mid = cx + (noise(rng, n, 1, 46, 1) * 7 + noise(rng, n, 1, 9, 1) * 2.2) + t * rng.uniform(-9, 9)
+        # each side frays on its own, so that the outline never looks drawn
+        prof = np.clip(1 - np.abs(t) ** 1.7, 0, 1)
+        side = np.where(xx < mid, noise(rng, n, 1, 13, 1), noise(rng, n, 1, 13, 1)) * 0.34 + np.where(xx < mid, noise(rng, n, 1, 3, 1), noise(rng, n, 1, 3, 1)) * 0.16
+        width = hw * prof * np.clip(0.8 + side, 0.12, 2)
+        d = np.abs(xx - mid)
+        g = np.clip((width - d) / 2.2 + 0.5, 0, 1) * (prof > 0.02)
+        gap[a:b, l:r] = np.maximum(gap[a:b, l:r], g)
+        fall = np.exp(-(d / (18 + hw * 1.6)) ** 2) * np.exp(-(t / 0.9) ** 4)
+        sag[a:b, l:r] += fall * hw * 0.75 * np.tanh(t * 2)
+        near[a:b, l:r] = np.maximum(near[a:b, l:r], np.exp(-(np.maximum(d - width, 0) / 9) ** 2) * (np.abs(t) < 1.05) * np.clip(prof * 3, 0, 1))
+    return gap, sag, near
+
+
+def fibre(torn=False):
     rng = np.random.default_rng(23)
     h, w = 3200, 2000
+    gapk, sag, near = tears(h, w) if torn else (np.zeros((h, w), 'f4'),) * 3
     e = np.array([-560, 330, 1480, 1700, 2600], 'f4')
     wob = [noise(rng, h, 1, 700, 1)[:, 0] * k for k in (10, 13, 13, 8, 8)]
     x, y, idx, u, half = tubes(rng, h, w, e, wob)
     gap = idx == 2  # room for the capillary
     body = np.sqrt(np.clip(1 - np.abs(u) ** 2.15, 0, 1))
     P = 27.0
-    bow = 15 * u ** 2 + noise(rng, h, w, 150, 70) * 3.2 + np.array([0, 9, 0, 4])[idx]
+    bow = 15 * u ** 2 + noise(rng, h, w, 150, 70) * 3.2 + np.array([0, 9, 0, 4])[idx] + sag
     # neighbouring myofibrils are almost, not perfectly, in register
     lanes = np.floor((u + 1) * 23 + noise(rng, h, w, 500, 60) * 0.25).astype(int)
     jit = np.random.default_rng(5).normal(0, 1.0, 64)[np.clip(lanes, 0, 63)]
@@ -153,6 +185,7 @@ def fibre():
     f = ((u + 1) * 23 + noise(rng, h, w, 500, 60) * 0.25) % 1
     seam = np.exp(-((f - 0.0) / 0.10) ** 2) + np.exp(-((f - 1.0) / 0.10) ** 2)
     height = body * half * 0.78 - seam * 0.8 + dark * 1.0 + noise(rng, h, w, 80, 30) * 1.4
+    height = height - gapk * 15 + (near - gapk).clip(0) * 3.2
     d, s = light(height, 30)
     base = mix(np.broadcast_to(C('E97463'), (h, w, 3)), C('BE3431'), dark * 0.62)
     base = mix(base, C('DD6152'), hz * 0.6)
@@ -160,6 +193,14 @@ def fibre():
     base = mix(base, C('8A1B1E'), np.clip(seam, 0, 1) * 0.3)
     base = base * (1 + 0.07 * noise(rng, h, w, 320, 14))[..., None]
     rgb = base * (0.10 + 1.02 * d[..., None]) + s[..., None] * np.array([1, .86, .8]) * 0.24
+    if torn:
+        r2 = np.random.default_rng(77)
+        rgb = rgb * (1 - 0.30 * near * (1 - gapk))[..., None]
+        # deep tissue in the split, crossed by a few stretched threads
+        deep = C('3B0A0E') * (0.75 + 0.35 * step(-1, 2, noise(r2, h, w, 30, 3)))[..., None]
+        thread = np.clip(noise(r2, h, w, 2.2, 9) - 1.35, 0, 1)
+        deep = mix(deep, C('E98D78'), thread * 0.8)
+        rgb = mix(rgb, deep, gapk * 0.95)
     # membrane sheen at the rim
     rim = step(0.93, 0.985, np.abs(u))
     rgb = mix(rgb, C('F3B7A4') * 0.62, rim * 0.55 * (~gap))
@@ -191,7 +232,60 @@ def fibre():
     cleft = np.where(gap[..., None], C('1C0508') * (0.7 + 0.3 * step(-1, 2, noise(rng, h, w, 120, 5)))[..., None], rgb)
     rgb = mix(cleft, col, tube)
     # shadow of the fibres on the gap
-    save('fibre', rgb, vignette(h, w))
+    save('fibre-torn' if torn else 'fibre', rgb, vignette(h, w))
+    if torn:
+        # repair light, only where the fibre is open
+        blur = lambda k, r: np.fft.irfft2(np.fft.rfft2(k) * np.exp(-2 * np.pi ** 2 * ((np.fft.fftfreq(h)[:, None] * r) ** 2 + (np.fft.rfftfreq(w)[None] * r) ** 2)), (h, w))
+        core = np.clip(blur(gapk, 2.5) * 1.5, 0, 1)
+        halo = np.clip(blur(gapk, 13) * 1.9, 0, 1)
+        glow = mix(np.broadcast_to(C('8CF046'), (h, w, 3)), C('F3FFE6'), np.clip(blur(gapk, 4) * 1.3 - 0.45, 0, 1))
+        save('fibre-glow', glow, np.clip(np.maximum(core, halo * 0.62), 0, 1).astype('f4'))
+
+
+def quad():
+    """See-through window on the thigh (side view): 100 x 200 figure units, knee at y = 186."""
+    rng = np.random.default_rng(41)
+    k = 16
+    h, w = 200 * k, 100 * k
+    y, x = np.mgrid[0:h, 0:w].astype('f4')
+    X, Y = x / k - 50, y / k
+    at = lambda *kv: np.interp(Y[:, 0], [a for a, _ in kv], [b for _, b in kv])
+    def curve(*kv):  # smooth interpolation
+        c = at(*kv)
+        n = 9 * k
+        return np.convolve(np.pad(c, n, mode='edge'), np.hanning(2 * n + 1) / n, 'valid')[:, None].astype('f4')
+    left = curve((0, -30), (50, -37), (100, -31), (146, -17), (176, -8), (200, -5))
+    right = curve((0, 37), (62, 39), (120, 31), (160, 25), (200, 24))
+    soft = 6.5
+    alpha = step(0, soft, X - left) * step(0, soft, right - X) * step(14, 34, Y) * (1 - step(184, 194, Y))
+    rgb = mix(np.broadcast_to(C('1D0709'), (h, w, 3)), C('4A1214'), step(-1.5, 2, noise(rng, h, w, 160, 14)))
+    grain = noise(rng, h, w, 200, 3.4)
+    def belly(rgb, c, hw, skew, tendon, seed):
+        r = np.random.default_rng(seed)
+        u = (X - c) / hw
+        m = 1 - step(0.95, 1.02, np.abs(u))
+        shade = 1 - step(1.0, 1.5, np.abs(u))
+        rgb = rgb * (1 - 0.55 * shade * (1 - m))[..., None]
+        uu = u + skew * (Y - 90) / 90 + noise(r, h, w, 260, 70) * 0.03
+        dome = np.sqrt(np.clip(1 - np.abs(u) ** 2.2, 0, 1)) * hw * k * 0.6
+        ridge = sum(a * np.sqrt(np.abs(np.sin(np.pi * (uu * n + noise(r, h, w, 380, 90) * 0.25) / 2)) + 0.02) for n, a in ((9, 6.5), (25, 2.4), (66, 0.9)))
+        d, s = light(dome + ridge, 34)
+        base = mix(np.broadcast_to(C('8A1416'), (h, w, 3)), C('E0463D'), step(-1.5, 1.7, grain * 0.7 + noise(r, h, w, 300, 40) * 0.7))
+        ten = step(tendon, tendon + 16, Y + noise(r, h, w, 200, 7) * 3.2 - 5 * np.abs(u))
+        base = mix(base, C('E6DAC6') * 0.95, ten)
+        col = base * (0.15 + 1.02 * d[..., None]) + s[..., None] * np.array([1, .86, .8]) * 0.36
+        return mix(rgb, col, m)
+    # hamstring in the shade, then vastus lateralis, then rectus femoris on the front
+    rgb = mix(rgb, belly(rgb, curve((0, -34), (90, -31), (150, -19), (200, -14)), curve((0, 9), (80, 11), (150, 7), (200, 4)), 0, 400, 1), np.full((h, w), 0.38, 'f4'))
+    rgb = belly(rgb, curve((0, -8), (60, -4), (105, 0), (145, 8), (172, 13), (200, 13)), curve((0, 11), (55, 21), (100, 19), (140, 11.5), (168, 5), (200, 4)), 0.55, 143, 2)
+    rgb = belly(rgb, curve((0, 15), (60, 23), (105, 21), (145, 16), (172, 14), (200, 14)), curve((0, 8), (55, 13.5), (92, 13), (130, 7.5), (160, 5.5), (200, 5)), -0.15, 122, 3)
+    # kneecap: both muscles end on it through one tendon
+    q = np.hypot((X - 13.5) / 7.6, (Y - 179) / 9.5)
+    kd, ks = light(np.sqrt(np.clip(1 - q ** 2, 0, 1)) * 9 * k * 0.6 + noise(rng, h, w, 14, 14) * 0.5, 26)
+    rgb = mix(rgb, C('D9CFBD') * (0.3 + 0.72 * kd[..., None]) + ks[..., None] * 0.06, 1 - step(0.93, 1.03, q))
+    edge = np.minimum(np.minimum(X - left, right - X) / 13, 1).clip(0, 1)
+    rgb = rgb * (0.5 + 0.5 * edge)[..., None]
+    save('quad', rgb, alpha)
 
 
 def cell(seed):
@@ -222,5 +316,5 @@ def cell(seed):
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(3) as ex:
-        for j in [ex.submit(f) for f in (muscle, bundle, fibre)] + [ex.submit(cell, k) for k in (1, 2, 3)]:
+        for j in [ex.submit(f) for f in (muscle, bundle, fibre, quad)] + [ex.submit(fibre, True)] + [ex.submit(cell, k) for k in (1, 2, 3)]:
             j.result()

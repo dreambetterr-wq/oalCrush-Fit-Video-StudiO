@@ -53,8 +53,8 @@ export const runPose = (phase: number, slope: number): Pose2D => {
     hip,
     nearLeg: leg(phase),
     farLeg: leg(phase + 0.5),
-    nearArm: {upper: -6 - 38 * swing, elbow: 88 - 14 * swing},
-    farArm: {upper: -6 + 38 * swing, elbow: 88 + 14 * swing},
+    nearArm: {upper: -10 - 32 * swing, elbow: 98 - 12 * swing},
+    farArm: {upper: -10 + 32 * swing, elbow: 98 + 12 * swing},
     head: 0,
   };
 };
@@ -107,5 +107,30 @@ export const stairsPose = (s: number): Pose2D => {
     nearArm: {upper: 16 + 3 * brace, elbow: 34 - 5 * brace},
     farArm: armTo({x: sh.x + 8, y: sh.y + 4}, hand),
     head: -9 - 3 * dip,
+  };
+};
+
+export const PACE = 84;
+/** Level walking on sore legs: short steps, bent knees, trunk held forward, arms out for balance. */
+export const stiffWalkPose = (s: number): Pose2D => {
+  const dip = 0.5 - 0.5 * Math.cos(2 * Math.PI * (s + 0.3));
+  const hip = {x: -10, y: -366 + 8 * dip};
+  const leg = (first: number) => {
+    const n = first + 2 * Math.floor((s - first + 0.6) / 2);
+    const u = s - n;
+    const w = Math.max(0, Math.min(1, (u - 0.6) / 0.8));
+    const k = smooth(w);
+    const up = Math.sin(Math.PI * w);
+    return {...legTo(hip, {x: (n + 2 * k - s) * PACE - 6, y: -30 - 26 * up}), foot: 10 * up};
+  };
+  const swing = Math.sin(Math.PI * s);
+  return {
+    lean: 12 + 2.5 * dip,
+    hip,
+    nearLeg: leg(0),
+    farLeg: leg(1),
+    nearArm: {upper: -50 - 5 * swing, elbow: 40},
+    farArm: {upper: 30 + 6 * swing, elbow: 40},
+    head: -8 - 3 * dip,
   };
 };

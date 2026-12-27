@@ -273,7 +273,7 @@
    "id": 8,
    "file": "audio/reel-soreness/vo-08.wav",
    "text": "So what hurts?",
-   "duration": 0.98,
+   "duration": 0.97,
    "words": [
     {
      "text": "So",
@@ -462,6 +462,29 @@
   {
    "id": 13,
    "file": "audio/reel-soreness/vo-13.wav",
+   "text": "It's called DOMS.",
+   "duration": 1.11,
+   "words": [
+    {
+     "text": "It's",
+     "start": 0.0,
+     "end": 0.148
+    },
+    {
+     "text": "called",
+     "start": 0.148,
+     "end": 0.478
+    },
+    {
+     "text": "DOMS.",
+     "start": 0.478,
+     "end": 1.056
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "file": "audio/reel-soreness/vo-14.wav",
    "text": "What exercise made you the most sore?",
    "duration": 1.87,
    "words": [

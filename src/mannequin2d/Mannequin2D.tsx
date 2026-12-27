@@ -105,10 +105,17 @@ const Bone: React.FC<{p: P2; deg: number; children: React.ReactNode}> = ({p, deg
   <g transform={`translate(${p.x} ${p.y}) rotate(${-deg})`}>{children}</g>
 );
 
-const SHORTS_LEG = 'M-52 -22 C-58 32 -56 72 -48 108 C-18 118 22 118 48 106 C52 66 52 20 48 -22 Z';
+// The top of each shorts leg is an arc around the hip joint, and the pelvis
+// piece ends in the same arc: whatever the thigh angle, the two overlap in one
+// smooth outline and no corner can swing out past the waistband.
+const SHORTS_LEG = 'M-48 106 C-55 72 -56 34 -50 0 A50 50 0 0 1 50 0 C53 34 52 70 47 104 C22 115 -18 116 -48 106 Z';
+const SHORTS_HEM = 'M-48 99 C-18 109 22 108 47 97';
+// trunk frame, y up
+const PELVIS = 'M-43 58 C-18 51 20 51 45 58 C49 40 50 18 50 0 C50 -27 27 -50 0 -50 C-27 -50 -50 -27 -50 0 C-51 20 -49 40 -43 58 Z';
+const WAISTBAND = 'M-43 59 C-18 52 20 52 45 59 C47 53 48 47 49 41 C22 33 -20 33 -48 41 C-47 47 -45 53 -43 59 Z';
 
-const Leg: React.FC<{hip: P2; knee: P2; ankle: P2; pose: Pose2D['nearLeg']; far?: boolean; muscle?: React.ReactNode}> = ({hip, knee, ankle, pose, far, muscle}) => {
-  const fill = far ? C.far : C.body;
+const Leg: React.FC<{hip: P2; knee: P2; ankle: P2; pose: Pose2D['nearLeg']; far?: boolean; muscle?: React.ReactNode; tint?: string}> = ({hip, knee, ankle, pose, far, muscle, tint}) => {
+  const fill = far ? C.far : tint ?? C.body;
   const shade = far ? C.farShade : C.shade;
   return (
     <g>
@@ -127,7 +134,7 @@ const Leg: React.FC<{hip: P2; knee: P2; ankle: P2; pose: Pose2D['nearLeg']; far?
       <Bone p={hip} deg={pose.thigh}>
         <path d={ART.thigh} fill={fill} />
         <path d={ART.thighShade} fill={shade} opacity={0.45} />
-        {far ? <path d={SHORTS_LEG} fill="#15181C" stroke={C.shortsLine} strokeWidth={1.5} /> : null}
+        {far ? <path d={SHORTS_LEG} fill="#15181C" /> : null}
       </Bone>
       </g>
       {/* mannequin knee joint */}
@@ -285,7 +292,9 @@ export const Mannequin2D: React.FC<{
   muscle?: React.ReactNode;
   /** drawn on the front of each thigh, in thigh coordinates, over the shorts */
   quads?: {near: React.ReactNode; far: React.ReactNode};
-}> = ({pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
+  /** colour of the near leg, default = body */
+  legs?: string;
+}> = ({legs, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
   const j = solve(pose);
   const up = 180 - pose.lean;
   return (
@@ -295,7 +304,7 @@ export const Mannequin2D: React.FC<{
       <g style={{filter: `brightness(${0.999 - 0.7 * xray})`}}>
       <Leg hip={pose.hip} {...j.farLeg} pose={pose.farLeg} far muscle={quads?.far} />
       <Arm shoulder={{x: j.shoulder.x + 8, y: j.shoulder.y + 4}} elbow={{x: j.far.elbow.x + 8, y: j.far.elbow.y + 4}} wrist={{x: j.far.wrist.x + 8, y: j.far.wrist.y + 4}} foreDeg={j.far.foreDeg} pose={pose.farArm} far />
-      <Leg hip={pose.hip} {...j.nearLeg} pose={pose.nearLeg} />
+      <Leg hip={pose.hip} {...j.nearLeg} pose={pose.nearLeg} tint={legs} />
       {/* trunk frame: y grows from hip toward the shoulder, front stays +x */}
       <g filter={VOL}><g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>
         {/* neck + head */}
@@ -315,10 +324,11 @@ export const Mannequin2D: React.FC<{
       <g filter={VOL}>
         <Bone p={pose.hip} deg={pose.nearLeg.thigh}>
           <path d={SHORTS_LEG} fill={C.shorts} />
+          <path d={SHORTS_HEM} fill="none" stroke="#4A525D" strokeWidth={2} />
         </Bone>
         <g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>
-          <path d="M-47 34 C-20 28 20 28 44 34 C49 10 50 -16 48 -40 L-52 -40 C-56 -12 -54 12 -47 34 Z" fill={C.shorts} />
-          <path d="M-47 34 C-20 28 20 28 44 34 L45 22 C20 16 -20 16 -50 22 Z" fill="#3A414B" />
+          <path d={PELVIS} fill={C.shorts} />
+          <path d={WAISTBAND} fill="#3A414B" />
         </g>
       </g>
       {quads ? <Bone p={pose.hip} deg={pose.nearLeg.thigh}>{quads.near}</Bone> : null}
