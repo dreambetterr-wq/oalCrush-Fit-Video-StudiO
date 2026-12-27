@@ -145,17 +145,20 @@ type StationProps = {
   /** moves the athlete along the floor */
   dx?: number;
   glow?: number;
+  /** athlete stands this much closer to the machine */
+  reach?: number;
 };
 /** Cable machine with numbered plates and the athlete in front of it. */
-export const Station: React.FC<StationProps> = ({t, flex, used = 8, pinIn = true, pose: free, held, dx = 0, glow = 0}) => {
+export const Station: React.FC<StationProps> = ({t, flex, used = 8, pinIn = true, pose: free, held, dx = 0, glow = 0, reach = 0}) => {
   const USED = used;
   const pose = free ?? pushdownPose(flex);
   const {near} = solve(free ? pushdownPose(90) : pose);
-  const hand = world(near.hand);
+  const at = (p: P2) => ({x: world(p).x + reach, y: world(p).y});
+  const hand = at(near.hand);
   const p1 = {x: 662, y: 560};
   const p2 = {x: STACK_X, y: 560};
   const R = 40;
-  const start = world(solve(pushdownPose(90)).near.hand);
+  const start = at(solve(pushdownPose(90)).near.hand);
   // tangent on the near side of the first wheel
   const entry = {x: p1.x - R, y: p1.y};
   const len = (h: P2) => Math.hypot(h.x - entry.x, h.y - entry.y);
@@ -231,8 +234,8 @@ export const Station: React.FC<StationProps> = ({t, flex, used = 8, pinIn = true
       <path d={path} fill="none" stroke="#F2FFE6" strokeWidth={4.4} strokeLinecap="round" pathLength={1} strokeDasharray="0.09 0.241" strokeDashoffset={-(1 - ((t * 0.9) % 0.331))} opacity={pull} />
 
       {/* athlete */}
-      {free ? <g transform={`translate(${FIG.x} ${FLOOR}) scale(${FIG.scale})`}>{grip}</g> : null}
-      <g transform={`translate(${FIG.x + dx} ${FLOOR}) scale(${FIG.scale})`}>
+      {free ? <g transform={`translate(${FIG.x + reach} ${FLOOR}) scale(${FIG.scale})`}>{grip}</g> : null}
+      <g transform={`translate(${FIG.x + reach + dx} ${FLOOR}) scale(${FIG.scale})`}>
         {[2, 34].map((x) => <ellipse key={x} cx={x + 20} cy={4} rx={78} ry={10} fill="#000" opacity={0.75} filter="url(#soft)" />)}
         <Mannequin2D
           pose={pose}

@@ -14,11 +14,12 @@ import vo from './vo.json';
  * three 20% drops. Triceps cross-section (MRI) +5.1% vs +10.0%; the
  * difference between the groups was not statistically significant.
  * Sødal et al. 2023, doi:10.1186/s40798-023-00620-5: meta-analysis, no
- * significant difference; some drop sets took half to a third of the time.
+ * significant difference. It quotes the session times of Fink et al.:
+ * 315.8 s for three sets, 145.4 s for one drop set (5:16 and 2:25).
  */
-const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.1, pauseAfter: {4: 0.85, 6: 0.2, 7: 0.45, 9: 0.15}});
+const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.1, pauseAfter: {4: 0.75, 6: 1.25, 7: 0.3, 9: 0.15, 10: 0.45, 12: 0.45}});
 const {S, word: W} = T;
-export const DROPSET_SECONDS = Math.ceil((T.speechEnd + 0.4) * 30) / 30;
+export const DROPSET_SECONDS = Math.ceil((T.speechEnd + 0.65) * 30) / 30;
 const END = DROPSET_SECONDS;
 const RED = '#FF3B3B';
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -27,12 +28,13 @@ const lin = (x: number) => x;
 const frame = (s: number) => Math.round(s * 30) / 30;
 
 // ── cues ────────────────────────────────────────────────────────────────
-const B = 760; // the second station stands this far to the right
+const REACH = 30; // athletes stand a little closer to the machine
+const B = 680; // the second station stands this far to the right
 const cut = {
   g1: S(4) - 0.35,
   g2: S(5) - 0.3,
   pin: W(6, 'lower') - 0.6, // dive to the weight stack
-  back: W(6, 'keep') - 0.42,
+  back: W(6, 'lower') + 2.2,
   guess: S(7) - 0.15,
   dive: S(8) - 0.42,
   dive2: S(9) - 0.1,
@@ -40,8 +42,19 @@ const cut = {
   phone: frame(S(13) - 0.08),
 };
 const fail = W(6, 'failure') + 0.28;
-const pinMove = {out: cut.pin + 0.48, up: cut.pin + 0.68, in: cut.pin + 1.06};
-const ROW = {heavy: 9, light: 7}; // 100 LB, then 80 LB: one 20% drop
+const DROP2 = W(6, 'lower') + 0.93;
+const DROP3 = W(6, 'lower') + 1.55;
+/**
+ * Three drops of 20% each: 100 -> 80 -> 64 -> 51 LB. The stack has 10 LB
+ * plates, so the pin goes to the nearest one: 80, 60, 50. Rows count from 0.
+ */
+const MOVES = [
+  {from: 9, to: 7, out: cut.pin + 0.48, up: cut.pin + 0.68, rise: 0.32, in: cut.pin + 1.06, push: 0.13},
+  {from: 7, to: 5, out: DROP2, up: DROP2 + 0.07, rise: 0.19, in: DROP2 + 0.25, push: 0.09},
+  {from: 5, to: 4, out: DROP3, up: DROP3 + 0.07, rise: 0.19, in: DROP3 + 0.25, push: 0.09},
+];
+const landed = (i: number) => MOVES[i].in + MOVES[i].push;
+const LAST = MOVES[2];
 
 // ── repetitions: elbow flexion, 90 = top, 4 = locked out ─────────────────
 const rep = (t: number, period: number) => {
@@ -69,13 +82,17 @@ const flexB = (t: number) => {
 };
 
 // ── camera ──────────────────────────────────────────────────────────────
-const WIDE = {x: 1022, y: 826, z: 0.66};
-const ONE = {x: 652, y: 955, z: 0.8};
+const WIDE = {x: 1017.4, y: 864, z: 0.715};
+const ONE = {x: 667, y: 955, z: 0.8};
 const PIN = {x: STACK_X + B - 12, y: holeY(8) - 12, z: 3.3};
+/** the close-up follows the pin up the stack */
+const pinY = (t: number) => PIN.y + MOVES.slice(1).reduce((y, m) => y + (holeY(m.to) - holeY(m.from)) * pr(t, m.out + 0.03, m.in + 0.04, 'power2.inOut'), 0);
+const PHONE = {dx: -170, x: 585, y: 912, z: 0.74, z0: 3.6};
+const sendAt = W(13, 'friend') + 0.08;
 const logZoom = (t: number) =>
   kf(t, [
     [0, ln(WIDE.z)],
-    [S(3), ln(WIDE.z * 1.035), lin],
+    [S(3), ln(WIDE.z), lin],
     [cut.g1, ln(WIDE.z), lin],
     [cut.g1 + 0.6, ln(ONE.z)],
     [cut.g2, ln(ONE.z * 1.04), lin],
@@ -89,28 +106,35 @@ const logZoom = (t: number) =>
     [cut.dive2, ln(108), lin],
     [cut.dive2 + 0.85, ln(620), inOut],
     [cut.out, ln(720), lin],
-    [cut.out + 0.95, ln(WIDE.z * 1.03), inOut],
+    [cut.out + 0.95, ln(WIDE.z), inOut],
     [cut.phone - 0.001, ln(WIDE.z), lin],
-    [cut.phone, ln(0.74)],
-    [END, ln(0.77), lin],
+    [cut.phone, ln(PHONE.z0)],
+    [sendAt, ln(PHONE.z0 * 1.05), lin],
+    [sendAt + 0.75, ln(PHONE.z), inOut],
+    [END, ln(PHONE.z * 1.015), lin],
   ]);
 const pinK = (t: number) => pr(t, cut.pin, cut.pin + 0.45, 'power3.inOut') * (1 - pr(t, cut.back, cut.back + 0.5, 'power3.inOut'));
 const wideAt = (t: number): P2 => {
-  if (t >= cut.phone) return {x: 610, y: 912};
+  if (t >= cut.phone) {
+    // zoom out of the phone: the point on it stays put on screen until the end
+    const at = phoneAt(t);
+    const u = Math.min(1, (1 / Math.exp(logZoom(t)) - 1 / PHONE.z0) / (1 / PHONE.z - 1 / PHONE.z0));
+    return {x: at.x + (PHONE.x - at.x) * Math.max(0, u), y: at.y + (PHONE.y - at.y) * Math.max(0, u)};
+  }
   if (t > (cut.dive2 + cut.out) / 2) return WIDE;
   const a = pr(t, cut.g1, cut.g1 + 0.6, 'power2.inOut');
   const b = pr(t, cut.g2, cut.g2 + 0.6, 'power2.inOut');
   const k = pinK(t);
   const x = WIDE.x + (ONE.x - WIDE.x) * a + B * b;
   const y = WIDE.y + (ONE.y - WIDE.y) * a;
-  return {x: x + (PIN.x - x) * k, y: y + (PIN.y - y) * k};
+  return {x: x + (PIN.x - x) * k, y: y + (pinY(t) - y) * k};
 };
 const armAt = (flex: number): P2 & {deg: number} => {
   const pose = pushdownPose(flex);
   const j = solve(pose);
   const u = (pose.nearArm.upper * Math.PI) / 180;
   return {
-    x: B + FIG.x + FIG.scale * (j.shoulder.x + Math.sin(u) * ARM.y + Math.cos(u) * ARM.x),
+    x: B + REACH + FIG.x + FIG.scale * (j.shoulder.x + Math.sin(u) * ARM.y + Math.cos(u) * ARM.x),
     y: FLOOR + FIG.scale * (j.shoulder.y + Math.cos(u) * ARM.y - Math.sin(u) * ARM.x),
     deg: pose.nearArm.upper,
   };
@@ -119,20 +143,21 @@ const armAt = (flex: number): P2 & {deg: number} => {
 // ── the pin change, seen up close ───────────────────────────────────────
 const PinMove: React.FC<{t: number}> = ({t}) => {
   if (t < cut.pin || t > cut.back + 0.5) return null;
-  const out = pr(t, pinMove.out, pinMove.out + 0.18, 'power2.out') * (1 - pr(t, pinMove.in, pinMove.in + 0.13, 'power2.in'));
-  const up = pr(t, pinMove.up, pinMove.up + 0.32, 'power2.inOut');
-  const y = holeY(ROW.heavy) + (holeY(ROW.light) - holeY(ROW.heavy)) * up;
-  const here = pr(t, cut.pin + 0.2, cut.pin + 0.46, 'power2.out') * (1 - pr(t, pinMove.in + 0.2, pinMove.in + 0.45, 'power2.in'));
+  const m = [...MOVES].reverse().find((q) => t >= q.out) ?? MOVES[0];
+  const out = pr(t, m.out, m.up - 0.02, 'power2.out') * (1 - pr(t, m.in, m.in + m.push, 'power2.in'));
+  const up = pr(t, m.up, m.up + m.rise, 'power2.inOut');
+  const y = holeY(m.from) + (holeY(m.to) - holeY(m.from)) * up;
+  const here = pr(t, cut.pin + 0.2, cut.pin + 0.46, 'power2.out') * (1 - pr(t, LAST.in + 0.2, LAST.in + 0.42, 'power2.in'));
   const x = STACK_X;
   const k = {x: x - 34 * out, y: y + 15 * out}; // the knob comes towards us
-  const flash = env(t, pinMove.in + 0.1, pinMove.in + 0.5, 0.04, 0.34);
+  const flash = env(t, m.in + m.push - 0.03, m.in + m.push + 0.36, 0.04, 0.32);
   const deg = 116; // from below, so the numbers stay readable
   const s = 1.12;
   const hand = {x: k.x - 150 * (1 - here), y: k.y + 75 * (1 - here)};
   return (
     <g>
       {/* holes: the old one stays empty, the new one lights up */}
-      <circle cx={x} cy={holeY(ROW.light)} r={12 + 16 * (1 - flash)} fill="none" stroke={LIME} strokeWidth={4 * flash} opacity={flash} />
+      <circle cx={x} cy={holeY(m.to)} r={12 + 16 * (1 - flash)} fill="none" stroke={LIME} strokeWidth={4 * flash} opacity={flash} />
       <ellipse cx={k.x + 8 * out} cy={k.y + 16 * out} rx={13 + 5 * out} ry={9 + 5 * out} fill="#000" opacity={0.55} filter="url(#soft)" />
       {out > 0.02 ? (
         <>
@@ -180,36 +205,59 @@ const phonePose = (t: number): Pose2D => {
     head: 8 - 3 * tap,
   };
 };
+const phoneAt = (t: number): P2 => {
+  const h = solve(phonePose(t)).near.hand;
+  return {x: FIG.x + PHONE.dx + FIG.scale * (h.x + 10), y: FLOOR + FIG.scale * (h.y - 62)};
+};
+/** The phone plays this very reel. */
 const Phone: React.FC<{t: number; at: P2}> = ({t, at}) => {
-  const sent = pr(t, W(13, 'friend'), W(13, 'friend') + 0.25);
-  const reply = pr(t, W(13, 'time'), W(13, 'time') + 0.25);
+  const press = env(t, sendAt - 0.14, sendAt + 0.16, 0.1, 0.18);
   return (
-    <g transform={`translate(${at.x + 6} ${at.y - 34}) rotate(12)`}>
-      <ellipse rx={52} ry={72} fill={LIME} opacity={0.22 + 0.12 * Math.sin(t * 5)} filter="url(#glow)" />
-      <rect x={-27} y={-50} width={54} height={100} rx={9} fill="#0A0D0B" stroke="#93A099" strokeWidth={2.4} />
-      <rect x={-23} y={-45} width={46} height={90} rx={5} fill="#16211A" />
-      <rect x={-8} y={-43} width={16} height={3.4} rx={1.7} fill="#59645D" />
-      {/* a small reel, then the message goes out */}
-      <rect x={-18} y={-35} width={36} height={34} rx={4} fill="#26382D" />
-      <path d="M-5 -26 L9 -18 L-5 -10 Z" fill="#fff" />
-      <g opacity={sent} transform={`translate(${(1 - sent) * 14} 0)`}><rect x={-6} y={5} width={25} height={12} rx={5} fill={LIME} /></g>
-      <g opacity={reply} transform={`translate(${(reply - 1) * 14} 0)`}><rect x={-19} y={22} width={27} height={12} rx={5} fill="#E8EEEA" /></g>
+    <g transform={`translate(${at.x + 10} ${at.y - 62}) rotate(6) scale(1.7)`}>
+      <ellipse rx={50} ry={70} fill={LIME} opacity={0.11 + 0.04 * Math.sin(t * 5)} filter="url(#glow)" />
+      <rect x={-27} y={-49} width={54} height={98} rx={8} fill="#0A0D0B" stroke="#93A099" strokeWidth={1.8} />
+      <clipPath id="screen"><rect x={-23} y={-41} width={46} height={82} rx={3} /></clipPath>
+      <g clipPath="url(#screen)">
+        <rect x={-23} y={-41} width={46} height={82} fill="#0C1510" />
+        <g transform="translate(-23 -41) scale(0.0426)">
+          <ellipse cx={540} cy={1000} rx={620} ry={700} fill="url(#halo)" />
+          <g fontFamily={FONT} fontWeight={800} textAnchor="middle" fontSize={190}>
+            <text x={540} y={300} fill="#fff">3 SETS OR</text>
+            <text x={540} y={490} fill={LIME}>1 DROP SET?</text>
+          </g>
+          <g transform={`translate(540 960) scale(${WIDE.z}) translate(${-WIDE.x} ${-WIDE.y})`}>
+            <Station t={t} flex={rep(t, 1.1)} reach={REACH} />
+            <g transform={`translate(${B} 0)`}><Station t={t} flex={rep(t + 0.55, 1.1)} reach={REACH} /></g>
+          </g>
+        </g>
+        {/* progress of the clip and the send button */}
+        <rect x={-20} y={36.5} width={40} height={1.3} rx={0.6} fill="#fff" opacity={0.3} />
+        <rect x={-20} y={36.5} width={40 * clamp((t - cut.phone) / (END - cut.phone))} height={1.3} rx={0.6} fill="#fff" />
+        <g transform={`translate(15 27) scale(${1 + 0.35 * press})`}>
+          <circle r={5.6} fill={LIME} />
+          <path transform="rotate(-28) scale(0.12)" d={PLANE} fill="#0B120A" />
+        </g>
+      </g>
     </g>
   );
 };
+const PLANE = 'M-26 -18 L30 0 L-26 18 L-14 2 L8 0 L-14 -2 Z';
 const Plane: React.FC<{t: number}> = ({t}) => {
-  const a = W(13, 'friend') + 0.1;
-  const k = clamp((t - a) / 1.15);
+  const k = clamp((t - sendAt) / 1.45);
   if (k <= 0 || k >= 1) return null;
-  const at = (u: number) => ({x: 520 + 560 * u, y: 1010 - 330 * u - 90 * Math.sin(Math.PI * u)});
-  const p = at(k ** 0.8);
+  const from = phoneAt(sendAt);
+  const at = (u: number) => ({x: from.x + 24 + 860 * u, y: from.y + 50 - 250 * u - 110 * Math.sin(Math.PI * u)});
+  const e = k ** 1.9;
+  const p = at(e);
+  const q = at(e + 0.02);
   return (
-    <g opacity={1 - clamp((k - 0.8) / 0.2)}>
-      {Array.from({length: 9}, (_, i) => {
-        const q = at(Math.max(0, k ** 0.8 - 0.035 * (i + 1)));
-        return <circle key={i} cx={q.x} cy={q.y} r={5 - i * 0.45} fill={LIME} opacity={0.75 - i * 0.075} />;
+    <g>
+      {Array.from({length: 12}, (_, i) => {
+        const v = e - 0.03 * (i + 1);
+        if (v < 0) return null;
+        return <circle key={i} cx={at(v).x} cy={at(v).y} r={8 - i * 0.55} fill={LIME} opacity={0.8 - i * 0.06} />;
       })}
-      <path transform={`translate(${p.x} ${p.y}) rotate(-28) scale(1.5)`} d="M-26 -18 L30 0 L-26 18 L-14 2 L8 0 L-14 -2 Z" fill={LIME} stroke="#0B120A" strokeWidth={1.5} strokeLinejoin="round" />
+      <path transform={`translate(${p.x} ${p.y}) rotate(${(Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI}) scale(${(0.6 + 2 * Math.min(1, k * 4)) * (PHONE.z / Math.exp(logZoom(t))) ** 0.6})`} d={PLANE} fill={LIME} stroke="#0B120A" strokeWidth={1.5} strokeLinejoin="round" />
     </g>
   );
 };
@@ -222,7 +270,9 @@ const Gym: React.FC<{t: number}> = ({t}) => {
   const seeB = later ? 1 : t < cut.g2 ? 1 - pr(t, cut.g1, cut.g1 + 0.3) : pr(t, cut.g2, cut.g2 + 0.35);
   const fa = flexA(t);
   const fb = flexB(t);
-  const usedB = !later && t > cut.g1 ? (t < pinMove.up + 0.16 ? ROW.heavy : ROW.light) + 1 : 8;
+  const usedB = !later && t > cut.g1 ? MOVES.reduce((r, m) => (t < m.up + m.rise / 2 ? r : m.to), MOVES[0].from) + 1 : 8;
+  // the machines leave the stage for the 16 men, the bars and the clocks
+  const ghost = 1 - Math.max(pr(t, S(3) - 0.12, S(3) + 0.12) * (1 - pr(t, cut.g1, cut.g1 + 0.35)), pr(t, cut.out + 0.1, cut.out + 0.5));
   const moving = t > cut.pin + 0.2 && t < cut.back + 0.25;
   const pose = phonePose(t);
   return (
@@ -230,13 +280,13 @@ const Gym: React.FC<{t: number}> = ({t}) => {
       <g transform={`translate(400 ${FLOOR}) scale(1.2) translate(0 ${-FLOOR})`}><g transform="translate(-220 0)"><Room rack={false} /></g></g>
       <g transform="translate(150 0)"><Dumbbells /></g>
       {phone ? (
-        <Station t={t} flex={90} pose={pose} dx={-120} held={<Phone t={t} at={solve(pose).near.hand} />} />
+        <Station t={t} flex={90} pose={pose} dx={PHONE.dx} held={<Phone t={t} at={solve(pose).near.hand} />} />
       ) : (
         <>
-          {seeA > 0.01 ? <g opacity={seeA}><Station t={t} flex={fa} glow={0.7 * (1 - fa / 90)} /></g> : null}
-          {seeB > 0.01 ? (
-            <g opacity={seeB} transform={`translate(${B} 0)`}>
-              <Station t={t} flex={fb} used={usedB} pinIn={!moving} glow={(0.7 + 0.3 * env(t, fail - 0.5, fail + 0.4, 0.3, 0.3)) * (1 - fb / 90)} />
+          {seeA * ghost > 0.01 ? <g opacity={seeA * ghost}><Station t={t} reach={REACH} flex={fa} glow={0.7 * (1 - fa / 90)} /></g> : null}
+          {seeB * ghost > 0.01 ? (
+            <g opacity={seeB * ghost} transform={`translate(${B} 0)`}>
+              <Station t={t} reach={REACH} flex={fb} used={usedB} pinIn={!moving} glow={(0.7 + 0.3 * env(t, fail - 0.5, fail + 0.4, 0.3, 0.3)) * (1 - fb / 90)} />
               {moving ? <PinMove t={t} /> : null}
             </g>
           ) : null}
@@ -249,9 +299,9 @@ const Gym: React.FC<{t: number}> = ({t}) => {
 
 // ── overlays ────────────────────────────────────────────────────────────
 const TXT: React.CSSProperties = {position: 'absolute', fontFamily: FONT, fontWeight: 800, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap', textShadow: '0 3px 18px #000, 0 0 6px #000'};
-const Tag: React.FC<{n: number; text: string; x: number; y: number; k: number; size?: number}> = ({n, text, x, y, k, size = 66}) =>
+const Num: React.FC<{n: number; x: number; y: number; size: number; k?: number}> = ({n, x, y, size, k = 1}) =>
   k <= 0.01 ? null : (
-    <div style={{...TXT, left: x, top: y, transform: `translate(-50%, 0) translateY(${(1 - k) * 18}px)`, opacity: k, fontSize: size, display: 'flex', alignItems: 'center', gap: 16}}><span style={{width: size * 1.12, height: size * 1.12, borderRadius: '50%', background: LIME, color: '#0B120A', textShadow: 'none', textAlign: 'center', lineHeight: `${size * 1.1}px`}}>{n}</span>{text}</div>
+    <div style={{...TXT, left: x - size * 0.56, top: y, width: size * 1.12, height: size * 1.12, borderRadius: '50%', background: LIME, color: '#0B120A', textShadow: 'none', textAlign: 'center', fontSize: size, lineHeight: `${size * 1.1}px`, opacity: k}}>{n}</div>
   );
 
 const Drop: React.FC<{k: number; y: number}> = ({k, y}) =>
@@ -259,22 +309,40 @@ const Drop: React.FC<{k: number; y: number}> = ({k, y}) =>
     <div style={{...TXT, left: 690, top: y - 54, height: 108, padding: '0 26px', borderRadius: 18, background: LIME, color: '#0B120A', textShadow: 'none', fontSize: 92, lineHeight: '104px', opacity: Math.min(1, k * 2), transform: `scale(${0.8 + 0.2 * k})`}}>−20%</div>
   );
 
-/** 8 + 8 small mannequins, one group above each machine. */
-const Men: React.FC<{t: number; from: number; k: number; y: number; dim?: number}> = ({t, from, k, y, dim = 0}) =>
-  k <= 0.01 ? null : (
-    <svg width={1080} height={130} style={{position: 'absolute', left: 0, top: y, opacity: k}}>
-      {Array.from({length: 16}, (_, i) => {
-        const p = pr(t, from + i * 0.035, from + i * 0.035 + 0.22, 'back.out(2)');
-        const x = 114 + i * 51 + (i > 7 ? 86 : 0);
-        return (
-          <g key={i} transform={`translate(${x} ${64 + 4 * Math.sin(t * 5 + i)}) scale(${Math.max(0, p)})`} opacity={1 - dim * 0.5}>
-            <circle cy={-42} r={10} fill="#F3F5F7" />
-            <path d="M-13 -26 Q0 -33 13 -26 L17 4 L11 5 L8 -12 L8 8 L-8 8 L-8 -12 L-11 5 L-17 4 Z" fill="#E4E9ED" />
-            <path d="M-9 6 H9 L9 26 H1.5 L0 14 L-1.5 26 H-9 Z" fill="#2B3138" stroke="#4A525D" strokeWidth={1} />
-            <path d="M-8 26 H-2 L-3 50 H-8 Z M2 26 H8 L8 50 H3 Z" fill="#CBD1D8" />
-          </g>
-        );
+const DropCount: React.FC<{t: number}> = ({t}) => {
+  const k = env(t, landed(0) - 0.12, cut.back + 0.2, 0.15, 0.15);
+  if (k <= 0.01) return null;
+  return (
+    <div style={{...TXT, left: 90, width: 900, top: 1326, display: 'flex', justifyContent: 'center', gap: 18, opacity: k}}>
+      {MOVES.map((_, i) => {
+        const on = pr(t, landed(i) - 0.05, landed(i) + 0.12, 'back.out(2)');
+        return <div key={i} style={{width: 212, height: 78, borderRadius: 14, border: `4px solid ${on > 0 ? LIME : '#4B564F'}`, background: on > 0.5 ? LIME : '#070B09', color: on > 0.5 ? '#0B120A' : '#87928B', textShadow: 'none', fontSize: 54, lineHeight: '72px', textAlign: 'center', transform: `scale(${1 + 0.12 * Math.sin(Math.PI * clamp(on))})`}}>DROP {i + 1}</div>;
       })}
+    </div>
+  );
+};
+
+/** Two groups of eight mannequins, each in its own frame. */
+const Men: React.FC<{t: number; from: number; k: number; y: number}> = ({t, from, k, y}) =>
+  k <= 0.01 ? null : (
+    <svg width={1080} height={490} style={{position: 'absolute', left: 0, top: y, opacity: k}}>
+      {[0, 1].map((g) => (
+        <g key={g} transform={`translate(${g ? 566 : 90} 0)`}>
+          <rect x={2} y={2} width={420} height={482} rx={26} fill="#070B09" stroke="#4B564F" strokeWidth={3} />
+          {Array.from({length: 8}, (_, i) => {
+            const at = from + (g * 8 + i) * 0.03;
+            const p = pr(t, at, at + 0.22, 'back.out(2)');
+            return (
+              <g key={i} transform={`translate(${65 + (i % 4) * 98} ${130 + Math.floor(i / 4) * 226 + 4 * Math.sin(t * 4 + i + g)}) scale(${1.85 * Math.max(0, p)})`}>
+                <circle cy={-42} r={10} fill="#F3F5F7" />
+                <path d="M-13 -26 Q0 -33 13 -26 L17 4 L11 5 L8 -12 L8 8 L-8 8 L-8 -12 L-11 5 L-17 4 Z" fill="#E4E9ED" />
+                <path d="M-9 6 H9 L9 26 H1.5 L0 14 L-1.5 26 H-9 Z" fill="#2B3138" stroke="#4A525D" strokeWidth={1} />
+                <path d="M-8 26 H-2 L-3 50 H-8 Z M2 26 H8 L8 50 H3 Z" fill="#CBD1D8" />
+              </g>
+            );
+          })}
+        </g>
+      ))}
     </svg>
   );
 
@@ -283,10 +351,10 @@ const Weeks: React.FC<{t: number}> = ({t}) => {
   const k = env(t, a, cut.g1 + 0.1, 0.15, 0.2);
   if (k <= 0.01) return null;
   return (
-    <div style={{...TXT, left: 0, width: 1080, top: 645, display: 'flex', justifyContent: 'center', gap: 14, opacity: k}}>
+    <div style={{...TXT, left: 90, width: 900, top: 1150, display: 'flex', justifyContent: 'space-between', opacity: k}}>
       {Array.from({length: 6}, (_, i) => {
-        const on = pr(t, a + 0.08 + i * 0.1, a + 0.2 + i * 0.1, 'back.out(2)');
-        return <div key={i} style={{width: 74, height: 62, borderRadius: 10, border: `3px solid ${on > 0.5 ? LIME : '#59645D'}`, background: on > 0.5 ? 'rgba(140,240,70,0.92)' : 'rgba(5,8,7,0.7)', color: on > 0.5 ? '#0B120A' : '#A9B5AE', textShadow: 'none', fontSize: 44, lineHeight: '58px', textAlign: 'center', transform: `scale(${1 + 0.18 * Math.sin(Math.PI * clamp(on))})`}}>{i + 1}</div>;
+        const on = pr(t, a + 0.05 + i * 0.1, a + 0.17 + i * 0.1, 'back.out(2)');
+        return <div key={i} style={{width: 132, height: 112, borderRadius: 18, border: `4px solid ${on > 0.5 ? LIME : '#59645D'}`, background: on > 0.5 ? LIME : '#070B09', color: on > 0.5 ? '#0B120A' : '#A9B5AE', textShadow: 'none', fontSize: 82, lineHeight: '104px', textAlign: 'center', transform: `scale(${1 + 0.1 * Math.sin(Math.PI * clamp(on))})`}}>{i + 1}</div>;
       })}
     </div>
   );
@@ -322,7 +390,7 @@ const SetTracker: React.FC<{t: number}> = ({t}) => {
 };
 
 /** Two sealed tubes: same scale for both, 12% = full. */
-const TUBE = {x: [292, 788], top: 610, h: 640, w: 188};
+const TUBE = {x: [292, 788], top: 742, h: 500, w: 188};
 const Lock: React.FC<{t: number; x: number; y: number; open: number; seed: number}> = ({t, x, y, open, seed}) => {
   if (open >= 1) return null;
   const turn = pr(open, 0, 0.35, 'back.out(2)');
@@ -370,7 +438,7 @@ const Tubes: React.FC<{t: number}> = ({t}) => {
         const wave = Array.from({length: 17}, (_, j) => `${-tw / 2 + (j * tw) / 16} ${(top + h - level + 4 * Math.sin(j * 0.7 + t * 8)).toFixed(1)}`).join('L');
         return (
           <g key={i} transform={`translate(${x} ${40 * (1 - pop)})`} opacity={clamp(pop)}>
-            <rect x={-172} y={top - 34} width={344} height={h + 146} rx={30} fill="#050807" opacity={0.8} stroke={r.pct === 10 ? '#3F6B22' : '#3B4740'} strokeWidth={2.5} />
+            <rect x={-172} y={top - 152} width={344} height={h + 264} rx={30} fill="#050807" opacity={0.8} stroke={r.pct === 10 ? '#3F6B22' : '#3B4740'} strokeWidth={2.5} />
             <clipPath id={`tube${i}`}><rect x={-tw / 2} y={top} width={tw} height={h} rx={26} /></clipPath>
             <rect x={-tw / 2} y={top} width={tw} height={h} rx={26} fill="#0D1310" />
             <g clipPath={`url(#tube${i})`}>
@@ -381,13 +449,13 @@ const Tubes: React.FC<{t: number}> = ({t}) => {
             </g>
             <rect x={-tw / 2} y={top} width={tw} height={h} rx={26} fill="none" stroke="#8D9A92" strokeWidth={5} />
             <g fontFamily={FONT} fontWeight={800} textAnchor="middle">
-              <text y={top + 158 + 8 * Math.sin(t * 4 + i)} fontSize={150} fill="#fff" opacity={ask}>?</text>
+              <text y={top - 32 + 4 * Math.sin(t * 4 + i)} fontSize={128} fill="#fff" opacity={ask}>?</text>
               <circle cx={i ? -122 : -84} cy={top + h + 58} r={30} fill={LIME} />
               <text x={i ? -122 : -84} y={top + h + 76} fontSize={50} fill="#0B120A">{i + 1}</text>
               <text x={i ? 36 : 36} y={top + h + 77} fontSize={54} fill="#fff">{i ? '1 DROP SET' : '3 SETS'}</text>
             </g>
             <Lock t={t} x={0} y={top + h * 0.56} open={open} seed={i * 1.7} />
-            <text y={top + h - level - 26} fontFamily={FONT} fontWeight={800} textAnchor="middle" fontSize={104} fill={i ? LIME : '#fff'} stroke="#050807" strokeWidth={12} paintOrder="stroke" opacity={clamp(grow * 3)}>+{grow > 0.98 ? r.digits : (r.pct * grow).toFixed(1)}%</text>
+            <text y={top - 34} fontFamily={FONT} fontWeight={800} textAnchor="middle" fontSize={118} fill={i ? LIME : '#fff'} opacity={clamp(grow * 3)}>+{grow > 0.98 ? r.digits : (r.pct * grow).toFixed(1)}%</text>
           </g>
         );
       })}
@@ -395,44 +463,67 @@ const Tubes: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-/** Equal growth, then unequal time. */
-const Compare: React.FC<{t: number}> = ({t}) => {
-  const a = env(t, W(11, 'growth') - 0.1, W(12, 'take') - 0.05, 0.2, 0.2);
-  const b = env(t, W(12, 'take'), cut.phone, 0.2, 0.01);
-  const len = 300 * pr(t, W(11, 'growth'), W(11, 'same'), 'power2.inOut');
-  const X = [308, 772];
+const NameTag: React.FC<{i: number; x: number; y: number}> = ({i, x, y}) => (
+  <g fontFamily={FONT} fontWeight={800} textAnchor="middle">
+    <circle cx={x + (i ? -140 : -96)} cy={y - 21} r={34} fill={LIME} />
+    <text x={x + (i ? -140 : -96)} y={y} fontSize={58} fill="#0B120A">{i + 1}</text>
+    <text x={x + 40} y={y + 1} fontSize={62} fill="#fff">{i ? '1 DROP SET' : '3 SETS'}</text>
+  </g>
+);
+const COL = [300, 780];
+
+/** Across several studies: both bars rise together to the same height. */
+const Similar: React.FC<{t: number}> = ({t}) => {
+  const k = env(t, S(11) - 0.02, S(12) - 0.04, 0.15, 0.1);
+  if (k <= 0.01) return null;
+  const h = 520 * pr(t, W(11, 'several'), W(11, 'same') - 0.05, 'power2.inOut');
   return (
-    <svg width={1080} height={300} style={{position: 'absolute', left: 0, top: 505, overflow: 'visible'}}>
-      {a > 0.01 ? (
-        <g opacity={a}>
-          {X.map((x, i) => (
-            <g key={i} transform={`translate(${x} 120)`}>
-              <rect x={-150} y={-36} width={300} height={72} rx={14} fill="#050807" opacity={0.85} stroke="#59645D" strokeWidth={3} />
-              <rect x={-150} y={-36} width={len} height={72} rx={14} fill={i ? LIME : '#E8EEEA'} />
-            </g>
-          ))}
-          <g transform={`translate(540 120) scale(${pr(t, W(11, 'same') - 0.05, W(11, 'same') + 0.2, 'back.out(2)')})`} fill={LIME}><rect x={-28} y={-20} width={56} height={13} rx={4} /><rect x={-28} y={8} width={56} height={13} rx={4} /></g>
+    <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: k}}>
+      {COL.map((x, i) => (
+        <g key={i}>
+          <rect x={x - 110} y={650} width={220} height={560} rx={26} fill="#070B09" stroke="#59645D" strokeWidth={4} />
+          <clipPath id={`sim${i}`}><rect x={x - 106} y={654} width={212} height={552} rx={23} /></clipPath>
+          <rect clipPath={`url(#sim${i})`} x={x - 106} y={1206 - h} width={212} height={h + 4} fill={i ? LIME : '#E8EEEA'} />
+          <NameTag i={i} x={x} y={1310} />
         </g>
-      ) : null}
-      {b > 0.01
-        ? X.map((x, i) => {
-            // "some took half to one-third of the time": drawn as half
-            const go = pr(t, W(12, 'take') + 0.05, W(12, 'time') + 0.35, 'power1.inOut');
-            const part = i ? Math.min(go, 0.5) : go;
-            const stop = i ? pr(go, 0.5, 0.62, 'back.out(2)') : 0;
-            const e = part * 2 * Math.PI - 1e-3;
-            return (
-              <g key={i} transform={`translate(${x} 122) scale(${(0.8 + 0.2 * b) * (1 + 0.1 * Math.sin(Math.PI * clamp(stop)))})`} opacity={b}>
-                <rect x={-15} y={-106} width={30} height={16} rx={5} fill="#93A099" />
-                <circle r={88} fill="#050807" stroke={i && stop > 0 ? LIME : '#E8EEEA'} strokeWidth={8} />
-                <path d={`M0 0 L0 -74 A74 74 0 ${part > 0.5 ? 1 : 0} 1 ${74 * Math.sin(e)} ${-74 * Math.cos(e)} Z`} fill={i ? LIME : '#A9B5AE'} opacity={0.75} />
-                {Array.from({length: 12}, (_, j) => <rect key={j} x={-2} y={-78} width={4} height={j % 3 ? 8 : 15} fill="#fff" transform={`rotate(${j * 30})`} />)}
-                <line y2={-64} stroke="#fff" strokeWidth={7} strokeLinecap="round" transform={`rotate(${part * 360})`} />
-                <circle r={7} fill="#fff" />
-              </g>
-            );
-          })
-        : null}
+      ))}
+      <g transform={`translate(540 930) scale(${1.9 * Math.max(0, pr(t, W(11, 'same') - 0.05, W(11, 'same') + 0.2, 'back.out(2)'))})`} fill={LIME}><rect x={-28} y={-21} width={56} height={14} rx={4} /><rect x={-28} y={8} width={56} height={14} rx={4} /></g>
+    </svg>
+  );
+};
+
+/** Session time: 315.8 s and 145.4 s, both clocks run at the same speed. */
+const TIMES = [316, 145];
+const clockFrom = S(12) + 0.12;
+const clockEnd = W(12, 'time') + 0.42;
+const clockSec = (t: number) => 316 * pr(t, clockFrom, clockEnd, 'none');
+const Clocks: React.FC<{t: number}> = ({t}) => {
+  if (t < S(12) - 0.04 || t >= cut.phone) return null;
+  const now = clockSec(t);
+  return (
+    <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+      {COL.map((x, i) => {
+        const s = Math.min(now, TIMES[i]);
+        const a = s / 360; // one turn = 6 minutes
+        const e = a * 2 * Math.PI;
+        const stopAt = clockFrom + (TIMES[i] / 316) * (clockEnd - clockFrom);
+        const pop = env(t, stopAt, stopAt + 0.35, 0.08, 0.25);
+        const col = i ? LIME : '#FFFFFF';
+        return (
+          <g key={i}>
+            <g transform={`translate(${x} 810) scale(${(0.9 + 0.1 * pr(t, S(12) - 0.04, S(12) + 0.15, 'back.out(2)')) * (1 + 0.05 * pop)})`}>
+              <rect x={-24} y={-206} width={48} height={30} rx={8} fill="#93A099" />
+              <circle r={172} fill="#070B09" stroke={col} strokeWidth={12} />
+              <path d={`M0 0 L0 -150 A150 150 0 ${a > 0.5 ? 1 : 0} 1 ${150 * Math.sin(e)} ${-150 * Math.cos(e)} Z`} fill={i ? LIME : '#C9D3CD'} opacity={0.72} />
+              {Array.from({length: 24}, (_, j) => <rect key={j} x={-3} y={-156} width={6} height={j % 4 ? 13 : 27} fill="#fff" transform={`rotate(${j * 15})`} />)}
+              <line y2={-128} stroke="#fff" strokeWidth={12} strokeLinecap="round" transform={`rotate(${a * 360})`} />
+              <circle r={14} fill="#fff" />
+            </g>
+            <text x={x} y={1196} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={210 + 14 * pop} fill={col} style={{fontVariantNumeric: 'tabular-nums'}}>{Math.floor(s / 60)}:{String(Math.floor(s % 60 + 1e-6)).padStart(2, '0')}</text>
+            <NameTag i={i} x={x} y={1310} />
+          </g>
+        );
+      })}
     </svg>
   );
 };
@@ -465,7 +556,7 @@ export const DropSet: React.FC<{samples: number}> = ({samples}) => {
   const flex = flexB(t);
   const target = armAt(flex);
   const wide = wideAt(t);
-  const z0 = t > (cut.dive2 + cut.out) / 2 ? WIDE.z * 1.03 : ONE.z * 1.05;
+  const z0 = t > (cut.dive2 + cut.out) / 2 ? WIDE.z : ONE.z * 1.05;
   const lock = inside && z > z0 ? 1 - (z0 / z) ** 1.5 : 0;
   const c = {x: wide.x + (target.x - wide.x) * lock, y: wide.y + (target.y - wide.y) * lock};
   const work = 1 - flex / 90;
@@ -479,7 +570,8 @@ export const DropSet: React.FC<{samples: number}> = ({samples}) => {
   const pull = env(t, cut.dive + 0.9, cut.out + 0.4, 0.4, 0.4);
   const tags = 1 - pr(t, S(3) - 0.2, S(3));
   const fink = t > S(3) - 0.05 && t < S(11) - 0.05;
-  const sodal = t >= S(11) - 0.05 && t < cut.phone;
+  const sodal = t >= S(11) - 0.05 && t < S(12) - 0.04;
+  const times = t >= S(12) - 0.04 && t < cut.phone;
   const small = env(t, W(10, 'small') - 0.05, S(11) - 0.05, 0.15, 0.1);
 
   return (
@@ -504,30 +596,83 @@ export const DropSet: React.FC<{samples: number}> = ({samples}) => {
       </Texture>
       <AbsoluteFill style={{background: 'linear-gradient(rgba(3,5,4,0.82) 8%, rgba(3,5,4,0.45) 22%, rgba(3,5,4,0) 34%, rgba(3,5,4,0) 70%, rgba(3,5,4,0.7) 80%, rgba(3,5,4,0.8) 100%)'}} />
 
-      <AbsoluteFill style={{opacity: pinK(t), background: 'linear-gradient(rgba(3,5,4,0.94) 0%, rgba(3,5,4,0.93) 27%, rgba(3,5,4,0) 35%, rgba(3,5,4,0) 68%, rgba(3,5,4,0.94) 74%, rgba(3,5,4,0.97) 100%)'}} />
+      <AbsoluteFill style={{opacity: Math.max(pinK(t), t >= cut.phone ? 0.85 * (1 - pr(t, sendAt, sendAt + 0.75, 'power2.inOut')) : 0), background: 'linear-gradient(rgba(3,5,4,0.94) 0%, rgba(3,5,4,0.93) 27%, rgba(3,5,4,0) 35%, rgba(3,5,4,0) 68%, rgba(3,5,4,0.94) 74%, rgba(3,5,4,0.97) 100%)'}} />
 
       {/* rebuilt for every frame, see Soreness.tsx */}
       <AbsoluteFill key={f} style={{willChange: 'transform'}}>
-        <Tag n={1} text="3 SETS" x={300} y={600} k={tags} />
-        <Tag n={2} text="1 DROP SET" x={790} y={600} k={tags} />
-        <Men t={t} from={W(3, 'sixteen')} k={env(t, S(3) - 0.05, cut.g1 + 0.1, 0.05, 0.2)} y={520} />
+        <Num n={1} x={290} y={557} size={88} k={tags} />
+        <Num n={2} x={784} y={557} size={88} k={tags} />
+        <Men t={t} from={W(3, 'sixteen')} k={env(t, S(3) - 0.05, cut.g1 + 0.1, 0.05, 0.2)} y={590} />
         <Weeks t={t} />
         <SetTracker t={t} />
-        <Drop k={env(t, pinMove.in + 0.05, cut.back + 0.12, 0.15, 0.12)} y={960 + (holeY(ROW.light) - PIN.y) * z} />
+        {MOVES.map((m, i) => <Drop key={i} k={env(t, landed(i) - 0.05, (MOVES[i + 1]?.out ?? cut.back) + 0.1, 0.1, 0.1)} y={960 + (holeY(m.to) - c.y) * z} />)}
+        <DropCount t={t} />
         <Tubes t={t} />
-        <Men t={t} from={W(10, 'small') - 0.1} k={env(t, W(10, 'small') - 0.1, S(11) - 0.05, 0.05, 0.1)} y={552} />
-        {small > 0.01 ? <div style={{...SMALL, top: 672, fontSize: 40, opacity: small}}>8 men per group · difference not significant</div> : null}
-        <Compare t={t} />
+        <Men t={t} from={W(10, 'small') - 0.1} k={env(t, W(10, 'small') - 0.1, S(11) - 0.05, 0.05, 0.1)} y={590} />
+        {small > 0.01 ? (
+          <div style={{...TXT, left: 90, width: 900, top: 1140, textAlign: 'center', fontSize: 92, lineHeight: 1.08}}>
+            <div style={{opacity: small}}>8 men per group</div>
+            <div style={{opacity: env(t, W(10, 'study') - 0.05, S(11) - 0.05, 0.15, 0.1), color: LIME}}>difference not significant</div>
+          </div>
+        ) : null}
+        <Similar t={t} />
+        <Clocks t={t} />
         <Titles t={t} list={TITLES} />
         {fink ? <div style={{...SMALL, top: 1436}}>Fink et al., 2018 · 16 young men</div> : null}
         {sodal ? <div style={{...SMALL, top: 1436}}>Sødal et al., 2023</div> : null}
+        {times ? <div style={{...SMALL, top: 1436}}>Fink et al., 2018</div> : null}
         <div style={{...SMALL, top: 1478, fontSize: 32, opacity: fade(8, 30)}}>Illustration, not to scale</div>
       </AbsoluteFill>
       {samples === 1 ? (
         <>
+          <Sound />
           {T.lines.map((l) => <Sequence key={l.id} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>)}
         </>
       ) : null}
     </AbsoluteFill>
+  );
+};
+
+const Sound: React.FC = () => {
+  const fx = (name: string, s: number, volume = 1) => (
+    <Sequence key={`${name}${s}`} from={Math.max(0, Math.round(s * 30))} layout="none"><Audio src={staticFile(`audio/reel-dropset/${name}.wav`)} volume={volume} /></Sequence>
+  );
+  const six = W(3, 'six') - 0.05;
+  return (
+    <>
+      <Audio src={staticFile('audio/reel-dropset/bed.wav')} />
+      {fx('hit', 0, 0.5)}
+      {[0.98, 2.48].map((s) => fx('clank', s, 0.35))}
+      {fx('pops', W(3, 'sixteen') - 0.02, 0.6)}
+      {Array.from({length: 6}, (_, i) => fx('tick', six + i * 0.1, 0.45))}
+      {fx('swish', cut.g1, 0.55)}
+      {SETS.map((s) => fx('clank', s + WORK - 0.04, 0.5))}
+      {SETS.slice(0, 2).map((s) => fx('timer', s + WORK + 0.04, 0.4))}
+      {fx('swish', cut.g2, 0.55)}
+      {fx('strain', fail - 0.4, 0.5)}
+      {fx('clank', fail + 0.42, 0.8)}
+      {fx('dive', cut.pin, 0.6)}
+      {MOVES.map((m) => fx('pin-out', m.out, 0.75))}
+      {MOVES.map((m, i) => fx('pin-in', landed(i) - 0.03, i ? 0.95 : 1))}
+      {fx('swish', cut.back, 0.7)}
+      {fx('clank', cut.back + 0.8, 0.4)}
+      {fx('lock', cut.guess + 0.1, 0.7)}
+      {fx('dive', cut.dive + 0.1, 0.75)}
+      {fx('unlock', RESULT[0].at, 0.8)}
+      {fx('fill1', RESULT[0].hit - 0.05, 0.6)}
+      {fx('dive', cut.dive2, 0.55)}
+      {fx('unlock', RESULT[1].at, 0.8)}
+      {fx('fill2', RESULT[1].hit - 0.05, 0.75)}
+      {fx('hit', RESULT[1].hit + 0.35, 0.6)}
+      {fx('pull', cut.out, 0.7)}
+      {fx('pops', W(10, 'small') - 0.1, 0.5)}
+      {fx('fill1', W(11, 'several'), 0.35)}
+      {fx('ding', W(11, 'same'), 0.4)}
+      {Array.from({length: 12}, (_, i) => fx('tick', clockFrom + (i * (clockEnd - clockFrom)) / 12, 0.4))}
+      {fx('ding', clockFrom + (145 / 316) * (clockEnd - clockFrom), 0.8)}
+      {fx('hit', clockEnd - 0.03, 0.5)}
+      {fx('swish', cut.phone - 0.05, 0.6)}
+      {fx('send', sendAt - 0.03, 0.8)}
+    </>
   );
 };

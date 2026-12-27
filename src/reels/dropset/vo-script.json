@@ -1,6 +1,6 @@
 {
  "voice": "en-US-ChristopherNeural",
- "rate": 6,
+ "rate": 0,
  "maxPause": 0.24,
  "audioDir": "audio/reel-dropset",
  "manifest": "src/reels/dropset/vo.json",
