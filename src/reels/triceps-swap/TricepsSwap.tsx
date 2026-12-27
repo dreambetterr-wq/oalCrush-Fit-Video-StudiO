@@ -163,7 +163,8 @@ const Bar: React.FC<{value: number; y: number; k: number; color: string}> = ({va
   );
 
 export const TricepsSwap: React.FC = () => {
-  const t = useCurrentFrame() / useVideoConfig().fps;
+  const f = useCurrentFrame();
+  const t = f / useVideoConfig().fps;
   const after = t >= s7;
   const solo = after && t < s8; // hard cut to one large overhead figure
 
@@ -297,6 +298,8 @@ export const TricepsSwap: React.FC = () => {
         <Gauge {...gB} k={kB} />
       </svg>
 
+      {/* rebuilt for every frame: otherwise Chromium can leave pieces of a removed title on screen */}
+      <AbsoluteFill key={f} style={{willChange: 'transform'}}>
       <Tag n={1} text="PUSHDOWN" x={project({x: 345, y: 0}).x} y={532} k={tags * lit(onA)} color={RED} />
       <Tag n={2} text="OVERHEAD" x={project({x: 886, y: 0}).x} y={530} k={tags * lit(onB)} color={LIME} />
 
@@ -329,6 +332,7 @@ export const TricepsSwap: React.FC = () => {
       <div style={{...SMALL, top: 1484, fontSize: 30, opacity: small}}>
         Maeo et al., 2023 · 21 untrained adults · 12 weeks · MRI
       </div>
+      </AbsoluteFill>
       <Sound />
     </AbsoluteFill>
   );
