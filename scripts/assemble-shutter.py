@@ -11,9 +11,9 @@ N = W * H * 3
 base, out, wins = sys.argv[1], sys.argv[2], {}
 for w in sys.argv[3:]:
     r, f = w.split('='); a, b = map(int, r.split(':')); wins[a] = (b, f)
-dec = lambda f: subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-an', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, bufsize=N)
+dec = lambda f: subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-an', '-sws_flags', 'bicubic+accurate_rnd+full_chroma_int+full_chroma_inp', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, bufsize=N)
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-',
-    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-b:v', '14M', '-minrate', '14M', '-maxrate', '14M', '-bufsize', '28M',
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-b:v', '14M', '-minrate', '14M', '-maxrate', '14M', '-bufsize', '28M',
     '-x264-params', 'nal-hrd=cbr', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', out], stdin=subprocess.PIPE)
 src, cur, end, n, blurred = dec(base), None, -1, 0, 0
 while len(frame := src.stdout.read(N)) == N:
