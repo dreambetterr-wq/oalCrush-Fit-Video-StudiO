@@ -279,7 +279,9 @@ export const Mannequin2D: React.FC<{
   xray?: number;
   /** anything held in the near hand (drawn behind the fingers) */
   held?: React.ReactNode;
-}> = ({pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held}) => {
+  /** replaces the flat triceps; drawn between the upper arm and the forearm */
+  muscle?: React.ReactNode;
+}> = ({pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle}) => {
   const j = solve(pose);
   const up = 180 - pose.lean;
   return (
@@ -316,7 +318,7 @@ export const Mannequin2D: React.FC<{
         </g>
       </g>
       {held}
-      <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} muscle={<Triceps pose={pose} on={activation} green={longHeadK} colors={colors} />} />
+      <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} muscle={muscle ?? <Triceps pose={pose} on={activation} green={longHeadK} colors={colors} />} />
       </g>
       <Anatomy pose={pose} k={xray} green={longHeadK} colors={colors} />
     </g>

@@ -1,0 +1,121 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-macro-test/vo-01.wav",
+   "text": "Every rep pulls on your triceps.",
+   "duration": 1.88,
+   "words": [
+    {
+     "text": "Every",
+     "start": 0.0,
+     "end": 0.28
+    },
+    {
+     "text": "rep",
+     "start": 0.28,
+     "end": 0.535
+    },
+    {
+     "text": "pulls",
+     "start": 0.535,
+     "end": 0.848
+    },
+    {
+     "text": "on",
+     "start": 0.848,
+     "end": 0.963
+    },
+    {
+     "text": "your",
+     "start": 0.963,
+     "end": 1.067
+    },
+    {
+     "text": "triceps.",
+     "start": 1.067,
+     "end": 1.785
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-macro-test/vo-02.wav",
+   "text": "Thousands of fibers feel that tension.",
+   "duration": 2.01,
+   "words": [
+    {
+     "text": "Thousands",
+     "start": 0.0,
+     "end": 0.422
+    },
+    {
+     "text": "of",
+     "start": 0.422,
+     "end": 0.527
+    },
+    {
+     "text": "fibers",
+     "start": 0.527,
+     "end": 0.99
+    },
+    {
+     "text": "feel",
+     "start": 0.99,
+     "end": 1.244
+    },
+    {
+     "text": "that",
+     "start": 1.244,
+     "end": 1.429
+    },
+    {
+     "text": "tension.",
+     "start": 1.429,
+     "end": 1.927
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-macro-test/vo-03.wav",
+   "text": "And tension tells them to grow.",
+   "duration": 1.55,
+   "words": [
+    {
+     "text": "And",
+     "start": 0.0,
+     "end": 0.141
+    },
+    {
+     "text": "tension",
+     "start": 0.141,
+     "end": 0.57
+    },
+    {
+     "text": "tells",
+     "start": 0.57,
+     "end": 0.848
+    },
+    {
+     "text": "them",
+     "start": 0.848,
+     "end": 1.01
+    },
+    {
+     "text": "to",
+     "start": 1.01,
+     "end": 1.114
+    },
+    {
+     "text": "grow.",
+     "start": 1.114,
+     "end": 1.496
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "maxPause": 0.3,
+ "audioDir": "audio/reel-macro-test",
+ "manifest": "src/reels/macro-test/vo.json",
+ "lines": [
+  ["Every", "rep", "pulls", "on", "your", "triceps."],
+  ["Thousands", "of", "fibers", "feel", "that", "tension."],
+  ["And", "tension", "tells", "them", "to", "grow."]
+ ]
+}
