@@ -8,6 +8,7 @@ import {Reel1230, REEL_1230_SECONDS} from './reels/twelve-three-thirty/Reel1230'
 import {ReelTriceps, REEL_TRICEPS_SECONDS} from './reels/triceps-overhead/ReelTriceps';
 import {TricepsSwap, TRICEPS_SWAP_SECONDS} from './reels/triceps-swap/TricepsSwap';
 import {MACRO_SECONDS, MacroTest} from './reels/macro-test/MacroTest';
+import {SORENESS_SECONDS, Soreness} from './reels/soreness/Soreness';
 import {DocumentaryVideo} from './videos/DocumentaryVideo';
 import {fatLossEpisode} from './videos/fat-loss/episode';
 import {episodeDuration, episodeSchema} from './videos/schema';
@@ -44,6 +45,8 @@ export const Root: React.FC = () => (
       <Composition id="GCF-03-1230vsRunning-Darija" component={Reel1230} defaultProps={{lang: 'ary' as const}} durationInFrames={REEL_1230_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="GCF-04-OverheadVsPushdown" component={ReelTriceps} durationInFrames={Math.round(REEL_TRICEPS_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="triceps-swap" component={TricepsSwap} durationInFrames={Math.round(TRICEPS_SWAP_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
+      <Composition id="soreness" component={Soreness} defaultProps={{samples: 1}} durationInFrames={Math.round(SORENESS_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
+      <Composition id="soreness-shutter" component={Soreness} defaultProps={{samples: 9}} durationInFrames={Math.round(SORENESS_SECONDS * format.fps) * 9} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="macro-test" component={MacroTest} defaultProps={{samples: 1}} durationInFrames={Math.round(MACRO_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
       {/* 9 shutter samples per frame, averaged afterwards into real motion blur */}
       <Composition id="macro-test-shutter" component={MacroTest} defaultProps={{samples: 9}} durationInFrames={Math.round(MACRO_SECONDS * format.fps) * 9} fps={format.fps} width={format.width} height={format.height} />

@@ -1,0 +1,22 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 6,
+ "maxPause": 0.24,
+ "audioDir": "audio/reel-soreness",
+ "manifest": "src/reels/soreness/vo.json",
+ "lines": [
+  ["Lactic", "acid", "is", "not", "why", "you're", "sore."],
+  ["Scientists", "tested", "it", "in", ["1983.", "nineteen eighty-three."]],
+  ["The", "same", "people", "ran", ["45", "forty-five"], "minutes,", "once", "flat,", "once", "downhill."],
+  ["Flat", "running", "raised", "their", "lactic", "acid."],
+  ["But", "no", "real", "soreness."],
+  ["Downhill", "running", "didn't", "raise", "it."],
+  ["And", "later,", "they", "were", "sore."],
+  ["So", "what", "hurts?"],
+  ["Downhill,", "your", "muscles", "work", "while", "they", "lengthen."],
+  ["That", "can", "cause", "tiny", "damage", "inside", "your", "fibers."],
+  ["Then", "your", "body", "starts", "the", "repair."],
+  ["And", "the", "soreness", "shows", "up", "later."],
+  ["What", "exercise", "made", "you", "the", "most", "sore?"]
+ ]
+}

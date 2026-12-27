@@ -15,9 +15,9 @@ const {S, word: W} = T;
 const back = T.speechEnd + 0.1; // the pull-back starts
 export const MACRO_SECONDS = Math.ceil((back + 2.1) * 30) / 30;
 
-const LIME = '#8CF046';
-const FONT = '"Barlow Condensed", sans-serif';
-const FLOOR = 1500;
+export const LIME = '#8CF046';
+export const FONT = '"Barlow Condensed", sans-serif';
+export const FLOOR = 1500;
 const FIG = {x: 390, scale: 1.25};
 const REP = 2.1;
 const flexAt = (t: number) => kf(((t % REP) + REP) % REP, [[0, 90], [0.12, 90], [0.85, 4], [1.05, 4], [1.95, 90], [REP, 90]]);
@@ -26,7 +26,7 @@ const world = (p: P2): P2 => ({x: FIG.x + FIG.scale * p.x, y: FLOOR + FIG.scale 
 // ── camera ──────────────────────────────────────────────────────────────
 const dive1 = W(1, 'triceps') - 0.12;
 const dive2 = S(3) - 0.2;
-const inOut = (x: number) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
+export const inOut = (x: number) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
 const lin = (x: number) => x;
 const END = MACRO_SECONDS;
 /** natural log of the zoom: equal steps feel like equal speed */
@@ -45,16 +45,16 @@ const logZoom = (t: number) =>
 const ARM = {x: -14, y: 84};
 const HOME = {x: 540, y: 960};
 
-const Texture: React.FC<{src: string; scale: number; k: number; sx?: number; sy?: number; bright?: number; /** texture x that the camera aims at */ aim?: number; children?: React.ReactNode}> = ({src, scale, k, sx = 1, sy = 1, bright = 1, aim = 1000, children}) =>
+export const Texture: React.FC<{src: string; scale: number; k: number; sx?: number; sy?: number; bright?: number; saturate?: number; /** texture x that the camera aims at */ aim?: number; children?: React.ReactNode}> = ({src, scale, k, sx = 1, sy = 1, bright = 1, saturate = 1, aim = 1000, children}) =>
   k <= 0.002 ? null : (
     <div style={{position: 'absolute', left: 540 - aim, top: 960 - 1600, width: 2000, height: 3200, opacity: k, transformOrigin: `${aim}px 1600px`, transform: `scale(${scale * sx}, ${scale * sy})`}}>
-      <Img src={staticFile(`textures/${src}.webp`)} style={{position: 'absolute', inset: 0, width: 2000, height: 3200, filter: `brightness(${bright})`}} />
+      <Img src={staticFile(`textures/${src}.webp`)} style={{position: 'absolute', inset: 0, width: 2000, height: 3200, filter: `brightness(${bright})${saturate === 1 ? '' : ` saturate(${saturate})`}`}} />
       {children}
     </div>
   );
 
 /** A pulse of light running along a line, additively blended. */
-const Pull: React.FC<{x: number; t: number; speed: number; offset: number; k: number; w: number}> = ({x, t, speed, offset, k, w}) => {
+export const Pull: React.FC<{x: number; t: number; speed: number; offset: number; k: number; w: number}> = ({x, t, speed, offset, k, w}) => {
   const y = 3600 - (((t * speed + offset) % 1) + 1) % 1 * 4000;
   return (
     <div style={{position: 'absolute', left: x - 40, top: 0, width: 80, height: 3200, opacity: k, mixBlendMode: 'screen', WebkitMaskImage: 'linear-gradient(transparent 12%, #000 32%, #000 68%, transparent 88%)'}}>
@@ -82,13 +82,34 @@ const Dumbbells: React.FC = () => (
   </g>
 );
 
+/** The gym: slatted wall, green light, blurred rack, rubber floor. */
+export const Room: React.FC<{rack?: boolean}> = ({rack = true}) => (
+    <>
+      {/* wall, light and floor */}
+      <rect x={-600} y={-400} width={2300} height={FLOOR + 400} fill="url(#wall)" />
+      <g>
+        {Array.from({length: 24}, (_, i) => (
+          <g key={i}>
+            <rect x={-560 + i * 92} y={-400} width={5} height={FLOOR + 400} fill="#020302" opacity={0.75} />
+            <rect x={-555 + i * 92} y={-400} width={1.6} height={FLOOR + 400} fill="#6C7D72" opacity={0.16} />
+          </g>
+        ))}
+      </g>
+      <ellipse cx={470} cy={900} rx={760} ry={800} fill="url(#halo)" />
+      {rack ? <Dumbbells /> : null}
+      <rect x={-600} y={FLOOR - 8} width={2300} height={1000} fill="url(#floor)" />
+      <rect x={-600} y={FLOOR - 9} width={2300} height={2} fill="#5D6E63" opacity={0.35} />
+      <ellipse cx={560} cy={FLOOR + 60} rx={640} ry={105} fill="url(#pool)" />
+    </>
+);
+
 const PLATES = 14;
 const PH = 34;
 const STACK_X = 868;
 const STACK_TOP = FLOOR - 40 - PLATES * PH;
 const USED = 8;
 
-const Pulley: React.FC<{x: number; y: number; r: number; turn: number}> = ({x, y, r, turn}) => (
+export const Pulley: React.FC<{x: number; y: number; r: number; turn: number}> = ({x, y, r, turn}) => (
   <g transform={`translate(${x} ${y})`}>
     <circle r={r + 5} fill="#050706" opacity={0.7} cy={5} />
     <circle r={r} fill="url(#wheel)" stroke="#59645D" strokeWidth={2} />
@@ -141,21 +162,7 @@ const Gym: React.FC<{t: number}> = ({t}) => {
   const pinY = STACK_TOP + (USED - 1) * PH + PH / 2 - 1.5 - lift;
   return (
     <>
-      {/* wall, light and floor */}
-      <rect x={-600} y={-400} width={2300} height={FLOOR + 400} fill="url(#wall)" />
-      <g>
-        {Array.from({length: 24}, (_, i) => (
-          <g key={i}>
-            <rect x={-560 + i * 92} y={-400} width={5} height={FLOOR + 400} fill="#020302" opacity={0.75} />
-            <rect x={-555 + i * 92} y={-400} width={1.6} height={FLOOR + 400} fill="#6C7D72" opacity={0.16} />
-          </g>
-        ))}
-      </g>
-      <ellipse cx={470} cy={900} rx={760} ry={800} fill="url(#halo)" />
-      <Dumbbells />
-      <rect x={-600} y={FLOOR - 8} width={2300} height={1000} fill="url(#floor)" />
-      <rect x={-600} y={FLOOR - 9} width={2300} height={2} fill="#5D6E63" opacity={0.35} />
-      <ellipse cx={560} cy={FLOOR + 60} rx={640} ry={105} fill="url(#pool)" />
+      <Room />
 
       {/* machine */}
       <ellipse cx={STACK_X} cy={FLOOR + 12} rx={190} ry={20} fill="#000" opacity={0.7} filter="url(#soft)" />
@@ -219,7 +226,7 @@ const Muscle: React.FC<{bright: number; bulge: number}> = ({bright, bulge}) => (
   <image href={staticFile('textures/muscle.webp')} x={ARM.x - 21 * bulge} y={ARM.y - 57} width={42 * bulge} height={114} preserveAspectRatio="none" style={{filter: `brightness(${bright})`}} />
 );
 
-const Defs: React.FC = () => (
+export const Defs: React.FC = () => (
   <defs>
     <MannequinDefs />
     <filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation={7} /></filter>
@@ -286,7 +293,7 @@ const Captions: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Label: React.FC<{text: string; k: number; x: number; y: number; to: P2}> = ({text, k, x, y, to}) =>
+export const Label: React.FC<{text: string; k: number; x: number; y: number; to: P2}> = ({text, k, x, y, to}) =>
   k <= 0.01 ? null : (
     <div style={{position: 'absolute', inset: 0, opacity: Math.min(1, k * 2)}}>
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>

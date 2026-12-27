@@ -72,7 +72,14 @@ async def main():
     for li, tokens in enumerate(spec['lines']):
         toks = [(t, t, None) if isinstance(t, str) else (t[0], t[1], t[2] if len(t) > 2 else None) for t in tokens]
         spoken = ' '.join(s for _, s, _ in toks)
-        x, bounds = await synth(spoken, spec['rate'])
+        for attempt in range(5):  # the service sometimes drops a connection
+            try:
+                x, bounds = await synth(spoken, spec['rate'])
+                break
+            except edge_tts.exceptions.EdgeTTSException if hasattr(edge_tts.exceptions, 'EdgeTTSException') else Exception:
+                if attempt == 4:
+                    raise
+                await asyncio.sleep(2 + 3 * attempt)
         if spec.get('maxPause'):
             x, bounds = tighten(x, bounds, spec['maxPause'])
         # trim to voiced region

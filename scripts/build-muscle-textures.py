@@ -3,7 +3,7 @@ Procedural muscle textures for the macro zoom (no photos, no third-party art).
 
     python scripts/build-muscle-textures.py      # needs numpy + pillow
 
-Writes public/textures/{muscle,bundle,fibre}.webp. Every surface is a height
+Writes public/textures/{muscle,bundle,fibre,cell1-3}.webp. Every surface is a height
 field that is lit from the upper left, so the three scales share one light.
 """
 from concurrent.futures import ProcessPoolExecutor
@@ -194,8 +194,33 @@ def fibre():
     save('fibre', rgb, vignette(h, w))
 
 
+def cell(seed):
+    """Immune cell: soft ruffled body with a darker lobed nucleus showing through."""
+    rng = np.random.default_rng(seed)
+    n = 640
+    y, x = (np.mgrid[0:n, 0:n].astype('f4') - n / 2) / (n / 2)
+    th, r = np.arctan2(y, x), np.hypot(x, y)
+    edge = 0.76 + sum(a * np.sin(k * th + p) for k, a, p in zip((2, 3, 5, 7, 11), (.055, .065, .045, .022, .008), rng.uniform(0, 6.28, 5)))
+    q = r / edge
+    dome = np.sqrt(np.clip(1 - q ** 2, 0, 1))
+    folds = noise(rng, n, n, 34, 34) * 9 + noise(rng, n, n, 15, 15) * 1.6
+    d, s = light(dome * 150 + folds * dome, 30)
+    base = mix(np.broadcast_to(C('DCE6DE'), (n, n, 3)), C('FFFFFF'), step(-1.5, 1.5, noise(rng, n, n, 60, 60)))
+    lobes = np.zeros((n, n), 'f4')
+    for k in range(3):
+        cx, cy = 0.24 * np.cos(k * 2.1 + seed), 0.24 * np.sin(k * 2.1 + seed)
+        lobes = np.maximum(lobes, 1 - step(0.16, 0.34, np.hypot(x - cx, y - cy)))
+    base = mix(base, C('7E4C86'), lobes * 0.72)
+    grain = step(1.7, 2.3, noise(rng, n, n, 6, 6)) * (1 - lobes)
+    base = mix(base, C('B58FB4'), grain * 0.45)
+    # soft, jelly-like: light wraps around and leaks through the thin rim
+    rgb = base * (0.44 + 0.62 * d[..., None]) + s[..., None] * 0.3
+    rgb += (step(0.72, 1.0, q) * 0.3)[..., None] * C('E6FFD8')
+    save(f'cell{seed}', rgb, 1 - step(0.955, 1.0, q))
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(3) as ex:
-        for j in [ex.submit(f) for f in (muscle, bundle, fibre)]:
+        for j in [ex.submit(f) for f in (muscle, bundle, fibre)] + [ex.submit(cell, k) for k in (1, 2, 3)]:
             j.result()

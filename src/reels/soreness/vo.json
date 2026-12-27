@@ -1,0 +1,506 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 6,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-soreness/vo-01.wav",
+   "text": "Lactic acid is not why you're sore.",
+   "duration": 1.98,
+   "words": [
+    {
+     "text": "Lactic",
+     "start": 0.0,
+     "end": 0.429
+    },
+    {
+     "text": "acid",
+     "start": 0.429,
+     "end": 0.783
+    },
+    {
+     "text": "is",
+     "start": 0.783,
+     "end": 0.901
+    },
+    {
+     "text": "not",
+     "start": 0.901,
+     "end": 1.148
+    },
+    {
+     "text": "why",
+     "start": 1.148,
+     "end": 1.313
+    },
+    {
+     "text": "you're",
+     "start": 1.313,
+     "end": 1.478
+    },
+    {
+     "text": "sore.",
+     "start": 1.478,
+     "end": 1.915
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-soreness/vo-02.wav",
+   "text": "Scientists tested it in 1983.",
+   "duration": 2.37,
+   "words": [
+    {
+     "text": "Scientists",
+     "start": 0.0,
+     "end": 0.725
+    },
+    {
+     "text": "tested",
+     "start": 0.725,
+     "end": 1.091
+    },
+    {
+     "text": "it",
+     "start": 1.091,
+     "end": 1.221
+    },
+    {
+     "text": "in",
+     "start": 1.221,
+     "end": 1.362
+    },
+    {
+     "text": "1983.",
+     "start": 1.362,
+     "end": 2.329
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-soreness/vo-03.wav",
+   "text": "The same people ran 45 minutes, once flat, once downhill.",
+   "duration": 3.84,
+   "words": [
+    {
+     "text": "The",
+     "start": 0.0,
+     "end": 0.08
+    },
+    {
+     "text": "same",
+     "start": 0.08,
+     "end": 0.375
+    },
+    {
+     "text": "people",
+     "start": 0.375,
+     "end": 0.694
+    },
+    {
+     "text": "ran",
+     "start": 0.694,
+     "end": 0.941
+    },
+    {
+     "text": "45",
+     "start": 0.941,
+     "end": 1.519
+    },
+    {
+     "text": "minutes,",
+     "start": 1.519,
+     "end": 2.073
+    },
+    {
+     "text": "once",
+     "start": 2.073,
+     "end": 2.38
+    },
+    {
+     "text": "flat,",
+     "start": 2.38,
+     "end": 2.922
+    },
+    {
+     "text": "once",
+     "start": 2.922,
+     "end": 3.217
+    },
+    {
+     "text": "downhill.",
+     "start": 3.217,
+     "end": 3.795
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-soreness/vo-04.wav",
+   "text": "Flat running raised their lactic acid.",
+   "duration": 2.13,
+   "words": [
+    {
+     "text": "Flat",
+     "start": 0.0,
+     "end": 0.377
+    },
+    {
+     "text": "running",
+     "start": 0.377,
+     "end": 0.707
+    },
+    {
+     "text": "raised",
+     "start": 0.707,
+     "end": 1.049
+    },
+    {
+     "text": "their",
+     "start": 1.049,
+     "end": 1.179
+    },
+    {
+     "text": "lactic",
+     "start": 1.179,
+     "end": 1.604
+    },
+    {
+     "text": "acid.",
+     "start": 1.604,
+     "end": 2.063
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-soreness/vo-05.wav",
+   "text": "But no real soreness.",
+   "duration": 1.36,
+   "words": [
+    {
+     "text": "But",
+     "start": 0.0,
+     "end": 0.136
+    },
+    {
+     "text": "no",
+     "start": 0.136,
+     "end": 0.407
+    },
+    {
+     "text": "real",
+     "start": 0.407,
+     "end": 0.655
+    },
+    {
+     "text": "soreness.",
+     "start": 0.655,
+     "end": 1.303
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-soreness/vo-06.wav",
+   "text": "Downhill running didn't raise it.",
+   "duration": 1.62,
+   "words": [
+    {
+     "text": "Downhill",
+     "start": 0.0,
+     "end": 0.525
+    },
+    {
+     "text": "running",
+     "start": 0.525,
+     "end": 0.796
+    },
+    {
+     "text": "didn't",
+     "start": 0.796,
+     "end": 1.044
+    },
+    {
+     "text": "raise",
+     "start": 1.044,
+     "end": 1.303
+    },
+    {
+     "text": "it.",
+     "start": 1.303,
+     "end": 1.516
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/reel-soreness/vo-07.wav",
+   "text": "And later, they were sore.",
+   "duration": 1.52,
+   "words": [
+    {
+     "text": "And",
+     "start": 0.0,
+     "end": 0.136
+    },
+    {
+     "text": "later,",
+     "start": 0.136,
+     "end": 0.714
+    },
+    {
+     "text": "they",
+     "start": 0.714,
+     "end": 0.843
+    },
+    {
+     "text": "were",
+     "start": 0.843,
+     "end": 0.997
+    },
+    {
+     "text": "sore.",
+     "start": 0.997,
+     "end": 1.48
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-soreness/vo-08.wav",
+   "text": "So what hurts?",
+   "duration": 0.98,
+   "words": [
+    {
+     "text": "So",
+     "start": 0.0,
+     "end": 0.218
+    },
+    {
+     "text": "what",
+     "start": 0.218,
+     "end": 0.395
+    },
+    {
+     "text": "hurts?",
+     "start": 0.395,
+     "end": 0.902
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-soreness/vo-09.wav",
+   "text": "Downhill, your muscles work while they lengthen.",
+   "duration": 2.46,
+   "words": [
+    {
+     "text": "Downhill,",
+     "start": 0.0,
+     "end": 0.739
+    },
+    {
+     "text": "your",
+     "start": 0.739,
+     "end": 0.857
+    },
+    {
+     "text": "muscles",
+     "start": 0.857,
+     "end": 1.27
+    },
+    {
+     "text": "work",
+     "start": 1.27,
+     "end": 1.565
+    },
+    {
+     "text": "while",
+     "start": 1.565,
+     "end": 1.753
+    },
+    {
+     "text": "they",
+     "start": 1.753,
+     "end": 1.883
+    },
+    {
+     "text": "lengthen.",
+     "start": 1.883,
+     "end": 2.378
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/reel-soreness/vo-10.wav",
+   "text": "That can cause tiny damage inside your fibers.",
+   "duration": 2.7,
+   "words": [
+    {
+     "text": "That",
+     "start": 0.0,
+     "end": 0.207
+    },
+    {
+     "text": "can",
+     "start": 0.207,
+     "end": 0.36
+    },
+    {
+     "text": "cause",
+     "start": 0.36,
+     "end": 0.678
+    },
+    {
+     "text": "tiny",
+     "start": 0.678,
+     "end": 1.009
+    },
+    {
+     "text": "damage",
+     "start": 1.009,
+     "end": 1.433
+    },
+    {
+     "text": "inside",
+     "start": 1.433,
+     "end": 1.905
+    },
+    {
+     "text": "your",
+     "start": 1.905,
+     "end": 2.011
+    },
+    {
+     "text": "fibers.",
+     "start": 2.011,
+     "end": 2.636
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "file": "audio/reel-soreness/vo-11.wav",
+   "text": "Then your body starts the repair.",
+   "duration": 1.72,
+   "words": [
+    {
+     "text": "Then",
+     "start": 0.0,
+     "end": 0.193
+    },
+    {
+     "text": "your",
+     "start": 0.193,
+     "end": 0.346
+    },
+    {
+     "text": "body",
+     "start": 0.346,
+     "end": 0.688
+    },
+    {
+     "text": "starts",
+     "start": 0.688,
+     "end": 1.054
+    },
+    {
+     "text": "the",
+     "start": 1.054,
+     "end": 1.148
+    },
+    {
+     "text": "repair.",
+     "start": 1.148,
+     "end": 1.679
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "file": "audio/reel-soreness/vo-12.wav",
+   "text": "And the soreness shows up later.",
+   "duration": 1.55,
+   "words": [
+    {
+     "text": "And",
+     "start": 0.0,
+     "end": 0.099
+    },
+    {
+     "text": "the",
+     "start": 0.099,
+     "end": 0.205
+    },
+    {
+     "text": "soreness",
+     "start": 0.205,
+     "end": 0.606
+    },
+    {
+     "text": "shows",
+     "start": 0.606,
+     "end": 0.948
+    },
+    {
+     "text": "up",
+     "start": 0.948,
+     "end": 1.089
+    },
+    {
+     "text": "later.",
+     "start": 1.089,
+     "end": 1.514
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "file": "audio/reel-soreness/vo-13.wav",
+   "text": "What exercise made you the most sore?",
+   "duration": 1.87,
+   "words": [
+    {
+     "text": "What",
+     "start": 0.0,
+     "end": 0.193
+    },
+    {
+     "text": "exercise",
+     "start": 0.193,
+     "end": 0.806
+    },
+    {
+     "text": "made",
+     "start": 0.806,
+     "end": 0.995
+    },
+    {
+     "text": "you",
+     "start": 0.995,
+     "end": 1.089
+    },
+    {
+     "text": "the",
+     "start": 1.089,
+     "end": 1.172
+    },
+    {
+     "text": "most",
+     "start": 1.172,
+     "end": 1.443
+    },
+    {
+     "text": "sore?",
+     "start": 1.443,
+     "end": 1.844
+    }
+   ]
+  }
+ ]
+}
