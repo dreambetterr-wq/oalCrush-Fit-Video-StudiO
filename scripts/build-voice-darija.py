@@ -39,6 +39,25 @@ async def synth(text, rate):
     return np.frombuffer(raw, '<f4').copy(), bounds
 
 
+def tighten(x, bounds, limit):
+    """Shorten every silence inside a line to `limit` seconds and move the word times with it."""
+    n = int(SR * HOP)
+    fr = len(x) // n
+    db = 20 * np.log10(np.sqrt(np.mean(x[: fr * n].reshape(fr, n) ** 2, 1)) + 1e-9)
+    v = np.where(db > db.max() - 42)[0]
+    cuts = []
+    for a, b in zip(v[:-1], v[1:]):
+        extra = (b - a - 1) * HOP - limit
+        if extra > 0.01:
+            mid = (a + 1 + b) / 2 * HOP
+            cuts.append((mid - extra / 2, mid + extra / 2))
+    keep = np.ones(len(x), bool)
+    for a, b in cuts:
+        keep[int(a * SR): int(b * SR)] = False
+    shift = lambda t: t - sum(max(0.0, min(t, b) - a) for a, b in cuts)
+    return x[keep], [(shift(a), shift(b), w) for a, b, w in bounds]
+
+
 def write_wav(path, x):
     pcm = (np.clip(x, -1, 1) * 32767).astype('<i2')
     with wave.open(str(path), 'wb') as w:
@@ -54,6 +73,8 @@ async def main():
         toks = [(t, t, None) if isinstance(t, str) else (t[0], t[1], t[2] if len(t) > 2 else None) for t in tokens]
         spoken = ' '.join(s for _, s, _ in toks)
         x, bounds = await synth(spoken, spec['rate'])
+        if spec.get('maxPause'):
+            x, bounds = tighten(x, bounds, spec['maxPause'])
         # trim to voiced region
         n = int(SR * HOP)
         fr = len(x) // n

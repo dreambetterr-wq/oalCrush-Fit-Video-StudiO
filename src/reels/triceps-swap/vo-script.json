@@ -1,6 +1,7 @@
 {
  "voice": "en-US-ChristopherNeural",
  "rate": 12,
+ "maxPause": 0.4,
  "audioDir": "audio/reel-triceps-swap",
  "manifest": "src/reels/triceps-swap/vo.json",
  "lines": [
@@ -11,6 +12,7 @@
   ["Overhead:"],
   ["Plus", "twenty."],
   ["Why?", "Arms", "down,", "the", "long", "head", "is", "short.", "Arms", "up,", "it's", "stretched."],
-  ["So", "next", "arm", "day,", "go", "overhead."]
+  ["So", "next", "arm", "day,", "go", "overhead."],
+  ["Would", "you", "swap", "your", "pushdowns?"]
  ]
 }

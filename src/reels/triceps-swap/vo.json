@@ -7,7 +7,7 @@
    "id": 1,
    "file": "audio/reel-triceps-swap/vo-01.wav",
    "text": "Swap this triceps exercise. Your arms may grow more.",
-   "duration": 3.96,
+   "duration": 3.5,
    "words": [
     {
      "text": "Swap",
@@ -31,28 +31,28 @@
     },
     {
      "text": "Your",
-     "start": 2.541,
-     "end": 2.798
+     "start": 2.081,
+     "end": 2.338
     },
     {
      "text": "arms",
-     "start": 2.798,
-     "end": 3.144
+     "start": 2.338,
+     "end": 2.684
     },
     {
      "text": "may",
-     "start": 3.144,
-     "end": 3.311
+     "start": 2.684,
+     "end": 2.851
     },
     {
      "text": "grow",
-     "start": 3.311,
-     "end": 3.523
+     "start": 2.851,
+     "end": 3.063
     },
     {
      "text": "more.",
-     "start": 3.523,
-     "end": 3.925
+     "start": 3.063,
+     "end": 3.465
     }
    ]
   },
@@ -60,7 +60,7 @@
    "id": 2,
    "file": "audio/reel-triceps-swap/vo-02.wav",
    "text": "21 people. One arm did pushdowns. The other went overhead.",
-   "duration": 5.07,
+   "duration": 4.15,
    "words": [
     {
      "text": "21",
@@ -74,43 +74,43 @@
     },
     {
      "text": "One",
-     "start": 1.668,
-     "end": 1.969
+     "start": 1.198,
+     "end": 1.499
     },
     {
      "text": "arm",
-     "start": 1.969,
-     "end": 2.237
+     "start": 1.499,
+     "end": 1.767
     },
     {
      "text": "did",
-     "start": 2.237,
-     "end": 2.416
+     "start": 1.767,
+     "end": 1.946
     },
     {
      "text": "pushdowns.",
-     "start": 2.416,
-     "end": 3.391
+     "start": 1.946,
+     "end": 2.921
     },
     {
      "text": "The",
-     "start": 3.911,
-     "end": 4.056
+     "start": 2.991,
+     "end": 3.136
     },
     {
      "text": "other",
-     "start": 4.056,
-     "end": 4.313
+     "start": 3.136,
+     "end": 3.393
     },
     {
      "text": "went",
-     "start": 4.313,
-     "end": 4.469
+     "start": 3.393,
+     "end": 3.549
     },
     {
      "text": "overhead.",
-     "start": 4.469,
-     "end": 5.005
+     "start": 3.549,
+     "end": 4.085
     }
    ]
   },
@@ -200,7 +200,7 @@
    "id": 7,
    "file": "audio/reel-triceps-swap/vo-07.wav",
    "text": "Why? Arms down, the long head is short. Arms up, it's stretched.",
-   "duration": 5.67,
+   "duration": 4.84,
    "words": [
     {
      "text": "Why?",
@@ -209,58 +209,58 @@
     },
     {
      "text": "Arms",
-     "start": 1.134,
-     "end": 1.502
+     "start": 0.713,
+     "end": 1.082
     },
     {
      "text": "down,",
-     "start": 1.502,
-     "end": 2.026
+     "start": 1.082,
+     "end": 1.606
     },
     {
      "text": "the",
-     "start": 2.026,
-     "end": 2.138
+     "start": 1.606,
+     "end": 1.718
     },
     {
      "text": "long",
-     "start": 2.138,
-     "end": 2.428
+     "start": 1.718,
+     "end": 2.008
     },
     {
      "text": "head",
-     "start": 2.428,
-     "end": 2.674
+     "start": 2.008,
+     "end": 2.254
     },
     {
      "text": "is",
-     "start": 2.674,
-     "end": 2.774
+     "start": 2.254,
+     "end": 2.354
     },
     {
      "text": "short.",
-     "start": 2.774,
-     "end": 3.482
+     "start": 2.354,
+     "end": 3.062
     },
     {
      "text": "Arms",
-     "start": 4.002,
-     "end": 4.415
+     "start": 3.172,
+     "end": 3.585
     },
     {
      "text": "up,",
-     "start": 4.415,
-     "end": 4.872
+     "start": 3.585,
+     "end": 4.042
     },
     {
      "text": "it's",
-     "start": 4.872,
-     "end": 5.051
+     "start": 4.042,
+     "end": 4.221
     },
     {
      "text": "stretched.",
-     "start": 5.051,
-     "end": 5.564
+     "start": 4.221,
+     "end": 4.734
     }
    ]
   },
@@ -299,6 +299,39 @@
      "text": "overhead.",
      "start": 1.463,
      "end": 2.021
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-triceps-swap/vo-09.wav",
+   "text": "Would you swap your pushdowns?",
+   "duration": 1.38,
+   "words": [
+    {
+     "text": "Would",
+     "start": 0.0,
+     "end": 0.101
+    },
+    {
+     "text": "you",
+     "start": 0.101,
+     "end": 0.201
+    },
+    {
+     "text": "swap",
+     "start": 0.201,
+     "end": 0.503
+    },
+    {
+     "text": "your",
+     "start": 0.503,
+     "end": 0.614
+    },
+    {
+     "text": "pushdowns?",
+     "start": 0.614,
+     "end": 1.317
     }
    ]
   }

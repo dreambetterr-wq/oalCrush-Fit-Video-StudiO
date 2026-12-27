@@ -26,6 +26,7 @@ for l in vo:
     t = end + cfg['gap'] + cfg['pauseAfter'].get(str(l['id']), 0)
 total = math.ceil((end + cfg['tail']) * 30) / 30
 weeks, push, over_end, hit, why, go = at[3], at[4], at[5] + vo[4]['duration'], at[6], at[7], at[8]
+ask, logo = at[9], end + 0.05  # closing question, logo reveal
 rng = np.random.default_rng(7)
 N = round(total * SR)
 T = np.arange(N) / SR
@@ -99,10 +100,10 @@ level = lambda *v: ramp(list(v))
 mix = (
     drone * level((0, .55), (weeks, .6), (push, .75), (over_end, .8), (hit, 1), (why, .7), (go, .9), (total, .6))
     + tension * level((0, .10), (weeks, .12), (push, .2), (push + S, .1), (over_end, .22), (over_end + S, 0), (hit, 0), (why, 0), (why + .4, .1), (go, .12), (go + S, 0), (total, 0))
-    + resolve * level((0, 0), (hit, 0), (hit + .3, .16), (why - .1, .1), (why + .2, 0), (go, 0), (go + .15, .2), (total, .14))
-    + pulse * level((0, .8), (weeks, .8), (hit, .8), (hit + S, 1.05), (why, 1), (why + S, .7), (go, .7), (go + S, 1.05), (total, 1))
-    + clock * level((0, .22), (weeks, .3), (push, .5), (push + S, .25), (over_end, .35), (why, .25), (total, .25))
-    + ost * level((0, .3), (weeks, .32), (push, .5), (push + S, .32), (over_end, .45), (why, .4), (why + S, .24), (go, .28), (go + S, .5), (total, .4))
+    + resolve * level((0, 0), (hit, 0), (hit + .3, .16), (why - .1, .1), (why + .2, 0), (go, 0), (go + .15, .2), (ask - .1, .16), (ask, .04), (logo, .04), (logo + .1, .26), (total, .12))
+    + pulse * level((0, .8), (weeks, .8), (hit, .8), (hit + S, 1.05), (why, 1), (why + S, .7), (go, .7), (go + S, 1.05), (ask, .8), (logo, .8), (logo + S, .7), (total, .8))
+    + clock * level((0, .22), (weeks, .3), (push, .5), (push + S, .25), (over_end, .35), (why, .25), (ask, .25), (logo, .4), (logo + S, .12), (total, .22))
+    + ost * level((0, .3), (weeks, .32), (push, .5), (push + S, .32), (over_end, .45), (why, .4), (why + S, .24), (go, .28), (go + S, .5), (ask, .35), (logo, .4), (logo + S, .2), (total, .3))
     + riser * 0.6
 )
 # full stop before "plus twenty"
@@ -154,4 +155,5 @@ slash = lambda e: hp(lp(rng.standard_normal(len(e)), 7000), 1500) * np.exp(-((e 
 hit_wav('hit-swap.wav', 0.7, 62, 110, 8, 38, slash, 0.42)
 hit_wav('hit-red.wav', 0.7, 52, 60, 7, 30, lambda e: 0.4 * np.sin(2 * np.pi * 155.56 * e) * np.exp(-e * 9), 0.42)
 bell = lambda e: sum(k * np.sin(2 * np.pi * q * e) for q, k in ((440, .35), (659.25, .3), (880, .25), (1318.5, .15))) * np.exp(-e * 3.2)
+hit_wav('hit-logo.wav', 1.9, 46, 50, 4, 60, lambda e: sum(k * np.sin(2 * np.pi * q * e) for q, k in ((440, .4), (554.37, .35), (659.25, .3), (1108.73, .15))) * np.exp(-e * 2.4), 0.4)
 hit_wav('hit-lime.wav', 1.6, 42, 95, 3.2, 20, bell, 0.62)
