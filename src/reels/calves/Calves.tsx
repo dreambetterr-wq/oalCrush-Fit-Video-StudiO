@@ -2,7 +2,8 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {GlassLegs} from '../../mannequin2d/GlassLeg';
 import {heelPath, heelR} from '../../mannequin2d/glassLeg';
-import {Defs, FLOOR, FONT, LIME, Room} from '../macro-test/MacroTest';
+import {Defs, FLOOR, LIME, Room} from '../macro-test/MacroTest';
+import {kf} from '../voTimeline';
 import {Titles, w, type Title} from '../titles';
 
 /**
@@ -12,12 +13,10 @@ import {Titles, w, type Title} from '../titles';
  * the inner calf (medial gastrocnemius): top half (0 to +25 deg) +3.4%, full
  * rep (-25 to +25) +6.7%, bottom half (-25 to 0) +15.2%, p <= 0.009.
  *
- * Work in progress: only the hook of the glass-leg version exists. The still
- * shows the leg twice, stretched and shortened.
+ * Work in progress: this is the 4 s motion test of the glass leg.
  */
 export const CALVES_SECONDS = 4;
 const RED = '#FF3B3B';
-const TXT: React.CSSProperties = {position: 'absolute', fontFamily: FONT, fontWeight: 800, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap', textShadow: '0 3px 18px #000, 0 0 6px #000'};
 /** The step: a solid block; its edge sits right under the ball of the foot. */
 const Step: React.FC<{w?: number; h?: number; id: string}> = ({w: width = 150, h = 90, id}) => (
   <g>
@@ -55,36 +54,40 @@ const HeelArc: React.FC<{from: number; to: number; heel: number; ghost?: boolean
   );
 };
 
-const TITLES: Title[] = [{from: -1, to: 99, size: 150, rows: [[w('CALVES', -1)], [w("WON'T GROW?", -1, RED)]]}];
-const Z = 3.1;
-const Y = 1345;
-const PAIR = [
-  {x: 352, heel: -25, glow: 1, tag: 'HEEL DOWN'},
-  {x: 820, heel: 25, glow: 0, tag: 'HEEL UP'},
-];
+const TITLES: Title[] = [{from: -1, to: 99, size: 128, rows: [[w('CALVES', -1)], [w("WON'T GROW?", -1, RED)]]}];
+const Z = 3.2;
+const X = 655;
+const Y = 1404;
+/** two slow full reps, starting in the stretch */
+const REP = 2;
+const heelAt = (t: number) => {
+  const x = (((t / REP) % 1) + 1) % 1;
+  return kf(x, [[0, -25], [0.08, -25], [0.48, 25], [0.58, 25], [0.97, -25], [1, -25]]);
+};
 
-export const Calves: React.FC = () => {
+export const Calves: React.FC<{samples: number}> = ({samples}) => {
   const f = useCurrentFrame();
-  const t = f / 30;
+  const t = samples === 1 ? f / 30 : (Math.floor(f / samples) + ((f % samples) / samples) * 0.6) / 30;
+  const heel = heelAt(t);
+  const x = Math.max(0, Math.min(1, (2 - heel) / 24));
   return (
     <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
         <Defs />
-        <g style={{filter: 'blur(6px) brightness(1.15)'}}><g transform={`translate(540 ${Y + 160}) scale(1.35) translate(-400 ${-FLOOR})`}><Room /></g></g>
+        <g style={{filter: 'blur(6px) brightness(1.15)'}}><g transform={`translate(540 ${Y + 100}) scale(1.35) translate(-400 ${-FLOOR})`}><Room /></g></g>
         <radialGradient id="behind"><stop offset="0" stopColor="#2F7A4B" stopOpacity="0.55" /><stop offset="1" stopColor="#2F7A4B" stopOpacity="0" /></radialGradient>
-        {PAIR.map((p) => <ellipse key={p.x} cx={p.x - 70} cy={930} rx={300} ry={480} fill="url(#behind)" />)}
-        {PAIR.map((p, i) => <g key={p.x} transform={`translate(${p.x} ${Y}) scale(${Z})`}><Step id={`st${i}`} w={44} h={34} /></g>)}
+        <ellipse cx={X - 90} cy={960} rx={380} ry={520} fill="url(#behind)" />
+        <g transform={`translate(${X} ${Y}) scale(${Z})`}><Step id="st" w={150} h={40} /></g>
       </svg>
-      <AbsoluteFill style={{background: 'linear-gradient(rgba(3,5,4,0.97) 0%, rgba(3,5,4,0.94) 22%, rgba(3,5,4,0.8) 26%, rgba(3,5,4,0) 32%, rgba(3,5,4,0) 76%, rgba(3,5,4,0.85) 88%)'}} />
-      <div style={{position: 'absolute', inset: 0, maskImage: 'linear-gradient(transparent 480px, #000 580px)'}}>
-        <GlassLegs t={t} legs={PAIR.map((p) => ({...p, y: Y, z: Z}))} />
+      <AbsoluteFill style={{background: 'linear-gradient(rgba(3,5,4,0.97) 0%, rgba(3,5,4,0.94) 20%, rgba(3,5,4,0.8) 25%, rgba(3,5,4,0) 32%, rgba(3,5,4,0) 76%, rgba(3,5,4,0.85) 88%)'}} />
+      <div style={{position: 'absolute', inset: 0, maskImage: 'linear-gradient(transparent 532px, rgba(0,0,0,0.5) 575px, #000 625px)'}}>
+        <GlassLegs t={t} legs={[{heel, glow: x * x * (3 - 2 * x), x: X, y: Y, z: Z}]} />
       </div>
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-        {PAIR.map((p) => <g key={p.x} transform={`translate(${p.x} ${Y}) scale(${Z})`}><HeelArc from={-25} to={25} heel={p.heel} r={16} /></g>)}
+        <g transform={`translate(${X} ${Y}) scale(${Z})`}><HeelArc from={-25} to={25} heel={heel} r={26} /></g>
       </svg>
       <AbsoluteFill key={f} style={{willChange: 'transform'}}>
         <Titles t={t} list={TITLES} />
-        {PAIR.map((p, i) => <div key={i} style={{...TXT, left: p.x - 270, width: 400, top: 1462, textAlign: 'center', fontSize: 56, color: i ? '#fff' : LIME}}>{p.tag}</div>)}
       </AbsoluteFill>
     </AbsoluteFill>
   );
