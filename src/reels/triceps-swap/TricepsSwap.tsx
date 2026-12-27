@@ -201,7 +201,7 @@ export const TricepsSwap: React.FC = () => {
   // ── camera ──
   const push = pr(t, s6 + 0.1, s6 + 1.1, 'power3.inOut') * (after ? 0 : 1);
   // the ending is one slow pull-back, from the question into the logo
-  const back = t >= s8 ? 0.08 - 0.13 * pr(t, s8, sLogo + 1.4, 'sine.inOut') : 0;
+  const back = t >= s8 ? -0.07 * pr(t, s8, sLogo + 1.4, 'sine.inOut') : 0;
   const punch = t >= hit && !solo ? 0.022 * Math.exp(-(t - hit) * 9) : 0; // short kick on the impact
   const z = 1 + back + punch + (0.34 + 0.05 * pr(t, s6 + 1.1, s7, 'none')) * push;
   const focus = {x: 540 + (505 - 540) * push, y: t >= s8 ? 500 : 860 + (800 - 860) * push};
@@ -221,6 +221,8 @@ export const TricepsSwap: React.FC = () => {
   const weekK = env(t, s3, s4, 0.12, 0.12);
   const week = Math.round(kf(t, [[s3 + 0.1, 1], [s4 - 0.3, 12, (x) => x]]));
   const data = after ? 0 : env(t, s4, s6 + 0.15, 0.25, 0.2);
+  // small print steps aside while the bright legs move through it, until the x-ray has darkened them
+  const small = 1 - env(t, s6 - 0.03, s6 + 1.15, 0.15, 0.25);
   const barA = pr(t, W(4, 'plus') - 0.02, W(4, 'plus') + 0.45);
   const barB = pr(t, hit, hit + 0.35);
 
@@ -328,7 +330,7 @@ export const TricepsSwap: React.FC = () => {
       <Label text="LONGER" x={Math.min(gB.a.x, gB.b.x) - 24} y={(gB.a.y + gB.b.y) / 2 - 24} k={kB} right />
 
       {/* scientific qualification, on screen for as long as the results are discussed */}
-      <div style={{...SMALL, top: 1434, fontSize: 36, opacity: env(t, W(4, 'plus'), s7, 0.2, 0.1)}}>Results from a 12-week study. Individual results vary.</div>
+      <div style={{...SMALL, top: 1434, fontSize: 36, opacity: small * env(t, W(4, 'plus'), s7, 0.2, 0.1)}}>Results from a 12-week study. Individual results vary.</div>
       {solo ? (
         <div style={{...SMALL, top: 1324, fontWeight: 800, fontSize: 60, lineHeight: 1.02, color: WHITE, opacity: pr(t, s7 + 0.1, s7 + 0.3)}}>
           TRAINING AT A <span style={{color: LIME}}>LONGER</span> LENGTH
@@ -338,7 +340,7 @@ export const TricepsSwap: React.FC = () => {
       ) : null}
 
       <Titles t={t} />
-      <div style={{...SMALL, top: 1484, fontSize: 30, opacity: 1 - dim}}>
+      <div style={{...SMALL, top: 1484, fontSize: 30, opacity: small * (1 - dim)}}>
         Maeo et al., 2023 · 21 untrained adults · 12 weeks · MRI
       </div>
       {dim > 0 ? (
