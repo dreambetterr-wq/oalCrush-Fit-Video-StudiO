@@ -64,7 +64,7 @@ const rep = (t: number, period: number) => {
 const SETS = [0, 1, 2].map((i) => S(4) - 0.05 + i * 1.02);
 const WORK = 0.62;
 const flexA = (t: number) => {
-  if (t > cut.g1 && t < cut.g2) {
+  if (t > cut.g1 && t < cut.g2 + 0.4) {
     const s = SETS.find((x) => t >= x && t < x + WORK);
     return s === undefined ? 90 : rep(t - s, WORK);
   }
@@ -78,7 +78,7 @@ const flexB = (t: number) => {
     if (t < start) return rep(t - start, 0.98);
     return kf(t, [[start, 90], [start + 0.55, 44], [fail, 38], [fail + 0.12, 40], [fail + 0.45, 90]]) + 1.5 * Math.sin(t * 95) * env(t, start + 0.3, fail + 0.2, 0.2, 0.2);
   }
-  return rep(t - cut.back - 0.1, 0.72);
+  return rep(Math.max(0, t - cut.back - 0.1), 0.72);
 };
 
 // ── camera ──────────────────────────────────────────────────────────────
@@ -273,7 +273,7 @@ const Gym: React.FC<{t: number}> = ({t}) => {
   const usedB = !later && t > cut.g1 ? MOVES.reduce((r, m) => (t < m.up + m.rise / 2 ? r : m.to), MOVES[0].from) + 1 : 8;
   // the machines leave the stage for the 16 men, the bars and the clocks
   const ghost = 1 - Math.max(pr(t, S(3) - 0.12, S(3) + 0.12) * (1 - pr(t, cut.g1, cut.g1 + 0.35)), pr(t, cut.out + 0.1, cut.out + 0.5));
-  const moving = t > cut.pin + 0.2 && t < cut.back + 0.25;
+  const moving = t > cut.pin + 0.2 && t < cut.back + 0.04;
   const pose = phonePose(t);
   return (
     <>
