@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {Mannequin2D, MannequinDefs, pushdownPose, solve, type P2} from '../../mannequin2d/Mannequin2D';
+import {Mannequin2D, MannequinDefs, pushdownPose, solve, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
 import {env, pr} from '../kit';
 import {buildVoTimeline, kf, type VoManifest} from '../voTimeline';
 import vo from './vo.json';
@@ -18,7 +18,7 @@ export const MACRO_SECONDS = Math.ceil((back + 2.1) * 30) / 30;
 export const LIME = '#8CF046';
 export const FONT = '"Barlow Condensed", sans-serif';
 export const FLOOR = 1500;
-const FIG = {x: 390, scale: 1.25};
+export const FIG = {x: 390, scale: 1.25};
 const REP = 2.1;
 const flexAt = (t: number) => kf(((t % REP) + REP) % REP, [[0, 90], [0.12, 90], [0.85, 4], [1.05, 4], [1.95, 90], [REP, 90]]);
 const world = (p: P2): P2 => ({x: FIG.x + FIG.scale * p.x, y: FLOOR + FIG.scale * p.y});
@@ -42,7 +42,7 @@ const logZoom = (t: number) =>
     [END, 0.02],
   ]);
 // the point on the triceps that every scale is centred on
-const ARM = {x: -14, y: 84};
+export const ARM = {x: -14, y: 84};
 const HOME = {x: 540, y: 960};
 
 export const Texture: React.FC<{src: string; scale: number; k: number; sx?: number; sy?: number; bright?: number; saturate?: number; /** texture x that the camera aims at */ aim?: number; children?: React.ReactNode}> = ({src, scale, k, sx = 1, sy = 1, bright = 1, saturate = 1, aim = 1000, children}) =>
@@ -64,7 +64,7 @@ export const Pull: React.FC<{x: number; t: number; speed: number; offset: number
   );
 };
 
-const Dumbbells: React.FC = () => (
+export const Dumbbells: React.FC = () => (
   <g filter="url(#soft)" opacity={0.9}>
     {[0, 1].map((r) => (
       <g key={r} transform={`translate(-60 ${905 + r * 190})`}>
@@ -105,9 +105,10 @@ export const Room: React.FC<{rack?: boolean}> = ({rack = true}) => (
 
 const PLATES = 14;
 const PH = 34;
-const STACK_X = 868;
+export const STACK_X = 868;
 const STACK_TOP = FLOOR - 40 - PLATES * PH;
-const USED = 8;
+/** centre of the pin hole in plate `row` (0 = top plate), stack at rest */
+export const holeY = (row: number) => STACK_TOP + row * PH + PH / 2 - 1.5;
 
 export const Pulley: React.FC<{x: number; y: number; r: number; turn: number}> = ({x, y, r, turn}) => (
   <g transform={`translate(${x} ${y})`}>
@@ -124,10 +125,32 @@ export const Pulley: React.FC<{x: number; y: number; r: number; turn: number}> =
   </g>
 );
 
-const Gym: React.FC<{t: number}> = ({t}) => {
-  const flex = flexAt(t);
-  const pose = pushdownPose(flex);
-  const {near} = solve(pose);
+const Gym: React.FC<{t: number}> = ({t}) => (
+  <>
+    <Room />
+    <Station t={t} flex={flexAt(t)} />
+  </>
+);
+
+type StationProps = {
+  t: number;
+  flex: number;
+  /** plates above the pin */
+  used?: number;
+  /** false while the pin is out: drawn by the caller */
+  pinIn?: boolean;
+  /** another pose: the bar then hangs free at the top */
+  pose?: Pose2D;
+  held?: React.ReactNode;
+  /** moves the athlete along the floor */
+  dx?: number;
+  glow?: number;
+};
+/** Cable machine with numbered plates and the athlete in front of it. */
+export const Station: React.FC<StationProps> = ({t, flex, used = 8, pinIn = true, pose: free, held, dx = 0, glow = 0}) => {
+  const USED = used;
+  const pose = free ?? pushdownPose(flex);
+  const {near} = solve(free ? pushdownPose(90) : pose);
   const hand = world(near.hand);
   const p1 = {x: 662, y: 560};
   const p2 = {x: STACK_X, y: 560};
@@ -142,7 +165,15 @@ const Gym: React.FC<{t: number}> = ({t}) => {
   const path = `M${hand.x} ${hand.y} L${entry.x} ${entry.y} A${R} ${R} 0 0 1 ${p1.x} ${p1.y - R} L${p2.x} ${p2.y - R} A${R} ${R} 0 0 1 ${p2.x + R} ${p2.y} L${p2.x + R} ${STACK_TOP - 34 - lift}`;
   const muscle = (
     <g transform={`translate(${solve(pose).shoulder.x} ${solve(pose).shoulder.y}) rotate(${-pose.nearArm.upper})`}>
+      {glow > 0 ? <ellipse cx={ARM.x} cy={ARM.y} rx={34} ry={66} fill="#FF3B3B" opacity={0.55 * glow} filter="url(#glow)" /> : null}
       <Muscle bright={0.85 + 0.4 * (1 - flex / 90)} bulge={1 + 0.1 * (1 - flex / 90)} />
+    </g>
+  );
+  const grip = (
+    <g transform={`translate(${near.hand.x} ${near.hand.y}) rotate(${free ? 0 : -near.foreDeg})`}>
+      <rect x={-36} y={-9} width={72} height={16} rx={8} fill="url(#steel)" stroke="#151917" strokeWidth={1.5} />
+      <rect x={-36} y={-9} width={20} height={16} rx={7} fill="#171C19" />
+      <rect x={16} y={-9} width={20} height={16} rx={7} fill="#171C19" />
     </g>
   );
   const plate = (i: number) => {
@@ -159,11 +190,9 @@ const Gym: React.FC<{t: number}> = ({t}) => {
       </g>
     );
   };
-  const pinY = STACK_TOP + (USED - 1) * PH + PH / 2 - 1.5 - lift;
+  const pinY = holeY(USED - 1) - lift;
   return (
     <>
-      <Room />
-
       {/* machine */}
       <ellipse cx={STACK_X} cy={FLOOR + 12} rx={190} ry={20} fill="#000" opacity={0.7} filter="url(#soft)" />
       <rect x={STACK_X + 96} y={470} width={42} height={FLOOR - 470} fill="url(#post)" />
@@ -185,7 +214,7 @@ const Gym: React.FC<{t: number}> = ({t}) => {
         {[-62, 62].map((dx) => <rect key={dx} x={STACK_X + dx - 13} y={STACK_TOP - 41} width={26} height={12} rx={3} fill="#1B211D" stroke="#66736B" />)}
         <rect x={STACK_X + R - 9} y={STACK_TOP - 56} width={18} height={28} rx={3} fill="url(#steel)" />
       </g>
-      <g>
+      <g opacity={pinIn ? 1 : 0}>
         <rect x={STACK_X} y={pinY - 3.5} width={112} height={7} rx={3.5} fill="url(#steel)" opacity={0} />
         <circle cx={STACK_X} cy={pinY} r={12} fill={LIME} filter="url(#glow)" opacity={0.55} />
         <circle cx={STACK_X} cy={pinY} r={10.5} fill="url(#pin)" stroke="#23420E" strokeWidth={1.5} />
@@ -202,19 +231,14 @@ const Gym: React.FC<{t: number}> = ({t}) => {
       <path d={path} fill="none" stroke="#F2FFE6" strokeWidth={4.4} strokeLinecap="round" pathLength={1} strokeDasharray="0.09 0.241" strokeDashoffset={-(1 - ((t * 0.9) % 0.331))} opacity={pull} />
 
       {/* athlete */}
-      <g transform={`translate(${FIG.x} ${FLOOR}) scale(${FIG.scale})`}>
+      {free ? <g transform={`translate(${FIG.x} ${FLOOR}) scale(${FIG.scale})`}>{grip}</g> : null}
+      <g transform={`translate(${FIG.x + dx} ${FLOOR}) scale(${FIG.scale})`}>
         {[2, 34].map((x) => <ellipse key={x} cx={x + 20} cy={4} rx={78} ry={10} fill="#000" opacity={0.75} filter="url(#soft)" />)}
         <Mannequin2D
           pose={pose}
           activation={0}
           muscle={muscle}
-          held={
-            <g transform={`translate(${near.hand.x} ${near.hand.y}) rotate(${-near.foreDeg})`}>
-              <rect x={-36} y={-9} width={72} height={16} rx={8} fill="url(#steel)" stroke="#151917" strokeWidth={1.5} />
-              <rect x={-36} y={-9} width={20} height={16} rx={7} fill="#171C19" />
-              <rect x={16} y={-9} width={20} height={16} rx={7} fill="#171C19" />
-            </g>
-          }
+          held={free ? held : grip}
         />
       </g>
     </>

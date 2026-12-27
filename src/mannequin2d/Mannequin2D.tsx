@@ -66,7 +66,7 @@ const C = {
 };
 
 // Limb art, drawn along +y from the joint with the front of the limb at +x.
-const ART = {
+export const ART = {
   upper: 'M-27 -4 C-34 34 -37 62 -29 96 C-25 116 -21 128 -19 140 A19 19 0 0 0 19 140 C22 118 31 92 29 62 C28 34 28 16 27 -4 A27 27 0 0 0 -27 -4 Z',
   upperShade: 'M-27 -4 C-34 34 -37 62 -29 96 C-25 116 -21 128 -19 140 L-6 150 C-8 116 -12 92 -12 62 C-12 30 -12 10 -8 -28 Z',
   deltoid: 'M-31 6 C-34 -18 -18 -35 2 -35 C24 -35 36 -16 34 10 C32 36 18 54 4 66 C-12 52 -28 32 -31 6 Z',

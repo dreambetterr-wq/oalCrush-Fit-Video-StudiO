@@ -3,6 +3,7 @@ import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame} from 'r
 import {Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
 import {env, pr} from '../kit';
 import {Defs, FONT, inOut, Label, LIME, Pull, Room, Texture} from '../macro-test/MacroTest';
+import {Titles, w, type Title} from '../titles';
 import {buildVoTimeline, kf, type VoManifest} from '../voTimeline';
 import {PACE, RAIL, runPose, stairsPose, stiffWalkPose, TREAD} from './poses';
 import vo from './vo.json';
@@ -353,9 +354,6 @@ const Fibre: React.FC<{t: number}> = ({t}) => {
 };
 
 // ── titles ──────────────────────────────────────────────────────────────
-type Word = {text: string; at: number; color?: string};
-type Title = {from: number; to: number; size?: number; rows: Word[][]};
-const w = (text: string, at: number, color?: string): Word => ({text, at, color});
 const TITLES: Title[] = [
   {from: -1, to: S(2) - 0.05, size: 118, rows: [[w('LACTIC ACID IS', -1), w('NOT', -1, LIME)], [w("WHY YOU'RE", -1), w('SORE', -1, RED)]]},
   {from: S(2), to: S(3) - 0.05, rows: [[w('SCIENTISTS', S(2)), w('TESTED', W(2, 'tested'))], [w('IT IN', W(2, 'it')), w('1983', W(2, '1983'), LIME)]]},
@@ -371,23 +369,6 @@ const TITLES: Title[] = [
   {from: S(12), to: W(13, 'DOMS') - 0.08, rows: [[w('SORENESS', W(12, 'soreness'), RED)], [w('SHOWS UP', W(12, 'shows')), w('LATER', W(12, 'later'))]]},
   {from: S(14) - 0.04, to: END + 1, size: 112, rows: [[w('WHAT', W(14, 'what')), w('EXERCISE', W(14, 'exercise'))], [w('MADE YOU THE', W(14, 'made'))], [w('MOST', W(14, 'most')), w('SORE?', W(14, 'sore'), RED)]]},
 ];
-const Titles: React.FC<{t: number}> = ({t}) => {
-  const p = TITLES.find((x) => t >= x.from && t < x.to);
-  if (!p) return null;
-  return (
-    <div style={{position: 'absolute', left: 90, width: 900, top: 254, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: p.size ?? 122, lineHeight: 0.96, color: '#fff', whiteSpace: 'nowrap', textShadow: '0 4px 26px rgba(0,0,0,0.9), 0 0 9px rgba(0,0,0,0.7)'}}>
-      {p.rows.map((row, r) => (
-        <div key={r}>
-          {row.map((x, i) => {
-            const k = x.at < 0 ? 1 : pr(t, x.at - 0.06, x.at + 0.1);
-            return <span key={i} style={{display: 'inline-block', marginRight: i < row.length - 1 ? '0.22em' : 0, visibility: k > 0 ? 'visible' : 'hidden', opacity: k, transform: `translateY(${(1 - k) * 22}px)`, color: x.color ?? '#fff'}}>{x.text}</span>;
-          })}
-        </div>
-      ))}
-    </div>
-  );
-};
-
 const Doms: React.FC<{t: number}> = ({t}) => {
   const at = W(13, 'DOMS') - 0.06;
   if (t < at || t >= S(14) - 0.06) return null;
@@ -500,7 +481,7 @@ export const Soreness: React.FC<{samples: number}> = ({samples}) => {
         <div style={{...SMALL, top: 372, fontWeight: 800, fontSize: 122, lineHeight: 0.96, opacity: env(t, W(3, 'ran'), S(4) - 0.1, 0.15, 0.1)}}><span style={{color: LIME}}>{minutes}</span> MINUTES</div>
       ) : null}
 
-      <Titles t={t} />
+      <Titles t={t} list={TITLES} />
       {t < cut.day2 ? <div style={{...SMALL, top: t < cut.mills ? 1462 : 1436, fontSize: 34}}>Schwane et al., 1983 · small study</div> : null}
       <div style={{...SMALL, top: t < cut.day2 ? 1477 : 1440, fontSize: 32, opacity: Math.max(fade(8, 30), gaugeA, gaugeB)}}>Illustration, not to scale</div>
       </AbsoluteFill>

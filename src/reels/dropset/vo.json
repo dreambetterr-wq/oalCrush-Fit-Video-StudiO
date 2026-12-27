@@ -1,0 +1,536 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 6,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-dropset/vo-01.wav",
+   "text": "Three sets, or one drop set?",
+   "duration": 2.03,
+   "words": [
+    {
+     "text": "Three",
+     "start": 0.0,
+     "end": 0.232
+    },
+    {
+     "text": "sets,",
+     "start": 0.232,
+     "end": 0.892
+    },
+    {
+     "text": "or",
+     "start": 0.892,
+     "end": 1.069
+    },
+    {
+     "text": "one",
+     "start": 1.069,
+     "end": 1.258
+    },
+    {
+     "text": "drop",
+     "start": 1.258,
+     "end": 1.541
+    },
+    {
+     "text": "set?",
+     "start": 1.541,
+     "end": 1.93
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-dropset/vo-02.wav",
+   "text": "Which grew more triceps?",
+   "duration": 1.33,
+   "words": [
+    {
+     "text": "Which",
+     "start": 0.0,
+     "end": 0.217
+    },
+    {
+     "text": "grew",
+     "start": 0.217,
+     "end": 0.382
+    },
+    {
+     "text": "more",
+     "start": 0.382,
+     "end": 0.559
+    },
+    {
+     "text": "triceps?",
+     "start": 0.559,
+     "end": 1.278
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-dropset/vo-03.wav",
+   "text": "Sixteen men did pushdowns for six weeks.",
+   "duration": 2.61,
+   "words": [
+    {
+     "text": "Sixteen",
+     "start": 0.0,
+     "end": 0.574
+    },
+    {
+     "text": "men",
+     "start": 0.574,
+     "end": 0.845
+    },
+    {
+     "text": "did",
+     "start": 0.845,
+     "end": 1.046
+    },
+    {
+     "text": "pushdowns",
+     "start": 1.046,
+     "end": 1.612
+    },
+    {
+     "text": "for",
+     "start": 1.612,
+     "end": 1.765
+    },
+    {
+     "text": "six",
+     "start": 1.765,
+     "end": 2.06
+    },
+    {
+     "text": "weeks.",
+     "start": 2.06,
+     "end": 2.555
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-dropset/vo-04.wav",
+   "text": "Group one: three normal sets.",
+   "duration": 1.97,
+   "words": [
+    {
+     "text": "Group",
+     "start": 0.0,
+     "end": 0.242
+    },
+    {
+     "text": "one:",
+     "start": 0.242,
+     "end": 0.761
+    },
+    {
+     "text": "three",
+     "start": 0.761,
+     "end": 1.044
+    },
+    {
+     "text": "normal",
+     "start": 1.044,
+     "end": 1.374
+    },
+    {
+     "text": "sets.",
+     "start": 1.374,
+     "end": 1.916
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-dropset/vo-05.wav",
+   "text": "Group two: just one drop set.",
+   "duration": 2.02,
+   "words": [
+    {
+     "text": "Group",
+     "start": 0.0,
+     "end": 0.242
+    },
+    {
+     "text": "two:",
+     "start": 0.242,
+     "end": 0.798
+    },
+    {
+     "text": "just",
+     "start": 0.798,
+     "end": 1.081
+    },
+    {
+     "text": "one",
+     "start": 1.081,
+     "end": 1.293
+    },
+    {
+     "text": "drop",
+     "start": 1.293,
+     "end": 1.576
+    },
+    {
+     "text": "set.",
+     "start": 1.576,
+     "end": 1.965
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-dropset/vo-06.wav",
+   "text": "Go to failure, lower the weight, keep going.",
+   "duration": 3.25,
+   "words": [
+    {
+     "text": "Go",
+     "start": 0.0,
+     "end": 0.138
+    },
+    {
+     "text": "to",
+     "start": 0.138,
+     "end": 0.256
+    },
+    {
+     "text": "failure,",
+     "start": 0.256,
+     "end": 1.001
+    },
+    {
+     "text": "lower",
+     "start": 1.293,
+     "end": 1.588
+    },
+    {
+     "text": "the",
+     "start": 1.588,
+     "end": 1.694
+    },
+    {
+     "text": "weight,",
+     "start": 1.694,
+     "end": 2.262
+    },
+    {
+     "text": "keep",
+     "start": 2.479,
+     "end": 2.727
+    },
+    {
+     "text": "going.",
+     "start": 2.727,
+     "end": 3.163
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/reel-dropset/vo-07.wav",
+   "text": "Guess before the scan.",
+   "duration": 1.3,
+   "words": [
+    {
+     "text": "Guess",
+     "start": 0.0,
+     "end": 0.232
+    },
+    {
+     "text": "before",
+     "start": 0.232,
+     "end": 0.586
+    },
+    {
+     "text": "the",
+     "start": 0.586,
+     "end": 0.692
+    },
+    {
+     "text": "scan.",
+     "start": 0.692,
+     "end": 1.199
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-dropset/vo-08.wav",
+   "text": "Three normal sets: plus five percent.",
+   "duration": 2.45,
+   "words": [
+    {
+     "text": "Three",
+     "start": 0.0,
+     "end": 0.271
+    },
+    {
+     "text": "normal",
+     "start": 0.271,
+     "end": 0.613
+    },
+    {
+     "text": "sets:",
+     "start": 0.613,
+     "end": 1.226
+    },
+    {
+     "text": "plus",
+     "start": 1.226,
+     "end": 1.533
+    },
+    {
+     "text": "five",
+     "start": 1.533,
+     "end": 1.839
+    },
+    {
+     "text": "percent.",
+     "start": 1.839,
+     "end": 2.382
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-dropset/vo-09.wav",
+   "text": "One drop set: plus ten percent.",
+   "duration": 2.25,
+   "words": [
+    {
+     "text": "One",
+     "start": 0.0,
+     "end": 0.22
+    },
+    {
+     "text": "drop",
+     "start": 0.22,
+     "end": 0.515
+    },
+    {
+     "text": "set:",
+     "start": 0.515,
+     "end": 1.071
+    },
+    {
+     "text": "plus",
+     "start": 1.071,
+     "end": 1.378
+    },
+    {
+     "text": "ten",
+     "start": 1.378,
+     "end": 1.625
+    },
+    {
+     "text": "percent.",
+     "start": 1.625,
+     "end": 2.168
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/reel-dropset/vo-10.wav",
+   "text": "But it was a small study.",
+   "duration": 1.34,
+   "words": [
+    {
+     "text": "But",
+     "start": 0.0,
+     "end": 0.099
+    },
+    {
+     "text": "it",
+     "start": 0.099,
+     "end": 0.193
+    },
+    {
+     "text": "was",
+     "start": 0.193,
+     "end": 0.346
+    },
+    {
+     "text": "a",
+     "start": 0.346,
+     "end": 0.417
+    },
+    {
+     "text": "small",
+     "start": 0.417,
+     "end": 0.794
+    },
+    {
+     "text": "study.",
+     "start": 0.794,
+     "end": 1.278
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "file": "audio/reel-dropset/vo-11.wav",
+   "text": "Across several studies, growth is about the same.",
+   "duration": 2.7,
+   "words": [
+    {
+     "text": "Across",
+     "start": 0.0,
+     "end": 0.382
+    },
+    {
+     "text": "several",
+     "start": 0.382,
+     "end": 0.712
+    },
+    {
+     "text": "studies,",
+     "start": 0.712,
+     "end": 1.408
+    },
+    {
+     "text": "growth",
+     "start": 1.408,
+     "end": 1.75
+    },
+    {
+     "text": "is",
+     "start": 1.75,
+     "end": 1.856
+    },
+    {
+     "text": "about",
+     "start": 1.856,
+     "end": 2.103
+    },
+    {
+     "text": "the",
+     "start": 2.103,
+     "end": 2.186
+    },
+    {
+     "text": "same.",
+     "start": 2.186,
+     "end": 2.622
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "file": "audio/reel-dropset/vo-12.wav",
+   "text": "Drop sets just take less time.",
+   "duration": 1.77,
+   "words": [
+    {
+     "text": "Drop",
+     "start": 0.0,
+     "end": 0.276
+    },
+    {
+     "text": "sets",
+     "start": 0.276,
+     "end": 0.629
+    },
+    {
+     "text": "just",
+     "start": 0.629,
+     "end": 0.842
+    },
+    {
+     "text": "take",
+     "start": 0.842,
+     "end": 1.054
+    },
+    {
+     "text": "less",
+     "start": 1.054,
+     "end": 1.301
+    },
+    {
+     "text": "time.",
+     "start": 1.301,
+     "end": 1.691
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "file": "audio/reel-dropset/vo-13.wav",
+   "text": "Send this to the friend who says he has no time to train.",
+   "duration": 2.78,
+   "words": [
+    {
+     "text": "Send",
+     "start": 0.0,
+     "end": 0.279
+    },
+    {
+     "text": "this",
+     "start": 0.279,
+     "end": 0.456
+    },
+    {
+     "text": "to",
+     "start": 0.456,
+     "end": 0.55
+    },
+    {
+     "text": "the",
+     "start": 0.55,
+     "end": 0.656
+    },
+    {
+     "text": "friend",
+     "start": 0.656,
+     "end": 0.975
+    },
+    {
+     "text": "who",
+     "start": 0.975,
+     "end": 1.105
+    },
+    {
+     "text": "says",
+     "start": 1.105,
+     "end": 1.388
+    },
+    {
+     "text": "he",
+     "start": 1.388,
+     "end": 1.482
+    },
+    {
+     "text": "has",
+     "start": 1.482,
+     "end": 1.671
+    },
+    {
+     "text": "no",
+     "start": 1.671,
+     "end": 1.871
+    },
+    {
+     "text": "time",
+     "start": 1.871,
+     "end": 2.166
+    },
+    {
+     "text": "to",
+     "start": 2.166,
+     "end": 2.237
+    },
+    {
+     "text": "train.",
+     "start": 2.237,
+     "end": 2.685
+    }
+   ]
+  }
+ ]
+}
