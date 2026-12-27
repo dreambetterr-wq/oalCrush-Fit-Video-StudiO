@@ -7,7 +7,7 @@ import sys
 import wave
 from pathlib import Path
 import numpy as np
-SR, OUT = 48000, Path('public/audio/reel-dropset')
+SR, OUT = 48000, Path(sys.argv[2] if len(sys.argv) > 2 else 'public/audio/reel-dropset')
 LEN = int(sys.argv[1]) / 30
 rng = np.random.default_rng(21)
 T = lambda s: np.arange(int(s * SR)) / SR

@@ -53,7 +53,7 @@ const spline = (pts: [number, number][]) => (y: number) => {
 
 export type Band = {top: number; bottom: number; back: (y: number) => number; front: (y: number) => number};
 /** everything in the knee frame (0,0 = knee joint, y runs down the shin) */
-export const rig = (heel: number) => {
+export const rig = (heel: number, grow = 0) => {
   const ankle = footTo(ANKLE, heel);
   const c = Math.cos(TILT * rad);
   const s = Math.sin(TILT * rad);
@@ -67,7 +67,7 @@ export const rig = (heel: number) => {
   // gastrocnemius: back of the thigh bone (above the knee) -> tendon
   const gT = -21;
   const gB = 113 + pull * 1.25;
-  const thick = lerp(21, 30, up);
+  const thick = lerp(21, 30, up) * (1 + grow); // grow = measured change in thickness
   const at = (v: number) => gT + (gB - gT) * v;
   const peak = lerp(0.52, 0.45, up);
   const gFront = spline([[at(0), -11], [at(0.16), -13], [at(peak), lerp(-15, -11, up)], [at(0.8), lerp(-17, -15.5, up)], [at(1), -20.5]]);
@@ -120,7 +120,10 @@ export const rig = (heel: number) => {
   };
   const bent = sstep(0, 0.6, up); // the hollow in front of the ankle opens as the heel rises
   const front = spline([[-230, 46], [-130, 42], [-70, 32], [-38, 26.5], [-13, 28], [6, 24.5], [24, 22.5], [60, 20], [110, 17], [142, 15.2], [152, lerp(17, 16.4, bent)], [160, lerp(21.5, 18.4, bent)], [165, lerp(28, 20.4, bent)], [169, lerp(38, 22.2, bent)], [173, lerp(52, 24, bent)], [240, 60]]);
-  return {heelBack, knee, ankle, toWorld, toKnee, ins, up, gastroc, soleus, tendon, back, front};
+  // where the calf is thickest
+  const py = at(peak);
+  const caliper = [toWorld({x: gastroc.back(py), y: py}), toWorld({x: gastroc.front(py), y: py})] as const;
+  return {caliper, heelBack, knee, ankle, toWorld, toKnee, ins, up, gastroc, soleus, tendon, back, front};
 };
 export type Rig = ReturnType<typeof rig>;
 
@@ -198,10 +201,10 @@ const fibre = (b: Band, u: number, v0: number, v1: number, n = 24) =>
     return {x: b.back(y) + (b.front(y) - b.back(y)) * q, y};
   });
 
-export type LegOptions = {heel: number; t: number; /** 0..1 light in the fibres */ glow: number; images: LegImages; /** device px per unit, sets the sharpness of the muscles */ z: number};
+export type LegOptions = {heel: number; grow?: number; t: number; /** 0..1 light in the fibres */ glow: number; images: LegImages; /** device px per unit, sets the sharpness of the muscles */ z: number};
 /** Draws the leg; the context must already map world units to the screen. */
-export const drawLeg = (ctx: CanvasRenderingContext2D, {heel, t, glow, images: I, z}: LegOptions) => {
-  const R = rig(heel);
+export const drawLeg = (ctx: CanvasRenderingContext2D, {heel, grow, t, glow, images: I, z}: LegOptions) => {
+  const R = rig(heel, grow);
   const F = (p: Pt): Pt => ({...footTo(p, heel), sharp: p.sharp});
   const shoe = smooth([
     ...[{x: -9, y: -33}, {x: -20, y: -42}, {x: -30, y: -50}, {x: -44, y: -50}, {x: -58, y: -44}, {x: -69, y: -33}, {x: -76, y: -21}, {x: -76.5, y: -9}, {x: -72, y: -1}, {x: -62, y: 0, sharp: true}, {x: -14, y: 0}].map(F),

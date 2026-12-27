@@ -47,8 +47,8 @@ export const Root: React.FC = () => (
       <Composition id="GCF-03-1230vsRunning-Darija" component={Reel1230} defaultProps={{lang: 'ary' as const}} durationInFrames={REEL_1230_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="GCF-04-OverheadVsPushdown" component={ReelTriceps} durationInFrames={Math.round(REEL_TRICEPS_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="triceps-swap" component={TricepsSwap} durationInFrames={Math.round(TRICEPS_SWAP_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
-      <Composition id="calves" component={Calves} defaultProps={{samples: 1}} durationInFrames={CALVES_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
-      <Composition id="calves-shutter" component={Calves} defaultProps={{samples: 9}} durationInFrames={CALVES_SECONDS * format.fps * 9} fps={format.fps} width={format.width} height={format.height} />
+      <Composition id="calves" component={Calves} defaultProps={{samples: 1}} durationInFrames={Math.round(CALVES_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
+      <Composition id="calves-shutter" component={Calves} defaultProps={{samples: 9}} durationInFrames={Math.round(CALVES_SECONDS * format.fps) * 9} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="dropset" component={DropSet} defaultProps={{samples: 1}} durationInFrames={Math.round(DROPSET_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="dropset-shutter" component={DropSet} defaultProps={{samples: 9}} durationInFrames={Math.round(DROPSET_SECONDS * format.fps) * 9} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="soreness" component={Soreness} defaultProps={{samples: 1}} durationInFrames={Math.round(SORENESS_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />

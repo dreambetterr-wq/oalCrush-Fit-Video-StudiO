@@ -1,0 +1,730 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-calves/vo-01.wav",
+   "text": "Calves won't grow?",
+   "duration": 1.01,
+   "words": [
+    {
+     "text": "Calves",
+     "start": 0.0,
+     "end": 0.338
+    },
+    {
+     "text": "won't",
+     "start": 0.338,
+     "end": 0.547
+    },
+    {
+     "text": "grow?",
+     "start": 0.547,
+     "end": 0.917
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-calves/vo-02.wav",
+   "text": "You may be training the wrong half.",
+   "duration": 1.8,
+   "words": [
+    {
+     "text": "You",
+     "start": 0.0,
+     "end": 0.151
+    },
+    {
+     "text": "may",
+     "start": 0.151,
+     "end": 0.325
+    },
+    {
+     "text": "be",
+     "start": 0.325,
+     "end": 0.464
+    },
+    {
+     "text": "training",
+     "start": 0.464,
+     "end": 0.881
+    },
+    {
+     "text": "the",
+     "start": 0.881,
+     "end": 0.973
+    },
+    {
+     "text": "wrong",
+     "start": 0.973,
+     "end": 1.263
+    },
+    {
+     "text": "half.",
+     "start": 1.263,
+     "end": 1.772
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-calves/vo-03.wav",
+   "text": "One study more than doubled calf growth.",
+   "duration": 2.16,
+   "words": [
+    {
+     "text": "One",
+     "start": 0.0,
+     "end": 0.247
+    },
+    {
+     "text": "study",
+     "start": 0.247,
+     "end": 0.571
+    },
+    {
+     "text": "more",
+     "start": 0.571,
+     "end": 0.814
+    },
+    {
+     "text": "than",
+     "start": 0.814,
+     "end": 0.965
+    },
+    {
+     "text": "doubled",
+     "start": 0.965,
+     "end": 1.3
+    },
+    {
+     "text": "calf",
+     "start": 1.3,
+     "end": 1.613
+    },
+    {
+     "text": "growth.",
+     "start": 1.613,
+     "end": 2.076
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-calves/vo-04.wav",
+   "text": "Same sets. Same reps. They only changed one thing.",
+   "duration": 3.49,
+   "words": [
+    {
+     "text": "Same",
+     "start": 0.0,
+     "end": 0.328
+    },
+    {
+     "text": "sets.",
+     "start": 0.328,
+     "end": 1.056
+    },
+    {
+     "text": "Same",
+     "start": 1.056,
+     "end": 1.472
+    },
+    {
+     "text": "reps.",
+     "start": 1.472,
+     "end": 1.97
+    },
+    {
+     "text": "They",
+     "start": 1.97,
+     "end": 2.132
+    },
+    {
+     "text": "only",
+     "start": 2.132,
+     "end": 2.387
+    },
+    {
+     "text": "changed",
+     "start": 2.387,
+     "end": 2.815
+    },
+    {
+     "text": "one",
+     "start": 2.815,
+     "end": 3.046
+    },
+    {
+     "text": "thing.",
+     "start": 3.046,
+     "end": 3.393
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-calves/vo-05.wav",
+   "text": "Forty-two young women trained calves for eight weeks.",
+   "duration": 2.7,
+   "words": [
+    {
+     "text": "Forty-two",
+     "start": 0.0,
+     "end": 0.465
+    },
+    {
+     "text": "young",
+     "start": 0.465,
+     "end": 0.72
+    },
+    {
+     "text": "women",
+     "start": 0.72,
+     "end": 1.009
+    },
+    {
+     "text": "trained",
+     "start": 1.009,
+     "end": 1.391
+    },
+    {
+     "text": "calves",
+     "start": 1.391,
+     "end": 1.796
+    },
+    {
+     "text": "for",
+     "start": 1.796,
+     "end": 1.981
+    },
+    {
+     "text": "eight",
+     "start": 1.981,
+     "end": 2.155
+    },
+    {
+     "text": "weeks.",
+     "start": 2.155,
+     "end": 2.641
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-calves/vo-06.wav",
+   "text": "Group one: only the top half.",
+   "duration": 1.9,
+   "words": [
+    {
+     "text": "Group",
+     "start": 0.0,
+     "end": 0.234
+    },
+    {
+     "text": "one:",
+     "start": 0.234,
+     "end": 0.732
+    },
+    {
+     "text": "only",
+     "start": 0.732,
+     "end": 0.998
+    },
+    {
+     "text": "the",
+     "start": 0.998,
+     "end": 1.114
+    },
+    {
+     "text": "top",
+     "start": 1.114,
+     "end": 1.392
+    },
+    {
+     "text": "half.",
+     "start": 1.392,
+     "end": 1.878
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/reel-calves/vo-07.wav",
+   "text": "Group two: full reps.",
+   "duration": 1.66,
+   "words": [
+    {
+     "text": "Group",
+     "start": 0.0,
+     "end": 0.256
+    },
+    {
+     "text": "two:",
+     "start": 0.256,
+     "end": 0.807
+    },
+    {
+     "text": "full",
+     "start": 0.811,
+     "end": 1.112
+    },
+    {
+     "text": "reps.",
+     "start": 1.112,
+     "end": 1.598
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-calves/vo-08.wav",
+   "text": "Group three: only the bottom half, where the heel drops and the calf stretches.",
+   "duration": 4.14,
+   "words": [
+    {
+     "text": "Group",
+     "start": 0.0,
+     "end": 0.236
+    },
+    {
+     "text": "three:",
+     "start": 0.236,
+     "end": 0.803
+    },
+    {
+     "text": "only",
+     "start": 0.803,
+     "end": 1.081
+    },
+    {
+     "text": "the",
+     "start": 1.081,
+     "end": 1.196
+    },
+    {
+     "text": "bottom",
+     "start": 1.196,
+     "end": 1.497
+    },
+    {
+     "text": "half,",
+     "start": 1.497,
+     "end": 2.041
+    },
+    {
+     "text": "where",
+     "start": 2.041,
+     "end": 2.192
+    },
+    {
+     "text": "the",
+     "start": 2.192,
+     "end": 2.273
+    },
+    {
+     "text": "heel",
+     "start": 2.273,
+     "end": 2.585
+    },
+    {
+     "text": "drops",
+     "start": 2.585,
+     "end": 3.002
+    },
+    {
+     "text": "and",
+     "start": 3.002,
+     "end": 3.129
+    },
+    {
+     "text": "the",
+     "start": 3.129,
+     "end": 3.21
+    },
+    {
+     "text": "calf",
+     "start": 3.21,
+     "end": 3.5
+    },
+    {
+     "text": "stretches.",
+     "start": 3.5,
+     "end": 4.101
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-calves/vo-09.wav",
+   "text": "Take a guess. One, two, or three?",
+   "duration": 3.73,
+   "words": [
+    {
+     "text": "Take",
+     "start": 0.0,
+     "end": 0.176
+    },
+    {
+     "text": "a",
+     "start": 0.176,
+     "end": 0.257
+    },
+    {
+     "text": "guess.",
+     "start": 0.257,
+     "end": 0.993
+    },
+    {
+     "text": "One,",
+     "start": 1.068,
+     "end": 1.665
+    },
+    {
+     "text": "two,",
+     "start": 1.877,
+     "end": 2.486
+    },
+    {
+     "text": "or",
+     "start": 2.746,
+     "end": 3.242
+    },
+    {
+     "text": "three?",
+     "start": 3.242,
+     "end": 3.659
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/reel-calves/vo-10.wav",
+   "text": "Top half? Plus three percent.",
+   "duration": 2.01,
+   "words": [
+    {
+     "text": "Top",
+     "start": 0.0,
+     "end": 0.244
+    },
+    {
+     "text": "half?",
+     "start": 0.244,
+     "end": 0.817
+    },
+    {
+     "text": "Plus",
+     "start": 0.817,
+     "end": 1.153
+    },
+    {
+     "text": "three",
+     "start": 1.153,
+     "end": 1.373
+    },
+    {
+     "text": "percent.",
+     "start": 1.373,
+     "end": 1.94
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "file": "audio/reel-calves/vo-11.wav",
+   "text": "Full reps? Almost seven.",
+   "duration": 1.83,
+   "words": [
+    {
+     "text": "Full",
+     "start": 0.0,
+     "end": 0.262
+    },
+    {
+     "text": "reps?",
+     "start": 0.262,
+     "end": 0.888
+    },
+    {
+     "text": "Almost",
+     "start": 0.888,
+     "end": 1.293
+    },
+    {
+     "text": "seven.",
+     "start": 1.293,
+     "end": 1.756
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "file": "audio/reel-calves/vo-12.wav",
+   "text": "Bottom half? Plus fifteen percent!",
+   "duration": 2.28,
+   "words": [
+    {
+     "text": "Bottom",
+     "start": 0.0,
+     "end": 0.259
+    },
+    {
+     "text": "half?",
+     "start": 0.259,
+     "end": 0.867
+    },
+    {
+     "text": "Plus",
+     "start": 0.867,
+     "end": 1.168
+    },
+    {
+     "text": "fifteen",
+     "start": 1.168,
+     "end": 1.631
+    },
+    {
+     "text": "percent!",
+     "start": 1.631,
+     "end": 2.175
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "file": "audio/reel-calves/vo-13.wav",
+   "text": "Why? A muscle loaded in the stretch may get a stronger signal to grow.",
+   "duration": 3.63,
+   "words": [
+    {
+     "text": "Why?",
+     "start": 0.0,
+     "end": 0.551
+    },
+    {
+     "text": "A",
+     "start": 0.551,
+     "end": 0.655
+    },
+    {
+     "text": "muscle",
+     "start": 0.655,
+     "end": 1.037
+    },
+    {
+     "text": "loaded",
+     "start": 1.037,
+     "end": 1.338
+    },
+    {
+     "text": "in",
+     "start": 1.338,
+     "end": 1.408
+    },
+    {
+     "text": "the",
+     "start": 1.408,
+     "end": 1.488
+    },
+    {
+     "text": "stretch",
+     "start": 1.488,
+     "end": 1.87
+    },
+    {
+     "text": "may",
+     "start": 1.87,
+     "end": 2.056
+    },
+    {
+     "text": "get",
+     "start": 2.056,
+     "end": 2.195
+    },
+    {
+     "text": "a",
+     "start": 2.195,
+     "end": 2.252
+    },
+    {
+     "text": "stronger",
+     "start": 2.252,
+     "end": 2.704
+    },
+    {
+     "text": "signal",
+     "start": 2.704,
+     "end": 3.074
+    },
+    {
+     "text": "to",
+     "start": 3.074,
+     "end": 3.19
+    },
+    {
+     "text": "grow.",
+     "start": 3.19,
+     "end": 3.572
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "file": "audio/reel-calves/vo-14.wav",
+   "text": "And that's the part most people rush.",
+   "duration": 1.92,
+   "words": [
+    {
+     "text": "And",
+     "start": 0.0,
+     "end": 0.117
+    },
+    {
+     "text": "that's",
+     "start": 0.117,
+     "end": 0.395
+    },
+    {
+     "text": "the",
+     "start": 0.395,
+     "end": 0.499
+    },
+    {
+     "text": "part",
+     "start": 0.499,
+     "end": 0.788
+    },
+    {
+     "text": "most",
+     "start": 0.788,
+     "end": 1.066
+    },
+    {
+     "text": "people",
+     "start": 1.066,
+     "end": 1.39
+    },
+    {
+     "text": "rush.",
+     "start": 1.39,
+     "end": 1.818
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "file": "audio/reel-calves/vo-15.wav",
+   "text": "So on every rep, let your heel sink, pause, then push.",
+   "duration": 5.08,
+   "words": [
+    {
+     "text": "So",
+     "start": 0.0,
+     "end": 0.282
+    },
+    {
+     "text": "on",
+     "start": 0.282,
+     "end": 0.444
+    },
+    {
+     "text": "every",
+     "start": 0.444,
+     "end": 0.699
+    },
+    {
+     "text": "rep,",
+     "start": 0.699,
+     "end": 1.238
+    },
+    {
+     "text": "let",
+     "start": 1.625,
+     "end": 1.798
+    },
+    {
+     "text": "your",
+     "start": 1.798,
+     "end": 1.949
+    },
+    {
+     "text": "heel",
+     "start": 1.949,
+     "end": 2.215
+    },
+    {
+     "text": "sink,",
+     "start": 2.215,
+     "end": 2.893
+    },
+    {
+     "text": "pause,",
+     "start": 3.2,
+     "end": 3.925
+    },
+    {
+     "text": "then",
+     "start": 4.258,
+     "end": 4.501
+    },
+    {
+     "text": "push.",
+     "start": 4.501,
+     "end": 5.01
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "file": "audio/reel-calves/vo-16.wav",
+   "text": "Send this to the friend with skinny calves.",
+   "duration": 2.13,
+   "words": [
+    {
+     "text": "Send",
+     "start": 0.0,
+     "end": 0.284
+    },
+    {
+     "text": "this",
+     "start": 0.284,
+     "end": 0.469
+    },
+    {
+     "text": "to",
+     "start": 0.469,
+     "end": 0.573
+    },
+    {
+     "text": "the",
+     "start": 0.573,
+     "end": 0.677
+    },
+    {
+     "text": "friend",
+     "start": 0.677,
+     "end": 1.001
+    },
+    {
+     "text": "with",
+     "start": 1.001,
+     "end": 1.14
+    },
+    {
+     "text": "skinny",
+     "start": 1.14,
+     "end": 1.464
+    },
+    {
+     "text": "calves.",
+     "start": 1.464,
+     "end": 2.066
+    }
+   ]
+  }
+ ]
+}
