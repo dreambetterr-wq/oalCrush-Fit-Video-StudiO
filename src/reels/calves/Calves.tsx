@@ -61,18 +61,25 @@ const heelOf = (i: number, t: number) => {
   // and stays down until "stretches" is said
   const down = W(8, 'drops') + 0.35;
   const up = W(8, 'stretches') + 0.4;
-  const at = i === 2 ? (t < down ? t - down : Math.max(0, t - up)) : t - cut.legs;
+  if (i === 2) {
+    // deep, up to a flat foot, a clear stop there, down again: never onto the toes
+    const at = t < down ? t - down : Math.max(0, t - up);
+    const x = (((at / 1.7) % 1) + 1) % 1;
+    return kf(x, [[0, -25], [0.08, -25], [0.42, 0], [0.62, 0], [0.96, -25], [1, -25]]) * (1 - calm(t));
+  }
+  const at = t - cut.legs;
   return lerp(r.from + (r.to - r.from) * wave(at, r.period), 0, calm(t));
 };
-const SINK = {a: W(15, 'let') + 0.05, b: W(15, 'sink') + 0.55, c: W(15, 'push') - 0.05, d: W(15, 'push') + 0.75};
+/** sink, hold about 1.4 s, push only to flat (0 degrees), stop, sink again: the bottom half of the study */
+const SINK = {a: W(15, 'let') + 0.05, b: W(15, 'sink') + 0.55, c: W(15, 'then') - 0.05, d: W(15, 'then') + 0.45, again: W(15, 'then') + 0.8};
 const quick = (t: number) => 1 + 24 * (0.5 - 0.5 * Math.cos((2 * Math.PI * (t - cut.back - 0.5)) / 0.62));
-/** the single big leg: hook, stretch under the zoom, skipped half, one perfect rep */
+/** the single big leg: hook, stretch under the zoom, skipped half, one perfect bottom-half rep */
 const heelBig = (t: number) => {
   if (t < cut.women) return -25 + 50 * wave(t, 2);
   if (t < cut.back + 0.35) return kf(t, [[cut.why, 0], [W(13, 'muscle'), 0], [W(13, 'loaded') + 0.75, -25]]) + (t > cut.dive ? 7 * (0.5 - 0.5 * Math.cos((2 * Math.PI * (t - cut.dive)) / 1.4)) : 0);
-  const q0 = S(15) - 0.05;
+  const q0 = S(15) - 0.45; // the demo starts flat and never goes above flat
   if (t < q0) return lerp(-20, quick(t), pr(t, cut.back + 0.35, cut.back + 0.6, 'power2.inOut'));
-  return kf(t, [[q0, quick(q0)], [q0 + 0.4, 25], [SINK.a, 25], [SINK.b, -25], [SINK.c, -25], [SINK.d, 25]]);
+  return kf(t, [[q0, quick(q0)], [q0 + 0.4, 0], [SINK.a, 0], [SINK.b, -25], [SINK.c, -25], [SINK.d, 0], [SINK.again, 0], [SINK.again + 0.6, -25]]);
 };
 const glowAt = (heel: number) => {
   const x = clamp((2 - heel) / 24);
@@ -81,6 +88,8 @@ const glowAt = (heel: number) => {
 
 // ── placement: every leg is put on screen by the ball of its foot ───────
 const BIG = {x: 655, y: 1404, z: 3.2};
+/** after the zoom the leg stands a little higher: the lowest heel position stays above y 1520 */
+const DEMO_Y = 1374;
 const COL = [210, 500, 790];
 const spot = (i: number, t: number) => {
   const k = calm(t);
@@ -106,10 +115,11 @@ const bigSpot = (t: number): LegSpot => {
   const heel = heelBig(t);
   const z = Math.exp(bigLogZ(t));
   const zooming = t > cut.why && t < cut.back + 0.9;
-  if (!zooming) return {heel, glow: glowAt(heel), x: BIG.x, y: BIG.y, z};
+  const y0 = t < cut.women ? BIG.y : DEMO_Y;
+  if (!zooming) return {heel, glow: glowAt(heel), x: BIG.x, y: y0, z};
   const c = calfOf(heel);
   const s2 = spot(2, cut.why);
-  const from = t < MID ? {x: s2.x + c.x * s2.z, y: s2.y + c.y * s2.z} : {x: BIG.x + c.x * z, y: BIG.y + c.y * z};
+  const from = t < MID ? {x: s2.x + c.x * s2.z, y: s2.y + c.y * s2.z} : {x: BIG.x + c.x * z, y: y0 + c.y * z};
   const k = t < MID ? pr(t, cut.why, cut.why + 0.75, 'power2.inOut') : 1 - pr(t, cut.back + 0.1, cut.back + 0.85, 'power2.inOut');
   const p = {x: lerp(from.x, 540, k), y: lerp(from.y, 950, k)};
   return {heel, glow: glowAt(heel), x: p.x - c.x * z, y: p.y - c.y * z, z, grow: t < MID ? 0.152 * (1 - pr(t, cut.why, cut.why + 0.7)) : 0};
@@ -126,29 +136,32 @@ const Step: React.FC<{w?: number; h?: number; id: string}> = ({w: width = 150, h
     <rect x={10} y={11} width={width - 26} height={2} rx={1} fill={LIME} opacity={0.65} />
   </g>
 );
-const arcD = (a: number, b: number, r: number) => {
-  const p = heelPath(a, r);
-  const q = heelPath(b, r);
+/** turns the arc so that its zero lies exactly on the level of a flat foot */
+const level = (r: number) => (Math.asin(8.8 / (heelR + r)) + Math.atan(1.2 / 79)) * (180 / Math.PI);
+const arcD = (a: number, b: number, r: number, off = 0) => {
+  const p = heelPath(a - off, r);
+  const q = heelPath(b - off, r);
   const R = heelR + r;
   return `M${p.x} ${p.y} A${R} ${R} 0 0 ${b > a ? 1 : 0} ${q.x} ${q.y}`;
 };
 /** Range of the heel; the knob is where the heel is now. `skip` turns the lower half dashed red. */
-const HeelArc: React.FC<{from: number; to: number; heel: number; r: number; s?: number; skip?: number}> = ({from, to, heel, r, s = 1, skip = 0}) => {
+const HeelArc: React.FC<{from: number; to: number; heel: number; r: number; s?: number; skip?: number; /** zero on the flat line */ flat?: boolean}> = ({from, to, heel, r, s = 1, skip = 0, flat}) => {
+  const off = flat ? level(r) : 0;
   const tick = (a: number) => {
-    const p = heelPath(a, r - 5 * s);
-    const q = heelPath(a, r + 5 * s);
+    const p = heelPath(a - off, r - 5 * s);
+    const q = heelPath(a - off, r + 5 * s);
     return `M${p.x} ${p.y} L${q.x} ${q.y}`;
   };
-  const k = heelPath(heel, r);
+  const k = heelPath(heel - off, r);
   return (
     <g fill="none" strokeLinecap="round">
-      {to - from < 40 ? <path d={arcD(-25, 25, r)} stroke="#7F8B84" strokeWidth={2 * s} strokeDasharray={`${1 * s} ${5 * s}`} /> : null}
-      <path d={arcD(from, to, r)} stroke="#050807" strokeWidth={7.5 * s} opacity={0.6} />
-      <path d={arcD(from, to, r)} stroke={LIME} strokeWidth={4 * s} opacity={1 - skip} />
+      {to - from < 40 ? <path d={arcD(-25, 25, r, off)} stroke="#7F8B84" strokeWidth={2 * s} strokeDasharray={`${1 * s} ${5 * s}`} /> : null}
+      <path d={arcD(from, to, r, off)} stroke="#050807" strokeWidth={7.5 * s} opacity={0.6} />
+      <path d={arcD(from, to, r, off)} stroke={LIME} strokeWidth={4 * s} opacity={1 - skip} />
       {skip > 0 ? (
         <g opacity={skip}>
-          <path d={arcD(0, 25, r)} stroke={LIME} strokeWidth={4 * s} />
-          <path d={arcD(-25, -3, r)} stroke={RED} strokeWidth={4.4 * s} strokeDasharray="5 6.6" />
+          <path d={arcD(0, 25, r, off)} stroke={LIME} strokeWidth={4 * s} />
+          <path d={arcD(-25, -3, r, off)} stroke={RED} strokeWidth={4.4 * s} strokeDasharray="5 6.6" />
         </g>
       ) : null}
       <path d={tick(to)} stroke={LIME} strokeWidth={3 * s} />
@@ -157,6 +170,15 @@ const HeelArc: React.FC<{from: number; to: number; heel: number; r: number; s?: 
     </g>
   );
 };
+/** dashed line on the level of a flat foot, drawn from left to right */
+const FlatLine: React.FC<{x1: number; x2: number; y: number; k: number; draw: number}> = ({x1, x2, y, k, draw}) =>
+  k <= 0.01 ? null : (
+    <g opacity={k}>
+      {[['#050807', 10, 0.6], [LIME, 4.5, 1]].map(([c, sw, o]) => (
+        <path key={c} d={Array.from({length: Math.floor(((x2 - x1) * draw) / 30)}, (_, i) => `M${x1 + i * 30} ${y} h18`).join(' ')} stroke={c as string} strokeWidth={sw as number} opacity={o as number} strokeLinecap="round" fill="none" />
+      ))}
+    </g>
+  );
 const Badge: React.FC<{i: number; x: number; y: number; size: number; text: string; on: number}> = ({i, x, y, size, text, on}) => (
   <div style={{...TXT, left: x - 200, width: 400, top: y, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, opacity: 0.45 + 0.55 * on, fontSize: size}}>
     <span style={{width: size * 1.14, height: size * 1.14, borderRadius: '50%', background: LIME, color: '#0B120A', textShadow: 'none', textAlign: 'center', fontSize: size * 0.96, lineHeight: `${size * 1.1}px`}}>{i + 1}</span>
@@ -293,9 +315,10 @@ const Times: React.FC<{t: number; from: number; to: number; n: string; sub: stri
   if (t < from || t >= to) return null;
   const k = pr(t, from, from + 0.22, 'back.out(2)');
   return (
-    <div style={{...TXT, left: 90, width: 820, top: 246, textAlign: 'center', transform: `scale(${0.8 + 0.2 * k})`, opacity: clamp(k * 2)}}>
-      <div style={{fontSize: 196, lineHeight: 0.86, color: LIME}}>{n}</div>
-      <div style={{fontSize: 84, marginTop: 8}}>{sub}</div>
+    <div style={{...TXT, left: 90, width: 820, top: 236, textAlign: 'center', transform: `scale(${0.8 + 0.2 * k})`, opacity: clamp(k * 2)}}>
+      <div style={{fontSize: 172, lineHeight: 0.86, color: LIME}}>{n}</div>
+      <div style={{fontSize: 76, marginTop: 6}}>{sub}</div>
+      <div style={{fontSize: 44, fontWeight: 600, marginTop: 2}}>in this study</div>
     </div>
   );
 };
@@ -415,7 +438,7 @@ const TITLES: Title[] = [
   {from: S(8) - 0.06, to: W(8, 'where') - 0.05, size: 128, rows: [[w('GROUP 3:', S(8))], [w('BOTTOM HALF', W(8, 'bottom'), LIME)]]},
   {from: W(8, 'where') - 0.05, to: S(9) - 0.1, size: 128, rows: [[w('HEEL DROPS', W(8, 'heel'))], [w('CALF STRETCHES', W(8, 'calf'), LIME)]]},
   {from: S(9) - 0.1, to: S(10) - 0.08, size: 140, rows: [[w('GUESS:', S(9))], [w('1,', W(9, 'one'), LIME), w('2', W(9, 'two'), LIME), w('OR 3?', W(9, 'or'), LIME)]]},
-  {from: S(10) - 0.08, to: cut.x23, size: 128, rows: [[w('INNER CALF', S(10))], [w('GROWTH', S(10) + 0.12, LIME)]]},
+  {from: S(10) - 0.08, to: cut.x23, size: 128, rows: [[w('INNER CALF', S(10))], [w('THICKNESS', S(10) + 0.12, LIME)]]},
   {from: cut.why, to: W(13, 'a') - 0.05, size: 190, rows: [[w('WHY?', S(13))]]},
   {from: W(13, 'a') - 0.05, to: W(13, 'may') - 0.05, size: 128, rows: [[w('MUSCLE', W(13, 'muscle')), w('LOADED', W(13, 'loaded'))], [w('IN THE STRETCH', W(13, 'in'), LIME)]]},
   {from: W(13, 'may') - 0.05, to: S(14) - 0.06, size: 128, rows: [[w('MAYBE A STRONGER', W(13, 'may'))], [w('GROWTH SIGNAL', W(13, 'signal'), LIME)]]},
@@ -423,7 +446,7 @@ const TITLES: Title[] = [
   {from: S(15) - 0.06, to: W(15, 'let') - 0.06, size: 150, rows: [[w('EVERY', S(15) + 0.1), w('REP:', W(15, 'rep'))]]},
   {from: W(15, 'let') - 0.06, to: W(15, 'pause') - 0.06, size: 128, rows: [[w('LET YOUR', W(15, 'let'))], [w('HEEL SINK', W(15, 'heel'), LIME)]]},
   {from: W(15, 'pause') - 0.06, to: W(15, 'then') - 0.02, size: 190, rows: [[w('PAUSE', W(15, 'pause'), LIME)]]},
-  {from: W(15, 'then') - 0.02, to: cut.phone, size: 190, rows: [[w('PUSH', W(15, 'push'), LIME)]]},
+  {from: W(15, 'then') - 0.02, to: cut.phone, size: 128, rows: [[w('PUSH', W(15, 'then') + 0.1, LIME)], [w('ONLY TO FLAT', W(15, 'push'))]]},
   {from: cut.phone, to: END + 1, size: 112, rows: [[w('SEND THIS TO', S(16))], [w('THE FRIEND WITH', W(16, 'the'))], [w('SKINNY CALVES', W(16, 'skinny'), LIME)]]},
 ];
 const SMALL: React.CSSProperties = {...TXT, left: 60, width: 880, textAlign: 'center', fontWeight: 600, fontSize: 34, textShadow: '0 0 3px #000, 0 0 7px #000, 0 2px 12px #000'};
@@ -443,7 +466,8 @@ export const Calves: React.FC<{samples: number}> = ({samples}) => {
   const onOf = (i: number) => (t < cut.guess ? (i === active ? 1 : 0) : Math.max(i === 2 ? 1 : 0, calm(t)));
   const leave = 1 - pr(t, cut.why, cut.why + 0.35);
   const stretch = big ? clamp((-big.heel - 17) / 8) : 0;
-  const skip = env(t, W(14, 'part') - 0.05, SINK.a + 0.2, 0.2, 0.3);
+  const skip = env(t, W(14, 'part') - 0.05, S(15) + 0.05, 0.2, 0.25);
+  const demo = pr(t, S(15) - 0.05, S(15) + 0.25);
   const arcs = big ? (t < cut.women ? 1 : pr(t, cut.back + 0.6, cut.back + 0.9)) : 0;
   const R = big ? rig(big.heel, big.grow) : null;
   const on = (p: P2): P2 => ({x: big!.x + p.x * big!.z, y: big!.y + p.y * big!.z});
@@ -489,11 +513,16 @@ export const Calves: React.FC<{samples: number}> = ({samples}) => {
       {inside ? <AbsoluteFill style={{opacity: fade(9, 24), background: 'linear-gradient(rgba(3,5,4,0.88) 8%, rgba(3,5,4,0.6) 22%, rgba(3,5,4,0) 36%, rgba(3,5,4,0) 68%, rgba(3,5,4,0.75) 78%, rgba(3,5,4,0.8) 100%)'}} /> : null}
 
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+        {three ? <FlatLine x1={66} x2={940} y={spot(0, t).y + 2} k={1 - pr(t, cut.guess, cut.guess + 0.25)} draw={pr(t, cut.legs + 0.2, cut.legs + 0.9, 'power2.out')} /> : null}
+        {big && t > cut.back ? <FlatLine x1={66} x2={BIG.x - 6} y={big.y + 2} k={demo} draw={pr(t, S(15), S(15) + 0.6, 'power2.out')} /> : null}
         {three ? RANGE.map((r, i) => {
           const s = spot(i, t);
-          return <g key={i} transform={`translate(${s.x} ${s.y}) scale(${s.z})`} opacity={(0.4 + 0.6 * onOf(i)) * (1 - pr(t, cut.guess, cut.guess + 0.25))}><HeelArc from={r.from} to={r.to} heel={heelOf(i, t)} r={22} s={0.95} /></g>;
+          return <g key={i} transform={`translate(${s.x} ${s.y}) scale(${s.z})`} opacity={(0.4 + 0.6 * onOf(i)) * (1 - pr(t, cut.guess, cut.guess + 0.25))}><HeelArc flat from={r.from} to={r.to} heel={heelOf(i, t)} r={22} s={0.95} /></g>;
         }) : null}
-        {big && arcs > 0 ? <g transform={`translate(${big.x} ${big.y}) scale(${big.z})`} opacity={arcs}><HeelArc from={-25} to={25} heel={big.heel} r={26} skip={skip} /></g> : null}
+        {big && arcs > 0 ? <g transform={`translate(${big.x} ${big.y}) scale(${big.z})`} opacity={arcs}>
+          {demo < 1 ? <g opacity={1 - demo}><HeelArc flat={t > cut.women} from={-25} to={25} heel={big.heel} r={26} skip={skip} /></g> : null}
+          {demo > 0 ? <g opacity={demo}><HeelArc flat from={-25} to={0} heel={big.heel} r={26} /></g> : null}
+        </g> : null}
       </svg>
 
       {/* rebuilt for every frame, see Soreness.tsx */}
@@ -503,7 +532,9 @@ export const Calves: React.FC<{samples: number}> = ({samples}) => {
             <Tag k={label(W(2, 'you') + 0.1, S(3) - 0.05)} rows={['HEEL']} x={228} y={1400} to={{x: knob.x - 24, y: knob.y}} />
             <Tag k={label(W(3, 'study'), S(4) - 0.05)} rows={['CALF']} x={250} y={880} to={on({x: R.caliper[0].x + 6, y: R.caliper[0].y})} />
             <Tag k={label(S(4) + 0.1, W(4, 'they') + 0.1)} rows={['ACHILLES', 'TENDON']} x={300} y={1130} to={on(R.toWorld({x: (R.tendon.back(R.ins.y - 42) + R.tendon.front(R.ins.y - 42)) / 2, y: R.ins.y - 42}))} />
-            <Tag k={skip} rows={['SKIPPED']} x={262} y={1440} to={{x: on(heelPath(-14, 26)).x - 22, y: on(heelPath(-14, 26)).y}} color={RED} />
+            <Tag k={skip} rows={['SKIPPED']} x={262} y={1440} to={{x: on(heelPath(-14 - level(26), 26)).x - 22, y: on(heelPath(-14 - level(26), 26)).y}} color={RED} />
+            <div style={{...TXT, right: 1080 - 276, top: 1170, textAlign: 'right', fontSize: 66, opacity: env(t, W(14, 'most') - 0.05, S(15) + 0.05, 0.15, 0.25)}}><div>DON'T</div><div>BOUNCE</div></div>
+            <div style={{...TXT, right: 1080 - 286, top: big.y - 78, fontSize: 60, color: LIME, opacity: pr(t, SINK.d - 0.1, SINK.d + 0.05)}}>STOP HERE</div>
           </>
         ) : null}
         {/* the fibres push two markers apart */}
@@ -528,7 +559,7 @@ export const Calves: React.FC<{samples: number}> = ({samples}) => {
             {RANGE.map((r, i) => {
               const s = spot(i, t);
               const k = calm(t);
-              return <Badge key={i} i={i} x={COL[i]} y={lerp(1306, 1352, k)} size={46} text={r.name} on={onOf(i) * focus(i, t)} />;
+              return <Badge key={i} i={i} x={COL[i]} y={lerp(1320, 1352, k)} size={46} text={r.name} on={onOf(i) * focus(i, t)} />;
             })}
           </div>
         ) : null}
@@ -537,7 +568,7 @@ export const Calves: React.FC<{samples: number}> = ({samples}) => {
         <Times t={t} from={cut.x45} to={cut.why} n="4.5X" sub="VS TOP HALF" />
         {t >= S(3) - 0.05 && t < cut.women ? <div style={{...SMALL, left: BIG.x + 6, width: 280, top: 1448, fontSize: 32, lineHeight: 1.06}}>Kassiano et al., 2023<br />42 young women</div> : null}
         {t >= cut.women && t < cut.why + 0.2 ? <div style={{...SMALL, top: 1436, opacity: 1 - pr(t, cut.why, cut.why + 0.2)}}>Kassiano et al., 2023 · 42 young women</div> : null}
-        <div style={{...SMALL, top: 1478, opacity: t < cut.why ? env(t, S(10) - 0.1, cut.why + 0.1, 0.2, 0.1) : 0}}>Inner calf thickness</div>
+        <div style={{...SMALL, top: 1478, opacity: t < cut.why ? env(t, S(10) - 0.1, cut.why + 0.1, 0.2, 0.1) : 0, fontWeight: 800, fontSize: 38}}>INNER CALF THICKNESS</div>
         <div style={{...SMALL, top: 1470, opacity: fade(13, 24)}}>Illustration, not to scale</div>
       </AbsoluteFill>
       {samples === 1 ? (
