@@ -8,6 +8,7 @@ import {env, pr} from '../kit';
 import {Defs, Dumbbells, FIG, FLOOR, FONT, inOut, LIME, Room, Texture} from '../macro-test/MacroTest';
 import {Titles, w, type Title} from '../titles';
 import {buildVoTimeline, kf, type VoManifest} from '../voTimeline';
+import voTimes from './vo-times.json';
 import vo from './vo.json';
 
 /**
@@ -18,8 +19,10 @@ import vo from './vo.json';
  * rep (-25 to +25) +6.7%, bottom half (-25 to 0) +15.2%, p <= 0.009.
  * 15.2 / 6.7 = 2.3 and 15.2 / 3.4 = 4.5.
  */
-const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.1, pauseAfter: {1: 0.25, 8: 0.15, 9: 0.45, 10: 0.2, 11: 0.2, 12: 2.7, 13: 0.35, 14: 0.15, 15: 0.45}});
+const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.1, pauseAfter: {1: 0.25, 8: 0.15, 9: 0.45, 10: 0.2, 11: 0.2, 12: 4.5333 - 0.1, 13: 0.35, 14: 0.15, 15: 0.45}});
 const {S, word: W} = T;
+/** the line about 2.3X and 4.5X, spoken between "fifteen percent!" and "Why?" */
+const TIMES = buildVoTimeline(voTimes as VoManifest, {start: T.lines[11].end + 0.28, gap: 0});
 export const CALVES_SECONDS = Math.ceil((T.speechEnd + 0.75) * 30) / 30;
 const END = CALVES_SECONDS;
 const RED = '#FF3B3B';
@@ -34,8 +37,8 @@ const cut = {
   women: frame(S(5) - 0.08),
   legs: frame(S(6) - 0.1),
   guess: S(9) - 0.3, // the legs make room for the bars
-  x23: T.lines[11].end + 0.25,
-  x45: T.lines[11].end + 1.5,
+  x23: TIMES.word(1, 'double') - 0.05,
+  x45: TIMES.word(1, 'four') - 0.05,
   why: S(13) - 0.12,
   dive: W(13, 'may') - 0.35,
   back: S(14) - 0.3,
@@ -443,8 +446,8 @@ const TITLES: Title[] = [
   {from: -1, to: S(2) - 0.06, size: 128, rows: [[w('CALVES', -1)], [w("WON'T GROW?", -1, RED)]]},
   {from: S(2) - 0.06, to: S(3) - 0.06, size: 128, rows: [[w('TRAINING THE', W(2, 'training') - 0.4)], [w('WRONG HALF?', W(2, 'wrong'), RED)]]},
   {from: S(3) - 0.06, to: S(4) - 0.06, size: 128, rows: [[w('MORE THAN', W(3, 'more'))], [w('DOUBLED', W(3, 'doubled'), LIME)]]},
-  {from: S(4) - 0.06, to: W(4, 'they') - 0.05, size: 128, rows: [[w('SAME SETS', S(4))], [w('SAME REPS', W(4, 'same', 1))]]},
-  {from: W(4, 'they') - 0.05, to: cut.women, size: 128, rows: [[w('THEY CHANGED', W(4, 'they'))], [w('ONE THING', W(4, 'one'), LIME)]]},
+  {from: S(4) - 0.06, to: W(4, 'they') - 0.05, size: 128, rows: [[w('SAME SETS', S(4)), w('✓', W(4, 'sets') + 0.1, LIME)], [w('SAME REPS', W(4, 'same', 1)), w('✓', W(4, 'reps') + 0.1, LIME)]]},
+  {from: W(4, 'they') - 0.05, to: cut.women, size: 90, rows: [[w('THEY CHANGED', W(4, 'they')), w('ONE THING', W(4, 'one'))], [w('THE RANGE', W(4, 'one') + 0.05, LIME, 150)]]},
   {from: cut.women, to: cut.legs, size: 132, rows: [[w('42 YOUNG WOMEN', S(5))], [w('8 WEEKS', W(5, 'eight'), LIME)]]},
   {from: cut.legs, to: S(7) - 0.06, size: 128, rows: [[w('GROUP 1:', S(6))], [w('TOP HALF', W(6, 'top'), LIME)]]},
   {from: S(7) - 0.06, to: S(8) - 0.06, size: 128, rows: [[w('GROUP 2:', S(7))], [w('FULL REPS', W(7, 'full'), LIME)]]},
@@ -578,6 +581,7 @@ export const Calves: React.FC<{samples: number; clean?: boolean}> = ({samples, c
           </div>
         ) : null}
         {clean ? null : <Titles t={t} list={TITLES} />}
+        {!clean && phone ? <div style={{...SMALL, left: 100, top: 598, fontSize: 56, fontWeight: 700, opacity: pr(t, END - 1.03, END - 0.88)}}>DO YOU LET YOUR HEEL SINK?</div> : null}
         <Times t={t} from={cut.x23} to={cut.x45} n="2.3X" sub="VS FULL REPS" />
         <Times t={t} from={cut.x45} to={cut.why} n="4.5X" sub="VS TOP HALF" />
         {!clean && t >= S(3) - 0.05 && t < cut.women ? <div style={{...SMALL, left: BIG.x + 6, width: 280, top: 1448, fontSize: 32, lineHeight: 1.06}}>Kassiano et al., 2023<br />42 young women</div> : null}
@@ -588,7 +592,7 @@ export const Calves: React.FC<{samples: number; clean?: boolean}> = ({samples, c
       {samples === 1 ? (
         <>
           <Sound />
-          {clean ? null : T.lines.map((l) => <Sequence key={l.id} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>)}
+          {clean ? null : [...T.lines, ...TIMES.lines].map((l) => <Sequence key={l.file} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>)}
         </>
       ) : null}
     </AbsoluteFill>

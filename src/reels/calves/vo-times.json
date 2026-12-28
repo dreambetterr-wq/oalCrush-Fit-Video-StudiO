@@ -1,0 +1,85 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-calves/vo-times.wav",
+   "text": "That's more than double the full reps... and over four times the top half!",
+   "duration": 3.97,
+   "words": [
+    {
+     "text": "That's",
+     "start": 0.0,
+     "end": 0.246
+    },
+    {
+     "text": "more",
+     "start": 0.246,
+     "end": 0.489
+    },
+    {
+     "text": "than",
+     "start": 0.489,
+     "end": 0.639
+    },
+    {
+     "text": "double",
+     "start": 0.639,
+     "end": 0.917
+    },
+    {
+     "text": "the",
+     "start": 0.917,
+     "end": 1.021
+    },
+    {
+     "text": "full",
+     "start": 1.021,
+     "end": 1.299
+    },
+    {
+     "text": "reps...",
+     "start": 1.299,
+     "end": 1.948
+    },
+    {
+     "text": "and",
+     "start": 1.948,
+     "end": 2.145
+    },
+    {
+     "text": "over",
+     "start": 2.145,
+     "end": 2.388
+    },
+    {
+     "text": "four",
+     "start": 2.388,
+     "end": 2.689
+    },
+    {
+     "text": "times",
+     "start": 2.689,
+     "end": 3.071
+    },
+    {
+     "text": "the",
+     "start": 3.071,
+     "end": 3.175
+    },
+    {
+     "text": "top",
+     "start": 3.175,
+     "end": 3.453
+    },
+    {
+     "text": "half!",
+     "start": 3.453,
+     "end": 3.939
+    }
+   ]
+  }
+ ]
+}
