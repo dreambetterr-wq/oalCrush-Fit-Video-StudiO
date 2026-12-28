@@ -433,7 +433,8 @@ const PhoneScene: React.FC<{t: number}> = ({t}) => {
         <div style={{position: 'absolute', inset: 0, maskImage: 'linear-gradient(transparent 560px, #000 660px)'}}><GlassLeg t={t} res={Math.min(1, s * mini * 1.4)} leg={{heel, glow: glowAt(heel), ...BIG}} /></div>
         {clean ? null : <div style={{...TXT, left: 0, width: 1080, top: 200, textAlign: 'center', fontSize: 160, lineHeight: 0.96}}><div>CALVES</div><div style={{color: RED}}>WON'T GROW?</div></div>}
       </div>
-      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+      {/* rebuilt for every frame: otherwise the plane comes back after it has left the picture */}
+      <svg key={t} width={1080} height={1920} style={{position: 'absolute', inset: 0, willChange: 'transform'}}>
         <g transform={view}><g transform={fig}>{shell(true)}</g><Plane t={t} /></g>
       </svg>
       <AbsoluteFill style={{opacity: 1 - 0.75 * pr(t, sendAt, sendAt + 0.75, 'power2.inOut'), background: 'linear-gradient(rgba(3,5,4,0.94) 0%, rgba(3,5,4,0.93) 29%, rgba(3,5,4,0) 36%, rgba(3,5,4,0) 74%, rgba(3,5,4,0.94) 88%)'}} />
