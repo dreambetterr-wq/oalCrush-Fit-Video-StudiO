@@ -55,7 +55,7 @@ const RANGE = [
   {name: 'BOTTOM HALF', from: -25, to: 0, period: 1.5, pct: 15.2, at: W(12, 'plus') - 0.05, hit: W(12, 'fifteen')},
 ];
 const calm = (t: number) => pr(t, cut.guess, cut.guess + 0.5, 'power2.inOut');
-const heelOf = (i: number, t: number) => {
+export const heelOf = (i: number, t: number) => {
   const r = RANGE[i];
   // the bottom half starts high and sinks on the word "drops"
   // and stays down until "stretches" is said
@@ -74,7 +74,7 @@ const heelOf = (i: number, t: number) => {
 const SINK = {a: W(15, 'let') + 0.05, b: W(15, 'sink') + 0.55, c: W(15, 'then') - 0.05, d: W(15, 'then') + 0.45, again: W(15, 'then') + 0.8};
 const quick = (t: number) => 1 + 24 * (0.5 - 0.5 * Math.cos((2 * Math.PI * (t - cut.back - 0.5)) / 0.62));
 /** the single big leg: hook, stretch under the zoom, skipped half, one perfect bottom-half rep */
-const heelBig = (t: number) => {
+export const heelBig = (t: number) => {
   if (t < cut.women) return -25 + 50 * wave(t, 2);
   if (t < cut.back + 0.35) return kf(t, [[cut.why, 0], [W(13, 'muscle'), 0], [W(13, 'loaded') + 0.75, -25]]) + (t > cut.dive ? 7 * (0.5 - 0.5 * Math.cos((2 * Math.PI * (t - cut.dive)) / 1.4)) : 0);
   const q0 = S(15) - 0.45; // the demo starts flat and never goes above flat
@@ -124,6 +124,10 @@ const bigSpot = (t: number): LegSpot => {
   const p = {x: lerp(from.x, 540, k), y: lerp(from.y, 950, k)};
   return {heel, glow: glowAt(heel), x: p.x - c.x * z, y: p.y - c.y * z, z, grow: t < MID ? 0.152 * (1 - pr(t, cut.why, cut.why + 0.7)) : 0};
 };
+
+/** clean version for other languages: no text, numbers or voice */
+const Clean = React.createContext(false);
+const useClean = () => React.useContext(Clean);
 
 // ── drawing helpers ─────────────────────────────────────────────────────
 const Step: React.FC<{w?: number; h?: number; id: string}> = ({w: width = 150, h = 90, id}) => (
@@ -179,7 +183,7 @@ const FlatLine: React.FC<{x1: number; x2: number; y: number; k: number; draw: nu
       ))}
     </g>
   );
-const Badge: React.FC<{i: number; x: number; y: number; size: number; text: string; on: number}> = ({i, x, y, size, text, on}) => (
+const Badge: React.FC<{i: number; x: number; y: number; size: number; text: string; on: number}> = ({i, x, y, size, text, on}) => useClean() ? null : (
   <div style={{...TXT, left: x - 200, width: 400, top: y, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, opacity: 0.45 + 0.55 * on, fontSize: size}}>
     <span style={{width: size * 1.14, height: size * 1.14, borderRadius: '50%', background: LIME, color: '#0B120A', textShadow: 'none', textAlign: 'center', fontSize: size * 0.96, lineHeight: `${size * 1.1}px`}}>{i + 1}</span>
     {text}
@@ -187,7 +191,8 @@ const Badge: React.FC<{i: number; x: number; y: number; size: number; text: stri
 );
 /** Label with a thin line; one at a time. */
 const Tag: React.FC<{k: number; rows: string[]; x: number; y: number; to: P2; color?: string}> = ({k, rows, x, y, to, color = '#fff'}) => {
-  if (k <= 0.01) return null;
+  const clean = useClean();
+  if (clean || k <= 0.01) return null;
   const x0 = x + 14;
   const p = {x: lerp(x0, to.x, k), y: lerp(y, to.y, k)};
   return (
@@ -216,6 +221,7 @@ const Tension: React.FC<{x: number; t: number; seed: number; k: number}> = ({x, 
 // ── 42 women, 8 weeks ───────────────────────────────────────────────────
 const People: React.FC<{t: number}> = ({t}) => {
   const weeks = W(5, 'eight') - 0.05;
+  const clean = useClean();
   return (
     <>
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
@@ -236,7 +242,7 @@ const People: React.FC<{t: number}> = ({t}) => {
       <div style={{...TXT, left: 70, width: 860, top: 1236, display: 'flex', justifyContent: 'space-between', opacity: pr(t, weeks - 0.1, weeks + 0.05)}}>
         {Array.from({length: 8}, (_, i) => {
           const on = pr(t, weeks + i * 0.08, weeks + 0.12 + i * 0.08, 'back.out(2)');
-          return <div key={i} style={{width: 96, height: 104, borderRadius: 16, border: `4px solid ${on > 0.5 ? LIME : '#59645D'}`, background: on > 0.5 ? LIME : '#070B09', color: on > 0.5 ? '#0B120A' : '#A9B5AE', textShadow: 'none', fontSize: 72, lineHeight: '96px', textAlign: 'center', transform: `scale(${1 + 0.1 * Math.sin(Math.PI * clamp(on))})`}}>{i + 1}</div>;
+          return <div key={i} style={{width: 96, height: 104, borderRadius: 16, border: `4px solid ${on > 0.5 ? LIME : '#59645D'}`, background: on > 0.5 ? LIME : '#070B09', color: on > 0.5 ? '#0B120A' : '#A9B5AE', textShadow: 'none', fontSize: 72, lineHeight: '96px', textAlign: 'center', transform: `scale(${1 + 0.1 * Math.sin(Math.PI * clamp(on))})`}}>{clean ? null : i + 1}</div>;
         })}
       </div>
     </>
@@ -254,7 +260,9 @@ const focus = (i: number, t: number) => {
   const out = i === 0 ? env(t, cut.x23, cut.x45, 0.2, 0.2) : pr(t, cut.x45, cut.x45 + 0.2);
   return 1 - 0.68 * out;
 };
-const Bars: React.FC<{t: number}> = ({t}) => (
+const Bars: React.FC<{t: number}> = ({t}) => {
+  const clean = useClean();
+  return (
   <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
     <defs>
       <TubeDefs />
@@ -278,16 +286,19 @@ const Bars: React.FC<{t: number}> = ({t}) => (
             <rect x={-TW / 2} y={TOP} width={TW} height={TH} fill="url(#glass)" />
           </g>
           <rect x={-TW / 2} y={TOP} width={TW} height={TH} rx={24} fill="none" stroke={i === 2 && grow > 0 ? LIME : '#8D9A92'} strokeWidth={5} />
+          {clean ? null : (
           <g fontFamily={FONT} fontWeight={800} textAnchor="middle" transform={`translate(0 ${TOP - 20}) scale(${beat})`} style={{paintOrder: 'stroke'}} stroke="#050807" strokeWidth={8} strokeLinejoin="round">
             <text y={3 * Math.sin(t * 4 + i)} fontSize={92} fill="#fff" opacity={ask}>?</text>
             <text fontSize={i === 2 ? 98 : 88} fill={i === 2 ? LIME : '#fff'} opacity={clamp(grow * 3)}>+{grow > 0.98 ? r.pct : (r.pct * grow).toFixed(1)}%</text>
           </g>
+          )}
           <g transform={`translate(0 ${TOP + 112}) scale(0.86)`}><Lock t={t} x={0} y={0} open={open} seed={i * 1.7} /></g>
         </g>
       );
     })}
   </svg>
-);
+  );
+};
 /** line across the thickest part of each calf, where the scan measured */
 const Calipers: React.FC<{t: number}> = ({t}) => (
   <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
@@ -312,7 +323,8 @@ const Calipers: React.FC<{t: number}> = ({t}) => (
   </svg>
 );
 const Times: React.FC<{t: number; from: number; to: number; n: string; sub: string}> = ({t, from, to, n, sub}) => {
-  if (t < from || t >= to) return null;
+  const clean = useClean();
+  if (clean || t < from || t >= to) return null;
   const k = pr(t, from, from + 0.22, 'back.out(2)');
   return (
     <div style={{...TXT, left: 90, width: 820, top: 236, textAlign: 'center', transform: `scale(${0.8 + 0.2 * k})`, opacity: clamp(k * 2)}}>
@@ -379,6 +391,7 @@ const PhoneScene: React.FC<{t: number}> = ({t}) => {
   const s = 1.7 * FIG.scale * z; // one phone unit on screen
   const heel = -25 + 50 * wave(t - cut.phone, 1.6);
   const mini = 46 / 1080;
+  const clean = useClean();
   const shell = (screen: boolean) => (
     <g transform={`translate(${hand.x + 10} ${hand.y - 62}) rotate(6) scale(1.7)`}>
       {screen ? (
@@ -415,7 +428,7 @@ const PhoneScene: React.FC<{t: number}> = ({t}) => {
       <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, borderRadius: 60, overflow: 'hidden', background: 'radial-gradient(circle at 50% 52%, #1F5A36, #08100B 62%)', transformOrigin: '540px 960px', transform: `translate(${(at.x - c.x) * z}px, ${(at.y - c.y) * z}px) rotate(6deg) scale(${s * mini})`}}>
         <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}><g transform={`translate(${BIG.x} ${BIG.y}) scale(${BIG.z})`}><Step id="mini" w={150} h={40} /></g></svg>
         <div style={{position: 'absolute', inset: 0, maskImage: 'linear-gradient(transparent 560px, #000 660px)'}}><GlassLeg t={t} res={Math.min(1, s * mini * 1.4)} leg={{heel, glow: glowAt(heel), ...BIG}} /></div>
-        <div style={{...TXT, left: 0, width: 1080, top: 200, textAlign: 'center', fontSize: 160, lineHeight: 0.96}}><div>CALVES</div><div style={{color: RED}}>WON'T GROW?</div></div>
+        {clean ? null : <div style={{...TXT, left: 0, width: 1080, top: 200, textAlign: 'center', fontSize: 160, lineHeight: 0.96}}><div>CALVES</div><div style={{color: RED}}>WON'T GROW?</div></div>}
       </div>
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
         <g transform={view}><g transform={fig}>{shell(true)}</g><Plane t={t} /></g>
@@ -451,7 +464,7 @@ const TITLES: Title[] = [
 ];
 const SMALL: React.CSSProperties = {...TXT, left: 60, width: 880, textAlign: 'center', fontWeight: 600, fontSize: 34, textShadow: '0 0 3px #000, 0 0 7px #000, 0 2px 12px #000'};
 
-export const Calves: React.FC<{samples: number}> = ({samples}) => {
+export const Calves: React.FC<{samples: number; clean?: boolean}> = ({samples, clean = false}) => {
   const f = useCurrentFrame();
   const t = samples === 1 ? f / 30 : (Math.floor(f / samples) + ((f % samples) / samples) * 0.6) / 30;
   const women = t >= cut.women && t < cut.legs;
@@ -478,6 +491,7 @@ export const Calves: React.FC<{samples: number}> = ({samples}) => {
   const floorY = single ? 1504 : lerp(1300, 1010, calm(t));
 
   return (
+    <Clean.Provider value={clean}>
     <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
       {phone ? <PhoneScene t={t} /> : null}
       {!phone && fade(9, 20) < 1 ? (
@@ -533,8 +547,8 @@ export const Calves: React.FC<{samples: number}> = ({samples}) => {
             <Tag k={label(W(3, 'study'), S(4) - 0.05)} rows={['CALF']} x={250} y={880} to={on({x: R.caliper[0].x + 6, y: R.caliper[0].y})} />
             <Tag k={label(S(4) + 0.1, W(4, 'they') + 0.1)} rows={['ACHILLES', 'TENDON']} x={300} y={1130} to={on(R.toWorld({x: (R.tendon.back(R.ins.y - 42) + R.tendon.front(R.ins.y - 42)) / 2, y: R.ins.y - 42}))} />
             <Tag k={skip} rows={['SKIPPED']} x={262} y={1440} to={{x: on(heelPath(-14 - level(26), 26)).x - 22, y: on(heelPath(-14 - level(26), 26)).y}} color={RED} />
-            <div style={{...TXT, right: 1080 - 276, top: 1170, textAlign: 'right', fontSize: 66, opacity: env(t, W(14, 'most') - 0.05, S(15) + 0.05, 0.15, 0.25)}}><div>DON'T</div><div>BOUNCE</div></div>
-            <div style={{...TXT, right: 1080 - 286, top: big.y - 78, fontSize: 60, color: LIME, opacity: pr(t, SINK.d - 0.1, SINK.d + 0.05)}}>STOP HERE</div>
+            {clean ? null : <div style={{...TXT, right: 1080 - 276, top: 1170, textAlign: 'right', fontSize: 66, opacity: env(t, W(14, 'most') - 0.05, S(15) + 0.05, 0.15, 0.25)}}><div>DON'T</div><div>BOUNCE</div></div>}
+            {clean ? null : <div style={{...TXT, right: 1080 - 286, top: big.y - 78, fontSize: 60, color: LIME, opacity: pr(t, SINK.d - 0.1, SINK.d + 0.05)}}>STOP HERE</div>}
           </>
         ) : null}
         {/* the fibres push two markers apart */}
@@ -563,21 +577,22 @@ export const Calves: React.FC<{samples: number}> = ({samples}) => {
             })}
           </div>
         ) : null}
-        <Titles t={t} list={TITLES} />
+        {clean ? null : <Titles t={t} list={TITLES} />}
         <Times t={t} from={cut.x23} to={cut.x45} n="2.3X" sub="VS FULL REPS" />
         <Times t={t} from={cut.x45} to={cut.why} n="4.5X" sub="VS TOP HALF" />
-        {t >= S(3) - 0.05 && t < cut.women ? <div style={{...SMALL, left: BIG.x + 6, width: 280, top: 1448, fontSize: 32, lineHeight: 1.06}}>Kassiano et al., 2023<br />42 young women</div> : null}
-        {t >= cut.women && t < cut.why + 0.2 ? <div style={{...SMALL, top: 1436, opacity: 1 - pr(t, cut.why, cut.why + 0.2)}}>Kassiano et al., 2023 · 42 young women</div> : null}
-        <div style={{...SMALL, top: 1478, opacity: t < cut.why ? env(t, S(10) - 0.1, cut.why + 0.1, 0.2, 0.1) : 0, fontWeight: 800, fontSize: 38}}>INNER CALF THICKNESS</div>
-        <div style={{...SMALL, top: 1470, opacity: fade(13, 24)}}>Illustration, not to scale</div>
+        {!clean && t >= S(3) - 0.05 && t < cut.women ? <div style={{...SMALL, left: BIG.x + 6, width: 280, top: 1448, fontSize: 32, lineHeight: 1.06}}>Kassiano et al., 2023<br />42 young women</div> : null}
+        {!clean && t >= cut.women && t < cut.why + 0.2 ? <div style={{...SMALL, top: 1436, opacity: 1 - pr(t, cut.why, cut.why + 0.2)}}>Kassiano et al., 2023 · 42 young women</div> : null}
+        {clean ? null : <div style={{...SMALL, top: 1478, opacity: t < cut.why ? env(t, S(10) - 0.1, cut.why + 0.1, 0.2, 0.1) : 0, fontWeight: 800, fontSize: 38}}>INNER CALF THICKNESS</div>}
+        {clean ? null : <div style={{...SMALL, top: 1470, opacity: fade(13, 24)}}>Illustration, not to scale</div>}
       </AbsoluteFill>
       {samples === 1 ? (
         <>
           <Sound />
-          {T.lines.map((l) => <Sequence key={l.id} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>)}
+          {clean ? null : T.lines.map((l) => <Sequence key={l.id} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>)}
         </>
       ) : null}
     </AbsoluteFill>
+    </Clean.Provider>
   );
 };
 
