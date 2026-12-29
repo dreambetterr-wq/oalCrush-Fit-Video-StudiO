@@ -48,7 +48,7 @@ export const Root: React.FC = () => (
       <Composition id="GCF-03-1230vsRunning-Darija" component={Reel1230} defaultProps={{lang: 'ary' as const}} durationInFrames={REEL_1230_SECONDS * format.fps} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="GCF-04-OverheadVsPushdown" component={ReelTriceps} durationInFrames={Math.round(REEL_TRICEPS_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="triceps-swap" component={TricepsSwap} durationInFrames={Math.round(TRICEPS_SWAP_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
-      <Composition id="chest-stills" component={ChestStills} durationInFrames={5} fps={30} width={1080} height={1920} />
+      <Composition id="chest-stills" component={ChestStills} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="chest-test" component={ChestTest} durationInFrames={8} fps={30} width={1080} height={1920} />
       <Composition id="calves" component={Calves} defaultProps={{samples: 1}} durationInFrames={Math.round(CALVES_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="calves-shutter" component={Calves} defaultProps={{samples: 9}} durationInFrames={Math.round(CALVES_SECONDS * format.fps) * 9} fps={format.fps} width={format.width} height={format.height} />

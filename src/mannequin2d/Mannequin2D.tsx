@@ -9,8 +9,6 @@ import React from 'react';
  * 180 = straight up. Origin = floor point under the hips, y down.
  * The figure stands about 760 units tall.
  */
-/** su, sf: visible length of the upper arm and the forearm when they point out of the picture (1 = side on) */
-export type ArmPose = {upper: number; elbow: number; su?: number; sf?: number};
 export type Pose2D = {
   /** forward trunk lean (0 = upright) */
   lean: number;
@@ -19,8 +17,8 @@ export type Pose2D = {
   /** foot: toe-down angle, 0 = flat on the floor */
   nearLeg: {thigh: number; shin: number; foot?: number};
   farLeg: {thigh: number; shin: number; foot?: number};
-  nearArm: ArmPose;
-  farArm: ArmPose;
+  nearArm: {upper: number; elbow: number};
+  farArm: {upper: number; elbow: number};
   /** head tilt relative to the trunk */
   head?: number;
 };
@@ -39,10 +37,10 @@ export const solve = (p: Pose2D) => {
   const up = 180 - p.lean;
   const shoulder = along(p.hip, up, L.trunk);
   const arm = (a: Pose2D['nearArm']) => {
-    const elbow = along(shoulder, a.upper, L.upper * (a.su ?? 1));
+    const elbow = along(shoulder, a.upper, L.upper);
     const foreDeg = a.upper + a.elbow;
-    const wrist = along(elbow, foreDeg, L.fore * (a.sf ?? 1));
-    return {elbow, wrist, foreDeg, hand: along(wrist, foreDeg, 22 * (a.sf ?? 1))};
+    const wrist = along(elbow, foreDeg, L.fore);
+    return {elbow, wrist, foreDeg, hand: along(wrist, foreDeg, 22)};
   };
   const leg = (l: Pose2D['nearLeg']) => {
     const knee = along(p.hip, l.thigh, L.thigh);
@@ -79,8 +77,6 @@ export const ART = {
   shin: 'M-24 0 C-41 34 -42 74 -27 112 C-20 136 -17 158 -16 184 L15 184 C16 150 24 104 26 62 C27 34 27 16 25 0 A24 24 0 0 0 -24 0 Z',
   shinShade: 'M-24 0 C-41 34 -42 74 -27 112 C-20 136 -17 158 -16 184 L-4 184 C-4 150 -14 120 -18 84 C-21 50 -14 20 -6 -10 Z',
 };
-
-export const DELTOID_ROUND = 'M-31 6 C-34 -18 -18 -35 2 -35 C24 -35 36 -16 34 8 C33 34 20 54 3 54 C-15 54 -29 33 -31 6 Z';
 
 /**
  * Studio lighting: the blurred silhouette of each body part is used as a
@@ -245,47 +241,39 @@ const Anatomy: React.FC<{pose: Pose2D; k: number; green: number; colors: MuscleC
   );
 };
 
-const Arm: React.FC<{shoulder: P2; elbow: P2; wrist: P2; foreDeg: number; pose: Pose2D['nearArm']; far?: boolean; muscle?: React.ReactNode; /** glass torso: no outline, mask id for the part that crosses the chest */ mask?: string}> = ({mask, shoulder, elbow, wrist, foreDeg, pose, far, muscle}) => {
+const Arm: React.FC<{shoulder: P2; elbow: P2; wrist: P2; foreDeg: number; pose: Pose2D['nearArm']; far?: boolean; muscle?: React.ReactNode}> = ({shoulder, elbow, wrist, foreDeg, pose, far, muscle}) => {
   const fill = far ? C.far : C.body;
   const raised = Math.max(0, Math.min(1, (pose.upper - 30) / 130));
-  const cut = far || mask ? {} : {stroke: '#0A0C0F', strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke' as const};
-  const hand = (
-    <Bone p={wrist} deg={foreDeg}>
-      <path d={ART.hand} fill={fill} />
-    </Bone>
-  );
+  const cut = far ? {} : {stroke: '#0A0C0F', strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke' as const};
   return (
     <g>
-    <g mask={mask}>
       <g filter={VOL}>
         <Bone p={shoulder} deg={pose.upper}>
-          <g transform={pose.su ? `scale(1 ${pose.su})` : undefined}>
-            <path d={ART.upper} fill={fill} {...cut} {...(far || mask || !pose.su ? {} : {strokeWidth: 5 * Math.max(0, Math.min(1, (pose.su - 0.5) / 0.2))})} />
-            {far ? null : <path d={ART.upperShade} fill={C.shade} opacity={0.45} />}
-          </g>
+          <path d={ART.upper} fill={fill} {...cut} />
+          {far ? null : <path d={ART.upperShade} fill={C.shade} opacity={0.45} />}
         </Bone>
       </g>
       {muscle}
       <g filter={VOL_S}>
-        {mask ? null : hand}
+        <Bone p={wrist} deg={foreDeg}>
+          <path d={ART.hand} fill={fill} />
+        </Bone>
         <Bone p={elbow} deg={foreDeg}>
-          <path d={ART.fore} fill={fill} {...cut} transform={pose.sf ? `scale(1 ${pose.sf})` : undefined} />
+          <path d={ART.fore} fill={fill} {...cut} />
         </Bone>
       </g>
       <g filter={VOL_S}>
         <Bone p={shoulder} deg={pose.upper}>
           {/* the deltoid rides up the arm as it is raised */}
-          <path d={mask ? DELTOID_ROUND : ART.deltoid} fill={fill} transform={`translate(0 ${16 * raised}) scale(${1 - 0.16 * raised})`} />
+          <path d={ART.deltoid} fill={fill} transform={`translate(0 ${16 * raised}) scale(${1 - 0.16 * raised})`} />
         </Bone>
       </g>
-      {far || mask ? null : (
+      {far ? null : (
         <Bone p={shoulder} deg={pose.upper}>
           <path d="M-22 26 C-14 42 -4 54 4 62 C16 52 28 38 32 18" fill="none" stroke={C.seam} strokeWidth={2} strokeLinecap="round" opacity={0.7} transform={`translate(0 ${16 * raised}) scale(${1 - 0.16 * raised})`} />
         </Bone>
       )}
       <circle cx={elbow.x} cy={elbow.y} r={11} fill={fill} stroke={far ? C.farShade : C.seam} strokeWidth={2} />
-    </g>
-    {mask ? <g filter={VOL_S}>{hand}</g> : null}
     </g>
   );
 };
@@ -305,15 +293,15 @@ export const Mannequin2D: React.FC<{
   muscle?: React.ReactNode;
   /** drawn on the front of each thigh, in thigh coordinates, over the shorts */
   quads?: {near: React.ReactNode; far: React.ReactNode};
-  /** chest muscle, drawn on the trunk in its own frame (origin hip, y toward the shoulder, front = +x) */
+  /** drawn on the trunk in its own frame (origin hip, y toward the shoulder, front = +x) */
   chest?: React.ReactNode;
-  /** behind the near arm, in front of the trunk (the bar) */
-  between?: React.ReactNode;
-  /** replaces the solid trunk by a drawing in the trunk frame; masks (url(#id)) for the two arms where they pass the chest */
-  glass?: {torso: React.ReactNode; near: string; far: string};
+  /** neck outline, for a head that is tilted back */
+  neck?: string;
+  /** replace the two arms */
+  arms?: {near: React.ReactNode; far: React.ReactNode};
   /** colour of the near leg, default = body */
   legs?: string;
-}> = ({glass, legs, chest, between, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
+}> = ({legs, chest, neck, arms, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
   const j = solve(pose);
   const up = 180 - pose.lean;
   return (
@@ -322,26 +310,23 @@ export const Mannequin2D: React.FC<{
           lighting on the parts painted first (legs, far arm) */}
       <g style={{filter: `brightness(${0.999 - 0.7 * xray})`}}>
       <Leg hip={pose.hip} {...j.farLeg} pose={pose.farLeg} far muscle={quads?.far} />
-      <Arm shoulder={{x: j.shoulder.x + 8, y: j.shoulder.y + 4}} elbow={{x: j.far.elbow.x + 8, y: j.far.elbow.y + 4}} wrist={{x: j.far.wrist.x + 8, y: j.far.wrist.y + 4}} foreDeg={j.far.foreDeg} pose={pose.farArm} far mask={glass?.far} />
+      {arms ? arms.far : <Arm shoulder={{x: j.shoulder.x + 8, y: j.shoulder.y + 4}} elbow={{x: j.far.elbow.x + 8, y: j.far.elbow.y + 4}} wrist={{x: j.far.wrist.x + 8, y: j.far.wrist.y + 4}} foreDeg={j.far.foreDeg} pose={pose.farArm} far />}
       <Leg hip={pose.hip} {...j.nearLeg} pose={pose.nearLeg} tint={legs} />
       {/* trunk frame: y grows from hip toward the shoulder, front stays +x */}
       <g filter={VOL}><g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>
         {/* neck + head */}
         <g transform={`translate(4 236) rotate(${pose.head ?? 0})`}>
-          <path d={glass ? 'M-24 -5 C-27 10 -31 24 -36 44 L22 40 C18 26 17 12 20 0 C22 -6 12 -9 -2 -10 C-14 -11 -23 -10 -24 -5 Z' : 'M-25 -26 C-22 0 -23 18 -27 38 L22 40 C19 20 24 -4 34 -22 Z'} fill={C.shade} />
+          <path d={neck ?? 'M-25 -26 C-22 0 -23 18 -27 38 L22 40 C19 20 24 -4 34 -22 Z'} fill={C.shade} />
           <path d="M-42 82 C-44 116 -20 138 10 137 C38 136 52 116 51 92 C51 84 57 76 58 70 C58 66 52 65 51 62 C51 50 49 38 40 33 C28 28 12 32 0 40 C-22 42 -40 56 -42 82 Z" fill={C.body} />
           <path d="M-42 82 C-44 116 -20 138 10 137 C-14 128 -26 106 -22 82 C-20 62 -10 48 0 40 C-22 42 -40 56 -42 82 Z" fill={C.shade} opacity={0.5} />
           <path d="M16 136 C26 112 26 78 16 36" fill="none" stroke={C.seam} strokeWidth={2} opacity={0.55} />
         </g>
-        {glass ? null : <>
         {/* trunk */}
         <path d="M-42 -10 C-52 22 -40 52 -39 84 C-40 124 -56 158 -50 196 C-46 226 -26 240 2 240 C28 240 42 226 50 202 C60 174 56 146 47 122 C41 96 42 50 42 -10 Z" fill={C.body} />
         <path d="M-42 -10 C-52 22 -40 52 -39 84 C-40 124 -56 158 -50 196 C-46 226 -26 240 2 240 C-22 220 -30 192 -24 156 C-18 118 -16 60 -18 -10 Z" fill={C.shade} opacity={0.5} />
         <path d="M54 150 C40 136 22 136 10 146" fill="none" stroke={C.seam} strokeWidth={2.5} strokeLinecap="round" />
         <path d="M34 112 C26 108 20 108 14 110 M36 82 C28 78 22 78 16 80 M37 52 C30 48 24 48 18 50" fill="none" stroke={C.seam} strokeWidth={2} strokeLinecap="round" opacity={0.7} />
-        </>}
       </g></g>
-      {glass ? <g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>{glass.torso}</g> : null}
       {/* shorts: waist and near leg are lit as one garment */}
       <g filter={VOL}>
         <Bone p={pose.hip} deg={pose.nearLeg.thigh}>
@@ -355,9 +340,8 @@ export const Mannequin2D: React.FC<{
       </g>
       {quads ? <Bone p={pose.hip} deg={pose.nearLeg.thigh}>{quads.near}</Bone> : null}
       {chest ? <g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>{chest}</g> : null}
-      {between}
       {held}
-      <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} mask={glass?.near} muscle={muscle ?? <Triceps pose={pose} on={activation} green={longHeadK} colors={colors} />} />
+      {arms ? arms.near : <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} muscle={muscle ?? <Triceps pose={pose} on={activation} green={longHeadK} colors={colors} />} />}
       </g>
       <Anatomy pose={pose} k={xray} green={longHeadK} colors={colors} />
     </g>
