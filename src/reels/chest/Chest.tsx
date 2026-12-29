@@ -15,14 +15,14 @@ import {chestPoint, SmithDefs, SmithPress} from './SmithPress';
  * half 14.3 -> 18.8 (+4.5), incline at 44 deg 15.1 -> 24.5 (+9.4), p = 0.005.
  * 3rd and 5th spaces: no difference between groups (p = 0.095 and 0.227).
  */
-const Gym: React.FC<{floor: number; children: React.ReactNode}> = ({floor, children}) => (
+export const Gym: React.FC<{floor: number; dumbbells?: boolean; children: React.ReactNode}> = ({floor, dumbbells = true, children}) => (
   <>
     <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
       <Defs smooth={2.2} />
       <defs><SmithDefs /></defs>
       <g transform={`translate(540 ${floor}) scale(1.3) translate(-400 ${-FLOOR})`}>
         <g style={{filter: 'blur(7px) brightness(1.05)'}}><Room rack={false} /></g>
-        <g transform="translate(20 -60)" style={{filter: 'blur(11px) brightness(0.45)'}} opacity={0.75}><Dumbbells /></g>
+        {dumbbells ? <g transform="translate(20 -60)" style={{filter: 'blur(11px) brightness(0.45)'}} opacity={0.75}><Dumbbells /></g> : null}
       </g>
       <radialGradient id="behind"><stop offset="0" stopColor="#2F7A4B" stopOpacity="0.55" /><stop offset="1" stopColor="#2F7A4B" stopOpacity="0" /></radialGradient>
       <ellipse cx={520} cy={floor - 440} rx={560} ry={560} fill="url(#behind)" />
@@ -33,10 +33,10 @@ const Gym: React.FC<{floor: number; children: React.ReactNode}> = ({floor, child
 );
 /** one machine for both exercises: same place, same size */
 const AT = {x: MACHINE.x, floor: MACHINE.floor, z: 1.5};
-const INCLINE = {k: 1, ...AT};
+export const INCLINE = {k: 1, ...AT};
 const FLAT = {k: 0, ...AT};
 /** over 30 px of air between the ring and the right upright */
-const CIRCLE = {x: 788, y: 762, r: 210};
+export const CIRCLE = {x: 788, y: 762, r: 210};
 const MORE: Title = {from: -1, to: 99, size: 128, rows: [[w('MORE', -1), w('INCLINE', -1, LIME)], [w('SETS', -1)]]};
 
 const Scene: React.FC<{k: number; rep: number; x: number; floor: number; z: number}> = (p) => (

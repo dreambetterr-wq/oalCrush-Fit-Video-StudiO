@@ -1,6 +1,6 @@
 import React from 'react';
 import {C, legTo, Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
-import {MachineDefs, SmithMachine} from './SmithMachine';
+import {MachineDefs, SmithLite, SmithMachine} from './SmithMachine';
 
 export const LIME = '#8CF046';
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -150,13 +150,15 @@ export type PressProps = {
   glow?: number;
   /** drawn behind the athlete and the plate, in front of the rail (screen px) */
   behind?: React.ReactNode;
+  /** small version for three in a row: fewer machine parts, lighter bench */
+  lite?: boolean;
 };
 /** chest point in screen px, for the lines of the chest circle */
 export const chestPoint = ({k, x, floor, z}: Pick<PressProps, 'k' | 'x' | 'floor' | 'z'>): P2 => {
   const p = solvePress(k, 0).at(180, 52);
   return {x: x + z * p.x, y: floor + z * p.y};
 };
-export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0, behind}) => {
+export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0, behind, lite}) => {
   const s = solvePress(k, rep);
   const {hip, at} = s;
   const BACK = -49; // surface of the backrest
@@ -183,10 +185,11 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
         <ellipse cx={30} cy={5} rx={290} ry={12} fill="#000" opacity={0.7} filter="url(#soft)" />
       </g>
-      <SmithMachine bar={floor + z * s.bar} low={floor + z * s.low} />
+      {lite ? <g transform={`translate(${x} ${floor}) scale(${z})`}><SmithLite bar={s.bar} /></g> : <SmithMachine bar={floor + z * s.bar} low={floor + z * s.low} />}
       {behind}
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
         {/* bench: solid legs, thick seat and backrest */}
+        <g style={lite ? {filter: 'brightness(1.5)'} : undefined}>
         {bar({x: footL, y: -10}, mid, 17)}
         {bar({x: seatX, y: -10}, {x: seatX, y: hip.y - BACK + 24}, 22)}
         {bar(hinge, {x: seatX, y: hip.y - BACK + 72}, 14)}
@@ -200,6 +203,7 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
         <g transform={`translate(${hip.x} ${hip.y}) rotate(${-seatTilt})`}>
           <rect x={lerp(-4, -20, k)} y={-BACK} width={lerp(100, 122, k)} height={THICK} rx={13} {...pad} />
           <path d={`M${lerp(10, -6, k)} ${-BACK + 2} H${lerp(84, 90, k)}`} stroke="#CBD6D0" strokeWidth={2} opacity={0.75} strokeLinecap="round" />
+        </g>
         </g>
         <Mannequin2D
           pose={s.pose}

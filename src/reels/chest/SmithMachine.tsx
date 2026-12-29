@@ -138,3 +138,18 @@ export const SmithMachine: React.FC<{bar: number; low: number}> = ({bar, low}) =
     </g>
   );
 };
+
+/** the same machine for small pictures, in mannequin units (floor y = 0, bar path x = 0): uprights, beam, chrome rod, carriage, plate */
+export const SmithLite: React.FC<{bar: number}> = ({bar}) => (
+  <g>
+    <rect x={-104} y={-14} width={208} height={14} rx={4} fill="url(#mcBeam)" {...edge} />
+    {[-80, 80].map((c) => <rect key={c} x={c - 13} y={-700} width={26} height={690} fill="url(#mcBlock)" {...edge} />)}
+    <rect x={-104} y={-722} width={208} height={34} rx={6} fill="url(#mcBlock)" {...edge} />
+    <g transform={`translate(0 ${bar})`}><WeightPlate r={76} /></g>
+    <rect x={-9} y={-690} width={18} height={678} fill="url(#mcChrome)" stroke="#1B2226" strokeWidth={2} />
+    <g transform={`translate(0 ${bar})`}>
+      <rect x={-33} y={-46} width={66} height={98} rx={7} fill="url(#mcBlock)" {...edge} />
+      {[-46, 40].map((y) => <rect key={y} x={-33} y={y} width={66} height={12} rx={4} fill="#39433E" stroke="#C3CEC8" strokeWidth={1.6} />)}
+    </g>
+  </g>
+);

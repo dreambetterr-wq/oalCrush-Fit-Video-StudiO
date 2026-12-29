@@ -38,15 +38,16 @@ export const CircleLines: React.FC<{x: number; y: number; r: number; to: {x: num
     </g>
   );
 };
-export const ChestCircle: React.FC<{x: number; y: number; r: number; upper: number; lower: number; squeeze?: number}> = ({x, y, r, ...muscle}) => (
+/** id: needed when several circles are on screen; children: drawn on the chest, in mannequin units */
+export const ChestCircle: React.FC<{x: number; y: number; r: number; upper: number; lower: number; squeeze?: number; ring?: number; id?: string; children?: React.ReactNode}> = ({x, y, r, ring = 6, id = 'cc', children, ...muscle}) => (
   <g>
     <defs>
-      <clipPath id="ccClip"><circle cx={x} cy={y} r={r} /></clipPath>
+      <clipPath id={`${id}Clip`}><circle cx={x} cy={y} r={r} /></clipPath>
       <radialGradient id="ccBack"><stop offset="0" stopColor="#1C4A2E" /><stop offset="1" stopColor="#07110B" /></radialGradient>
     </defs>
     <circle cx={x} cy={y} r={r + 14} fill="#000" opacity={0.55} filter="url(#soft)" />
     <circle cx={x} cy={y} r={r} fill="url(#ccBack)" />
-    <g clipPath="url(#ccClip)"><g transform={`translate(${x} ${y}) scale(${r / 116}) translate(0 172)`}><ChestFront {...muscle} /></g></g>
-    <circle cx={x} cy={y} r={r - 3} fill="none" stroke={LIME} strokeWidth={6} />
+    <g clipPath={`url(#${id}Clip)`}><g transform={`translate(${x} ${y}) scale(${r / 116}) translate(0 172)`}><ChestFront {...muscle} />{children}</g></g>
+    <circle cx={x} cy={y} r={r - ring / 2} fill="none" stroke={LIME} strokeWidth={ring} />
   </g>
 );
