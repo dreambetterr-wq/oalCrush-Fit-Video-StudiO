@@ -61,6 +61,11 @@ def part(a):
 
 
 def bones(ex):
+    out = front_bones(); compose(ex, out, BOX, OUTLINE, 'bones')
+    compose(ex, side_bones(), SBOX, SOUTLINE, 'side-bones')
+
+
+def front_bones():
     out = []
     for i in range(12):                                   # spine, far behind
         y = -232 + i * 19
@@ -81,6 +86,35 @@ def bones(ex):
     out += [(hum, 7, .18), (mir(hum), 7, .18)]
     clav = band([(11, -222), (28, -227), (48, -228), (66, -233), (84, -231)], 5, 4.4)
     out += [(clav, 3.6, 0), (mir(clav), 3.6, 0)]
+    return out
+
+
+# side view, front of the body = +x (trunk of Mannequin2D)
+SBOX = (-66, -250, 72, -40)
+
+
+def side_bones():
+    out = []
+    sx = lambda y: np.interp(y, [-236, -200, -160, -120, -84, -50], [-25, -36, -39, -33, -28, -29])
+    out.append(([(-44, -207), (-30, -215), (-8, -217), (-3, -208), (-14, -196), (-22, -176), (-32, -150), (-39, -152), (-43, -180)], 4, .5))  # shoulder blade
+    for i in range(14):                                   # spine
+        y = -234 + i * 14; x = sx(y)
+        out.append(([(x - 5, y - 5), (x + 6, y - 5), (x + 5, y), (x + 6.5, y + 5), (x - 5, y + 5), (x - 12, y + 6), (x - 11, y + 1), (x - 5, y - 1)], 3.4, .42))
+    st = lambda y: np.interp(y, [-212, -180, -150], [41, 47, 48.5])
+    for i in range(10)[::-1]:
+        y = -217 + i * 13.2; w = [26, 33, 36, 37, 37, 36, 34, 30, 24, 15][i]; x = sx(y) + 5
+        e = (w, y + 27 + i * .5)
+        rib = band([(x, y), (x + (w - x) * .2, y + 1), (x + (w - x) * .52, y + 10 + i * .3), (x + (w - x) * .8, y + 21 + i * .4), e], 3.1, 3.4)
+        if i < 9:
+            j = (st(e[1] - 3), e[1] - 3) if i < 5 else (43 - (i - 5) * 2, e[1] - 11 - (i - 5) * 2)
+            out.append((band([(e[0] - 1, e[1]), ((e[0] + j[0]) / 2 + 1, e[1] + .5), j], 2.8, 2.6), 2.4, .22))
+        out.append((rib, 2.7, .04))
+    out.append((band([(40, -214), (44, -200), (48, -178), (50, -160), (48, -148)], 4.2, 2.6), 3, 0))
+    out.append((band([(41, -215), (28, -219), (14, -225), (0, -224)], 4.2, 3.8), 3, 0))
+    return out
+
+
+def compose(ex, out, BOX, outline, name):
     pic = Image.new('RGBA', ((BOX[2] - BOX[0]) * S, (BOX[3] - BOX[1]) * S))
     for im, b in ex.map(part, enumerate(out)):
         at = ((b[0] - BOX[0]) * S, (b[1] - BOX[1]) * S)
@@ -89,9 +123,9 @@ def bones(ex):
         under = Image.new('RGBA', pic.size); under.paste(dark, (at[0] + 5, at[1] + 4))
         under.putalpha(ImageChops.multiply(under.getchannel('A'), pic.getchannel('A')))
         pic.alpha_composite(under); pic.alpha_composite(im, at)
-    a = np.asarray(pic.getchannel('A'), 'f4') * glass_edge(0)              # nothing sticks out of the glass
+    a = np.asarray(pic.getchannel('A'), 'f4') * glass_edge(0, BOX, outline)              # nothing sticks out of the glass
     pic.putalpha(Image.fromarray((a + .5).astype('u1')))
-    pic.save(OUT / 'bones.webp', quality=94, method=4)
+    pic.save(OUT / f'{name}.webp', quality=94, method=4)
 
 
 # ── chest muscle, one side (x > 0) ─────────────────────────────────────
@@ -99,7 +133,7 @@ PBOX = (0, -232, 104, -122); PS = 14
 PEC = [(4.5, -212), (12, -219), (28, -222.5), (46, -223), (62, -219), (76, -211), (88, -201), (96, -191), (95, -182), (88, -174), (81, -163), (73, -150), (58, -139), (40, -134.5), (22, -136), (9, -143), (4.8, -156), (4.2, -185)]
 INS = np.array([106., -190.])    # the fibres run together towards the upper arm
 SIDE = (0, 122, 64, 214)         # side view in the trunk frame, y up
-PECS = [(12, 203), (27, 208), (41, 206), (50, 198), (55, 184), (57, 168), (55, 153), (49, 142), (38, 139), (26, 145), (15, 158), (7, 174), (4, 190)]
+PECS = [(7, 207), (22, 212.5), (38, 211), (50, 201), (55, 184), (57, 168), (55, 153), (49, 142), (38, 139), (26, 145), (15, 158), (7, 174), (4, 190)]
 
 
 def pec(name, box, s, pts, ins, border, seed, up=1):
@@ -122,8 +156,9 @@ def pec(name, box, s, pts, ins, border, seed, up=1):
     d = np.minimum(edt(a > .5), R) / R
     belly = np.sqrt(np.clip(1 - (1 - d) ** 2, 0, 1)) * R * .62
     grow = np.clip(dist / 60, .35, 1)
-    cut = ang - border 
-    groove = np.exp(-(cut / 1.7) ** 2)
+    # the two parts run into each other fibre by fibre
+    cut = ang - border + 2.6 * np.sin(q * 11) * step(6, 40, dist) + noise(rng, h, w, 26 * k, 26 * k) * 1.6
+    groove = np.exp(-((ang - border) / 2.4) ** 2) * .3
     z = blur(belly, 5 * k) + ridge * grow * k * 1.25 - groove * 15 * k
     gy, gx = np.gradient(z); inv = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1)
     dif = np.clip((-gx * L[0] - gy * L[1] + L[2]) * inv, 0, 1); spc = np.clip((-gx * H[0] - gy * H[1] + H[2]) * inv, 0, 1) ** 28
@@ -136,7 +171,7 @@ def pec(name, box, s, pts, ins, border, seed, up=1):
     rgb *= (1 - .55 * groove)[..., None] * (.55 + .45 * step(0, .35, d))[..., None]
     Image.fromarray((np.dstack([np.clip(rgb, 0, 1), a]) * 255 + .5).astype('u1'), 'RGBA').save(OUT / f'{name}.webp', quality=94, method=4)
     # collarbone part: the same picture in lime, and its fibres as light
-    m = a * (1 - step(-1.6, .8, cut))
+    m = a * (1 - step(-5.5, 4.5, cut))
     lum = np.clip(rgb @ np.array([.5, .3, .2], 'f4') * 2.1, 0, 1)[..., None]
     lime = C('123006') * (1 - lum) + C('8CF046') * lum + spc[..., None] * .3
     Image.fromarray((np.dstack([np.clip(lime, 0, 1), m]) * 255 + .5).astype('u1'), 'RGBA').save(OUT / f'{name}-upper.webp', quality=94, method=4)
@@ -149,33 +184,47 @@ def pec(name, box, s, pts, ins, border, seed, up=1):
 HALF = [(0, -262), (24, -262), (25, -250), (33, -243), (52, -238), (74, -236), (94, -228), (100, -205), (93, -186), (89, -172), (86, -150), (79, -118), (71, -86), (65, -58), (62, -40), (62, -20), (0, -20)]
 
 
-def glass_edge(o):
-    x0, y0, x1, y1 = BOX; w, h = (x1 - x0) * S, (y1 - y0) * S
-    pts = HALF + mir(HALF)[::-1]
-    im = Image.new('L', (w * 2, h * 2)); ImageDraw.Draw(im).polygon([((x - x0) * S * 2, (y - y0) * S * 2) for x, y in pts], fill=255)
-    f = blur(np.asarray(im.resize((w, h), Image.BOX), 'f4') / 255, 4 * S)
-    return np.clip((f - .5) * 4 * S * 2.507 + .5 + o, 0, 1)
+OUTLINE = HALF + mir(HALF)[::-1]
 
 
-def glass():
+def bez(*p):
+    t = np.linspace(0, 1, 14)[:-1, None]; a, b, c, d = (np.array(q, 'f8') * (1, -1) for q in p)
+    return [tuple(q) for q in (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d]
+
+
+# the trunk of Mannequin2D
+SOUTLINE = sum((bez(*q) for q in [
+    ((-42, 45), (-41, 62), (-39, 70), (-39, 84)), ((-39, 84), (-40, 124), (-56, 158), (-50, 196)), ((-50, 196), (-46, 226), (-26, 240), (2, 240)),
+    ((2, 240), (28, 240), (42, 226), (50, 202)), ((50, 202), (60, 174), (56, 146), (47, 122)), ((47, 122), (41, 96), (42, 70), (42, 45))]), [])
+
+
+def glass_edge(o, BOX, outline):
     x0, y0, x1, y1 = BOX; w, h = (x1 - x0) * S, (y1 - y0) * S
-    a = glass_edge(0); rim = glass_edge(1.0 * S) - a
-    Image.fromarray((np.dstack([np.broadcast_to(C('111C18'), (h, w, 3)), a * .42]) * 255).astype('u1'), 'RGBA').save(OUT / 'glass-back.webp', quality=92, method=4)
+    im = Image.new('L', (w * 2, h * 2)); ImageDraw.Draw(im).polygon([((x - x0) * S * 2, (y - y0) * S * 2) for x, y in outline], fill=255)
+    f = blur(np.asarray(im.resize((w, h), Image.BOX), 'f4') / 255, 2.5 * S)
+    return np.clip((f - .5) * 2.5 * S * 2.507 + .5 + o, 0, 1)
+
+
+def glass(BOX, outline, name, front):
+    x0, y0, x1, y1 = BOX; w, h = (x1 - x0) * S, (y1 - y0) * S
+    a = glass_edge(0, BOX, outline); rim = glass_edge(1.0 * S, BOX, outline) - a
+    Image.fromarray((np.dstack([np.broadcast_to(C('111C18'), (h, w, 3)), a * .42]) * 255).astype('u1'), 'RGBA').save(OUT / f'{name}-back.webp', quality=92, method=4)
     fr = sum(p * a * (1 - blur(a, r * S)) for r, p in ((13, .6), (5, .6), (1.5, .7)))
     yy, xx = np.mgrid[0:h, 0:w].astype('f4'); X, Y = xx / S + x0, yy / S + y0
     # soft reflections: along both flanks and over the chest
-    ref = .20 * np.exp(-(((np.abs(X) - 74 + (Y + 150) * -.10) / 3.2) ** 2)) * step(-168, -140, Y) * (1 - step(-95, -60, Y))
+    ref = .20 * np.exp(-(((np.abs(X) - 74 + (Y + 150) * -.10) / 3.2) ** 2)) * step(-168, -140, Y) * (1 - step(-95, -60, Y)) if front else .16 * np.exp(-(((X + 41 + (Y + 150) * .05) / 2.6) ** 2)) * step(-205, -175, Y) * (1 - step(-130, -100, Y))
     al = np.clip(1 - (1 - np.clip(fr, 0, 1)) * (1 - ref * a) * (1 - rim), 0, 1)
     col = C('D8EEE2') + (1 - C('D8EEE2')) * np.clip(rim + ref * 2, 0, 1)[..., None]
-    Image.fromarray((np.dstack([col, al]) * 255).astype('u1'), 'RGBA').save(OUT / 'glass-front.webp', quality=92, method=4)
+    Image.fromarray((np.dstack([col, al]) * 255).astype('u1'), 'RGBA').save(OUT / f'{name}-front.webp', quality=92, method=4)
 
 
 def job(j):
-    if j == 'glass': glass()
+    if j == 'glass': glass(BOX, OUTLINE, 'glass', True)
+    if j == 'side-glass': glass(SBOX, SOUTLINE, 'side-glass', False)
     if j == 'front': pec('pec', PBOX, PS, PEC, INS, -2.5, 21)
-    if j == 'side': pec('pec-side', SIDE, 16, PECS, (4, 199), 20, 23, up=-1)
+    if j == 'side': pec('pec-side', SIDE, 16, PECS, (-4, 198), 24, 23, up=-1)
 
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(4) as ex: r = [ex.submit(job, j) for j in ('glass', 'front', 'side')]; bones(ex); [x.result() for x in r]
+    with ProcessPoolExecutor(4) as ex: r = [ex.submit(job, j) for j in ('glass', 'side-glass', 'front', 'side')]; bones(ex); [x.result() for x in r]

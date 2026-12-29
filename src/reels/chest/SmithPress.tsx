@@ -1,6 +1,6 @@
 import React from 'react';
 import {staticFile} from 'remotion';
-import {ART, legTo, Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
+import {legTo, Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
 
 const LIME = '#8CF046';
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -34,7 +34,7 @@ export const solvePress = (k: number, rep: number) => {
   const vis = lerp(1, 0.9, k); // forearm at the bottom
   const dyLow = low + FORE * vis - shoulder.y;
   const wide = Math.sqrt(Math.max(0, side ** 2 - dyLow ** 2)) + FORE * Math.sqrt(1 - vis ** 2);
-  const top = shoulder.y - Math.sqrt((lerp(0.985, 0.972, k) * (side + FORE)) ** 2 - wide ** 2);
+  const top = shoulder.y - Math.sqrt((0.992 * (side + FORE)) ** 2 - wide ** 2);
   const y = lerp(low, top, rep);
   // elbow: two links in the plane across the body
   const h = y - shoulder.y;
@@ -44,15 +44,15 @@ export const solvePress = (k: number, rep: number) => {
   const elbowY = shoulder.y + (h * c) / d + (wide * e) / d;
   const upper = Math.atan2(dx, elbowY - shoulder.y) / rad;
   const arm = {upper, elbow: 180 - upper, su: Math.hypot(dx, elbowY - shoulder.y) / UP, sf: (elbowY - y) / FORE};
-  const ankle = hip.x + lerp(166, 176, k);
+  const ankle = hip.x + 160;
   const pose: Pose2D = {
     lean: -90 + 44 * k,
     hip,
     nearLeg: legTo(hip, {x: ankle, y: -30}),
-    farLeg: legTo(hip, {x: ankle + 26, y: -30}),
+    farLeg: legTo(hip, {x: ankle + 14, y: -30}),
     nearArm: arm,
     farArm: arm,
-    head: lerp(-3, 2, k),
+    head: 7 // back of the head on the pad,
   };
   return {pose, bar: y, elbow: elbowY, low, top, T, N, hip, shoulder};
 };
@@ -65,7 +65,6 @@ export const SmithDefs: React.FC = () => (
     <linearGradient id="smPad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4B5650" /><stop offset="0.16" stopColor="#2C342F" /><stop offset="1" stopColor="#0E1210" /></linearGradient>
     <radialGradient id="smPlate" cx="0.36" cy="0.28" r="0.85"><stop offset="0" stopColor="#66736B" /><stop offset="0.45" stopColor="#333C37" /><stop offset="1" stopColor="#111613" /></radialGradient>
     <radialGradient id="smCap" cx="0.35" cy="0.3"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.5" stopColor="#B3BEB8" /><stop offset="1" stopColor="#4C5751" /></radialGradient>
-    <clipPath id="smChest"><rect x={0} y={100} width={80} height={130} /></clipPath>
   </>
 );
 
@@ -113,13 +112,22 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
       <path d={`M${a.x - 1.5} ${a.y - 1.5} L${b.x - 1.5} ${b.y - 1.5}`} stroke="#7F8D85" strokeWidth={1.8} strokeLinecap="round" opacity={0.8} />
     </g>
   );
-  const chest = (
-    <g transform="translate(0 214) scale(1 -1)">
-      <image href={staticFile('textures/chest/pec-side.webp')} x={0} y={0} width={64} height={92} />
-      <image href={staticFile('textures/chest/pec-side-upper.webp')} x={0} y={0} width={64} height={92} opacity={glow} />
-      <image href={staticFile('textures/chest/pec-side-glow.webp')} x={0} y={0} width={64} height={92} opacity={glow * (0.45 + 0.55 * rep)} />
+  const img = (name: string, b: {x: number; y: number; width: number; height: number}, opacity = 1) => (
+    <image href={staticFile(`textures/chest/${name}.webp`)} {...b} preserveAspectRatio="none" opacity={opacity} />
+  );
+  const BODY = {x: -66, y: -250, width: 138, height: 210};
+  const PEC = {x: 0, y: -214, width: 64, height: 92};
+  const torso = (
+    <g transform="scale(1 -1)">
+      {img('side-glass-back', BODY)}
+      {img('side-bones', BODY)}
+      {img('pec-side', PEC)}
+      {img('pec-side-upper', PEC, glow)}
+      {img('pec-side-glow', PEC, glow * (0.45 + 0.55 * rep))}
+      {img('side-glass-front', BODY)}
     </g>
   );
+  const frame = `translate(${hip.x} ${hip.y}) rotate(${s.pose.lean}) scale(1 -1)`;
   return (
     <g transform={`translate(${x} ${floor}) scale(${z})`}>
       <ellipse cx={0} cy={6} rx={270} ry={13} fill="#000" opacity={0.7} filter="url(#soft)" />
@@ -139,9 +147,9 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
       {/* sleeve that slides on the guide, with the plates */}
       <g transform={`translate(0 ${s.bar})`}>
         <rect x={-14} y={-36} width={28} height={72} rx={5} fill="url(#smPost)" stroke="#8D9A92" strokeWidth={1.6} />
-        <g transform="translate(3 3)"><circle r={59} fill="#000" opacity={0.5} filter="url(#soft)" /></g>
-        <Plate r={58} />
-        <Plate r={41} />
+        <g transform="translate(3 3)"><circle r={56} fill="#000" opacity={0.5} filter="url(#soft)" /></g>
+        <Plate r={55} />
+        <Plate r={39} />
       </g>
 
       {/* bench: base, support, seat, backrest */}
@@ -151,39 +159,28 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
       {tube({x: hip.x + 40, y: -10}, {x: hip.x + 34, y: hip.y - BACK + 18}, 11)}
       {[far.x - 20, hip.x + 56].map((fx) => <rect key={fx} x={fx - 17} y={-9} width={34} height={9} rx={3} fill="#0A0D0B" stroke="#59645D" strokeWidth={1} />)}
       <g transform={`translate(${at(0, BACK).x} ${at(0, BACK).y}) rotate(${deg})`}>
-        <rect x={-346} y={0} width={lerp(352, 336, k)} height={23} rx={9} fill="url(#smPad)" stroke="#060907" strokeWidth={1.6} />
-        <path d={`M-338 1.6 H${lerp(-2, -18, k)}`} stroke="#8C9991" strokeWidth={1.8} opacity={0.75} />
+        <rect x={-366} y={0} width={lerp(372, 356, k)} height={23} rx={9} fill="url(#smPad)" stroke="#060907" strokeWidth={1.6} />
+        <path d={`M-358 1.6 H${lerp(-2, -18, k)}`} stroke="#8C9991" strokeWidth={1.8} opacity={0.75} />
       </g>
       <g transform={`translate(${hip.x} ${hip.y}) rotate(${-seatTilt})`}>
         <rect x={lerp(-6, -22, k)} y={-BACK} width={lerp(94, 116, k)} height={23} rx={9} fill="url(#smPad)" stroke="#060907" strokeWidth={1.6} />
         <path d={`M${lerp(4, -12, k)} ${-BACK + 1.6} H${lerp(80, 86, k)}`} stroke="#8C9991" strokeWidth={1.8} opacity={0.75} />
       </g>
 
+      {/* the arms turn to glass only where they pass the chest: near arm 35 %, far arm almost gone behind the ribs */}
+      {([['smNear', 'M-8 219 C10 226 40 224 56 208 C68 186 66 150 52 132 C36 126 14 134 0 156 C-10 176 -14 202 -8 219 Z', 0.35], ['smFar', 'M-42 45 L-39 84 C-40 124 -56 158 -50 196 C-46 226 -26 240 2 240 C28 240 42 226 50 202 C60 174 56 146 47 122 L42 45 Z', 0.1]] as const).map(([id, d, keep]) => (
+        <mask key={id} id={id} maskUnits="userSpaceOnUse" x={-500} y={-900} width={1000} height={920}>
+          <rect x={-500} y={-900} width={1000} height={920} fill="#fff" />
+          <path transform={frame} d={d} fill="#000" fillOpacity={1 - keep} style={{filter: `blur(${id === 'smNear' ? 3.5 : 1}px)`}} />
+        </mask>
+      ))}
       <Mannequin2D
         pose={s.pose}
         activation={0}
         muscle={<g />}
-        chest={chest}
+        glass={{torso, near: 'url(#smNear)', far: 'url(#smFar)'}}
         held={null}
       />
-      {/* the shoulder hides the upper chest from the side: when it lights up it shines through, but stays behind the forearm */}
-      {glow > 0 ? (
-        <>
-          <mask id="smFore" maskUnits="userSpaceOnUse" x={-400} y={-900} width={800} height={900}>
-            <rect x={-400} y={-900} width={800} height={900} fill="#fff" />
-            <path transform={`translate(0 ${s.elbow}) rotate(180) scale(1 ${s.pose.nearArm.sf})`} d={ART.fore} fill="#000" stroke="#000" strokeWidth={6} />
-          </mask>
-          <g mask="url(#smFore)">
-            <g opacity={glow} transform={`translate(${hip.x} ${hip.y}) rotate(${s.pose.lean}) scale(1 -1)`}>
-              <ellipse cx={32} cy={193} rx={30} ry={17} fill={LIME} opacity={0.45} filter="url(#glow)" />
-              <g transform="translate(0 214) scale(1 -1)">
-                <image href={staticFile('textures/chest/pec-side-upper.webp')} x={0} y={0} width={64} height={92} />
-                <image href={staticFile('textures/chest/pec-side-glow.webp')} x={0} y={0} width={64} height={92} opacity={0.45 + 0.55 * rep} />
-              </g>
-            </g>
-          </g>
-        </>
-      ) : null}
       {/* end of the bar in the fist */}
       <g transform={`translate(0 ${s.bar})`}>
         <circle r={9.5} fill="#0A0E0B" opacity={0.55} />

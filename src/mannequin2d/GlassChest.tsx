@@ -1,6 +1,6 @@
 import React from 'react';
 import {staticFile} from 'remotion';
-import {ART, C} from './Mannequin2D';
+import {ART, C, DELTOID_ROUND} from './Mannequin2D';
 
 /**
  * The same mannequin seen from the front, with a torso of glass like the glass
@@ -44,10 +44,7 @@ const Arm: React.FC<{side: 1 | -1}> = ({side}) => (
       </g>
     </g>
     <g filter={VOL_S}>
-      <g transform={`translate(${side * 100} -208) rotate(${side * -12}) scale(${side * -0.76} 0.94)`}><path d={ART.deltoid} fill={C.body} /></g>
-    </g>
-    <g transform={`translate(${side * 100} -208) rotate(${side * -12}) scale(${side * -0.76} 0.94)`}>
-      <path d="M-24 26 C-15 44 -5 56 4 64 C16 54 27 40 32 20" fill="none" stroke={C.seam} strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+      <g transform={`translate(${side * 100} -208) rotate(${side * -12}) scale(${side * -0.76} 0.94)`}><path d={DELTOID_ROUND} fill={C.body} /></g>
     </g>
     <circle cx={side * 128} cy={-72} r={9} fill={C.body} stroke={C.seam} strokeWidth={2} />
   </g>

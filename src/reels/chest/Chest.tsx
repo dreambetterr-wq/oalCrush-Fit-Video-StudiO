@@ -29,7 +29,7 @@ const Gym: React.FC<{floor: number; /** a head reaches up to the title */ clear?
       <ellipse cx={520} cy={floor - 500} rx={560} ry={560} fill="url(#behind)" />
       {children}
     </svg>
-    <AbsoluteFill style={{background: `linear-gradient(rgba(3,5,4,0.95) 0%, rgba(3,5,4,0.9) 21%, rgba(3,5,4,0.55) ${clear ? 25 : 27}%, rgba(3,5,4,0) ${clear ? 28 : 33}%, rgba(3,5,4,0) 78%, rgba(3,5,4,0.85) 90%)`}} />
+    <AbsoluteFill style={{background: `linear-gradient(rgba(3,5,4,0.95) 0%, rgba(3,5,4,0.9) 21%, rgba(3,5,4,0.55) ${clear ? 25 : 27}%, rgba(3,5,4,0) ${clear ? 28 : 33}%, rgba(3,5,4,0) 87%, rgba(3,5,4,0.85) 96%)`}} />
   </>
 );
 const Disc: React.FC<{n: number; x: number; y: number; r?: number; on?: boolean}> = ({n, x, y, r = 44, on = true}) => (
@@ -42,9 +42,9 @@ const T0: Record<string, Title> = {
   scan: {from: -1, to: 99, size: 128, rows: [[w('SCANNED THE', -1)], [w('UPPER CHEST', -1, LIME)]]},
   results: {from: -1, to: 99, size: 128, rows: [[w('UPPER CHEST', -1)], [w('THICKNESS', -1, LIME)]]},
 };
-export const INCLINE = {k: 1, x: 372, floor: 1500, z: 1.6, height: 622};
-export const FLAT = {k: 0, x: 366, floor: 1420, z: 1.37, height: 604};
-const COL = [210, 500, 790];
+export const INCLINE = {k: 1, x: 440, floor: 1668, z: 1.67, height: 640};
+export const FLAT = {k: 0, x: 402, floor: 1610, z: 1.52, height: 640};
+const COL = [190, 485, 800];
 const GROUP = [{name: 'FLAT ONLY', mm: 3.8}, {name: 'HALF & HALF', mm: 4.5}, {name: 'INCLINE ONLY', mm: 9.4}];
 
 const Results: React.FC<{grown: number[]}> = ({grown}) => {
@@ -62,8 +62,10 @@ const Results: React.FC<{grown: number[]}> = ({grown}) => {
       {GROUP.map((g, i) => (
         <React.Fragment key={i}>
           <div style={{...TXT, left: COL[i] - 150, width: 300, top: base - g.mm * px * grown[i] - (i === 2 ? 98 : 88), textAlign: 'center', fontSize: i === 2 ? 96 : 84, color: i === 2 ? LIME : '#fff'}}>+{(g.mm * grown[i]).toFixed(1)}<span style={{fontSize: '0.55em'}}> mm</span></div>
-          <Disc n={i + 1} x={COL[i] - 112} y={base + 48} r={24} />
-          <div style={{...TXT, left: COL[i] - 80, top: base + 24, fontSize: 46}}>{g.name}</div>
+          <div style={{position: 'absolute', left: COL[i] - 150, width: 300, top: base + 24, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 9}}>
+            <div style={{position: 'relative', width: 44, height: 44}}><Disc n={i + 1} x={22} y={22} r={22} /></div>
+            <div style={{...TXT, position: 'static', fontSize: 41}}>{g.name}</div>
+          </div>
         </React.Fragment>
       ))}
     </>
@@ -75,24 +77,24 @@ export const ChestStills: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
-      {f === 0 ? <><Gym floor={1500}><SmithPress {...INCLINE} rep={0.9} glow={1} /></Gym><Titles t={1} list={[T0.incline]} /></> : null}
+      {f === 0 ? <><Gym floor={1668}><SmithPress {...INCLINE} rep={1} glow={1} /></Gym><Titles t={1} list={[T0.incline]} /></> : null}
       {f === 1 ? (
         <>
-          <Gym floor={1500}><SmithPress {...INCLINE} rep={0.12} /></Gym>
-          <Titles t={1} list={[T0.hook]} />
-          {[1, 2, 3].map((n) => <Disc key={n} n={n} x={640 + (n - 1) * 116} y={640} r={48} />)}
-          <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}><g transform="translate(756 790) scale(0.9)"><Lock t={0} x={0} y={0} open={0} seed={0} /></g></svg>
+          <Gym floor={1668}><SmithPress {...INCLINE} rep={0.12} glow={1} /></Gym>
+          <div style={{position: 'absolute', top: -34}}><Titles t={1} list={[T0.hook]} /></div>
+          {[1, 2, 3].map((n) => <Disc key={n} n={n} x={360 + (n - 1) * 112} y={534} r={39} />)}
+          <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}><g transform="translate(700 535) scale(0.5)"><Lock t={0} x={0} y={0} open={0} seed={0} /></g></svg>
         </>
       ) : null}
-      {f === 2 ? <><Gym floor={1420}><SmithPress {...FLAT} rep={0} /></Gym><Disc n={1} x={214} y={330} r={62} /><div style={{position: 'absolute', left: 60, top: 0}}><Titles t={1} list={[T0.flat]} /></div></> : null}
+      {f === 2 ? <><Gym floor={1610}><SmithPress {...FLAT} rep={0} /></Gym><Disc n={1} x={214} y={330} r={62} /><div style={{position: 'absolute', left: 60, top: 0}}><Titles t={1} list={[T0.flat]} /></div></> : null}
       {f === 3 ? (
         <>
           <Gym floor={1640} clear>
             <g transform="translate(500 1622) scale(2.95)">
               <GlassChest upper={1} glow={0.8}>
-                <path d="M-71 -205 H71" stroke={LIME} strokeWidth={9} opacity={0.45} filter="url(#glow)" />
-                <path d="M-71 -205 H71" stroke="#EFFFE0" strokeWidth={1.7} strokeLinecap="round" />
-                {[-71, 71].map((x) => <path key={x} d={`M${x} -214 V-196`} stroke={LIME} strokeWidth={2.6} strokeLinecap="round" />)}
+                <path d="M-60 -207 H60" stroke={LIME} strokeWidth={9} opacity={0.45} filter="url(#glow)" />
+                <path d="M-60 -207 H60" stroke="#EFFFE0" strokeWidth={1.7} strokeLinecap="round" />
+                {[-60, 60].map((x) => <path key={x} d={`M${x} -212 V-202`} stroke={LIME} strokeWidth={2.6} strokeLinecap="round" />)}
               </GlassChest>
             </g>
           </Gym>
@@ -102,8 +104,8 @@ export const ChestStills: React.FC = () => {
       ) : null}
       {f === 4 ? (
         <>
-          <Gym floor={1640} clear><g transform="translate(500 1234) scale(1.9)"><GlassChest upper={1} glow={0.7} grow={9.4} /></g></Gym>
-          <AbsoluteFill style={{background: 'linear-gradient(rgba(3,5,4,0) 46%, rgba(3,5,4,1) 51.5%, rgba(3,5,4,1) 100%)'}} />
+          <Gym floor={1640} clear><g transform="translate(500 1112) scale(1.58)"><GlassChest upper={1} glow={0.7} grow={9.4} /></g></Gym>
+          <AbsoluteFill style={{background: 'linear-gradient(rgba(3,5,4,0) 45%, rgba(3,5,4,1) 50%, rgba(3,5,4,1) 100%)'}} />
           <Titles t={1} list={[T0.results]} />
           <Results grown={[1, 1, 1]} />
           <div style={{...SMALL, top: 1462}}>{SOURCE}</div>
@@ -119,7 +121,7 @@ export const ChestTest: React.FC = () => {
   const [k, rep, glow] = [[1, 0, 1], [1, 0.35, 1], [1, 1, 1], [0, 0, 0], [0, 0.5, 0], [0, 1, 0], [0.5, 0, 0], [0.5, 1, 0]][f];
   return (
     <AbsoluteFill style={{background: '#050706'}}>
-      <Gym floor={1500}><SmithPress {...INCLINE} z={1.5} k={k} rep={rep} glow={glow} /></Gym>
+      <Gym floor={1668}><SmithPress {...INCLINE} k={k} rep={rep} glow={glow} /></Gym>
     </AbsoluteFill>
   );
 };
