@@ -3,6 +3,7 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Defs, Dumbbells, FLOOR, LIME, Room} from '../macro-test/MacroTest';
 import {Titles, w, type Title} from '../titles';
 import {ChestCircle, CircleLines} from './ChestFront';
+import {MACHINE} from './SmithMachine';
 import {chestPoint, SmithDefs, SmithPress} from './SmithPress';
 
 /**
@@ -27,13 +28,15 @@ const Gym: React.FC<{floor: number; children: React.ReactNode}> = ({floor, child
       <ellipse cx={520} cy={floor - 440} rx={560} ry={560} fill="url(#behind)" />
       {children}
     </svg>
-    <AbsoluteFill style={{background: 'linear-gradient(rgba(3,5,4,0.95) 0%, rgba(3,5,4,0.9) 19%, rgba(3,5,4,0.5) 25%, rgba(3,5,4,0) 28%, rgba(3,5,4,0) 81%, rgba(3,5,4,0.85) 92%)'}} />
+    <AbsoluteFill style={{background: 'linear-gradient(rgba(3,5,4,0.95) 0%, rgba(3,5,4,0.9) 17%, rgba(3,5,4,0.35) 24%, rgba(3,5,4,0) 26%, rgba(3,5,4,0) 81%, rgba(3,5,4,0.85) 92%)'}} />
   </>
 );
-const INCLINE = {k: 1, x: 418, floor: 1520, z: 1.5};
-const FLAT = {k: 0, x: 400, floor: 1520, z: 1.5};
-/** 34 px of air between ring and plate when the bar passes */
-const CIRCLE = {x: 778, y: 762, r: 210};
+/** one machine for both exercises: same place, same size */
+const AT = {x: MACHINE.x, floor: MACHINE.floor, z: 1.5};
+const INCLINE = {k: 1, ...AT};
+const FLAT = {k: 0, ...AT};
+/** over 30 px of air between the ring and the right upright */
+const CIRCLE = {x: 788, y: 762, r: 210};
 const MORE: Title = {from: -1, to: 99, size: 128, rows: [[w('MORE', -1), w('INCLINE', -1, LIME)], [w('SETS', -1)]]};
 
 const Scene: React.FC<{k: number; rep: number; x: number; floor: number; z: number}> = (p) => (

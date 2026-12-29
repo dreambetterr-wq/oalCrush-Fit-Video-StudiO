@@ -1,5 +1,6 @@
 import React from 'react';
 import {C, legTo, Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
+import {MachineDefs, SmithMachine} from './SmithMachine';
 
 export const LIME = '#8CF046';
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -118,11 +119,9 @@ const PressArm: React.FC<{shoulder: P2; elbow: P2; hand: P2; su: number; sf: num
 
 export const SmithDefs: React.FC = () => (
   <>
-    <linearGradient id="smRail"><stop offset="0" stopColor="#DCE5E0" /><stop offset="0.1" stopColor="#A9B5AF" /><stop offset="0.45" stopColor="#85918B" /><stop offset="0.88" stopColor="#59645E" /><stop offset="1" stopColor="#98A49E" /></linearGradient>
     <linearGradient id="smTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D5DFD9" /><stop offset="0.16" stopColor="#95A19B" /><stop offset="1" stopColor="#525D57" /></linearGradient>
-    <linearGradient id="smCarriage"><stop offset="0" stopColor="#C3CDC8" /><stop offset="0.14" stopColor="#5E6963" /><stop offset="1" stopColor="#3B4540" /></linearGradient>
+    <MachineDefs />
     <linearGradient id="smPad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7C8882" /><stop offset="0.14" stopColor="#4C5751" /><stop offset="0.75" stopColor="#343D38" /><stop offset="1" stopColor="#222925" /></linearGradient>
-    <radialGradient id="smPlate" cx="0.36" cy="0.26" r="0.9"><stop offset="0" stopColor="#8D9993" /><stop offset="0.5" stopColor="#5E6963" /><stop offset="1" stopColor="#3A433E" /></radialGradient>
     <radialGradient id="smCap" cx="0.35" cy="0.3"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.5" stopColor="#B3BEB8" /><stop offset="1" stopColor="#4C5751" /></radialGradient>
     <radialGradient id="chestGlow"><stop offset="0" stopColor={LIME} stopOpacity="0.95" /><stop offset="0.45" stopColor={LIME} stopOpacity="0.55" /><stop offset="1" stopColor={LIME} stopOpacity="0" /></radialGradient>
     <clipPath id="smTrunk"><path d="M-42 -10 C-52 22 -40 52 -39 84 C-40 124 -56 158 -50 196 C-46 226 -26 240 2 240 C28 240 42 226 50 202 C60 174 56 146 47 122 C41 96 42 50 42 -10 Z" /></clipPath>
@@ -140,23 +139,10 @@ export const SmithDefs: React.FC = () => (
   </>
 );
 
-/** one large plate, 154 units across */
-const Plate: React.FC = () => (
-  <g>
-    <circle r={77} fill="url(#smPlate)" stroke="#0B100D" strokeWidth={1.5} />
-    <circle r={74.5} fill="none" stroke="#D3DDD7" strokeWidth={2.4} opacity={0.9} />
-    <circle r={66} fill="none" stroke="#2A322E" strokeWidth={4} />
-    <circle r={63} fill="none" stroke="#98A49E" strokeWidth={1.3} />
-    {[0, 120, 240].map((d) => <path key={d} transform={`rotate(${d})`} d="M-19 -49 Q0 -56 19 -49 L15 -36 Q0 -41 -15 -36 Z" fill="#161C19" stroke="#98A49E" strokeWidth={1.3} strokeLinejoin="round" />)}
-    <circle r={28} fill="#454F4A" stroke="#C3CEC8" strokeWidth={2} />
-    <circle r={20} fill="#2A322E" stroke="#8D9993" strokeWidth={1.4} />
-  </g>
-);
-
 export type PressProps = {
   k: number;
   rep: number;
-  /** screen position of the bar line and of the floor, px per unit */
+  /** screen position of the bar line and of the floor (those of the machine), px per unit */
   x: number;
   floor: number;
   z: number;
@@ -170,21 +156,18 @@ export const chestPoint = ({k, x, floor, z}: Pick<PressProps, 'k' | 'x' | 'floor
   const p = solvePress(k, 0).at(180, 52);
   return {x: x + z * p.x, y: floor + z * p.y};
 };
-export const RAIL = 662;
-
 export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0, behind}) => {
   const s = solvePress(k, rep);
   const {hip, at} = s;
   const BACK = -49; // surface of the backrest
   const THICK = 33;
   const seatTilt = lerp(0, 11, k);
-  const H = -RAIL;
   const line = {stroke: '#0B100D', strokeWidth: 1.5};
   const bar = (a: P2, b: P2, w: number) => (
     <g>
       <path d={`M${a.x} ${a.y} L${b.x} ${b.y}`} stroke="#0B100D" strokeWidth={w + 3} />
-      <path d={`M${a.x} ${a.y} L${b.x} ${b.y}`} stroke="#727E78" strokeWidth={w} />
-      <path d={`M${a.x - w * 0.36} ${a.y} L${b.x - w * 0.36} ${b.y}`} stroke="#D3DDD7" strokeWidth={2.2} opacity={0.85} />
+      <path d={`M${a.x} ${a.y} L${b.x} ${b.y}`} stroke="#39433E" strokeWidth={w} />
+      <path d={`M${a.x - w * 0.36} ${a.y} L${b.x - w * 0.36} ${b.y}`} stroke="#98A49E" strokeWidth={2} opacity={0.8} />
     </g>
   );
   const hinge = at(lerp(60, 44, k), BACK - THICK + 6);
@@ -195,33 +178,20 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
   const far = {x: 9, y: 4};
   const move = (p: P2) => ({x: p.x + far.x, y: p.y + far.y});
   const hand = {x: 0, y: s.bar};
-  const holes = Math.floor((RAIL - 90) / 34);
   return (
     <g>
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
         <ellipse cx={30} cy={5} rx={290} ry={12} fill="#000" opacity={0.7} filter="url(#soft)" />
-        {/* one solid rail */}
-        <rect x={-19} y={H} width={38} height={RAIL - 6} rx={5} fill="url(#smRail)" {...line} />
-        {Array.from({length: holes}, (_, i) => <rect key={i} x={-5} y={H + 34 + i * 34} width={10} height={15} rx={5} fill="#1B221E" stroke="#C3CEC8" strokeWidth={1} />)}
-        <rect x={-62} y={-20} width={124} height={13} rx={4} fill="url(#smTop)" {...line} />
-        {/* sliding carriage */}
-        <g transform={`translate(0 ${s.bar})`}>
-          <rect x={-29} y={-58} width={58} height={198} rx={9} fill="url(#smCarriage)" {...line} />
-          <rect x={-29} y={-58} width={58} height={198} rx={9} fill="none" stroke="#C3CEC8" strokeWidth={1.4} opacity={0.6} />
-          {[94, 124].map((y) => <circle key={y} cy={y} r={7} fill="#97A39D" stroke="#1B221E" strokeWidth={2} />)}
-        </g>
       </g>
+      <SmithMachine bar={floor + z * s.bar} low={floor + z * s.low} />
       {behind}
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
-        <g transform={`translate(0 ${s.bar})`}>
-          <circle cx={3} cy={5} r={77} fill="#000" opacity={0.45} filter="url(#soft)" />
-          <Plate />
-        </g>
         {/* bench: solid legs, thick seat and backrest */}
         {bar({x: footL, y: -10}, mid, 17)}
         {bar({x: seatX, y: -10}, {x: seatX, y: hip.y - BACK + 24}, 22)}
         {bar(hinge, {x: seatX, y: hip.y - BACK + 72}, 14)}
-        <rect x={footL - 24} y={-18} width={seatX - footL + 60} height={13} rx={3} fill="url(#smTop)" {...line} />
+        <rect x={footL - 24} y={-18} width={seatX - footL + 60} height={13} rx={3} fill="#39433E" stroke="#0B100D" strokeWidth={1.5} />
+        <path d={`M${footL - 21} -16.4 H${seatX + 33}`} stroke="#98A49E" strokeWidth={1.8} opacity={0.8} />
         {[footL - 26, seatX + 6].map((fx) => <rect key={fx} x={fx} y={-11} width={38} height={11} rx={4} fill="#2A322E" stroke="#98A49E" strokeWidth={1} />)}
         <g transform={`translate(${at(0, BACK).x} ${at(0, BACK).y}) rotate(${44 * k})`}>
           <rect x={-368} y={0} width={lerp(362, 350, k)} height={THICK} rx={13} {...pad} />
