@@ -82,7 +82,7 @@ const ScanLine: React.FC<{k: number}> = ({k}) => {
     </g>
   );
 };
-const Trio: React.FC<{t: number}> = ({t}) => {
+const Trio: React.FC<{t: number; barbell?: boolean}> = ({t, barbell}) => {
   const {rep, k: both} = trioAt(t);
   const results = t >= cut.scan && t < cut.send;
   const scan = clamp((t - (S(4) + 0.15)) / 1.55);
@@ -114,7 +114,7 @@ const Trio: React.FC<{t: number}> = ({t}) => {
           <g key={i} style={bright < 0.999 ? {filter: `brightness(${bright})`} : undefined}>
             <rect x={mid - 141 * size} y={FEET - 2} width={282 * size} height={9} rx={4.5} fill="#4C5751" />
             <rect x={mid - 138 * size} y={FEET - 1} width={276 * size} height={2} rx={1} fill="#C3CEC8" opacity={0.7} />
-            <SmithPress k={k} rep={rep} x={mid - MIDDLE * z} floor={FEET} z={z} glow={k} lite />
+            <SmithPress k={k} rep={rep} x={mid - MIDDLE * z} floor={FEET} z={z} glow={k} lite barbell={barbell} />
             {gone < 1 ? (
               <g transform={`translate(${mid} ${lerp(RING.y, BASE, gone)}) scale(${size * lerp(1, 0.42, gone)} ${size * (1 - gone)})`} opacity={1 - gone ** 3}>
                 <g style={snap ? {filter: `brightness(${1 - 0.5 * clamp(snap)})`} : undefined}>
@@ -251,6 +251,24 @@ export const ChestReel: React.FC<{clean?: boolean}> = ({clean = false}) => {
       </AbsoluteFill>
       <Sound clean={clean} />
       {clean ? null : T.lines.map((l) => <Sequence key={l.file} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>)}
+    </AbsoluteFill>
+  );
+};
+
+/** stills with the barbell bench: 0 three groups, 1 and 2 incline, 3 flat */
+export const BenchStills: React.FC = () => {
+  const f = useCurrentFrame();
+  const p = {...INCLINE, k: f === 3 ? 0 : 1, rep: [0, 0.92, 0, 0.5][f]};
+  const ring = {x: 826, y: 762, r: 190};
+  return (
+    <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
+      {f ? (
+        <Gym floor={1520}>
+          <SmithPress {...p} glow={p.k} barbell behind={<CircleLines {...ring} to={chestPoint(p)} />} />
+          <ChestCircle {...ring} upper={p.k} lower={1 - 0.12 * p.k} squeeze={p.rep} />
+        </Gym>
+      ) : <><Trio t={0.75} barbell /><TrioText t={0.75} /></>}
+      <Titles t={1} list={f ? [{from: -1, to: 99, size: 150, rows: [[w(p.k ? 'INCLINE' : 'FLAT', -1), w('ONLY', -1, LIME)]]}] : TITLES} />
     </AbsoluteFill>
   );
 };

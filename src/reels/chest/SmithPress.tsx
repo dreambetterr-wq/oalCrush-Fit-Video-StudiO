@@ -1,5 +1,6 @@
 import React from 'react';
 import {C, legTo, Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
+import {BarbellFar, BarbellNear, Bench, BenchDefs, Rack} from './BarbellBench';
 import {MachineDefs, SmithLite, SmithMachine} from './SmithMachine';
 
 export const LIME = '#8CF046';
@@ -121,6 +122,7 @@ export const SmithDefs: React.FC = () => (
   <>
     <linearGradient id="smTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D5DFD9" /><stop offset="0.16" stopColor="#95A19B" /><stop offset="1" stopColor="#525D57" /></linearGradient>
     <MachineDefs />
+    <BenchDefs />
     <linearGradient id="smPad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7C8882" /><stop offset="0.14" stopColor="#4C5751" /><stop offset="0.75" stopColor="#343D38" /><stop offset="1" stopColor="#222925" /></linearGradient>
     <radialGradient id="smCap" cx="0.35" cy="0.3"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.5" stopColor="#B3BEB8" /><stop offset="1" stopColor="#4C5751" /></radialGradient>
     <radialGradient id="chestGlow"><stop offset="0" stopColor={LIME} stopOpacity="0.95" /><stop offset="0.45" stopColor={LIME} stopOpacity="0.55" /><stop offset="1" stopColor={LIME} stopOpacity="0" /></radialGradient>
@@ -152,13 +154,15 @@ export type PressProps = {
   behind?: React.ReactNode;
   /** small version for three in a row: fewer machine parts, lighter bench */
   lite?: boolean;
+  /** free barbell and rack in place of the Smith machine */
+  barbell?: boolean;
 };
 /** chest point in screen px, for the lines of the chest circle */
 export const chestPoint = ({k, x, floor, z}: Pick<PressProps, 'k' | 'x' | 'floor' | 'z'>): P2 => {
   const p = solvePress(k, 0).at(180, 52);
   return {x: x + z * p.x, y: floor + z * p.y};
 };
-export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0, behind, lite}) => {
+export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0, behind, lite, barbell}) => {
   const s = solvePress(k, rep);
   const {hip, at} = s;
   const BACK = -49; // surface of the backrest
@@ -185,11 +189,11 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
         <ellipse cx={30} cy={5} rx={290} ry={12} fill="#000" opacity={0.7} filter="url(#soft)" />
       </g>
-      {lite ? <g transform={`translate(${x} ${floor}) scale(${z})`}><SmithLite bar={s.bar} /></g> : <SmithMachine bar={floor + z * s.bar} low={floor + z * s.low} />}
+      {barbell ? <g transform={`translate(${x} ${floor}) scale(${z})`}><Rack /><BarbellFar bar={s.bar} /></g> : lite ? <g transform={`translate(${x} ${floor}) scale(${z})`}><SmithLite bar={s.bar} /></g> : <SmithMachine bar={floor + z * s.bar} low={floor + z * s.low} />}
       {behind}
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
         {/* bench: solid legs, thick seat and backrest */}
-        <g style={lite ? {filter: 'brightness(1.5)'} : undefined}>
+        {barbell ? <Bench k={k} hip={hip} at={at} /> : <g style={lite ? {filter: 'brightness(1.5)'} : undefined}>
         {bar({x: footL, y: -10}, mid, 17)}
         {bar({x: seatX, y: -10}, {x: seatX, y: hip.y - BACK + 24}, 22)}
         {bar(hinge, {x: seatX, y: hip.y - BACK + 72}, 14)}
@@ -204,7 +208,7 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
           <rect x={lerp(-4, -20, k)} y={-BACK} width={lerp(100, 122, k)} height={THICK} rx={13} {...pad} />
           <path d={`M${lerp(10, -6, k)} ${-BACK + 2} H${lerp(84, 90, k)}`} stroke="#CBD6D0" strokeWidth={2} opacity={0.75} strokeLinecap="round" />
         </g>
-        </g>
+        </g>}
         <Mannequin2D
           pose={s.pose}
           activation={0}
@@ -217,11 +221,11 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
           }}
         />
         {/* end of the bar in the fist */}
-        <g transform={`translate(0 ${s.bar})`}>
+        {barbell ? <BarbellNear bar={s.bar} /> : <g transform={`translate(0 ${s.bar})`}>
           <circle r={11} fill="#1B221E" opacity={0.5} />
           <circle r={9} fill="url(#smCap)" stroke="#1A201D" strokeWidth={1.4} />
           <circle r={3} fill="#39433D" />
-        </g>
+        </g>}
       </g>
     </g>
   );
