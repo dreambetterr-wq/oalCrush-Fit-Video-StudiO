@@ -253,9 +253,9 @@ const Muscle: React.FC<{bright: number; bulge: number}> = ({bright, bulge}) => (
   <image href={staticFile('textures/muscle.webp')} x={ARM.x - 21 * bulge} y={ARM.y - 57} width={42 * bulge} height={114} preserveAspectRatio="none" style={{filter: `brightness(${bright})`}} />
 );
 
-export const Defs: React.FC = () => (
+export const Defs: React.FC<{smooth?: number}> = ({smooth}) => (
   <defs>
-    <MannequinDefs />
+    <MannequinDefs smooth={smooth} />
     <filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation={7} /></filter>
     <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation={8} /></filter>
     <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#050706" /><stop offset="0.6" stopColor="#0E1411" /><stop offset="1" stopColor="#0A0E0C" /></linearGradient>

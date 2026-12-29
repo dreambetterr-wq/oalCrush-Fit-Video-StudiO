@@ -9,6 +9,8 @@ import React from 'react';
  * 180 = straight up. Origin = floor point under the hips, y down.
  * The figure stands about 760 units tall.
  */
+/** su, sf: visible length of the upper arm and the forearm when they point out of the picture (1 = side on) */
+export type ArmPose = {upper: number; elbow: number; su?: number; sf?: number};
 export type Pose2D = {
   /** forward trunk lean (0 = upright) */
   lean: number;
@@ -17,8 +19,8 @@ export type Pose2D = {
   /** foot: toe-down angle, 0 = flat on the floor */
   nearLeg: {thigh: number; shin: number; foot?: number};
   farLeg: {thigh: number; shin: number; foot?: number};
-  nearArm: {upper: number; elbow: number};
-  farArm: {upper: number; elbow: number};
+  nearArm: ArmPose;
+  farArm: ArmPose;
   /** head tilt relative to the trunk */
   head?: number;
 };
@@ -37,10 +39,10 @@ export const solve = (p: Pose2D) => {
   const up = 180 - p.lean;
   const shoulder = along(p.hip, up, L.trunk);
   const arm = (a: Pose2D['nearArm']) => {
-    const elbow = along(shoulder, a.upper, L.upper);
+    const elbow = along(shoulder, a.upper, L.upper * (a.su ?? 1));
     const foreDeg = a.upper + a.elbow;
-    const wrist = along(elbow, foreDeg, L.fore);
-    return {elbow, wrist, foreDeg, hand: along(wrist, foreDeg, 22)};
+    const wrist = along(elbow, foreDeg, L.fore * (a.sf ?? 1));
+    return {elbow, wrist, foreDeg, hand: along(wrist, foreDeg, 22 * (a.sf ?? 1))};
   };
   const leg = (l: Pose2D['nearLeg']) => {
     const knee = along(p.hip, l.thigh, L.thigh);
@@ -84,14 +86,15 @@ export const ART = {
  * per <svg>, inside <defs>. Apply to un-rotated groups so that the light
  * keeps one direction for the whole body.
  */
-export const MannequinDefs: React.FC = () => (
+export const MannequinDefs: React.FC<{/** blurs the light a little: for close shots, where its steps would show */ smooth?: number}> = ({smooth = 0}) => (
   <>
     {([['m2d-vol', 13, 15], ['m2d-vol-s', 8, 10]] as const).map(([id, blur, depth]) => (
       <filter key={id} id={id} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
         <feGaussianBlur in="SourceAlpha" stdDeviation={blur} result="h" />
-        <feDiffuseLighting in="h" surfaceScale={depth} diffuseConstant={1.14} lightingColor="#FFFFFF" result="lit">
+        <feDiffuseLighting in="h" surfaceScale={depth} diffuseConstant={1.14} lightingColor="#FFFFFF" result={smooth ? 'raw' : 'lit'}>
           <feDistantLight azimuth={-62} elevation={56} />
         </feDiffuseLighting>
+        {smooth ? <feGaussianBlur in="raw" stdDeviation={smooth} result="lit" /> : null}
         <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k1={0.86} k2={0.16} k3={0} k4={0} result="shaded" />
         <feComposite in="shaded" in2="SourceAlpha" operator="in" />
       </filter>
@@ -248,8 +251,10 @@ const Arm: React.FC<{shoulder: P2; elbow: P2; wrist: P2; foreDeg: number; pose: 
     <g>
       <g filter={VOL}>
         <Bone p={shoulder} deg={pose.upper}>
-          <path d={ART.upper} fill={fill} {...cut} />
-          {far ? null : <path d={ART.upperShade} fill={C.shade} opacity={0.45} />}
+          <g transform={pose.su ? `scale(1 ${pose.su})` : undefined}>
+            <path d={ART.upper} fill={fill} {...cut} {...(far || !pose.su ? {} : {strokeWidth: 5 * Math.max(0, Math.min(1, (pose.su - 0.5) / 0.2))})} />
+            {far ? null : <path d={ART.upperShade} fill={C.shade} opacity={0.45} />}
+          </g>
         </Bone>
       </g>
       {muscle}
@@ -258,7 +263,7 @@ const Arm: React.FC<{shoulder: P2; elbow: P2; wrist: P2; foreDeg: number; pose: 
           <path d={ART.hand} fill={fill} />
         </Bone>
         <Bone p={elbow} deg={foreDeg}>
-          <path d={ART.fore} fill={fill} {...cut} />
+          <path d={ART.fore} fill={fill} {...cut} transform={pose.sf ? `scale(1 ${pose.sf})` : undefined} />
         </Bone>
       </g>
       <g filter={VOL_S}>
@@ -292,9 +297,13 @@ export const Mannequin2D: React.FC<{
   muscle?: React.ReactNode;
   /** drawn on the front of each thigh, in thigh coordinates, over the shorts */
   quads?: {near: React.ReactNode; far: React.ReactNode};
+  /** chest muscle, drawn on the trunk in its own frame (origin hip, y toward the shoulder, front = +x) */
+  chest?: React.ReactNode;
+  /** behind the near arm, in front of the trunk (the bar) */
+  between?: React.ReactNode;
   /** colour of the near leg, default = body */
   legs?: string;
-}> = ({legs, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
+}> = ({legs, chest, between, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
   const j = solve(pose);
   const up = 180 - pose.lean;
   return (
@@ -332,6 +341,8 @@ export const Mannequin2D: React.FC<{
         </g>
       </g>
       {quads ? <Bone p={pose.hip} deg={pose.nearLeg.thigh}>{quads.near}</Bone> : null}
+      {chest ? <g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>{chest}</g> : null}
+      {between}
       {held}
       <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} muscle={muscle ?? <Triceps pose={pose} on={activation} green={longHeadK} colors={colors} />} />
       </g>
