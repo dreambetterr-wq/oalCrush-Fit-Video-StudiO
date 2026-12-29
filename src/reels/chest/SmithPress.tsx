@@ -54,11 +54,42 @@ export const solvePress = (k: number, rep: number) => {
 };
 const angle = (p: P2, q: P2) => Math.atan2(q.x - p.x, q.y - p.y) / rad;
 
+/**
+ * Closed fist around the bar, seen from the end of the bar and a little from
+ * the front: bar at the origin, wrist below, fingers over the top toward the
+ * feet, thumb up from below to meet them.
+ */
+const Fist: React.FC<{far?: boolean}> = ({far}) => {
+  const fill = far ? C.far : C.body;
+  const edge = far ? C.farShade : '#7F8A96';
+  const finger = 'M-15 -7 C-13 -21 6 -24 14 -13 C19 -6 18 3 12 9';
+  const tube = (d: string, wide: number) => (
+    <>
+      <path d={d} fill="none" stroke={edge} strokeWidth={wide + 2.6} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={fill} strokeWidth={wide} strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  );
+  return (
+    <g filter="url(#m2d-fist)">
+      {/* index, middle, ring finger further along the bar, then the little finger */}
+      {[3, 2, 1].map((i) => <g key={i} transform={`translate(${6 * i} ${-4.6 * i})`}>{tube(finger, 11.5)}</g>)}
+      <path d="M-20 12 C-24 2 -24 -8 -18 -13 L2 -8 L12 10 L10 20 L-8 20 Z" fill={fill} />
+      {tube(finger, 11.5)}
+      <circle cx={-16.5} cy={-5} r={6.4} fill={fill} />
+      {tube('M3 25 C13 26 24 20 26 6', 12)}
+      <path d="M2 27 C5 28 8 28 11 27" fill="none" stroke={fill} strokeWidth={12} strokeLinecap="round" />
+      {far ? null : <path d="M23.4 4.6 C24.6 2.4 27.6 2.4 28.8 4.8" fill="none" stroke={edge} strokeWidth={1.3} strokeLinecap="round" />}
+    </g>
+  );
+};
+const PALM = 'M-13 40 C-14 28 -22 18 -23 4 C-24 -6 -20 -14 -13 -16 L2 -8 L12 10 C16 18 14 30 13 40 Z';
+
 /** one continuous arm: shoulder, upper arm, elbow, forearm and a fist closed around the bar */
 const PressArm: React.FC<{shoulder: P2; elbow: P2; hand: P2; su: number; sf: number; far?: boolean}> = ({shoulder, elbow, hand, su, sf, far}) => {
   const up = angle(shoulder, elbow);
   const fo = angle(elbow, hand);
   const bend = Math.abs(((fo - up + 540) % 360) - 180); // 0 = straight
+  const line = Math.max(0, Math.min(1, (85 - bend) / 45));
   const fill = far ? C.far : C.body;
   const at = (p: P2, deg: number) => `translate(${p.x} ${p.y}) rotate(${-deg})`;
   const upper = (
@@ -69,21 +100,18 @@ const PressArm: React.FC<{shoulder: P2; elbow: P2; hand: P2; su: number; sf: num
   );
   const fore = (
     <g transform={at(elbow, fo)}>
-      <path transform={`scale(1 ${sf})`} d="M-20 0 C-26 24 -25 50 -19 76 C-16 94 -14 106 -14 120 C-20 126 -23 134 -22 144 C-21 157 -11 164 2 163 C16 162 23 154 22 141 C21 131 18 124 14 119 C15 106 19 88 23 62 C27 38 25 18 20 0 A20 20 0 0 0 -20 0 Z" fill={fill} />
+      {/* the palm is lit together with the forearm: no seam at the wrist */}
+      <g transform={`translate(0 ${FORE * sf}) rotate(180)`}><path d={PALM} fill={fill} /></g>
+      <path transform={`scale(1 ${sf})`} d="M-20 0 C-26 24 -25 50 -19 76 C-16 94 -14 106 -14 120 L-14 130 L14 130 L14 119 C15 106 19 88 23 62 C27 38 25 18 20 0 A20 20 0 0 0 -20 0 Z" fill={fill} />
     </g>
   );
   return (
     <g>
       <g filter={far ? undefined : 'url(#armShadow)'}><g filter="url(#m2d-vol)">{upper}</g></g>
-      {/* folded: the forearm lies in front of the upper arm; straight: one line */}
-      <g filter={far ? undefined : `url(#armShadow${bend > 60 ? '' : '0'})`}><g filter="url(#m2d-vol)">{bend > 60 ? null : upper}{fore}</g></g>
-      {far ? null : (
-        <g transform={`${at(elbow, fo)} translate(0 ${FORE * sf})`}>
-          {/* fingers curled over the bar */}
-          <path d="M-19 -4 C-20 9 -13 18 1 18 C13 18 19 11 19 0" fill="none" stroke={C.seam} strokeWidth={2} strokeLinecap="round" />
-          <path d="M-14 -13 C-6 -18 6 -18 13 -12" fill="none" stroke={C.seam} strokeWidth={2} strokeLinecap="round" opacity={0.7} />
-        </g>
-      )}
+      {/* folded: the forearm lies in front of the upper arm; straight: one line, blended in gradually */}
+      <g filter={far ? undefined : 'url(#armShadow)'}><g filter="url(#m2d-vol)">{fore}</g></g>
+      {line > 0 ? <g opacity={line}><g filter="url(#m2d-vol)">{upper}{fore}</g></g> : null}
+      <g transform={`translate(${hand.x} ${hand.y}) rotate(${180 - fo})`}><Fist far={far} /></g>
     </g>
   );
 };
@@ -98,11 +126,17 @@ export const SmithDefs: React.FC = () => (
     <radialGradient id="smCap" cx="0.35" cy="0.3"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.5" stopColor="#B3BEB8" /><stop offset="1" stopColor="#4C5751" /></radialGradient>
     <radialGradient id="chestGlow"><stop offset="0" stopColor={LIME} stopOpacity="0.95" /><stop offset="0.45" stopColor={LIME} stopOpacity="0.55" /><stop offset="1" stopColor={LIME} stopOpacity="0" /></radialGradient>
     <clipPath id="smTrunk"><path d="M-42 -10 C-52 22 -40 52 -39 84 C-40 124 -56 158 -50 196 C-46 226 -26 240 2 240 C28 240 42 226 50 202 C60 174 56 146 47 122 C41 96 42 50 42 -10 Z" /></clipPath>
-    {[['armShadow', 0.5], ['armShadow0', 0.3]].map(([id, o]) => (
-      <filter key={id} id={id as string} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-        <feDropShadow dx={1.5} dy={3} stdDeviation={4} floodColor="#101A22" floodOpacity={o} />
-      </filter>
-    ))}
+    {/* the light of the mannequin, for small shapes */}
+    <filter id="m2d-fist" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation={5} result="h" />
+      <feDiffuseLighting in="h" surfaceScale={5} diffuseConstant={1.14} lightingColor="#FFFFFF" result="raw"><feDistantLight azimuth={-62} elevation={56} /></feDiffuseLighting>
+      <feGaussianBlur in="raw" stdDeviation={1.5} result="lit" />
+      <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k1={0.86} k2={0.16} k3={0} k4={0} result="shaded" />
+      <feComposite in="shaded" in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter id="armShadow" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+      <feDropShadow dx={1.5} dy={3} stdDeviation={4} floodColor="#101A22" floodOpacity={0.5} />
+    </filter>
   </>
 );
 
@@ -170,13 +204,11 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
         <rect x={-19} y={H} width={38} height={RAIL - 6} rx={5} fill="url(#smRail)" {...line} />
         {Array.from({length: holes}, (_, i) => <rect key={i} x={-5} y={H + 34 + i * 34} width={10} height={15} rx={5} fill="#1B221E" stroke="#C3CEC8" strokeWidth={1} />)}
         <rect x={-62} y={-20} width={124} height={13} rx={4} fill="url(#smTop)" {...line} />
-        {/* sliding carriage with the safety hook */}
+        {/* sliding carriage */}
         <g transform={`translate(0 ${s.bar})`}>
           <rect x={-29} y={-58} width={58} height={198} rx={9} fill="url(#smCarriage)" {...line} />
           <rect x={-29} y={-58} width={58} height={198} rx={9} fill="none" stroke="#C3CEC8" strokeWidth={1.4} opacity={0.6} />
           {[94, 124].map((y) => <circle key={y} cy={y} r={7} fill="#97A39D" stroke="#1B221E" strokeWidth={2} />)}
-          <path d="M-27 92 H-45 V114 C-45 127 -63 127 -63 114 V104" fill="none" stroke="#0B100D" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M-27 92 H-45 V114 C-45 127 -63 127 -63 114 V104" fill="none" stroke="#B4C0BA" strokeWidth={9.5} strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </g>
       {behind}
@@ -202,6 +234,7 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
         <Mannequin2D
           pose={s.pose}
           activation={0}
+          roundAnkles
           neck="M-25 -26 C-22 0 -25 22 -38 68 L22 60 C19 20 24 -4 34 -22 Z"
           chest={glow ? <g clipPath="url(#smTrunk)" opacity={glow}><ellipse cx={44} cy={188} rx={50} ry={46} fill="url(#chestGlow)" /></g> : undefined}
           arms={{

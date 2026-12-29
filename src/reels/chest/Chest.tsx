@@ -32,7 +32,8 @@ const Gym: React.FC<{floor: number; children: React.ReactNode}> = ({floor, child
 );
 const INCLINE = {k: 1, x: 418, floor: 1520, z: 1.5};
 const FLAT = {k: 0, x: 400, floor: 1520, z: 1.5};
-const CIRCLE = {x: 762, y: 762, r: 210};
+/** 34 px of air between ring and plate when the bar passes */
+const CIRCLE = {x: 778, y: 762, r: 210};
 const MORE: Title = {from: -1, to: 99, size: 128, rows: [[w('MORE', -1), w('INCLINE', -1, LIME)], [w('SETS', -1)]]};
 
 const Scene: React.FC<{k: number; rep: number; x: number; floor: number; z: number}> = (p) => (
@@ -48,9 +49,21 @@ export const ChestStills: React.FC = () => (
     <Titles t={1} list={[MORE]} />
   </AbsoluteFill>
 );
-/** movement check: bench angle and bar height */
+/** 0 = bar on the chest, 1 = top; starts at the top, `half` seconds each way */
+export const repAt = (t: number, half: number) => 0.5 + 0.5 * Math.cos((Math.PI * t) / half);
+
+/** silent motion test: one incline rep, one flat rep */
 export const ChestTest: React.FC = () => {
   const f = useCurrentFrame();
-  const [k, rep] = [[1, 0], [1, 0.3], [1, 0.6], [1, 1], [0, 0], [0, 0.3], [0, 0.6], [0, 1]][f];
-  return <AbsoluteFill style={{background: '#050706'}}><Scene {...(k ? INCLINE : FLAT)} rep={rep} /></AbsoluteFill>;
+  const flat = f >= 90;
+  const t = (f % 90) / 30;
+  return (
+    <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
+      <AbsoluteFill key={f} style={{willChange: 'transform'}}>
+        <Scene {...(flat ? FLAT : INCLINE)} rep={repAt(t, 1.5)} />
+        <Titles t={1} list={[flat ? TEST[1] : TEST[0]]} />
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
 };
+const TEST: Title[] = ['INCLINE', 'FLAT'].map((n) => ({from: -1, to: 99, size: 150, rows: [[w(n, -1), w('ONLY', -1, LIME)]]}));

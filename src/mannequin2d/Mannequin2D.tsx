@@ -78,6 +78,8 @@ export const ART = {
   shinShade: 'M-24 0 C-41 34 -42 74 -27 112 C-20 136 -17 158 -16 184 L-4 184 C-4 150 -14 120 -18 84 C-21 50 -14 20 -6 -10 Z',
 };
 
+const SHIN_ROUND = 'M-24 0 C-41 34 -42 74 -27 112 C-20 136 -17 158 -17 180 A16.5 16.5 0 0 0 16 180 C16 150 24 104 26 62 C27 34 27 16 25 0 A24 24 0 0 0 -24 0 Z';
+
 /**
  * Studio lighting: the blurred silhouette of each body part is used as a
  * height map, so flat vector shapes get a rounded, lit volume. Render once
@@ -115,22 +117,29 @@ export const SHORTS_HEM = 'M-48 99 C-18 109 22 108 47 97';
 const PELVIS = 'M-43 58 C-18 51 20 51 45 58 C49 40 50 18 50 0 C50 -27 27 -50 0 -50 C-27 -50 -50 -27 -50 0 C-51 20 -49 40 -43 58 Z';
 const WAISTBAND = 'M-43 59 C-18 52 20 52 45 59 C47 53 48 47 49 41 C22 33 -20 33 -48 41 C-47 47 -45 53 -43 59 Z';
 
-const Leg: React.FC<{hip: P2; knee: P2; ankle: P2; pose: Pose2D['nearLeg']; far?: boolean; muscle?: React.ReactNode; tint?: string}> = ({hip, knee, ankle, pose, far, muscle, tint}) => {
+const Leg: React.FC<{hip: P2; knee: P2; ankle: P2; pose: Pose2D['nearLeg']; far?: boolean; muscle?: React.ReactNode; tint?: string; round?: boolean}> = ({round, hip, knee, ankle, pose, far, muscle, tint}) => {
   const fill = far ? C.far : tint ?? C.body;
   const shade = far ? C.farShade : C.shade;
-  return (
-    <g>
+  const shoe = (
+    <>
       {/* shoe: flat on the floor whatever the shin angle */}
       <g filter={VOL_S}><g transform={`translate(${ankle.x} ${ankle.y})${pose.foot ? ` rotate(${pose.foot})` : ''}`}>
-        <path d="M-25 -16 C-32 2 -32 14 -29 24 L74 24 C78 10 66 2 48 -3 C34 -7 24 -14 17 -22 Z" fill={fill} />
+        <path d={round ? 'M-20 -21 C-24 -23 -26 -20 -27 -14 C-31 0 -32 12 -29 24 L74 24 C78 10 66 2 48 -3 C37 -6 30 -12 26 -19 C23 -25 20 -24 16 -21 C7 -16 -10 -16 -20 -21 Z' : 'M-25 -16 C-32 2 -32 14 -29 24 L74 24 C78 10 66 2 48 -3 C34 -7 24 -14 17 -22 Z'} fill={fill} />
         <path d="M-30 16 L76 16 C77 25 74 30 68 30 L-24 30 C-30 30 -32 24 -30 16 Z" fill={shade} />
       </g></g>
+    </>
+  );
+  return (
+    <g>
+      {round ? null : shoe}
       <g filter={VOL}>
       <Bone p={knee} deg={pose.shin}>
-        <path d={ART.shin} fill={fill} />
+        <path d={round ? SHIN_ROUND : ART.shin} fill={fill} />
         <path d={ART.shinShade} fill={shade} opacity={0.45} />
       </Bone>
       </g>
+      {/* the ankle disappears in the collar of the shoe */}
+      {round ? shoe : null}
       <g filter={VOL}>
       <Bone p={hip} deg={pose.thigh}>
         <path d={ART.thigh} fill={fill} />
@@ -297,11 +306,13 @@ export const Mannequin2D: React.FC<{
   chest?: React.ReactNode;
   /** neck outline, for a head that is tilted back */
   neck?: string;
+  /** the shins end round, inside the shoes */
+  roundAnkles?: boolean;
   /** replace the two arms */
   arms?: {near: React.ReactNode; far: React.ReactNode};
   /** colour of the near leg, default = body */
   legs?: string;
-}> = ({legs, chest, neck, arms, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
+}> = ({legs, chest, neck, roundAnkles, arms, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
   const j = solve(pose);
   const up = 180 - pose.lean;
   return (
@@ -309,9 +320,9 @@ export const Mannequin2D: React.FC<{
       {/* always filtered: without this isolated layer Chromium drops the
           lighting on the parts painted first (legs, far arm) */}
       <g style={{filter: `brightness(${0.999 - 0.7 * xray})`}}>
-      <Leg hip={pose.hip} {...j.farLeg} pose={pose.farLeg} far muscle={quads?.far} />
+      <Leg hip={pose.hip} {...j.farLeg} pose={pose.farLeg} round={roundAnkles} far muscle={quads?.far} />
       {arms ? arms.far : <Arm shoulder={{x: j.shoulder.x + 8, y: j.shoulder.y + 4}} elbow={{x: j.far.elbow.x + 8, y: j.far.elbow.y + 4}} wrist={{x: j.far.wrist.x + 8, y: j.far.wrist.y + 4}} foreDeg={j.far.foreDeg} pose={pose.farArm} far />}
-      <Leg hip={pose.hip} {...j.nearLeg} pose={pose.nearLeg} tint={legs} />
+      <Leg hip={pose.hip} {...j.nearLeg} pose={pose.nearLeg} round={roundAnkles} tint={legs} />
       {/* trunk frame: y grows from hip toward the shoulder, front stays +x */}
       <g filter={VOL}><g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>
         {/* neck + head */}
