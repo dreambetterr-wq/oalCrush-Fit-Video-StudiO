@@ -100,7 +100,7 @@ const Trio: React.FC<{t: number; barbell?: boolean}> = ({t, barbell}) => {
         const f = focus(i, t);
         const size = f > 0 ? 1 + 0.1 * f : 1 + 0.06 * f;
         const bright = f < 0 ? 1 + 0.65 * f : 1;
-        const z = Z * size;
+        const z = (barbell ? 0.4 : Z) * size;
         // the first column grows to the right, away from the edge of the frame
         const mid = cx + (i === 0 ? 12 * Math.max(0, f) : 0);
         const k = [0, both, 1][i];
@@ -114,7 +114,7 @@ const Trio: React.FC<{t: number; barbell?: boolean}> = ({t, barbell}) => {
           <g key={i} style={bright < 0.999 ? {filter: `brightness(${bright})`} : undefined}>
             <rect x={mid - 141 * size} y={FEET - 2} width={282 * size} height={9} rx={4.5} fill="#4C5751" />
             <rect x={mid - 138 * size} y={FEET - 1} width={276 * size} height={2} rx={1} fill="#C3CEC8" opacity={0.7} />
-            <SmithPress k={k} rep={rep} x={mid - MIDDLE * z} floor={FEET} z={z} glow={k} lite barbell={barbell} />
+            <SmithPress k={k} rep={rep} x={mid - (barbell ? 50 : MIDDLE) * z} floor={FEET} z={z} glow={k} lite barbell={barbell} />
             {gone < 1 ? (
               <g transform={`translate(${mid} ${lerp(RING.y, BASE, gone)}) scale(${size * lerp(1, 0.42, gone)} ${size * (1 - gone)})`} opacity={1 - gone ** 3}>
                 <g style={snap ? {filter: `brightness(${1 - 0.5 * clamp(snap)})`} : undefined}>
@@ -255,20 +255,24 @@ export const ChestReel: React.FC<{clean?: boolean}> = ({clean = false}) => {
   );
 };
 
-/** stills with the barbell bench: 0 three groups, 1 and 2 incline, 3 flat */
-export const BenchStills: React.FC = () => {
+/** silent test of the barbell bench: three groups with one bench change, one incline rep, one flat rep */
+export const BENCH_TEST = [156, 90, 90];
+export const BenchTest: React.FC = () => {
   const f = useCurrentFrame();
-  const p = {...INCLINE, k: f === 3 ? 0 : 1, rep: [0, 0.92, 0, 0.5][f]};
-  const ring = {x: 826, y: 762, r: 190};
+  const part = f < 156 ? 0 : f < 246 ? 1 : 2;
+  const k = part === 1 ? 1 : 0;
+  const rep = repAt((f - 156 - (part === 2 ? 90 : 0)) / 30, 1.5);
   return (
     <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
-      {f ? (
-        <Gym floor={1520}>
-          <SmithPress {...p} glow={p.k} barbell behind={<CircleLines {...ring} to={chestPoint(p)} />} />
-          <ChestCircle {...ring} upper={p.k} lower={1 - 0.12 * p.k} squeeze={p.rep} />
-        </Gym>
-      ) : <><Trio t={0.75} barbell /><TrioText t={0.75} /></>}
-      <Titles t={1} list={f ? [{from: -1, to: 99, size: 150, rows: [[w(p.k ? 'INCLINE' : 'FLAT', -1), w('ONLY', -1, LIME)]]}] : TITLES} />
+      <AbsoluteFill key={f} style={{willChange: 'transform'}}>
+        {part ? (
+          <Gym floor={1520}>
+            <SmithPress {...INCLINE} x={470} z={1.36} k={k} rep={rep} glow={k} barbell />
+            <ChestCircle x={842} y={742} r={178} upper={k} lower={1 - 0.12 * k} squeeze={rep} />
+          </Gym>
+        ) : <><Trio t={f / 30} barbell /><TrioText t={0} /></>}
+        <Titles t={1} list={part ? [{from: -1, to: 99, size: 150, rows: [[w(k ? 'INCLINE' : 'FLAT', -1), w('ONLY', -1, LIME)]]}] : TITLES} />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

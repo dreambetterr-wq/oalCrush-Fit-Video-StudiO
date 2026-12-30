@@ -1,6 +1,6 @@
 import React from 'react';
 import {C, legTo, Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
-import {BarbellFar, BarbellNear, Bench, BenchDefs, Rack} from './BarbellBench';
+import {BarbellFar, BarbellMiddle, BarbellNear, Bench, BenchDefs, FAR_HAND, RackFar, RackNear} from './BarbellBench';
 import {MachineDefs, SmithLite, SmithMachine} from './SmithMachine';
 
 export const LIME = '#8CF046';
@@ -181,19 +181,20 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
   const footL = hip.x - lerp(250, 196, k);
   const seatX = hip.x + 34;
   const pad = {fill: 'url(#smPad)', stroke: '#0B100D', strokeWidth: 1.5};
-  const far = {x: 9, y: 4};
+  const far = barbell ? FAR_HAND : {x: 9, y: 4};
   const move = (p: P2) => ({x: p.x + far.x, y: p.y + far.y});
   const hand = {x: 0, y: s.bar};
+  const farArm = <PressArm shoulder={move(s.shoulder)} elbow={move(s.elbow)} hand={move(hand)} su={s.su} sf={s.sf} far />;
   return (
     <g>
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
         <ellipse cx={30} cy={5} rx={290} ry={12} fill="#000" opacity={0.7} filter="url(#soft)" />
       </g>
-      {barbell ? <g transform={`translate(${x} ${floor}) scale(${z})`}><Rack /><BarbellFar bar={s.bar} /></g> : lite ? <g transform={`translate(${x} ${floor}) scale(${z})`}><SmithLite bar={s.bar} /></g> : <SmithMachine bar={floor + z * s.bar} low={floor + z * s.low} />}
+      {barbell ? <g transform={`translate(${x} ${floor}) scale(${z})`}><BarbellFar bar={s.bar} /><RackFar /></g> : lite ? <g transform={`translate(${x} ${floor}) scale(${z})`}><SmithLite bar={s.bar} /></g> : <SmithMachine bar={floor + z * s.bar} low={floor + z * s.low} />}
       {behind}
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
         {/* bench: solid legs, thick seat and backrest */}
-        {barbell ? <Bench k={k} hip={hip} at={at} /> : <g style={lite ? {filter: 'brightness(1.5)'} : undefined}>
+        {barbell ? <>{farArm}<BarbellMiddle bar={s.bar} /><Bench k={k} hip={hip} at={at} /></> : <g style={lite ? {filter: 'brightness(1.5)'} : undefined}>
         {bar({x: footL, y: -10}, mid, 17)}
         {bar({x: seatX, y: -10}, {x: seatX, y: hip.y - BACK + 24}, 22)}
         {bar(hinge, {x: seatX, y: hip.y - BACK + 72}, 14)}
@@ -217,11 +218,11 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
           chest={glow ? <g clipPath="url(#smTrunk)" opacity={glow}><ellipse cx={44} cy={188} rx={50} ry={46} fill="url(#chestGlow)" /></g> : undefined}
           arms={{
             near: <PressArm shoulder={s.shoulder} elbow={s.elbow} hand={hand} su={s.su} sf={s.sf} />,
-            far: <PressArm shoulder={move(s.shoulder)} elbow={move(s.elbow)} hand={move(hand)} su={s.su} sf={s.sf} far />,
+            far: barbell ? null : farArm,
           }}
         />
         {/* end of the bar in the fist */}
-        {barbell ? <BarbellNear bar={s.bar} /> : <g transform={`translate(0 ${s.bar})`}>
+        {barbell ? <><RackNear /><BarbellNear bar={s.bar} /></> : <g transform={`translate(0 ${s.bar})`}>
           <circle r={11} fill="#1B221E" opacity={0.5} />
           <circle r={9} fill="url(#smCap)" stroke="#1A201D" strokeWidth={1.4} />
           <circle r={3} fill="#39433D" />
