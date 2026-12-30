@@ -42,7 +42,7 @@ const Biceps: React.FC<{a: Arm; rep: number}> = ({a, rep}) => {
   const top = lerp(0.28, 0.34, rep);
   return (
     <g filter="url(#fbPec)">
-      <Limb p={[at(top, 2.2), at((top + 0.92) / 2, 2.4 + 0.9 * rep), at(0.92, 1.6)]} r={[[0, 0.6], [0.14, 2.3], [0.34, 3.7 + 0.4 * rep], [0.55, 4 + 0.6 * rep], [0.78, 2.9 + 0.3 * rep], [1, 0.7]]} fill={RED} />
+      <Limb p={[at(top, 2.2), at((top + 0.92) / 2, 2.4 + 0.9 * rep), at(0.92, 1.6)]} r={[[0, 1.5], [0.14, 2.6], [0.34, 3.7 + 0.4 * rep], [0.55, 4 + 0.6 * rep], [0.78, 3.1 + 0.3 * rep], [1, 1.5]]} fill={RED} />
     </g>
   );
 };

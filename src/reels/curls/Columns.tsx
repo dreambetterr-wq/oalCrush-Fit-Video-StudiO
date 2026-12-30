@@ -54,7 +54,7 @@ export const ZoneText: React.FC<{upper?: number; lower?: number}> = ({upper = 0,
   <>
     {COL.map((x, i) => (['UPPER', 'LOWER'] as const).map((n, j) => {
       const lit = (j === 0 ? upper : lower) * (i === j ? 1 : 0) > 0.5;
-      return <div key={`${x}${n}`} style={{...TXT, left: x + 47, textAlign: 'left', top: 1180 + j * 62, fontSize: 29, color: lit ? LIME : '#E8EFEA'}}>{n}</div>;
+      return <div key={`${x}${n}`} style={{...TXT, left: x + 47, textAlign: 'left', top: 1180 + j * 62, fontSize: 27, color: lit ? LIME : '#E8EFEA'}}>{n}</div>;
     }))}
   </>
 );
