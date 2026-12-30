@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {MannequinDefs, solve, type P2} from '../../../mannequin2d/Mannequin2D';
 import {env, pr} from '../../kit';
+import {FreeBenchDefs} from '../../chest/FreeBench';
 import {LIME} from '../../macro-test/MacroTest';
 import {Titles} from '../../titles';
 import {BarDefs, TXT} from '../Columns';
@@ -19,7 +20,7 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const io = (t: number, a: number, b: number) => pr(t, a, b, 'power2.inOut');
 const FLOOR = 1270;
-const X = [338, 908]; // hips of the two athletes
+const X = [308, 970]; // hips of the two athletes
 /** figure units to the gym: both look left */
 const world = (ex: number, p: P2): P2 => ({x: X[ex] - p.x, y: FLOOR + p.y});
 /** point in the frame of the upper arm to figure units */
@@ -34,6 +35,7 @@ const Defs: React.FC = () => (
   <defs>
     <MannequinDefs smooth={0.6} />
     <FlatDefs />
+    <FreeBenchDefs />
     <BarDefs />
     <filter id="blurL" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation={12} /></filter>
     <filter id="blurS" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation={3.5} /></filter>
@@ -57,17 +59,17 @@ const Backdrop: React.FC = () => (
 // ── camera: look at a point of the gym, put it at a point of the screen ──
 type Cam = {x: number; y: number; sx: number; sy: number; z: number};
 const mix = (a: Cam, b: Cam, k: number): Cam => ({x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), sx: lerp(a.sx, b.sx, k), sy: lerp(a.sy, b.sy, k), z: a.z * (b.z / a.z) ** k});
-const HOME: Cam = {x: 540, y: 980, sx: 540, sy: 965, z: 1.03};
+const HOME: Cam = {x: 535, y: 980, sx: 540, sy: 975, z: 0.96};
 const armPoint = (u: number) => { const b = bicepsAt(u); return world(0, onArm(0, 0, b.x, b.y)); };
 const armCam = (u: number, sx: number, sy: number, z: number): Cam => ({...armPoint(u), sx, sy, z});
 const camAt = (t: number): Cam => {
   if (t >= cut.pattern) return HOME;
-  let c: Cam = {...HOME, z: 1.03 + 0.03 * io(t, 0, cut.incline)};
+  let c: Cam = {...HOME, z: 0.96 + 0.03 * io(t, 0, cut.incline)};
   const go = (b: Cam, at: number, d: number) => { c = mix(c, b, io(t, at, at + d)); };
   const drift = (at: number, len: number) => clamp((t - at) / len);
   go({x: X[0] + 0, y: 1010, sx: 540, sy: 1035, z: 1.66 + 0.08 * drift(cut.incline, 2.4)}, cut.incline - 0.2, 0.6);
-  go({x: X[1] - 112, y: 1000, sx: 540, sy: 1075, z: 1.56 + 0.08 * drift(cut.preacher, 2.6)}, cut.preacher - 0.2, 0.65);
-  go({...HOME, z: 1.03 + 0.02 * drift(cut.study, 4)}, cut.study - 0.2, 0.65);
+  go({x: X[1] - 155, y: 1000, sx: 540, sy: 1075, z: 1.56 + 0.08 * drift(cut.preacher, 2.6)}, cut.preacher - 0.2, 0.65);
+  go({...HOME, z: 0.96 + 0.02 * drift(cut.study, 4)}, cut.study - 0.2, 0.65);
   go(armCam(0.5, 520, 985, 5.2 + 0.25 * drift(cut.anatomy, 2.4)), cut.anatomy - 0.35, 0.9);
   go(armCam(0.45, 400, 985, 5.9), cut.spots, 0.8);
   go(armCam(0.62, 400, 985, 6.1), W(5, 'upper'), W(5, 'elbow') + 0.3 - W(5, 'upper'));
@@ -218,8 +220,8 @@ const Gym: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
       </svg>
       {clean ? null : (
         <>
-          {[0, 1].map((ex) => <Text key={ex} x={ex ? 796 : 292} y={1322} size={76} color={SIDE[ex]} k={hook}>{ex ? 'PREACHER' : 'INCLINE'}</Text>)}
-          {[0, 1].map((ex) => <Text key={ex} x={ex ? 796 : 292} y={560} size={68} color={SIDE[ex]} k={group}>{ex ? '30 PREACHER' : '33 INCLINE'}</Text>)}
+          {[0, 1].map((ex) => <Text key={ex} x={ex ? 815 : 270} y={1322} size={76} color={SIDE[ex]} k={hook}>{ex ? 'PREACHER' : 'INCLINE'}</Text>)}
+          {[0, 1].map((ex) => <Text key={ex} x={ex ? 800 : 280} y={560} size={68} color={SIDE[ex]} k={group}>{ex ? '30 PREACHER' : '33 INCLINE'}</Text>)}
           {weekK > 0 ? <Text x={540} y={1312} size={140} k={weekK}>WEEK <span style={{color: LIME}}>{week}</span></Text> : null}
           <Text x={752} y={muscle(0.42, -1)[1] - 108} size={80} align="left" k={name}>BICEPS</Text>
           <Text x={690} y={muscle(0.5)[1] - 38} size={60} align="left" k={thick}>THICKNESS</Text>
@@ -277,12 +279,12 @@ const Both: React.FC<{t: number}> = ({t}) => {
   const k = clamp((t - cut.both) / 3);
   const lit = [0, 1, 2].map((i) => io(t, W(10, 'both') + 0.1 + i * 0.22, W(10, 'both') + 0.5 + i * 0.22));
   const ring = pr(t, cut.both - 0.15, cut.both + 0.35, 'power3.out');
-  const z = 0.94 + 0.03 * k;
+  const z = 0.92 + 0.03 * k;
   return (
     <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
       <Defs />
       <Backdrop />
-      <g transform={`translate(540 1430) scale(${z}) translate(-540 ${-FLOOR})`}>
+      <g transform={`translate(540 1430) scale(${z}) translate(-534 ${-FLOOR})`}>
         <ellipse cx={600} cy={FLOOR + 14} rx={720} ry={80} fill="url(#flPool)" />
         {[0, 1].map((ex) => <g key={ex}><Shadow ex={ex} /><g transform={`translate(${X[ex]} ${FLOOR}) scale(-1 1)`}><Curl ex={ex} rep={rep} id={`bo${ex}`} breath={breathe(t, ex)} lit={lit} /></g></g>)}
       </g>

@@ -215,7 +215,47 @@ const spots = (ex: number, rep: number) => {
   const mid = add([lerp(a.s[0], a.e[0], 0.6), lerp(a.s[1], a.e[1], 0.6), lerp(a.s[2], a.e[2], 0.6)], a.bi, 2.5);
   return {shoulder: project(a.s), elbow: project(a.e), hand: project(a.o), biceps: project(mid), hip: project([0, HIP, 0])};
 };
-return {InclineCurl, PreacherCurl, spots};
+/**
+ * Hand and weight alone, for the flat mannequin (reels/curls/flat). Origin:
+ * middle of the near hand. screen: direction of the forearm in the drawing.
+ */
+const foreFor = (deg: number) => {
+  // the 3D angle whose projection has that direction
+  let [best, err] = [0, 9];
+  for (let a = -110; a <= 110; a += 0.25) {
+    const s = project([-Math.cos(rad(a)), Math.sin(rad(a)), 0]);
+    const e = 1 - Math.cos(Math.atan2(s.y, s.x) - rad(deg));
+    if (e < err) [best, err] = [a, e];
+  }
+  return best;
+};
+const gripArm = (m: number, screen: number, turn: number, z: number): Arm => {
+  const a = armAt([0, 0, 0], m, -90, foreFor(screen), [0, 0], turn);
+  const move = (v: V): V => [v[0] - a.o[0], v[1] - a.o[1], v[2] - a.o[2] + z];
+  return {...a, s: move(a.s), e: move(a.e), o: move(a.o), wrist: move(a.wrist)};
+};
+const DumbbellGrip: React.FC<{screen: number; m?: 1 | -1; turn?: number}> = ({screen, m = 1, turn = 0}) => {
+  const a = gripArm(m, screen, turn, 0);
+  const n = add([0, 0, 0], a.q, a.m);
+  return <><Dumbbell o={a.o} n={n} side={-1} /><Hands arms={[a]}><Rod a={add(a.o, n, -6.4)} b={add(a.o, n, 6.4)} w={11} /></Hands><Dumbbell o={a.o} n={n} side={1} /></>;
+};
+/** near: the near hand with its half of the bar, else the far half. gap: cm between the hands */
+const BarGrip: React.FC<{screen: number; near: boolean; gap: number}> = ({screen, near, gap}) => {
+  const a = gripArm(near ? 1 : -1, screen, 0, near ? 0 : -gap);
+  const plate = 21;
+  const k = gap / 37;
+  const line = EZ.map(([z, o]): [number, number] => [Math.abs(z) > 50 ? Math.sign(z) * (gap / 2 + plate + 9) : z * k, o]);
+  const bar = (z: number): V => { const i = Math.max(1, line.findIndex((q) => z <= q[0])); const [p, q] = [line[i - 1], line[i]]; return add([0, 0, z - gap / 2], a.d, lerp(p[1], q[1], (z - p[0]) / (q[0] - p[0]))); };
+  const Part: React.FC<{a: number; b: number}> = ({a: z0, b: z1}) => {
+    const d = [z0, ...line.map(([z]) => z).filter((z) => z > z0 && z < z1), z1].map((z, i) => { const s = project(bar(z)); return `${i ? 'L' : 'M'}${s.x.toFixed(1)} ${s.y.toFixed(1)}`; }).join('');
+    return <g fill="none" strokeLinejoin="round"><path d={d} stroke={DARK} strokeWidth={16} /><path d={d} stroke="#8E9A94" strokeWidth={11} /><path d={d} stroke="#FFFFFF" strokeWidth={4} transform="translate(0 -2.2)" /></g>;
+  };
+  const end = gap / 2 + plate;
+  return near
+    ? <><Hands arms={[a]}><Part a={0} b={end - 3} /></Hands><Plate o={bar(end)} r={8} deep={4} /><Part a={end} b={end + 8} /><path d={path(ring(bar(end + 8), 1.4))} fill="#F4F8F6" stroke={DARK} strokeWidth={2.5} /></>
+    : <><Part a={-end - 8} b={-end} /><Plate o={bar(-end)} r={8} deep={4} /><Hands arms={[a]}><Part a={-end} b={3} /></Hands></>;
+};
+return {InclineCurl, PreacherCurl, spots, DumbbellGrip, BarGrip, project};
 };
 const views: Record<string, ReturnType<typeof make>> = {};
 /** the two exercises from any side: yaw 10 (nearly side view) to 45 (nearly front) */

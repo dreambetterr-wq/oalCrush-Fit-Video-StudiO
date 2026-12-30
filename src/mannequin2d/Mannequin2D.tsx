@@ -250,7 +250,8 @@ const Anatomy: React.FC<{pose: Pose2D; k: number; green: number; colors: MuscleC
   );
 };
 
-const Arm: React.FC<{shoulder: P2; elbow: P2; wrist: P2; foreDeg: number; pose: Pose2D['nearArm']; far?: boolean; muscle?: React.ReactNode}> = ({shoulder, elbow, wrist, foreDeg, pose, far, muscle}) => {
+const Arm: React.FC<{shoulder: P2; elbow: P2; wrist: P2; foreDeg: number; pose: Pose2D['nearArm']; far?: boolean; muscle?: React.ReactNode; hand?: React.ReactNode; /** a far arm in the same white, with the outline of the near one */ white?: boolean}> = ({shoulder, elbow, wrist, foreDeg, pose, far: behind, muscle, hand, white}) => {
+  const far = behind && !white;
   const fill = far ? C.far : C.body;
   const raised = Math.max(0, Math.min(1, (pose.upper - 30) / 130));
   const cut = far ? {} : {stroke: '#0A0C0F', strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke' as const};
@@ -264,13 +265,14 @@ const Arm: React.FC<{shoulder: P2; elbow: P2; wrist: P2; foreDeg: number; pose: 
       </g>
       {muscle}
       <g filter={VOL_S}>
-        <Bone p={wrist} deg={foreDeg}>
+        {hand ? null : <Bone p={wrist} deg={foreDeg}>
           <path d={ART.hand} fill={fill} />
-        </Bone>
+        </Bone>}
         <Bone p={elbow} deg={foreDeg}>
           <path d={ART.fore} fill={fill} {...cut} />
         </Bone>
       </g>
+      {hand}
       <g filter={VOL_S}>
         <Bone p={shoulder} deg={pose.upper}>
           {/* the deltoid rides up the arm as it is raised */}
@@ -310,9 +312,15 @@ export const Mannequin2D: React.FC<{
   roundAnkles?: boolean;
   /** replace the two arms */
   arms?: {near: React.ReactNode; far: React.ReactNode};
+  /** replace the simple hands, with what they hold; drawn over each forearm */
+  hands?: {near: React.ReactNode; far: React.ReactNode};
+  /** the far arm is white like the near one */
+  whiteFarArm?: boolean;
+  /** place of the far arm from the near one */
+  farShift?: P2;
   /** colour of the near leg, default = body */
   legs?: string;
-}> = ({legs, chest, neck, roundAnkles, arms, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
+}> = ({hands, whiteFarArm, farShift: fs = {x: 8, y: 4}, legs, chest, neck, roundAnkles, arms, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
   const j = solve(pose);
   const up = 180 - pose.lean;
   return (
@@ -321,7 +329,7 @@ export const Mannequin2D: React.FC<{
           lighting on the parts painted first (legs, far arm) */}
       <g style={{filter: `brightness(${0.999 - 0.7 * xray})`}}>
       <Leg hip={pose.hip} {...j.farLeg} pose={pose.farLeg} round={roundAnkles} far muscle={quads?.far} />
-      {arms ? arms.far : <Arm shoulder={{x: j.shoulder.x + 8, y: j.shoulder.y + 4}} elbow={{x: j.far.elbow.x + 8, y: j.far.elbow.y + 4}} wrist={{x: j.far.wrist.x + 8, y: j.far.wrist.y + 4}} foreDeg={j.far.foreDeg} pose={pose.farArm} far />}
+      {arms ? arms.far : <Arm shoulder={{x: j.shoulder.x + fs.x, y: j.shoulder.y + fs.y}} elbow={{x: j.far.elbow.x + fs.x, y: j.far.elbow.y + fs.y}} wrist={{x: j.far.wrist.x + fs.x, y: j.far.wrist.y + fs.y}} foreDeg={j.far.foreDeg} pose={pose.farArm} far white={whiteFarArm} hand={hands?.far} />}
       <Leg hip={pose.hip} {...j.nearLeg} pose={pose.nearLeg} round={roundAnkles} tint={legs} />
       {/* trunk frame: y grows from hip toward the shoulder, front stays +x */}
       <g filter={VOL}><g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>
@@ -352,7 +360,7 @@ export const Mannequin2D: React.FC<{
       {quads ? <Bone p={pose.hip} deg={pose.nearLeg.thigh}>{quads.near}</Bone> : null}
       {chest ? <g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>{chest}</g> : null}
       {held}
-      {arms ? arms.near : <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} muscle={muscle ?? <Triceps pose={pose} on={activation} green={longHeadK} colors={colors} />} />}
+      {arms ? arms.near : <Arm shoulder={j.shoulder} {...j.near} pose={pose.nearArm} hand={hands?.near} muscle={muscle ?? <Triceps pose={pose} on={activation} green={longHeadK} colors={colors} />} />}
       </g>
       <Anatomy pose={pose} k={xray} green={longHeadK} colors={colors} />
     </g>

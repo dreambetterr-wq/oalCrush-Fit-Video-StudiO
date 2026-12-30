@@ -1,6 +1,7 @@
 import React from 'react';
 import {along, legTo, Mannequin2D, solve, type P2, type Pose2D} from '../../../mannequin2d/Mannequin2D';
 import {LIME} from '../../macro-test/MacroTest';
+import {benchesAt} from '../Benches';
 
 /**
  * Side-view curls with the flat mannequin of triceps-swap. Same units and the
@@ -12,10 +13,17 @@ const f1 = (n: number) => n.toFixed(2);
 
 export const FlatDefs: React.FC = () => (
   <>
+    {/* shading of the hands. Not a light filter: on shapes this small, mirrored and moving, Chromium at times paints those black */}
+    <filter id="m2d-fist" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation={3.6} result="h" />
+      <feOffset in="h" dx={1.5} dy={-4.5} result="o" />
+      <feColorMatrix in="o" values="0 0 0 0.72 0.36  0 0 0 0.68 0.41  0 0 0 0.63 0.47  0 0 0 0 1" result="k" />
+      <feComposite in="SourceGraphic" in2="k" operator="arithmetic" k1={1.06} k2={0} k3={0} k4={0} result="c" />
+      <feComposite in="c" in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter id="armShadow" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB"><feDropShadow dx={1.5} dy={3} stdDeviation={4} floodColor="#101A22" floodOpacity={0.5} /></filter>
     <linearGradient id="fbPad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#525E57" /><stop offset="0.3" stopColor="#38423C" /><stop offset="1" stopColor="#1B221E" /></linearGradient>
     <linearGradient id="fbSteel"><stop offset="0" stopColor="#59655E" /><stop offset="0.3" stopColor="#97A39C" /><stop offset="1" stopColor="#3A443E" /></linearGradient>
-    <linearGradient id="fbPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#EEF2EF" /><stop offset="0.35" stopColor="#B7C0BB" /><stop offset="1" stopColor="#7C8781" /></linearGradient>
-    <linearGradient id="fbGrip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D5DBD8" /><stop offset="1" stopColor="#6D7872" /></linearGradient>
   </>
 );
 
@@ -76,26 +84,15 @@ export const Biceps: React.FC<{id: string; k?: number; lit?: number[]; power?: n
   );
 };
 
-// ── weights: the handle lies across the palm, the plates are seen half from the side ──
-const Weight: React.FC<{hand: P2; deg: number; bar?: boolean; far?: boolean}> = ({hand, deg, bar, far}) => {
-  const [r, w, x] = bar ? [50, 17, 50] : [35, 13, 34];
-  const plate = (side: number) => (
-    <g key={side} transform={`translate(${side * x} 0)`}>
-      {/* rim, then the face that looks at the viewer */}
-      <ellipse cx={-6} rx={w} ry={r} fill="#6B766F" stroke="#070A08" strokeWidth={3} />
-      <ellipse cx={3} rx={w} ry={r} fill="url(#fbPlate)" stroke="#070A08" strokeWidth={3} />
-      <ellipse cx={3} rx={w * 0.62} ry={r * 0.66} fill="none" stroke="#5C6761" strokeWidth={2.5} />
-      <ellipse cx={3} rx={w * 0.26} ry={r * 0.22} fill="#4A544E" />
-    </g>
-  );
-  return (
-    <g transform={`translate(${hand.x} ${hand.y}) rotate(${-deg})`} style={far ? {filter: 'brightness(0.55)'} : undefined}>
-      <rect x={-x - (bar ? 22 : 8)} y={-6} width={2 * x + (bar ? 44 : 16)} height={12} rx={5} fill="url(#fbGrip)" stroke="#070A08" strokeWidth={2} />
-      {plate(-1)}
-      {plate(1)}
-    </g>
-  );
-};
+// ── hands and weights: the solid ones of the first curls reel ───────────
+const kitI = benchesAt(30, 12);
+const kitP = benchesAt(28, 12);
+const GAP = 24; // cm between the hands on the bar
+const apart = kitP.project([0, 0, -GAP]);
+/** the kit looks left like the finished picture, the figure is drawn looking right */
+const At: React.FC<{p: P2; far?: boolean; children: React.ReactNode}> = ({p, far, children}) => <g transform={`translate(${p.x} ${p.y}) scale(-1 1)`} style={{filter: `brightness(${far ? 0.96 : 0.999})`}}>{children}</g>;
+/** limb angle (0 = down, 90 = front) to the direction on the screen, y down, front = left */
+const toScreen = (deg: number) => 90 + deg;
 
 // ── poses ───────────────────────────────────────────────────────────────
 const LEAN = -36;
@@ -163,16 +160,23 @@ export const Curl: React.FC<{ex: number; rep: number; id: string; breath?: numbe
   const pose = poseOf(ex, rep);
   pose.lean += (breath - 0.5) * 0.7;
   const j = solve(pose);
-  const far = {x: j.far.hand.x + 8, y: j.far.hand.y + 4};
+  const shift = ex ? {x: -apart.x, y: apart.y} : {x: 20, y: -8};
+  const dir = toScreen(j.near.foreDeg);
+  const far = {x: j.far.hand.x + shift.x, y: j.far.hand.y + shift.y};
+  const hands = ex
+    ? {near: <At p={j.near.hand}><kitP.BarGrip screen={dir} near gap={GAP} /></At>, far: <g />}
+    : {near: <At p={j.near.hand}><kitI.DumbbellGrip screen={dir} turn={26} /></At>, far: <At p={far} far><kitI.DumbbellGrip screen={dir} m={-1} /></At>};
   const body = (
     <g style={{filter: `brightness(${(0.999 - 0.62 * dim).toFixed(3)})`}}>
       {ex ? <PreacherSeat /> : <InclineBench />}
-      {ex ? null : <Weight hand={{x: far.x + 16, y: far.y - 6}} deg={j.far.foreDeg} far />}
       <Mannequin2D
         pose={pose}
         activation={0}
         roundAnkles
-        held={<>{ex ? <ArmPad /> : null}<Weight hand={j.near.hand} deg={j.near.foreDeg} bar={!!ex} /></>}
+        hands={hands}
+        farShift={shift}
+        whiteFarArm
+        held={ex ? <><ArmPad /><At p={j.near.hand} far><kitP.BarGrip screen={dir} near={false} gap={GAP} /></At></> : undefined}
         muscle={<g transform={`translate(${j.shoulder.x} ${j.shoulder.y}) rotate(${-pose.nearArm.upper})`}><Biceps id={id} k={rep} lit={lit} /></g>}
       />
     </g>
