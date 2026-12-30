@@ -111,18 +111,18 @@ export const poseOf = (ex: number, rep: number) => (ex ? preacherPose(rep) : inc
 
 // ── benches ─────────────────────────────────────────────────────────────
 /** padded board: starts at a, runs `len` in direction `deg` (0 = down, like the limbs) */
-const Board: React.FC<{a: P2; deg: number; len: number; thick: number}> = ({a, deg, len, thick}) => (
+export const Board: React.FC<{a: P2; deg: number; len: number; thick: number}> = ({a, deg, len, thick}) => (
   <g transform={`translate(${a.x} ${a.y}) rotate(${90 - deg})`}>
     <rect width={len} height={thick} rx={11} fill="url(#fbPad)" stroke="#070A08" strokeWidth={3} />
     <path d={`M12 6 H${len - 12}`} stroke="#93A199" strokeWidth={2.4} strokeLinecap="round" opacity={0.7} />
     <path d={`M8 ${thick - 7} H${len - 8}`} stroke="#0A0E0C" strokeWidth={2} opacity={0.8} />
   </g>
 );
-const Post: React.FC<{a: P2; b: P2; w?: number}> = ({a, b, w = 17}) => {
+export const Post: React.FC<{a: P2; b: P2; w?: number}> = ({a, b, w = 17}) => {
   const len = Math.hypot(b.x - a.x, b.y - a.y);
   return <g transform={`translate(${a.x} ${a.y}) rotate(${(-Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI})`}><rect x={-w / 2} width={w} height={len} fill="url(#fbSteel)" stroke="#070A08" strokeWidth={2.5} /></g>;
 };
-const Base: React.FC<{x0: number; x1: number}> = ({x0, x1}) => (
+export const Base: React.FC<{x0: number; x1: number}> = ({x0, x1}) => (
   <g>
     <rect x={x0} y={-20} width={x1 - x0} height={12} fill="url(#fbPad)" stroke="#070A08" strokeWidth={2.5} />
     {[x0, x1 - 46].map((x) => <rect key={x} x={x} y={-12} width={46} height={13} rx={4} fill="url(#fbPad)" stroke="#070A08" strokeWidth={2.5} />)}
@@ -225,7 +225,7 @@ export const onBig = (u: number, side = 0, bend = 0): P2 => {
   return {x: shoulder.x + Math.sin(a) * q.y + Math.cos(a) * x, y: shoulder.y + Math.cos(a) * q.y - Math.sin(a) * x};
 };
 /** closed fist seen from the outside, thumb on top; forearm frame: y toward the knuckles, x up */
-const Fist: React.FC<{p: P2; deg: number}> = ({p, deg}) => (
+export const Fist: React.FC<{p: P2; deg: number}> = ({p, deg}) => (
   <g transform={`translate(${p.x} ${p.y}) rotate(${-deg})`} filter="url(#m2d-fist)">
     <g fill="#F4F6F8" stroke="#0A0C0F" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">
       <path d="M-12 -8 L12 -8 C17 0 20 8 21 18 C22 30 19 40 11 42 C2 45 -10 44 -16 39 C-21 34 -21 20 -18 10 C-16 3 -14 -2 -12 -8 Z" />
