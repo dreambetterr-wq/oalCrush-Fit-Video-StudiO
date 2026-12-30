@@ -221,7 +221,7 @@ const TITLES: Title[] = [
   {from: cut.pause, to: cut.strength, size: 134, rows: [[w('FAILURE', -1)], [w('REST', W(6, 'rested'), LIME), w('20', W(6, 'twenty'), LIME), w('SEC', W(6, 'seconds'), LIME)]]},
   {from: cut.strength, to: cut.thigh, size: 134, rows: [[w('STRENGTH', -1)], [w('SIMILAR', W(7, 'similar'), LIME)]]},
   {from: cut.thigh, to: cut.arms, size: 134, rows: [[w('THIGH', -1), w('GROWTH', -1, LIME)]]},
-  {from: cut.arms, to: cut.tip, size: 118, rows: [[w('ARMS', -1), w('&', -1), w('CHEST', -1)], [w('NO', W(9, 'no'), LIME), w('CLEAR', W(9, 'clear'), LIME), w('DIFFERENCE', W(9, 'difference'), LIME)]]},
+  {from: cut.arms, to: cut.tip, size: 108, rows: [[w('ARMS', -1), w('&', -1), w('CHEST', -1)], [w('NO', W(9, 'no'), LIME), w('CLEAR', W(9, 'clear'), LIME), w('DIFFERENCE', W(9, 'difference'), LIME)]]},
   {from: cut.tip, to: cut.send, size: 134, rows: [[w('SHORT', -1), w('ON', -1), w('TIME?', -1)], [w('TRY', W(10, 'try'), LIME), w('IT', W(10, 'it'), LIME)]]},
   {from: cut.send, to: loopAt, size: 134, rows: [[w('SEND', -1), w('THIS', -1)], [w('TO', W(11, 'to')), w('A', W(11, 'the')), w('FRIEND', W(11, 'friend'), LIME)]]},
   {from: loopAt, to: END + 1, size: 134, rows: OPEN},
