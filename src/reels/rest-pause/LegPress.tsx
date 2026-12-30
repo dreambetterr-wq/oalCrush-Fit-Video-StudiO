@@ -10,7 +10,7 @@ import {Base, Board, Fist, Post} from '../curls/flat/Figures';
  */
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const RAIL = 135; // direction of the sled: 45 degrees up
-const LEAN = -46;
+const LEAN = -39;
 const HIP: P2 = {x: 0, y: -176};
 const NEAR = {bent: 244, long: 356}; // hip to ankle, along the sled
 const FOOT = 16; // the feet are a little lower on the platform than the hips
@@ -19,7 +19,7 @@ const at = (u: number, v: number): P2 => along(HIP, RAIL, u, -v);
 
 export const pressPose = (push: number): Pose2D => {
   const leg = {...legTo(HIP, at(lerp(NEAR.bent, NEAR.long, push), FOOT)), foot: RAIL * -1};
-  return {lean: LEAN, hip: HIP, nearLeg: leg, farLeg: leg, nearArm: {upper: 26, elbow: 40}, farArm: {upper: 26, elbow: 40}, head: -16};
+  return {lean: LEAN, hip: HIP, nearLeg: leg, farLeg: leg, nearArm: {upper: 20, elbow: 42}, farArm: {upper: 20, elbow: 42}, head: -12};
 };
 
 // ── thigh muscle, in the frame of the thigh (origin hip, +y to the knee, front +x) ──
@@ -53,32 +53,32 @@ const Disc: React.FC<{p: P2; r: number}> = ({p, r}) => (
   </g>
 );
 
-const RAIL_V = 132; // the rails run under the legs
+const RAIL_V = 112; // the rails run under the legs
 const Frame: React.FC = () => (
   <g>
-    <Base x0={-190} x1={398} />
+    <Base x0={-176} x1={374} />
     {/* rail and its two legs */}
-    <Post a={at(405, RAIL_V)} b={{x: at(405, RAIL_V).x, y: -16}} w={20} />
-    <Post a={at(-92, RAIL_V)} b={at(428, RAIL_V)} w={22} />
+    <Post a={at(388, RAIL_V)} b={{x: at(388, RAIL_V).x, y: -16}} w={20} />
+    <Post a={at(-110, RAIL_V)} b={at(414, RAIL_V)} w={22} />
     {/* seat frame */}
-    <Post a={{x: -122, y: -230}} b={{x: -122, y: -16}} w={18} />
+    <Post a={{x: -118, y: -262}} b={{x: -118, y: -16}} w={18} />
     <Post a={{x: 20, y: -112}} b={{x: 20, y: -16}} w={18} />
-    <Board a={along(HIP, 180 - LEAN, 326, 41)} deg={-LEAN} len={300} thick={30} />
+    <Board a={along(HIP, 180 - LEAN, 290, 41)} deg={-LEAN} len={250} thick={30} />
     <Board a={{x: -34, y: -129}} deg={98} len={118} thick={28} />
   </g>
 );
 /** sled: platform for the feet, arm to the rail, plates on their horn */
 const Sled: React.FC<{u: number; front?: boolean}> = ({u, front}) => {
-  const plate = at(u + 110, 26);
+  const plate = at(u + 106, -14);
   if (front) return <><Disc p={plate} r={62} /></>;
   return (
     <g>
       <Disc p={{x: plate.x + 15, y: plate.y - 9}} r={62} />
-      <Post a={at(u + 36, 20)} b={at(u + 150, 20)} w={30} />
+      <Post a={at(u + 36, -12)} b={at(u + 128, -12)} w={30} />
       <Post a={at(u + 40, 40)} b={at(u + 40, RAIL_V + 6)} w={26} />
-      <Post a={at(u + 130, 20)} b={at(u + 86, RAIL_V + 2)} w={20} />
-      <Post a={at(u + 12, RAIL_V)} b={at(u + 120, RAIL_V)} w={38} />
-      <Board a={at(u + 30, -106)} deg={RAIL - 90} len={222} thick={18} />
+      <Post a={at(u + 100, -10)} b={at(u + 52, RAIL_V - 4)} w={20} />
+      <Post a={at(u - 8, RAIL_V)} b={at(u + 66, RAIL_V)} w={36} />
+      <Board a={at(u + 30, -106)} deg={RAIL - 90} len={214} thick={18} />
     </g>
   );
 };

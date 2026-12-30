@@ -2,12 +2,10 @@ import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {MannequinDefs} from '../../mannequin2d/Mannequin2D';
 import {BarDefs} from '../curls/Columns';
-import {Bust, FlatDefs} from '../curls/flat/Figures';
+import {FlatDefs} from '../curls/flat/Figures';
 import {Text} from '../curls/science/ScienceReel';
-import {Whip} from '../curls/science/View';
 import {env, pr} from '../kit';
-import {LIME} from '../macro-test/MacroTest';
-import {Titles, w, type Title} from '../titles';
+import {FONT, LIME} from '../macro-test/MacroTest';
 import {buildVoTimeline, type VoManifest} from '../voTimeline';
 import {LegPress, PressDefs} from './LegPress';
 import vo from './vo.json';
@@ -17,23 +15,23 @@ import vo from './vo.json';
  * 33(7S): S113-S121: 18 trained lifters, 6 weeks, 3 x 6 with 2 min rest or
  * rest-pause. Strength: no difference between groups. Thickness: thigh 1% and
  * 11%, the only site with a difference. The 10 reps before the pause are an
- * example, the abstract gives no number.
+ * example, the abstract gives no number. One picture from start to end: both
+ * athletes work all the time, the result comes with the last two lines.
  */
-const T = buildVoTimeline(vo as VoManifest, {start: 0.03, gap: 0.04, pauseAfter: {3: 0.2, 4: 1.1, 5: 1.55, 6: 0.55, 7: 0.75, 8: 1.05, 9: 0.45, 10: 0.5}});
+const T = buildVoTimeline(vo as VoManifest, {start: 0.03, gap: 0.04, pauseAfter: {3: 0.15, 4: 0.2, 5: 1.45, 6: 0.6, 7: 0.4, 8: 0.4, 9: 0.35}});
 const {S, word: W} = T;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const frame = (s: number) => Math.round(s * 30) / 30;
 const io = (t: number, a: number, b: number) => pr(t, a, b, 'power2.inOut');
-const cut = {fast: frame(S(2) - 0.05), same: frame(S(3) - 0.05), study: frame(S(4) - 0.06), sets: frame(S(5) - 0.06), pause: frame(S(6) - 0.06), strength: frame(S(7) - 0.06), thigh: frame(S(8) - 0.06), arms: frame(S(9) - 0.06), tip: frame(S(10) - 0.06), send: frame(S(11) - 0.06)};
-const END = Math.ceil((T.speechEnd + 0.85) * 30) / 30;
+const cut = {fast: frame(S(2) - 0.05), same: frame(S(3) - 0.05), study: frame(S(4) - 0.06), sets: frame(S(5) - 0.06), pause: frame(S(6) - 0.06), strength: frame(S(7) - 0.06), arms: frame(S(8) - 0.06), thigh: frame(S(9) - 0.06), last: frame(S(10) - 0.06)};
+const END = Math.ceil((T.speechEnd + 1.05) * 30) / 30;
 export const REST_PAUSE_FRAMES = Math.round(END * 30);
-const loopAt = frame(END - 0.4); // the opening picture is back before the end
 
 // ── the two athletes ────────────────────────────────────────────────────
-const X = [343, 829]; // hips
-const MID = [296, 782]; // columns
-const Z = 0.7;
+const X = [370, 836]; // hips
+const MID = [282, 798]; // columns
+const Z = 0.79;
 const GREY = '#D3DDD6';
 const NAMES = ['3 × 6', 'REST-PAUSE'];
 const PERIOD = 1.5;
@@ -44,13 +42,13 @@ type Set = {a: number; b: number; from: number; to: number; reps: number; hard?:
 /** time lapse: `reps` presses on screen while the counter runs from .. to */
 const SETS: Set[][] = [
   [
-    {a: cut.sets + 0.05, b: W(5, 'six') + 0.45, from: 0, to: 6, reps: 2},
-    {a: W(5, 'minutes') + 0.2, b: W(5, 'minutes') + 1.05, from: 6, to: 12, reps: 1},
-    {a: W(5, 'minutes') + 1.3, b: cut.pause - 0.12, from: 12, to: 18, reps: 1},
+    {a: cut.sets + 0.05, b: W(5, 'six') + 0.35, from: 0, to: 6, reps: 2},
+    {a: W(5, 'apart') + 0.1, b: W(5, 'apart') + 0.95, from: 6, to: 12, reps: 1},
+    {a: W(5, 'apart') + 1.25, b: cut.pause - 0.12, from: 12, to: 18, reps: 1},
   ],
   [
-    {a: cut.pause + 0.05, b: W(6, 'rested') - 0.02, from: 0, to: 10, reps: 1.999, hard: true},
-    {a: W(6, 'went', 1) + 0.02, b: W(6, 'eighteen') + 0.6, from: 10, to: 18, reps: 2},
+    {a: cut.pause + 0.05, b: W(6, 'rest') - 0.02, from: 0, to: 10, reps: 1.999, hard: true},
+    {a: W(6, 'go', 1) + 0.02, b: W(6, 'eighteen') + 0.6, from: 10, to: 18, reps: 2},
   ],
 ];
 /** rests: ring from a to b; the second one of the sets is only a flash */
@@ -72,20 +70,27 @@ const state = (i: number, t: number) => {
   const shake = s.hard ? 0.014 * Math.sin(t * 62) * clamp((x - 0.72) / 0.1) * clamp((1 - x) / 0.06) : 0;
   return {push: top * (0.5 + 0.5 * Math.cos(2 * Math.PI * Math.round(s.reps) * q)) + shake, count: Math.max(s.from + (s.from ? 0 : 1), Math.min(s.to, s.from + Math.floor(x * (s.to - s.from) * 1.06 + 0.3))), work: clamp((t - s.a) / 0.15) * clamp((s.b - t) / 0.1)};
 };
+/** steady reps outside the method of the athlete, which has its own sets; the two melt into each other */
 const athlete = (i: number, t: number) => {
-  if (t >= cut.sets && t < cut.strength) return state(i, t);
-  if (t >= cut.strength) return {push: cyc(t - END), count: t >= loopAt - 0.1 ? repNo(t - END) : 1 + repNo(t - END) - repNo(cut.tip - END), work: 1};
-  const count = t < cut.same ? repNo(t) : Math.min(18, Math.round(lerp(repNo(cut.same), 18, clamp((t - cut.same - 0.15) / (W(3, 'reps') + 0.1 - cut.same)))));
-  return {push: cyc(t), count, work: 1};
+  const [a, b] = i ? [cut.pause, cut.strength] : [cut.sets, cut.pause];
+  const own = io(t, a - 0.05, a + 0.25) - io(t, b - 0.05, b + 0.3);
+  const q = state(i, t);
+  const from = t < cut.study ? 0 : t < a ? cut.study : t < cut.strength ? b : cut.strength; // where this count began
+  const free = t >= cut.same && t < cut.study
+    ? Math.min(18, Math.round(lerp(repNo(cut.same), 18, clamp((t - cut.same - 0.15) / (W(3, 'reps') + 0.1 - cut.same)))))
+    : from ? 1 + repNo(t) - repNo(from) : repNo(t);
+  return {push: lerp(cyc(t), q.push, own), count: t >= a && t < b ? q.count : free, work: lerp(1, q.work, own)};
 };
-/** 0 = lit, 1 = in the dark */
+/** 0 = lit, 1 = the inactive side, at half light */
 const dimOf = (i: number, t: number) => {
-  const go = (keys: [number, number][]) => keys.reduce((v, [at, to]) => lerp(v, to, io(t, at - 0.04, at + 0.16)), keys[0][1]);
-  const [a, b] = [0, 1].map((k) => go(k
-    ? [[-9, 1], [cut.fast, 0], [cut.study, 1.18], [cut.sets, 1], [cut.pause, 0], [cut.send, 0], [loopAt, 1]]
-    : [[-9, 0], [cut.fast, 1], [cut.same, 0], [cut.study, 1.18], [cut.sets, 0], [cut.pause, 1], [cut.strength, 0], [cut.tip, 1], [cut.send, 0]]));
-  return i ? b : a;
+  const keys: [number, number][] = i
+    ? [[-9, 1], [cut.fast, 0], [cut.sets, 1], [cut.pause, 0], [cut.thigh + 0.5, 1], [cut.last, 0]]
+    : [[-9, 0], [cut.fast, 1], [cut.same, 0], [cut.pause, 1], [cut.strength, 0], [cut.last, 1], [W(10, 'eleven') + 0.3, 0]];
+  return keys.reduce((v, [at, to]) => lerp(v, to, io(t, at - 0.04, at + 0.16)), keys[0][1]);
 };
+const HALF = 0.757; // LegPress dim that gives 50% light
+/** six weeks pass between the study line and the results */
+const WEEKS = [0, 1, 2, 3, 4, 5].map((n) => (n ? lerp(W(4, 'weeks'), cut.strength - 0.25, n / 5) : -9));
 
 // ── pictures ────────────────────────────────────────────────────────────
 const Defs: React.FC = () => (
@@ -94,10 +99,9 @@ const Defs: React.FC = () => (
     <radialGradient id="rpGlow"><stop offset="0" stopColor="#1B552F" /><stop offset="0.45" stopColor="#0E3019" /><stop offset="1" stopColor="#040605" stopOpacity="0" /></radialGradient>
     <radialGradient id="rpPool"><stop offset="0" stopColor="#3B7A50" stopOpacity="0.55" /><stop offset="1" stopColor="#3B7A50" stopOpacity="0" /></radialGradient>
     <radialGradient id="rpShade"><stop offset="0" stopColor="#000" stopOpacity="0.75" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
-    <linearGradient id="rpWaist" gradientUnits="userSpaceOnUse" x1="0" y1="1310" x2="0" y2="1380"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
-    <mask id="rpBust" maskUnits="userSpaceOnUse" x="-200" y="0" width="1500" height="1920"><rect x="-200" width="1500" height="1920" fill="url(#rpWaist)" /></mask>
   </defs>
 );
+const FLOOR = 1190;
 const Backdrop: React.FC = () => (
   <>
     <rect width={1080} height={1920} fill="#040605" />
@@ -107,126 +111,132 @@ const Backdrop: React.FC = () => (
 const Screen: React.FC<{children: React.ReactNode}> = ({children}) => (
   <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}><Defs /><Backdrop />{children}</svg>
 );
-const Pair: React.FC<{t: number; floor: number; zoom?: number}> = ({t, floor, zoom = 1}) => (
-  <g transform={`translate(540 ${floor}) scale(${zoom}) translate(-540 ${-floor})`}>
-    {[0, 1].map((i) => <ellipse key={i} cx={MID[i]} cy={floor + 6} rx={300} ry={52} fill="url(#rpPool)" opacity={clamp(1 - 0.8 * dimOf(i, t))} />)}
+const Pair: React.FC<{t: number}> = ({t}) => (
+  <g>
+    {[0, 1].map((i) => <ellipse key={i} cx={MID[i]} cy={FLOOR + 6} rx={300} ry={40} fill="url(#rpPool)" opacity={1 - 0.5 * dimOf(i, t)} />)}
     {[0, 1].map((i) => {
       const q = athlete(i, t);
       return (
         <g key={i}>
-          <ellipse cx={X[i] - 74} cy={floor + 3} rx={240} ry={17} fill="url(#rpShade)" />
-          <g transform={`translate(${X[i]} ${floor}) scale(${-Z} ${Z})`}><LegPress push={q.push} work={q.work} dim={dimOf(i, t)} breath={0.5 + 0.5 * Math.sin((2 * Math.PI * (t - END)) / PERIOD)} /></g>
+          <ellipse cx={X[i] - 80} cy={FLOOR + 3} rx={250} ry={15} fill="url(#rpShade)" />
+          <g transform={`translate(${X[i]} ${FLOOR}) scale(${-Z} ${Z})`}><LegPress push={q.push} work={q.work} dim={HALF * dimOf(i, t)} breath={0.5 + 0.5 * Math.sin((2 * Math.PI * t) / PERIOD)} /></g>
         </g>
       );
     })}
   </g>
 );
-const RING = {y: 702, r: 78};
+const RING = {y: 694, r: 66};
 /** rest clock round the counter: empties while the time runs */
 const Ring: React.FC<{i: number; left: number; k: number}> = ({i, left, k}) => {
   const len = 2 * Math.PI * RING.r;
   return k <= 0.01 ? null : (
-    <g transform={`translate(${MID[i]} ${RING.y}) rotate(-90) scale(${0.86 + 0.14 * k})`} opacity={k} fill="none" strokeWidth={13} strokeLinecap="round">
+    <g transform={`translate(${MID[i]} ${RING.y}) rotate(-90) scale(${0.86 + 0.14 * k})`} opacity={k} fill="none" strokeWidth={11} strokeLinecap="round">
       <circle r={RING.r} stroke="#24402F" />
       {left > 0.01 ? <circle r={RING.r} stroke={LIME} strokeDasharray={`${len * left} ${len * 2}`} /> : null}
     </g>
   );
 };
 
-/** hook, study, the two methods, tip, ending: one gym */
+// ── growth bars: empty until the last two lines ─────────────────────────
+const BAR = {x: [114, 612], w: 136, base: 1438, h: 212};
+const PX = 17.5; // px per percent, both bars from zero
+const PCT = [1, 11];
+const FILL = [{a: W(9, 'plus') + 0.05, b: W(9, 'one') + 0.1, num: W(9, 'one')}, {a: W(10, 'plus') + 0.1, b: W(10, 'eleven') + 0.3, num: W(10, 'eleven')}];
+const Bars: React.FC<{t: number}> = ({t}) => (
+  <g>
+    {[0, 1].map((i) => {
+      const f = FILL[i];
+      const h = PCT[i] * PX * pr(t, f.a, f.b, 'power2.out');
+      const on = pr(t, f.a, f.a + 0.2);
+      const live = 0.5 + 0.5 * Math.sin(t * 4 + i);
+      return (
+        <g key={i} transform={`translate(${BAR.x[i]} ${BAR.base})`}>
+          <rect y={-BAR.h} width={BAR.w} height={BAR.h} rx={9} fill="#06140C" fillOpacity={0.75} stroke={i && on > 0 ? LIME : '#A9B8AF'} strokeOpacity={on > 0 ? 0.9 : 0.55 + 0.25 * live} strokeWidth={4} />
+          {h > 0.3 ? <rect x={6} y={-6 - h} width={BAR.w - 12} height={h} fill={i ? 'url(#barLime)' : 'url(#barGrey)'} /> : null}
+        </g>
+      );
+    })}
+  </g>
+);
+
+/** the only picture of the reel */
 const Gym: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
-  const zoom = 1 + 0.014 * (io(t, 0, cut.study) - io(t, cut.study, cut.sets)) + 0.012 * env(t, cut.sets, cut.strength, 2, 0.01);
-  // labels leave for the study page; the counters are not needed at the very end
-  const names = t < cut.sets ? 1 - io(t, cut.study - 0.05, cut.study + 0.12) : 1;
-  const counts = t < cut.sets ? names : t >= cut.send ? io(t, loopAt - 0.02, loopAt + 0.12) : 1;
-  const ask = pr(t, cut.fast + 0.05, cut.fast + 0.3, 'back.out(1.8)') * (1 - io(t, cut.same - 0.05, cut.same + 0.1));
   const rests = RESTS.flatMap((list, i) => list.map((q, n) => ({...q, i, n, k: env(t, q.a, q.b + 0.12, 0.14, 0.12), left: 1 - clamp((t - q.a - 0.08) / (q.b - q.a - 0.08))})));
+  const week = WEEKS.filter((a) => t >= a).length;
+  const beat = 1 + 0.22 * (1 - pr(t, WEEKS[week - 1], WEEKS[week - 1] + 0.3));
   return (
     <>
       <Screen>
-        <Pair t={t} floor={1262} zoom={zoom} />
+        <Pair t={t} />
         {rests.map((q) => <Ring key={`${q.i}${q.n}`} i={q.i} left={q.left} k={q.k} />)}
+        <Bars t={t} />
       </Screen>
       {clean ? null : (
         <>
           {[0, 1].map((i) => (
-            <div key={i} style={{opacity: clamp(1 - 0.66 * dimOf(i, t))}}>
-              <Text x={MID[i]} y={544} size={66} k={names}>{NAMES[i]}</Text>
-              <Text x={MID[i]} y={642} size={116} color={LIME} k={counts}>{athlete(i, t).count}</Text>
-            </div>
+            <React.Fragment key={i}>
+              <div style={{opacity: 1 - 0.5 * dimOf(i, t)}}>
+                <Text x={MID[i]} y={556} size={60}>{NAMES[i]}</Text>
+                <Text x={MID[i]} y={644} size={98} color={LIME}>{athlete(i, t).count}</Text>
+              </div>
+              <Text x={BAR.x[i] + BAR.w / 2} y={BAR.base - 172} size={132} color="#C9D6CE" k={1 - pr(t, FILL[i].a, FILL[i].a + 0.12)}>?</Text>
+              <Text x={BAR.x[i] + BAR.w + 22} y={BAR.base - 46} size={46} align="left" color="#A9B8AF" k={1 - pr(t, FILL[i].num - 0.12, FILL[i].num)}>GROWTH</Text>
+              <div style={{position: 'absolute', inset: 0, transformOrigin: `${BAR.x[i] + BAR.w + 20}px ${BAR.base - 70}px`, transform: `scale(${1 + 0.07 * env(t, FILL[i].num, FILL[i].num + 0.3, 0.08, 0.22)})`}}>
+                <Text x={BAR.x[i] + BAR.w + 22} y={BAR.base - (i ? 144 : 118)} size={i ? 130 : 104} align="left" color={i ? LIME : GREY} k={pr(t, FILL[i].num - 0.05, FILL[i].num + 0.1)}>+{PCT[i]}%</Text>
+              </div>
+            </React.Fragment>
           ))}
-          {rests.map((q) => <Text key={`${q.i}${q.n}`} x={MID[q.i] + 104} y={674} size={56} align="left" k={q.k}>{q.i ? `${Math.ceil(20 * q.left)} s` : '2 min'}</Text>)}
-          <Text x={966} y={748} size={118} color={LIME} k={ask}>?</Text>
+          {rests.map((q) => <Text key={`${q.i}${q.n}`} x={MID[q.i] + 84} y={673} size={44} align="left" k={q.k}>{q.i ? `${Math.ceil(20 * q.left)} s` : '2 min'}</Text>)}
+          <Text x={540} y={566} size={38} weight={700} color="#BFD0C5">WEEK</Text>
+          <div style={{position: 'absolute', inset: 0, transformOrigin: '540px 645px', transform: `scale(${beat})`}}><Text x={540} y={606} size={78}>{week}</Text></div>
         </>
       )}
     </>
   );
 };
 
-const BASE = 1362;
-const PX = 25; // px per percent, both bars from zero
-const PCT = [1, 11];
-const EVEN = 215; // strength: two equal bars, no scale
-const Results: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
-  const thigh = t >= cut.thigh;
-  const old = 1 - pr(t, cut.thigh, cut.thigh + 0.22, 'power2.in');
-  const grow = [W(8, 'one') - 0.1, W(8, 'eleven') - 0.25];
-  const up = (i: number) => (thigh ? (t < cut.thigh + 0.22 ? EVEN * old : PCT[i] * PX * pr(t, grow[i], grow[i] + (i ? 0.6 : 0.3), 'power2.out')) : EVEN * pr(t, cut.strength + 0.12, W(7, 'similar') + 0.15, 'power2.out'));
-  const win = thigh ? io(t, cut.thigh + 0.2, cut.thigh + 0.4) : 0;
-  return (
-    <>
-      <Screen>
-        <Pair t={t} floor={946} />
-        {[0, 1].map((i) => {
-          const h = up(i);
-          return <g key={i}>{h > 0.5 ? <rect x={MID[i] - 95} y={BASE - h} width={190} height={h} fill={i && thigh && t >= cut.thigh + 0.22 ? 'url(#barLime)' : 'url(#barGrey)'} /> : null}<rect x={MID[i] - 125} y={BASE} width={250} height={5} rx={2.5} fill="#98A49E" /></g>;
-        })}
-      </Screen>
-      {clean ? null : [0, 1].map((i) => (
-        <React.Fragment key={i}>
-          {thigh ? <Text x={MID[i]} y={BASE - PCT[i] * PX - 116} size={104} color={i ? LIME : GREY} k={pr(t, grow[i] + (i ? 0.25 : 0.1), grow[i] + (i ? 0.5 : 0.3))}>+{PCT[i]}%</Text> : null}
-          <Text x={MID[i]} y={BASE + 24} size={66} color={i && win > 0.5 ? LIME : GREY}>{NAMES[i]}</Text>
-        </React.Fragment>
-      ))}
-    </>
-  );
-};
-
-/** chest muscle on the trunk, side view, trunk frame: y up, front +x */
-const Pec: React.FC<{k: number}> = ({k}) => {
-  const d = 'M55 152 C44 137 20 134 2 146 C-6 172 6 206 30 214 C46 208 59 180 55 152 Z';
-  return (
-    <g opacity={k}>
-      <path d={d} fill="#FF3B3B" stroke="#0A0C0F" strokeWidth={2.4} paintOrder="stroke" strokeLinejoin="round" />
-      <path d="M53 160 C42 150 26 148 10 156 M53 172 C42 164 28 162 12 168 M50 185 C42 178 30 176 16 180 M44 198 C38 192 30 190 20 192" fill="none" stroke="#FFB0B0" strokeWidth={1.2} strokeLinecap="round" opacity={0.8} />
-    </g>
-  );
-};
-const Upper: React.FC<{t: number; clean: boolean}> = ({t, clean}) => (
-  <>
-    <Screen>
-      <g mask="url(#rpBust)">{[0, 1].map((i) => <g key={i} transform={`translate(${[410, 916][i]} 2054) scale(-1.9 1.9)`}><Bust id={`up${i}`} lit={[0, 0, 0]} bend={5 * Math.sin((t - cut.arms) * 2.6)} breath={0.5 + 0.5 * Math.sin((t - cut.arms) * 2.6)} chest={<Pec k={1} />} /></g>)}</g>
-    </Screen>
-    {clean ? null : [0, 1].map((i) => <Text key={i} x={[335, 841][i]} y={1386} size={66} color={GREY}>{NAMES[i]}</Text>)}
-  </>
-);
-
-const OPEN = [[w('YOUR', -1, LIME), w('LEGS', -1, LIME)], [w('THE', -1, LIME), w('SLOW', -1, LIME), w('WAY', -1, LIME)]];
+// ── titles: every word on its spoken time ───────────────────────────────
+/** key: turns lime in a thin box when it is said; at < 0 is there from the start */
+type Word = {text: string; at: number; key?: number};
+type Title = {from: number; size?: number; rows: Word[][]};
+const say = (text: string, at: number): Word => ({text, at});
+const key = (text: string, at: number, shown = at): Word => ({text, at: shown, key: at});
 const TITLES: Title[] = [
-  {from: 0, to: cut.fast, size: 134, rows: OPEN},
-  {from: cut.fast, to: cut.same, size: 134, rows: [[w('THE', -1, LIME), w('FAST', -1, LIME), w('WAY?', -1, LIME)]]},
-  {from: cut.same, to: cut.study, size: 134, rows: [[w('SAME', -1), w('WEIGHT', -1)], [w('SAME', W(3, 'same', 1), LIME), w('18', W(3, 'eighteen'), LIME), w('REPS', W(3, 'reps'), LIME)]]},
-  {from: cut.study, to: cut.sets, size: 134, rows: [[w('18', -1), w('LIFTERS', -1)], [w('6', W(4, 'six'), LIME), w('WEEKS', W(4, 'weeks'), LIME)]]},
-  {from: cut.sets, to: cut.pause, size: 134, rows: [[w('3', -1), w('SETS', -1), w('OF', -1), w('6', -1)], [w('REST', W(5, 'resting'), LIME), w('2', W(5, 'two'), LIME), w('MIN', W(5, 'minutes'), LIME)]]},
-  {from: cut.pause, to: cut.strength, size: 134, rows: [[w('FAILURE', -1)], [w('REST', W(6, 'rested'), LIME), w('20', W(6, 'twenty'), LIME), w('SEC', W(6, 'seconds'), LIME)]]},
-  {from: cut.strength, to: cut.thigh, size: 134, rows: [[w('STRENGTH', -1)], [w('SIMILAR', W(7, 'similar'), LIME)]]},
-  {from: cut.thigh, to: cut.arms, size: 134, rows: [[w('THIGH', -1), w('GROWTH', -1, LIME)]]},
-  {from: cut.arms, to: cut.tip, size: 108, rows: [[w('ARMS', -1), w('&', -1), w('CHEST', -1)], [w('NO', W(9, 'no'), LIME), w('CLEAR', W(9, 'clear'), LIME), w('DIFFERENCE', W(9, 'difference'), LIME)]]},
-  {from: cut.tip, to: cut.send, size: 134, rows: [[w('SHORT', -1), w('ON', -1), w('TIME?', -1)], [w('TRY', W(10, 'try'), LIME), w('IT', W(10, 'it'), LIME)]]},
-  {from: cut.send, to: loopAt, size: 134, rows: [[w('SEND', -1), w('THIS', -1)], [w('TO', W(11, 'to')), w('A', W(11, 'the')), w('FRIEND', W(11, 'friend'), LIME)]]},
-  {from: loopAt, to: END + 1, size: 134, rows: OPEN},
+  {from: 0, rows: [[say('GROWING', -1), say('LEGS', -1)], [say('THE', -1), key('SLOW', W(1, 'slow'), -1), say('WAY', -1)]]},
+  {from: W(2, 'the'), rows: [[say('THE', W(2, 'the')), key('FAST', W(2, 'fast')), say('WAY?', W(2, 'way'))]]},
+  {from: W(3, 'same'), rows: [[say('SAME', W(3, 'same')), say('WEIGHT', W(3, 'weight'))], [say('SAME', W(3, 'same', 1)), key('18', W(3, 'eighteen')), say('REPS', W(3, 'reps'))]]},
+  {from: W(4, 'eighteen'), rows: [[key('18', W(4, 'eighteen')), say('LIFTERS', W(4, 'lifters'))], [say('6', W(4, 'six')), say('WEEKS', W(4, 'weeks'))]]},
+  {from: W(5, 'three'), rows: [[say('3', W(5, 'three')), say('SETS', W(5, 'sets')), say('OF', W(5, 'of')), say('6', W(5, 'six'))], [say('2', W(5, 'two')), say('MIN', W(5, 'minutes')), say('REST', W(5, 'apart'))]]},
+  {from: W(6, 'to'), size: 96, rows: [[say('TO', W(6, 'to')), key('FAILURE', W(6, 'failure'))], [key('20 SEC', W(6, 'twenty')), say('REST', W(6, 'rest'))], [say('UNTIL', W(6, 'until')), key('18', W(6, 'eighteen'))]]},
+  {from: W(7, 'strength'), rows: [[say('STRENGTH', W(7, 'strength'))], [say('SIMILAR', W(7, 'similar'))]]},
+  {from: W(8, 'arms'), size: 108, rows: [[say('ARMS', W(8, 'arms')), say('&', W(8, 'and')), say('CHEST', W(8, 'chest'))], [say('NO', W(8, 'no')), say('CLEAR', W(8, 'clear')), say('DIFFERENCE', W(8, 'difference'))]]},
+  {from: W(9, 'thighs'), rows: [[say('THIGHS?', W(9, 'thighs'))], [say('3', W(9, 'three')), say('SETS', W(9, 'sets')), key('+1%', W(9, 'one'))]]},
+  {from: W(10, 'rest'), rows: [[say('REST-PAUSE', W(10, 'rest'))], [key('+11%', W(10, 'eleven'))]]},
 ];
-const WHIPS: {at: number; dir: [number, number]}[] = [{at: cut.sets, dir: [1, 0]}, {at: cut.strength, dir: [0, 1]}, {at: cut.arms, dir: [1, 0]}, {at: cut.tip, dir: [1, 0]}];
+const Titles: React.FC<{t: number}> = ({t}) => {
+  // the title stays until the first word of the next one: never empty
+  const p = [...TITLES].reverse().find((q) => t >= q.from - 0.034) ?? TITLES[0];
+  const size = p.size ?? 126;
+  return (
+    <div style={{position: 'absolute', left: 60, width: 960, top: p.rows.length > 2 ? 226 : 246, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap', textShadow: '0 4px 26px rgba(0,0,0,0.9), 0 0 9px rgba(0,0,0,0.7)'}}>
+      {p.rows.map((row, r) => (
+        <div key={r} style={{marginBottom: size * 0.1}}>
+          {row.map((x, i) => {
+            const k = x.at < 0 ? 1 : pr(t, x.at - 0.034, x.at + 0.09);
+            const lit = x.key !== undefined && t >= x.key - 0.034 ? pr(t, x.key - 0.034, x.key + 0.06) : 0;
+            const pop = x.key === undefined ? 0 : env(t, x.key - 0.034, x.key + 0.24, 0.08, 0.18);
+            return (
+              <span key={i} style={{position: 'relative', display: 'inline-block', marginRight: i < row.length - 1 ? '0.29em' : 0, visibility: k > 0 ? 'visible' : 'hidden', opacity: k, transform: `translateY(${(1 - k) * 16}px) scale(${1 + 0.12 * pop})`, color: lit > 0.3 ? LIME : '#fff'}}>
+                {x.text}
+                {lit > 0 ? <span style={{position: 'absolute', left: '-0.09em', right: '-0.09em', top: '0.0em', bottom: '-0.02em', border: `4px solid ${LIME}`, borderRadius: 12, opacity: lit}} /> : null}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const Sound: React.FC = () => {
   const fx = (name: string, s: number, volume = 1) => <Sequence key={`${name}${s}`} from={Math.max(0, Math.round(s * 30))} layout="none"><Audio src={staticFile(`audio/reel-dropset/${name}.wav`)} volume={volume} /></Sequence>;
@@ -234,26 +244,27 @@ const Sound: React.FC = () => {
     <>
       <Audio src={staticFile('audio/reel-rest-pause/bed.wav')} />
       {fx('hit', 0, 0.5)}
+      {fx('tick', W(1, 'slow'), 0.6)}
       {fx('swish', cut.fast - 0.08, 0.45)}
-      {fx('ding', cut.fast + 0.1, 0.3)}
+      {fx('ding', W(2, 'fast'), 0.3)}
       {fx('hit', cut.same, 0.4)}
       {Array.from({length: 7}, (_, i) => fx('tick', cut.same + 0.25 + i * 0.25, 0.3))}
-      {fx('dive', cut.study - 0.2, 0.4)}
-      {WHIPS.map((q) => fx('swish', q.at - 0.13, 0.5))}
+      {fx('hit', W(4, 'eighteen'), 0.4)}
+      {WEEKS.slice(1).map((a) => fx('tick', a, 0.45))}
+      {[cut.sets, cut.pause, cut.strength].map((a) => fx('swish', a - 0.08, 0.45))}
       {SETS.flat().map((q) => fx('strain', q.a, 0.2))}
       {SETS.flat().map((q) => fx('lock', q.b - 0.05, 0.35))}
+      {fx('hit', W(6, 'failure'), 0.4)}
       {fx('timer', RESTS[1][0].a + 0.05, 0.4)}
-      {[0.45, 0.8, 1.15].map((d) => fx('tick', RESTS[1][0].a + d, 0.35))}
-      {fx('swish', cut.pause - 0.08, 0.4)}
-      {fx('fill1', cut.strength + 0.12, 0.5)}
-      {fx('fill1', W(8, 'one') - 0.1, 0.4)}
-      {fx('tick', W(8, 'one') + 0.1, 0.6)}
-      {fx('fill2', W(8, 'eleven') - 0.25, 0.7)}
-      {fx('hit', W(8, 'eleven') + 0.12, 0.6)}
-      {fx('tick', W(9, 'no'), 0.5)}
-      {fx('ding', W(10, 'try'), 0.4)}
-      {fx('send', W(11, 'send'), 0.7)}
-      {fx('swish', loopAt - 0.1, 0.35)}
+      {[0.45, 0.8, 1.1].map((d) => fx('tick', RESTS[1][0].a + d, 0.35))}
+      {fx('tick', W(7, 'similar'), 0.5)}
+      {fx('tick', W(8, 'no'), 0.5)}
+      {fx('dive', cut.thigh - 0.1, 0.4)}
+      {fx('fill1', FILL[0].a, 0.45)}
+      {fx('tick', FILL[0].num, 0.7)}
+      {fx('fill2', FILL[1].a, 0.75)}
+      {fx('hit', FILL[1].num, 0.75)}
+      {fx('ding', FILL[1].num + 0.05, 0.45)}
     </>
   );
 };
@@ -262,16 +273,14 @@ const Sound: React.FC = () => {
 export const RestPause: React.FC<{clean?: boolean}> = ({clean = false}) => {
   const f = useCurrentFrame();
   const t = f / 30;
-  const scene = t >= cut.strength && t < cut.arms ? <Results t={t} clean={clean} /> : t >= cut.arms && t < cut.tip ? <Upper t={t} clean={clean} /> : <Gym t={t} clean={clean} />;
   return (
     <AbsoluteFill style={{background: '#040605', overflow: 'hidden'}}>
       <AbsoluteFill key={f} style={{willChange: 'transform'}}>
-        <Whip t={t} cuts={WHIPS}>{scene}</Whip>
+        <Gym t={t} clean={clean} />
         {clean ? null : (
           <>
-            <Titles t={t} list={TITLES} />
-            <Text x={540} y={1478} size={36} weight={600} color="#DCE6E0" k={env(t, cut.study, cut.tip, 0.2, 0.1)}>Prestes et al., 2019 · 18 trained lifters · small study</Text>
-            <Text x={540} y={1478} size={36} weight={600} color="#DCE6E0" k={env(t, cut.tip, cut.send, 0.2, 0.1)}>Practical tip, not tested in the study</Text>
+            <Titles t={t} />
+            <Text x={540} y={1478} size={36} weight={600} color="#DCE6E0" k={pr(t, cut.study, cut.study + 0.2)}>Prestes et al., 2019 · 18 trained lifters · small study</Text>
           </>
         )}
       </AbsoluteFill>

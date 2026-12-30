@@ -4,7 +4,9 @@
  "maxPause": 0.24,
  "audioDir": "audio/reel-rest-pause",
  "manifest": "src/reels/rest-pause/vo.json",
- "widePause": {},
+ "widePause": {
+  "10": 0.5
+ },
  "lines": [
   [
    "You're",
@@ -39,27 +41,25 @@
   ],
   [
    "One",
-   "group",
-   "did",
+   "group:",
    "three",
    "sets",
    "of",
    "six,",
-   "resting",
    "two",
-   "minutes."
+   "minutes",
+   "apart."
   ],
   [
    "The",
-   "other",
-   "went",
+   "other:",
+   "go",
    "to",
    "failure,",
-   "rested",
+   "rest",
    "twenty",
    "seconds,",
-   "and",
-   "went",
+   "go",
    "again",
    "until",
    "eighteen."
@@ -69,46 +69,28 @@
    "Similar."
   ],
   [
-   "Thigh",
-   "growth?",
-   "One",
-   "percent",
-   "versus",
-   "eleven."
-  ],
-  [
-   "But",
-   "in",
-   "the",
-   "arms",
+   "Arms",
    "and",
-   "chest,",
-   "no",
+   "chest?",
+   "No",
    "clear",
    "difference."
   ],
   [
-   "Short",
-   "on",
-   "time?",
-   "Try",
-   "it",
-   "on",
-   "your",
-   "last",
-   "leg",
-   "set."
+   "But",
+   "the",
+   "thighs?",
+   "Three",
+   "sets:",
+   "plus",
+   "one",
+   "percent."
   ],
   [
-   "Send",
-   "this",
-   "to",
-   "the",
-   "friend",
-   "who",
-   "rests",
-   "too",
-   "long."
+   "Rest-pause...",
+   "plus",
+   "eleven",
+   "percent."
   ]
  ]
 }
