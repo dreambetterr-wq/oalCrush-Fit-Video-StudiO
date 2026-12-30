@@ -202,7 +202,7 @@ const Zoom: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
   const lift = repAt(t - R.grow[winner] + 0.1);
   const bend = 3 * Math.sin((t - cut.anatomy) * 1.7);
   const leader = (u: number, to: [number, number], k: number, key: string) => {
-    if (k <= 0.02) return null;
+    if (k <= 0.02 || clean) return null;
     const a = bust(onBig(u, -1, bend));
     const d = `M${a[0] + 8} ${a[1]} L${lerp(a[0] + 8, to[0], k)} ${lerp(a[1], to[1], k)}`;
     return <g key={key} fill="none" strokeLinecap="round"><path d={d} stroke="#050706" strokeWidth={11} opacity={0.8} /><path d={d} stroke={LIME} strokeWidth={5} /></g>;
