@@ -286,7 +286,8 @@ export const FreeBench: React.FC<{k: number; rep: number; x: number; floor: numb
       {/* athlete */}
       {/* trunk and arms are one body, so the shoulders have no edge */}
       <Lit>{arm(-1)}<Slices list={trunk(0, 65)} fill={SKIN} />{arm(1)}</Lit>
-      <Lit><Slices list={face} fill={SKIN} /></Lit>
+      {/* on the flat bench the head lies right behind the near arm: a little darker there */}
+      <Lit><Slices list={face} fill={`rgb(${[[190, 225], [197, 229], [206, 234]].map(([x, y]) => Math.round(lerp(x, y, k))).join(',')})`} /></Lit>
       {[-1, 1].map((m) => (
         <g key={m} filter="url(#fbPec)" strokeLinejoin="round">
           <path d={wrap(LOWER, m)} fill="#EE3A36" stroke="#EE3A36" strokeWidth={2} />
