@@ -125,21 +125,28 @@ export const solveFree = (k: number, rep: number) => {
   return {T, N, on, bar, low, sh, elbow};
 };
 
-/** fist closed around the bar, fingers toward the feet */
-const Fist: React.FC<{o: V}> = ({o}) => {
-  const fingers = [-4.1, -1.4, 1.4, 4.1];
+/** overhand grip seen from the feet: fingers over the bar with the tips down, little finger outside, thumb from the inside across them. m: 1 near hand, -1 far hand */
+const Fist: React.FC<{o: V; m: number}> = ({o, m}) => {
+  const line = (p: V[]) => p.map(([x, y, z], i) => { const q = project(add(o, [x, y, -z * m])); return `${i ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('');
+  const Finger: React.FC<{p: V[]; w: number}> = ({p, w}) => (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={line(p)} stroke="#7F8A96" strokeWidth={U * (w + 0.55)} /><path d={line(p)} stroke={C.body} strokeWidth={U * w} /></g>
+  );
+  // z here: + toward the middle of the body; [place, length, width]
+  const fingers = [[-3.9, 0.82, 2.1], [-1.4, 0.95, 2.4], [1.2, 1, 2.5], [3.8, 0.95, 2.5]];
   return (
     <Lit small>
-      <Limb p={[add(o, [1.2, -2.2, -3.6]), add(o, [1.2, -2.2, 3.6])]} r={[[0, 3.6], [1, 3.6]]} fill={C.body} />
-      {fingers.map((z) => {
-        const d = [[1.5, 2.9], [-1.6, 2.7], [-3.1, 0.2], [-2.4, -2.6]].map(([x, y], i) => { const s = project(add(o, [x, y, z])); return `${i ? 'L' : 'M'}${s.x} ${s.y}`; }).join(' ');
-        return <g key={z} fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d} stroke="#8D97A2" strokeWidth={U * 2.9} /><path d={d} stroke={C.body} strokeWidth={U * 2.45} /></g>;
-      })}
+      <Limb p={[add(o, [1.4, -4.6, 2.2 * m]), add(o, [1.4, -4.4, -2.6 * m])]} r={[[0, 3], [1, 3.3]]} fill={C.body} />
+      {/* back of the hand, behind the bar */}
+      <Limb p={[add(o, [1.3, 0.2, 3.7]), add(o, [1.3, 0.2, -3.7])]} r={[[0, 3.1], [1, 3.1]]} fill={C.body} />
+      <Limb p={[add(o, [1.3, 0.2, 0]), add(o, [1.4, -4.4, 0])]} r={[[0, 4.2], [1, 3.8]]} fill={C.body} />
+      {(m > 0 ? [...fingers].reverse() : fingers).map(([z, l, w]) => <Finger key={z} w={w} p={[[-0.2, 2.2, z], [-1.5, 2.2, z], [-3, 0.6, z], [-2.9, 0.8 - 2.9 * l, z]]} />)}
+      <Finger w={2.5} p={m > 0 ? [[-0.6, -5, 4.4], [-2.8, -4.2, 3.4], [-3.6, -3.1, 0.6], [-3.4, -2.7, -1.8]] : [[0.2, -5, 4.4], [-2.6, -4, 4.6], [-4, -2.6, 2.6], [-4.2, -2, 0.6]]} />
     </Lit>
   );
 };
 const PRESS_R: [number, number][] = [[0, 6.6], [0.12, 6.9], [0.3, 5.9], [0.5, 4.5], [0.64, 5], [0.85, 3.5], [1, 2.9]];
 
+const line3 = (p: V[]) => p.map((q, i) => { const c = project(q); return `${i ? 'L' : 'M'}${c.x.toFixed(1)} ${c.y.toFixed(1)}`; }).join('');
 /** smooth value at u from a table [place, values...] */
 const table = (t: number[][], u: number) => {
   const i = Math.max(1, t.findIndex((q) => u <= q[0]));
@@ -148,7 +155,7 @@ const table = (t: number[][], u: number) => {
   return t[i].map((v, n) => lerp(t[i - 1][n], v, e));
 };
 // shoe: [cm in front of the heel, half width, height]
-const SHOE = [[0, 1.6, 6], [1.2, 3.4, 8.2], [5, 4.1, 10], [9, 4.2, 9.6], [14, 4.5, 7.4], [19, 5, 6], [24, 4.6, 5.2], [27, 3, 4.2], [28.4, 1, 3]];
+const SHOE = [[0, 1.8, 8], [1.2, 3.5, 10.6], [5, 4.4, 12], [8.5, 4.4, 12], [13, 4.4, 9], [19, 5, 6.2], [24, 4.6, 5.2], [27, 3, 4.2], [28.4, 1, 3]];
 const Leg: React.FC<{m: number}> = ({m}) => {
   const hip: V = [0, HIP[1], 9 * m];
   const knee: V = [-41, HIP[1] - 3, 16 * m];
@@ -167,14 +174,15 @@ const Leg: React.FC<{m: number}> = ({m}) => {
   return (
     <g>
       <path d={path(sole(0))} fill="#000" opacity={0.5} stroke="#000" strokeWidth={10} filter="url(#fbSoft)" />
-      <g strokeLinejoin="round">{[0, 0.6, 1.2, 1.8, 2.4].map((y) => <path key={y} d={path(sole(y))} fill={y > 2 ? '#C9D0D7' : '#8D96A0'} stroke={y > 2 ? '#C9D0D7' : '#8D96A0'} strokeWidth={2} />)}</g>
-      <Lit small><Slices list={shoe} fill={C.body} /></Lit>
+      <g strokeLinejoin="round">{[0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4].map((y) => <path key={y} d={path(sole(y))} fill={y > 2.3 ? '#C9D0D7' : '#8D96A0'} stroke={y > 2.3 ? '#C9D0D7' : '#8D96A0'} strokeWidth={2} />)}</g>
       <Lit><Slices list={Array.from({length: 60}, (_, i) => cut((0.7 * i) / 59))} fill={C.shorts} /></Lit>
       <path d={path(Array.from({length: 40}, (_, i) => { const c = cut(0.7); const t = (i / 40) * 2 * Math.PI; return add(add(c.o, c.a, Math.cos(t)), c.b, Math.sin(t)); }))} fill="#14171B" stroke={C.shortsLine} strokeWidth={2} />
       <Lit>
         <Slices list={Array.from({length: 40}, (_, i) => cut(lerp(0.7, 0.99, i / 39), [[0.7, 8.4, 8], [1, 5.6, 5.4]]))} fill={C.body} />
-        <Limb p={[knee, [knee[0] + 1.6, 40, lerp(knee[2], ankle[2], 0.35)], ankle]} r={[[0, 6], [0.12, 5.7], [0.34, 6], [0.62, 4.7], [0.9, 3.5], [1, 3.6]]} fill={C.body} />
+        <Limb p={[knee, [knee[0] + 1.6, 40, lerp(knee[2], ankle[2], 0.35)], ankle]} r={[[0, 6], [0.12, 5.7], [0.34, 6], [0.62, 4.9], [0.88, 3.9], [1, 3.8]]} fill={C.body} />
       </Lit>
+      <Lit small><Slices list={shoe} fill={C.body} /></Lit>
+      <path d={line3(Array.from({length: 17}, (_, i) => { const t = lerp(-0.5, 0.5, i / 16) * Math.PI; return add(add(add(heel, f, 5.6 + 4.6 * Math.cos(t)), g, 3.7 * Math.sin(t)), [0, 11.4 - 0.9 * Math.cos(t), 0]); }))} fill="none" stroke={C.seam} strokeWidth={3} strokeLinecap="round" />
     </g>
   );
 };
@@ -264,8 +272,8 @@ export const FreeBench: React.FC<{k: number; rep: number; x: number; floor: numb
       {arm(1)}
       {/* bar in both hands, then the near side */}
       <Rod a={add(bar, [0, 0, -GRIP - 4])} b={add(bar, [0, 0, 67])} w={11} />
-      <Fist o={add(bar, [0, 0, -GRIP])} />
-      <Fist o={add(bar, [0, 0, GRIP])} />
+      <Fist o={add(bar, [0, 0, -GRIP])} m={-1} />
+      <Fist o={add(bar, [0, 0, GRIP])} m={1} />
       {post(1)}
       {plates(1)}
       <Rod a={add(bar, [0, 0, 75])} b={add(bar, [0, 0, 93])} w={17} />
