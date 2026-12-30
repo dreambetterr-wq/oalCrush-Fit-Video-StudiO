@@ -205,9 +205,9 @@ const Pec: React.FC<{k: number}> = ({k}) => {
 const Upper: React.FC<{t: number; clean: boolean}> = ({t, clean}) => (
   <>
     <Screen>
-      <g mask="url(#rpBust)">{[0, 1].map((i) => <g key={i} transform={`translate(${[392, 896][i]} 2140) scale(-2.12 2.12)`}><Bust id={`up${i}`} lit={[0, 0, 0]} bend={5 * Math.sin((t - cut.arms) * 2.6)} breath={0.5 + 0.5 * Math.sin((t - cut.arms) * 2.6)} chest={<Pec k={1} />} /></g>)}</g>
+      <g mask="url(#rpBust)">{[0, 1].map((i) => <g key={i} transform={`translate(${[410, 916][i]} 2054) scale(-1.9 1.9)`}><Bust id={`up${i}`} lit={[0, 0, 0]} bend={5 * Math.sin((t - cut.arms) * 2.6)} breath={0.5 + 0.5 * Math.sin((t - cut.arms) * 2.6)} chest={<Pec k={1} />} /></g>)}</g>
     </Screen>
-    {clean ? null : [0, 1].map((i) => <Text key={i} x={[308, 812][i]} y={1386} size={66} color={GREY}>{NAMES[i]}</Text>)}
+    {clean ? null : [0, 1].map((i) => <Text key={i} x={[335, 841][i]} y={1386} size={66} color={GREY}>{NAMES[i]}</Text>)}
   </>
 );
 
