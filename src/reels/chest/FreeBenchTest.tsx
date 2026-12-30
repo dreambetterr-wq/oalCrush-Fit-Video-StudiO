@@ -43,3 +43,18 @@ export const FreeBenchTest: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** stills of the large incline scene: frame 0 bar on the chest, 1 bar at the top */
+export const FreeBenchStills: React.FC = () => {
+  const rep = useCurrentFrame() ? 1 : 0;
+  return (
+    <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
+      <Gym floor={1520}>
+        <defs><FreeBenchDefs /></defs>
+        <FreeBench k={1} rep={rep} x={338} floor={1440} z={1} />
+        <ChestCircle x={868} y={682} r={150} upper={1} lower={0.88} squeeze={rep} />
+      </Gym>
+      <Titles t={1} list={[{from: -1, to: 99, size: 116, rows: [[w('MORE', -1), w('INCLINE', -1, LIME)], [w('SETS', -1)]]}]} />
+    </AbsoluteFill>
+  );
+};

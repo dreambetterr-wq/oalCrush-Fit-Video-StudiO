@@ -15,7 +15,7 @@ import {DocumentaryVideo} from './videos/DocumentaryVideo';
 import {fatLossEpisode} from './videos/fat-loss/episode';
 import {episodeDuration, episodeSchema} from './videos/schema';
 import {ChestStills, ChestTest} from './reels/chest/Chest';
-import {FreeBenchTest} from './reels/chest/FreeBenchTest';
+import {FreeBenchStills, FreeBenchTest} from './reels/chest/FreeBenchTest';
 import {CHEST_SECONDS, ChestReel} from './reels/chest/ChestReel';
 
 ensureFonts();
@@ -53,6 +53,7 @@ export const Root: React.FC = () => (
       <Composition id="chest-stills" component={ChestStills} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="chest-test" component={ChestTest} durationInFrames={180} fps={30} width={1080} height={1920} />
       <Composition id="chest" component={ChestReel} defaultProps={{clean: false}} durationInFrames={Math.round(CHEST_SECONDS * 30)} fps={30} width={1080} height={1920} />
+      <Composition id="free-bench-stills" component={FreeBenchStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="free-bench" component={FreeBenchTest} durationInFrames={336} fps={30} width={1080} height={1920} />
       <Composition id="chest-clean" component={ChestReel} defaultProps={{clean: true}} durationInFrames={Math.round(CHEST_SECONDS * 30)} fps={30} width={1080} height={1920} />
       <Composition id="calves" component={Calves} defaultProps={{samples: 1}} durationInFrames={Math.round(CALVES_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
