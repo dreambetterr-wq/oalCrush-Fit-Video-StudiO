@@ -3,7 +3,6 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Defs, Dumbbells, FLOOR, LIME, Room} from '../macro-test/MacroTest';
 import {Titles, w, type Title} from '../titles';
 import {ChestCircle, CircleLines} from './ChestFront';
-import {MACHINE} from './SmithMachine';
 import {chestPoint, SmithDefs, SmithPress} from './SmithPress';
 
 /**
@@ -32,10 +31,10 @@ export const Gym: React.FC<{floor: number; dumbbells?: boolean; children: React.
   </>
 );
 /** one machine for both exercises: same place, same size */
-const AT = {x: MACHINE.x, floor: MACHINE.floor, z: 1.5};
+const AT = {x: 398, floor: 1520, z: 1.4};
 export const INCLINE = {k: 1, ...AT};
 const FLAT = {k: 0, ...AT};
-/** over 30 px of air between the ring and the right upright */
+/** over 30 px of air between the ring and the machine */
 export const CIRCLE = {x: 788, y: 762, r: 210};
 const MORE: Title = {from: -1, to: 99, size: 128, rows: [[w('MORE', -1), w('INCLINE', -1, LIME)], [w('SETS', -1)]]};
 

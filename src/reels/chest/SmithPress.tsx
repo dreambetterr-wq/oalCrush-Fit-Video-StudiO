@@ -1,7 +1,6 @@
 import React from 'react';
 import {C, legTo, Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
-import {BarbellFar, BarbellMiddle, BarbellNear, Bench, BenchDefs, FAR_HAND, RackFar, RackNear} from './BarbellBench';
-import {MachineDefs, SmithLite, SmithMachine} from './SmithMachine';
+import {Bench, MachineDefs, SmithMachine} from './SmithMachine';
 
 export const LIME = '#8CF046';
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -120,10 +119,7 @@ const PressArm: React.FC<{shoulder: P2; elbow: P2; hand: P2; su: number; sf: num
 
 export const SmithDefs: React.FC = () => (
   <>
-    <linearGradient id="smTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D5DFD9" /><stop offset="0.16" stopColor="#95A19B" /><stop offset="1" stopColor="#525D57" /></linearGradient>
     <MachineDefs />
-    <BenchDefs />
-    <linearGradient id="smPad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7C8882" /><stop offset="0.14" stopColor="#4C5751" /><stop offset="0.75" stopColor="#343D38" /><stop offset="1" stopColor="#222925" /></linearGradient>
     <radialGradient id="smCap" cx="0.35" cy="0.3"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.5" stopColor="#B3BEB8" /><stop offset="1" stopColor="#4C5751" /></radialGradient>
     <radialGradient id="chestGlow"><stop offset="0" stopColor={LIME} stopOpacity="0.95" /><stop offset="0.45" stopColor={LIME} stopOpacity="0.55" /><stop offset="1" stopColor={LIME} stopOpacity="0" /></radialGradient>
     <clipPath id="smTrunk"><path d="M-42 -10 C-52 22 -40 52 -39 84 C-40 124 -56 158 -50 196 C-46 226 -26 240 2 240 C28 240 42 226 50 202 C60 174 56 146 47 122 C41 96 42 50 42 -10 Z" /></clipPath>
@@ -144,7 +140,7 @@ export const SmithDefs: React.FC = () => (
 export type PressProps = {
   k: number;
   rep: number;
-  /** screen position of the bar line and of the floor (those of the machine), px per unit */
+  /** screen position of the bar line and of the floor, px per unit */
   x: number;
   floor: number;
   z: number;
@@ -152,64 +148,27 @@ export type PressProps = {
   glow?: number;
   /** drawn behind the athlete and the plate, in front of the rail (screen px) */
   behind?: React.ReactNode;
-  /** small version for three in a row: fewer machine parts, lighter bench */
-  lite?: boolean;
-  /** free barbell and rack in place of the Smith machine */
-  barbell?: boolean;
 };
 /** chest point in screen px, for the lines of the chest circle */
 export const chestPoint = ({k, x, floor, z}: Pick<PressProps, 'k' | 'x' | 'floor' | 'z'>): P2 => {
   const p = solvePress(k, 0).at(180, 52);
   return {x: x + z * p.x, y: floor + z * p.y};
 };
-export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0, behind, lite, barbell}) => {
+export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0, behind}) => {
   const s = solvePress(k, rep);
   const {hip, at} = s;
-  const BACK = -49; // surface of the backrest
-  const THICK = 33;
-  const seatTilt = lerp(0, 11, k);
-  const line = {stroke: '#0B100D', strokeWidth: 1.5};
-  const bar = (a: P2, b: P2, w: number) => (
-    <g>
-      <path d={`M${a.x} ${a.y} L${b.x} ${b.y}`} stroke="#0B100D" strokeWidth={w + 3} />
-      <path d={`M${a.x} ${a.y} L${b.x} ${b.y}`} stroke="#39433E" strokeWidth={w} />
-      <path d={`M${a.x - w * 0.36} ${a.y} L${b.x - w * 0.36} ${b.y}`} stroke="#98A49E" strokeWidth={2} opacity={0.8} />
-    </g>
-  );
-  const hinge = at(lerp(60, 44, k), BACK - THICK + 6);
-  const mid = at(228, BACK - THICK + 3);
-  const footL = hip.x - lerp(250, 196, k);
-  const seatX = hip.x + 34;
-  const pad = {fill: 'url(#smPad)', stroke: '#0B100D', strokeWidth: 1.5};
-  const far = barbell ? FAR_HAND : {x: 9, y: 4};
+  const far = {x: 9, y: 4};
   const move = (p: P2) => ({x: p.x + far.x, y: p.y + far.y});
   const hand = {x: 0, y: s.bar};
-  const farArm = <PressArm shoulder={move(s.shoulder)} elbow={move(s.elbow)} hand={move(hand)} su={s.su} sf={s.sf} far />;
   return (
     <g>
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
         <ellipse cx={30} cy={5} rx={290} ry={12} fill="#000" opacity={0.7} filter="url(#soft)" />
+        <SmithMachine bar={s.bar} />
       </g>
-      {barbell ? <g transform={`translate(${x} ${floor}) scale(${z})`}><BarbellFar bar={s.bar} /><RackFar /></g> : lite ? <g transform={`translate(${x} ${floor}) scale(${z})`}><SmithLite bar={s.bar} /></g> : <SmithMachine bar={floor + z * s.bar} low={floor + z * s.low} />}
       {behind}
       <g transform={`translate(${x} ${floor}) scale(${z})`}>
-        {/* bench: solid legs, thick seat and backrest */}
-        {barbell ? <>{farArm}<BarbellMiddle bar={s.bar} /><Bench k={k} hip={hip} at={at} /></> : <g style={lite ? {filter: 'brightness(1.5)'} : undefined}>
-        {bar({x: footL, y: -10}, mid, 17)}
-        {bar({x: seatX, y: -10}, {x: seatX, y: hip.y - BACK + 24}, 22)}
-        {bar(hinge, {x: seatX, y: hip.y - BACK + 72}, 14)}
-        <rect x={footL - 24} y={-18} width={seatX - footL + 60} height={13} rx={3} fill="#39433E" stroke="#0B100D" strokeWidth={1.5} />
-        <path d={`M${footL - 21} -16.4 H${seatX + 33}`} stroke="#98A49E" strokeWidth={1.8} opacity={0.8} />
-        {[footL - 26, seatX + 6].map((fx) => <rect key={fx} x={fx} y={-11} width={38} height={11} rx={4} fill="#2A322E" stroke="#98A49E" strokeWidth={1} />)}
-        <g transform={`translate(${at(0, BACK).x} ${at(0, BACK).y}) rotate(${44 * k})`}>
-          <rect x={-368} y={0} width={lerp(362, 350, k)} height={THICK} rx={13} {...pad} />
-          <path d={`M-355 2 H${lerp(-18, -30, k)}`} stroke="#CBD6D0" strokeWidth={2} opacity={0.75} strokeLinecap="round" />
-        </g>
-        <g transform={`translate(${hip.x} ${hip.y}) rotate(${-seatTilt})`}>
-          <rect x={lerp(-4, -20, k)} y={-BACK} width={lerp(100, 122, k)} height={THICK} rx={13} {...pad} />
-          <path d={`M${lerp(10, -6, k)} ${-BACK + 2} H${lerp(84, 90, k)}`} stroke="#CBD6D0" strokeWidth={2} opacity={0.75} strokeLinecap="round" />
-        </g>
-        </g>}
+        <Bench k={k} hip={hip} at={at} />
         <Mannequin2D
           pose={s.pose}
           activation={0}
@@ -218,15 +177,15 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
           chest={glow ? <g clipPath="url(#smTrunk)" opacity={glow}><ellipse cx={44} cy={188} rx={50} ry={46} fill="url(#chestGlow)" /></g> : undefined}
           arms={{
             near: <PressArm shoulder={s.shoulder} elbow={s.elbow} hand={hand} su={s.su} sf={s.sf} />,
-            far: barbell ? null : farArm,
+            far: <PressArm shoulder={move(s.shoulder)} elbow={move(s.elbow)} hand={move(hand)} su={s.su} sf={s.sf} far />,
           }}
         />
         {/* end of the bar in the fist */}
-        {barbell ? <><RackNear /><BarbellNear bar={s.bar} /></> : <g transform={`translate(0 ${s.bar})`}>
+        <g transform={`translate(0 ${s.bar})`}>
           <circle r={11} fill="#1B221E" opacity={0.5} />
           <circle r={9} fill="url(#smCap)" stroke="#1A201D" strokeWidth={1.4} />
           <circle r={3} fill="#39433D" />
-        </g>}
+        </g>
       </g>
     </g>
   );

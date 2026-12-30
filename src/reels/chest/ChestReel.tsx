@@ -46,13 +46,13 @@ export const trioAt = (t: number) => {
 };
 
 // ── three columns ───────────────────────────────────────────────────────
-const COL = [205, 510, 815];
-const FEET = 884;
-const Z = 0.44;
+const COL = [200, 535, 870];
+const FEET = 904;
+const Z = 0.506;
 const MIDDLE = 84; // units from the bar path to the middle of the picture
-const RING = {y: 1040, r: 120};
+const RING = {y: 1044, r: 120};
 const BASE = 1172;
-const MM = 192 / 9.4; // px per mm, from zero
+const MM = 184 / 9.4; // px per mm, from zero
 const NAMES = ['FLAT', 'HALF & HALF', 'INCLINE'];
 const RESULT = [
   {mm: 3.8, from: W(5, 'flat'), at: W(5, 'four')},
@@ -82,7 +82,7 @@ const ScanLine: React.FC<{k: number}> = ({k}) => {
     </g>
   );
 };
-const Trio: React.FC<{t: number; barbell?: boolean}> = ({t, barbell}) => {
+const Trio: React.FC<{t: number}> = ({t}) => {
   const {rep, k: both} = trioAt(t);
   const results = t >= cut.scan && t < cut.send;
   const scan = clamp((t - (S(4) + 0.15)) / 1.55);
@@ -90,19 +90,20 @@ const Trio: React.FC<{t: number; barbell?: boolean}> = ({t, barbell}) => {
     <Gym floor={1520} dumbbells={false}>
       <defs>
         <TubeDefs />
+        <linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#030604" stopOpacity="0.3" /><stop offset="0.3" stopColor="#030604" stopOpacity="0.62" /><stop offset="0.75" stopColor="#030604" stopOpacity="0.62" /><stop offset="1" stopColor="#030604" stopOpacity="0" /></linearGradient>
         <linearGradient id="scanTrail"><stop offset="0" stopColor={LIME} stopOpacity="0" /><stop offset="1" stopColor={LIME} stopOpacity="0.8" /></linearGradient>
         <filter id="scanGlow" x="-400%" y="-20%" width="900%" height="140%"><feGaussianBlur stdDeviation={4} /></filter>
         <linearGradient id="barGrey"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.45" stopColor="#D3DDD6" /><stop offset="1" stopColor="#93A399" /></linearGradient>
         <linearGradient id="barLime"><stop offset="0" stopColor="#E6FFD0" /><stop offset="0.45" stopColor={LIME} /><stop offset="1" stopColor="#4C9A1C" /></linearGradient>
       </defs>
-      <ellipse cx={510} cy={730} rx={560} ry={300} fill="url(#behind)" />
+      <rect x={0} y={400} width={1080} height={620} fill="url(#backdrop)" />
       {COL.map((cx, i) => {
         const f = focus(i, t);
         const size = f > 0 ? 1 + 0.1 * f : 1 + 0.06 * f;
         const bright = f < 0 ? 1 + 0.65 * f : 1;
-        const z = (barbell ? 0.4 : Z) * size;
-        // the first column grows to the right, away from the edge of the frame
-        const mid = cx + (i === 0 ? 12 * Math.max(0, f) : 0);
+        const z = Z * size;
+        // the outer columns grow away from the edge of the frame
+        const mid = cx + (1 - i) * 3 * Math.max(0, f);
         const k = [0, both, 1][i];
         const r = RESULT[i];
         const gone = !results ? 0 : pr(t, r.from - 0.05, r.from + 0.3, 'power2.inOut');
@@ -112,9 +113,9 @@ const Trio: React.FC<{t: number; barbell?: boolean}> = ({t, barbell}) => {
         const close = 0.34 * (1 - pr(t, cut.lock + 0.24 + i * 0.13, cut.lock + 0.42 + i * 0.13, 'power2.in'));
         return (
           <g key={i} style={bright < 0.999 ? {filter: `brightness(${bright})`} : undefined}>
-            <rect x={mid - 141 * size} y={FEET - 2} width={282 * size} height={9} rx={4.5} fill="#4C5751" />
-            <rect x={mid - 138 * size} y={FEET - 1} width={276 * size} height={2} rx={1} fill="#C3CEC8" opacity={0.7} />
-            <SmithPress k={k} rep={rep} x={mid - (barbell ? 50 : MIDDLE) * z} floor={FEET} z={z} glow={k} lite barbell={barbell} />
+            <rect x={mid - 163 * size} y={FEET - 2} width={326 * size} height={9} rx={4.5} fill="#4C5751" />
+            <rect x={mid - 160 * size} y={FEET - 1} width={320 * size} height={2} rx={1} fill="#C3CEC8" opacity={0.7} />
+            <SmithPress k={k} rep={rep} x={mid - MIDDLE * z} floor={FEET} z={z} glow={k} />
             {gone < 1 ? (
               <g transform={`translate(${mid} ${lerp(RING.y, BASE, gone)}) scale(${size * lerp(1, 0.42, gone)} ${size * (1 - gone)})`} opacity={1 - gone ** 3}>
                 <g style={snap ? {filter: `brightness(${1 - 0.5 * clamp(snap)})`} : undefined}>
@@ -143,7 +144,7 @@ const TrioText: React.FC<{t: number}> = ({t}) => {
       const f = focus(i, t);
       const r = RESULT[i];
       const n = !results ? 0 : pr(t, r.at - 0.05, r.at + 0.18, 'back.out(1.8)');
-      const mid = cx + (i === 0 ? 12 * Math.max(0, f) : 0);
+      const mid = cx + (1 - i) * 3 * Math.max(0, f);
       return (
         <React.Fragment key={i}>
           <div style={{...TXT, left: mid - 150, width: 300, top: 1199, fontSize: 52, opacity: f < 0 ? 1 + 0.65 * f : 1, transform: `scale(${f > 0 ? 1 + 0.1 * f : 1})`}}><span style={{color: LIME}}>{i + 1}</span> {NAMES[i]}</div>
@@ -183,9 +184,9 @@ const TITLES: Title[] = [
   {from: -1, to: cut.study, size: 134, rows: OPEN},
   {from: cut.study, to: W(2, 'same') - 0.08, size: 134, rows: [[w('1', W(2, 'one')), w('STUDY', W(2, 'study'))], [w('3', W(2, 'three'), LIME), w('GROUPS', W(2, 'groups'), LIME)]]},
   {from: W(2, 'same') - 0.08, to: cut.groups, size: 134, rows: [[w('SAME', W(2, 'same')), w('SETS', W(2, 'sets'))], [w('8', W(2, 'eight'), LIME), w('WEEKS', W(2, 'weeks'), LIME)]]},
-  {from: cut.groups, to: GROUP[1], size: 134, rows: [[w('FLAT', S(3))], [w('ONLY', W(3, 'only'), LIME)]]},
-  {from: GROUP[1], to: GROUP[2], size: 134, rows: [[w('HALF', W(3, 'group', 1)), w('FLAT', W(3, 'flat', 1))], [w('HALF', W(3, 'half', 1), LIME), w('INCLINE', W(3, 'incline'), LIME)]]},
-  {from: GROUP[2], to: cut.scan, size: 134, rows: [[w('INCLINE', W(3, 'group', 2))], [w('ONLY', W(3, 'only', 1), LIME)]]},
+  {from: cut.groups, to: GROUP[1], size: 120, rows: [[w('FLAT', S(3))], [w('ONLY', W(3, 'only'), LIME)]]},
+  {from: GROUP[1], to: GROUP[2], size: 120, rows: [[w('HALF', W(3, 'group', 1)), w('FLAT', W(3, 'flat', 1))], [w('HALF', W(3, 'half', 1), LIME), w('INCLINE', W(3, 'incline'), LIME)]]},
+  {from: GROUP[2], to: cut.scan, size: 120, rows: [[w('INCLINE', W(3, 'group', 2))], [w('ONLY', W(3, 'only', 1), LIME)]]},
   {from: cut.scan, to: cut.bars, size: 134, rows: [[w('UPPER', S(4)), w('CHEST', S(4))], [w('SCAN', W(4, 'scanned'), LIME)]]},
   {from: cut.bars, to: cut.twice, size: 134, rows: [[w('UPPER', -1), w('CHEST', -1)], [w('THICKNESS', S(5), LIME)]]},
   {from: cut.twice, to: cut.middle, size: 134, rows: [[w('ABOUT', S(6), LIME), w('2X', W(6, 'double'), LIME)], [w('UPPER', W(6, 'double')), w('CHEST', W(6, 'double'))]]},
@@ -251,28 +252,6 @@ export const ChestReel: React.FC<{clean?: boolean}> = ({clean = false}) => {
       </AbsoluteFill>
       <Sound clean={clean} />
       {clean ? null : T.lines.map((l) => <Sequence key={l.file} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>)}
-    </AbsoluteFill>
-  );
-};
-
-/** silent test of the barbell bench: three groups with one bench change, one incline rep, one flat rep */
-export const BENCH_TEST = [156, 90, 90];
-export const BenchTest: React.FC = () => {
-  const f = useCurrentFrame();
-  const part = f < 156 ? 0 : f < 246 ? 1 : 2;
-  const k = part === 1 ? 1 : 0;
-  const rep = repAt((f - 156 - (part === 2 ? 90 : 0)) / 30, 1.5);
-  return (
-    <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
-      <AbsoluteFill key={f} style={{willChange: 'transform'}}>
-        {part ? (
-          <Gym floor={1520}>
-            <SmithPress {...INCLINE} x={470} z={1.36} k={k} rep={rep} glow={k} barbell />
-            <ChestCircle x={842} y={742} r={178} upper={k} lower={1 - 0.12 * k} squeeze={rep} />
-          </Gym>
-        ) : <><Trio t={f / 30} barbell /><TrioText t={0} /></>}
-        <Titles t={1} list={part ? [{from: -1, to: 99, size: 150, rows: [[w(k ? 'INCLINE' : 'FLAT', -1), w('ONLY', -1, LIME)]]}] : TITLES} />
-      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
