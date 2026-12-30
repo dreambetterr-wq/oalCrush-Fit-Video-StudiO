@@ -61,8 +61,8 @@ const angle = (p: P2, q: P2) => Math.atan2(q.x - p.x, q.y - p.y) / rad;
  * feet, thumb up from below to meet them.
  */
 const Fist: React.FC<{far?: boolean}> = ({far}) => {
-  const fill = far ? C.far : C.body;
-  const edge = far ? C.farShade : '#7F8A96';
+  const fill = C.body; // both arms are white
+  const edge = '#7F8A96';
   const finger = 'M-15 -7 C-13 -21 6 -24 14 -13 C19 -6 18 3 12 9';
   const tube = (d: string, wide: number) => (
     <>
@@ -91,7 +91,7 @@ const PressArm: React.FC<{shoulder: P2; elbow: P2; hand: P2; su: number; sf: num
   const fo = angle(elbow, hand);
   const bend = Math.abs(((fo - up + 540) % 360) - 180); // 0 = straight
   const line = Math.max(0, Math.min(1, (85 - bend) / 45));
-  const fill = far ? C.far : C.body;
+  const fill = C.body; // both arms are white
   const at = (p: P2, deg: number) => `translate(${p.x} ${p.y}) rotate(${-deg})`;
   const upper = (
     <g transform={at(shoulder, up)}>
@@ -108,9 +108,9 @@ const PressArm: React.FC<{shoulder: P2; elbow: P2; hand: P2; su: number; sf: num
   );
   return (
     <g>
-      <g filter={far ? undefined : 'url(#armShadow)'}><g filter="url(#m2d-vol)">{upper}</g></g>
+      <g filter="url(#armShadow)"><g filter="url(#m2d-vol)">{upper}</g></g>
       {/* folded: the forearm lies in front of the upper arm; straight: one line, blended in gradually */}
-      <g filter={far ? undefined : 'url(#armShadow)'}><g filter="url(#m2d-vol)">{fore}</g></g>
+      <g filter="url(#armShadow)"><g filter="url(#m2d-vol)">{fore}</g></g>
       {line > 0 ? <g opacity={line}><g filter="url(#m2d-vol)">{upper}{fore}</g></g> : null}
       <g transform={`translate(${hand.x} ${hand.y}) rotate(${180 - fo})`}><Fist far={far} /></g>
     </g>
