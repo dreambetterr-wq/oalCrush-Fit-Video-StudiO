@@ -80,8 +80,9 @@ export const Whip: React.FC<{t: number; cuts: {at: number; dir: [number, number]
   const k = x < 0 ? -((1 + x) ** 2) : (1 - x) ** 2;
   const b = Math.abs(k) * 46;
   const [dx, dy] = c.dir;
+  // the zoom keeps the moving picture past every edge of the screen
   return (
-    <div style={{position: 'absolute', inset: 0, transform: `translate(${dx * k * 330}px, ${dy * k * 330}px) scale(1.06)`, filter: 'url(#whip)'}}>
+    <div style={{position: 'absolute', inset: 0, transform: `translate(${dx * k * 210}px, ${dy * k * 210}px) scale(${1 + 0.6 * Math.abs(k)})`, filter: 'url(#whip)'}}>
       <svg width={0} height={0} style={{position: 'absolute'}}><filter id="whip" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation={`${dx ? b : 0.01} ${dy ? b : 0.01}`} /></filter></svg>
       {children}
     </div>
