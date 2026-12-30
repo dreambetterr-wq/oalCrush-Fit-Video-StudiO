@@ -154,7 +154,8 @@ const OPEN = [[w('INCLINE', -1, LIME), w('OR', -1, LIME)], [w('PREACHER?', -1, L
 const loopAt = frame(T.speechEnd + 0.35);
 const TITLES: Title[] = [
   {from: -1, to: cut.study, size: 134, rows: OPEN},
-  {from: cut.study, to: W(2, 'same') - 0.08, size: 134, rows: [[w('63', W(2, 'sixty')), w('WOMEN', W(2, 'women'))], [w('2', W(2, 'two'), LIME), w('GROUPS', W(2, 'groups'), LIME)]]},
+  {from: cut.study, to: W(2, 'sixty') - 0.08, size: 134, rows: [[w('ONE', S(2)), w('STUDY', W(2, 'study'), LIME)]]},
+  {from: W(2, 'sixty') - 0.08, to: W(2, 'same') - 0.08, size: 134, rows: [[w('63', W(2, 'sixty')), w('WOMEN', W(2, 'women'))], [w('2', W(2, 'two'), LIME), w('GROUPS', W(2, 'groups'), LIME)]]},
   {from: W(2, 'same') - 0.08, to: cut.one, size: 134, rows: [[w('SAME', W(2, 'same')), w('SETS', W(2, 'sets'))], [w('8', W(2, 'eight'), LIME), w('WEEKS', W(2, 'weeks'), LIME)]]},
   {from: cut.one, to: cut.two, size: 112, rows: [[w('INCLINE', S(3))], [w('ONLY', W(3, 'only'), LIME)]]},
   {from: cut.two, to: cut.scan, size: 112, rows: [[w('PREACHER', W(3, 'group', 1))], [w('ONLY', W(3, 'only', 1), LIME)]]},
