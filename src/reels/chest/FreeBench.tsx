@@ -140,6 +140,45 @@ const Fist: React.FC<{o: V}> = ({o}) => {
 };
 const PRESS_R: [number, number][] = [[0, 6.6], [0.12, 6.9], [0.3, 5.9], [0.5, 4.5], [0.64, 5], [0.85, 3.5], [1, 2.9]];
 
+/** smooth value at u from a table [place, values...] */
+const table = (t: number[][], u: number) => {
+  const i = Math.max(1, t.findIndex((q) => u <= q[0]));
+  const k = (u - t[i - 1][0]) / (t[i][0] - t[i - 1][0]);
+  const e = k * k * (3 - 2 * k);
+  return t[i].map((v, n) => lerp(t[i - 1][n], v, e));
+};
+// shoe: [cm in front of the heel, half width, height]
+const SHOE = [[0, 1.6, 6], [1.2, 3.4, 8.2], [5, 4.1, 10], [9, 4.2, 9.6], [14, 4.5, 7.4], [19, 5, 6], [24, 4.6, 5.2], [27, 3, 4.2], [28.4, 1, 3]];
+const Leg: React.FC<{m: number}> = ({m}) => {
+  const hip: V = [0, HIP[1], 9 * m];
+  const knee: V = [-41, HIP[1] - 3, 16 * m];
+  const ankle: V = [-40, 9, 17.5 * m];
+  // shorts leg: from the hip to a clean hem above the knee
+  const d = norm(sub(knee, hip));
+  const side = norm(cross(d, [0, 1, 0]));
+  const up = cross(side, d);
+  const cut = (u: number, t = [[0, 10.6, 10.2], [0.35, 10.2, 9.8], [0.7, 9.1, 8.7]]): Slice => { const [, w, h] = table(t, u); return {o: mix(hip, knee, u), a: [side[0] * w, side[1] * w, side[2] * w], b: [up[0] * h, up[1] * h, up[2] * h]}; };
+  // foot: flat on the floor, toes a little outward
+  const f = norm([-1, 0, 0.16 * m]);
+  const g: V = [-f[2], 0, f[0]];
+  const heel = add([ankle[0], 0, ankle[2]], f, -6.5);
+  const shoe = Array.from({length: 90}, (_, i): Slice => { const [u, w, h] = table(SHOE, (28.4 * i) / 89); return {o: add(add(heel, f, u), [0, 1.5 + (h - 1.5) / 2, 0]), a: [g[0] * w, 0, g[2] * w], b: [0, (h - 1.5) / 2, 0]}; });
+  const sole = (y: number) => [1, -1].flatMap((q) => Array.from({length: 40}, (_, i) => { const [u, w] = table(SHOE, (28.4 * (q > 0 ? i : 39 - i)) / 39); return add(add(add(heel, f, u), g, (w + 0.5) * q), [0, y, 0]); }));
+  return (
+    <g>
+      <path d={path(sole(0))} fill="#000" opacity={0.5} stroke="#000" strokeWidth={10} filter="url(#fbSoft)" />
+      <g strokeLinejoin="round">{[0, 0.6, 1.2, 1.8, 2.4].map((y) => <path key={y} d={path(sole(y))} fill={y > 2 ? '#C9D0D7' : '#8D96A0'} stroke={y > 2 ? '#C9D0D7' : '#8D96A0'} strokeWidth={2} />)}</g>
+      <Lit small><Slices list={shoe} fill={C.body} /></Lit>
+      <Lit><Slices list={Array.from({length: 60}, (_, i) => cut((0.7 * i) / 59))} fill={C.shorts} /></Lit>
+      <path d={path(Array.from({length: 40}, (_, i) => { const c = cut(0.7); const t = (i / 40) * 2 * Math.PI; return add(add(c.o, c.a, Math.cos(t)), c.b, Math.sin(t)); }))} fill="#14171B" stroke={C.shortsLine} strokeWidth={2} />
+      <Lit>
+        <Slices list={Array.from({length: 40}, (_, i) => cut(lerp(0.7, 0.99, i / 39), [[0.7, 8.4, 8], [1, 5.6, 5.4]]))} fill={C.body} />
+        <Limb p={[knee, [knee[0] + 1.6, 40, lerp(knee[2], ankle[2], 0.35)], ankle]} r={[[0, 6], [0.12, 5.7], [0.34, 6], [0.62, 4.7], [0.9, 3.5], [1, 3.6]]} fill={C.body} />
+      </Lit>
+    </g>
+  );
+};
+
 export const FreeBenchDefs: React.FC = () => (
   <>
     <radialGradient id="fbFace" cx="0.35" cy="0.25" r="0.95"><stop offset="0" stopColor="#EEF3F0" /><stop offset="0.5" stopColor="#BAC5BF" /><stop offset="1" stopColor="#7E8A84" /></radialGradient>
@@ -166,16 +205,7 @@ export const FreeBench: React.FC<{k: number; rep: number; x: number; floor: numb
   const [ra, rb] = pad(9, 74, -20.4);
   const [qa, qb] = pad(-15, 4, -14.6, true);
   const under = on(52, -20);
-  const hip = (m: number): V => [0, HIP[1], 8.5 * m];
-  const knee = (m: number): V => [-41, HIP[1] - 4, 19 * m];
-  const ankle = (m: number): V => [-41, 10, 23 * m];
-  const leg = (m: number) => (
-    <g>
-      <Lit><Limb p={[hip(m), knee(m), ankle(m)]} r={[[0, 9.6], [0.25, 9], [0.47, 5.9], [0.54, 5.6], [0.68, 6], [0.9, 3.7], [1, 3.8]]} fill={C.body} /></Lit>
-      <Lit><Limb p={[add(ankle(m), [2.5, -5.2, 0]), add(ankle(m), [-6, -5, 1.2 * m]), add(ankle(m), [-17, -6.4, 3 * m])]} r={[[0, 4.4], [0.3, 4.8], [0.75, 4.2], [1, 3.2]]} fill={C.body} /></Lit>
-      <Lit><Limb p={[hip(m), mix(hip(m), knee(m), 0.6)]} r={[[0, 11], [0.45, 10.4], [1, 9.1]]} fill={C.shorts} /></Lit>
-    </g>
-  );
+  const leg = (m: number) => <Leg m={m} />;
   const arm = (m: number) => <Lit><Limb p={[sh(m), elbow(m), [bar[0] + 0.8, bar[1] - 3, GRIP * m]]} r={PRESS_R} fill={C.body} /></Lit>;
   // trunk: [place along the back, half width, half depth, lift]
   const SHAPE: [number, number, number, number][] = [[-3, 14.5, 9.5, 0], [10, 14, 9.5, 0], [19, 13.6, 9.2, 0], [31, 16.5, 11.4, 0.8], [41, 19, 12.6, 1], [48, 18.6, 10.6, 0.6], [54, 12, 7.4, 0.4], [58, 6.4, 6, 1], [65, 5.8, 5.8, 2]];

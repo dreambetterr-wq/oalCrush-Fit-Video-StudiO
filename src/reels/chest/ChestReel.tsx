@@ -5,9 +5,9 @@ import {env, pr} from '../kit';
 import {FONT, LIME} from '../macro-test/MacroTest';
 import {Titles, w, type Title} from '../titles';
 import {buildVoTimeline, type VoManifest} from '../voTimeline';
-import {CIRCLE, Gym, INCLINE, repAt} from './Chest';
-import {ChestCircle, CircleLines} from './ChestFront';
-import {chestPoint, SmithPress} from './SmithPress';
+import {Gym, repAt} from './Chest';
+import {ChestCircle} from './ChestFront';
+import {FreeBench, FreeBenchDefs} from './FreeBench';
 import vo from './vo.json';
 
 /** "Flat, incline or both?" The study and its numbers are described in Chest.tsx. */
@@ -47,9 +47,9 @@ export const trioAt = (t: number) => {
 
 // ── three columns ───────────────────────────────────────────────────────
 const COL = [200, 535, 870];
-const FEET = 904;
-const Z = 0.506;
-const MIDDLE = 84; // units from the bar path to the middle of the picture
+const FLOOR = 878; // floor under the hip; the shoes are a little lower
+const Z = 0.462;
+const MIDDLE = 82; // units from the hip to the middle of the picture
 const RING = {y: 1044, r: 120};
 const BASE = 1172;
 const MM = 184 / 9.4; // px per mm, from zero
@@ -90,6 +90,7 @@ const Trio: React.FC<{t: number}> = ({t}) => {
     <Gym floor={1520} dumbbells={false}>
       <defs>
         <TubeDefs />
+        <FreeBenchDefs />
         <linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#030604" stopOpacity="0.3" /><stop offset="0.3" stopColor="#030604" stopOpacity="0.62" /><stop offset="0.75" stopColor="#030604" stopOpacity="0.62" /><stop offset="1" stopColor="#030604" stopOpacity="0" /></linearGradient>
         <linearGradient id="scanTrail"><stop offset="0" stopColor={LIME} stopOpacity="0" /><stop offset="1" stopColor={LIME} stopOpacity="0.8" /></linearGradient>
         <filter id="scanGlow" x="-400%" y="-20%" width="900%" height="140%"><feGaussianBlur stdDeviation={4} /></filter>
@@ -113,9 +114,7 @@ const Trio: React.FC<{t: number}> = ({t}) => {
         const close = 0.34 * (1 - pr(t, cut.lock + 0.24 + i * 0.13, cut.lock + 0.42 + i * 0.13, 'power2.in'));
         return (
           <g key={i} style={bright < 0.999 ? {filter: `brightness(${bright})`} : undefined}>
-            <rect x={mid - 163 * size} y={FEET - 2} width={326 * size} height={9} rx={4.5} fill="#4C5751" />
-            <rect x={mid - 160 * size} y={FEET - 1} width={320 * size} height={2} rx={1} fill="#C3CEC8" opacity={0.7} />
-            <SmithPress k={k} rep={rep} x={mid - MIDDLE * z} floor={FEET} z={z} glow={k} />
+            <FreeBench k={k} rep={rep} x={mid - MIDDLE * z} floor={FLOOR} z={z} />
             {gone < 1 ? (
               <g transform={`translate(${mid} ${lerp(RING.y, BASE, gone)}) scale(${size * lerp(1, 0.42, gone)} ${size * (1 - gone)})`} opacity={1 - gone ** 3}>
                 <g style={snap ? {filter: `brightness(${1 - 0.5 * clamp(snap)})`} : undefined}>
@@ -158,19 +157,20 @@ const TrioText: React.FC<{t: number}> = ({t}) => {
 
 // ── one large circle, then the large incline press ──────────────────────
 const BIG = {x: 510, y: 950, r: 410};
+const SMALL = {x: 868, y: 682, r: 150};
 const Single: React.FC<{t: number}> = ({t}) => {
   const scene = pr(t, cut.single, cut.single + 0.3, 'power2.out');
   const go = pr(t, cut.single, cut.single + 0.5, 'power2.inOut');
   const pop = pr(t, cut.middle, cut.middle + 0.35, 'power3.out');
   const rep = repAt(Math.max(0, t - cut.single), 2);
-  const p = {...INCLINE, rep};
-  const at = {x: lerp(BIG.x, CIRCLE.x, go), y: lerp(BIG.y, CIRCLE.y, go), r: lerp(BIG.r * (0.8 + 0.2 * pop), CIRCLE.r, go)};
+  const at = {x: lerp(BIG.x, SMALL.x, go), y: lerp(BIG.y, SMALL.y, go), r: lerp(BIG.r * (0.8 + 0.2 * pop), SMALL.r, go)};
   const beat = 0.5 + 0.5 * Math.sin((t - cut.middle) * 4.2);
   const no = pr(t, W(6, 'middle') - 0.05, W(6, 'middle') + 0.3);
   return (
     <AbsoluteFill style={{opacity: clamp(pop * 1.5)}}>
-      <Gym floor={INCLINE.floor}>
-        {scene > 0 ? <g opacity={scene}><SmithPress {...p} glow={1} behind={go >= 1 ? <g opacity={pr(t, cut.single + 0.5, cut.single + 0.7)}><CircleLines {...CIRCLE} to={chestPoint(p)} /></g> : null} /></g> : null}
+      <Gym floor={1520}>
+        <defs><FreeBenchDefs /></defs>
+        {scene > 0 ? <g opacity={scene}><FreeBench k={1} rep={rep} x={338} floor={1440} z={1} /></g> : null}
         <ChestCircle {...at} upper={lerp(0.25 * (1 - no), 1, go)} lower={lerp(1 + 0.2 * no * (0.4 + 0.6 * beat), 0.88, go)} squeeze={lerp(beat, rep, go)} />
       </Gym>
     </AbsoluteFill>
