@@ -188,7 +188,7 @@
    "id": 3,
    "file": "audio/reel-chest/vo-03.wav",
    "text": "Group one did only flat. Group two did half flat, half incline. Group three did only incline.",
-   "duration": 5.7,
+   "duration": 5.67,
    "words": [
     {
      "text": "Group",
@@ -248,32 +248,32 @@
     {
      "text": "incline.",
      "start": 3.225,
-     "end": 3.969
+     "end": 3.939
     },
     {
      "text": "Group",
-     "start": 3.969,
-     "end": 4.247
+     "start": 3.939,
+     "end": 4.217
     },
     {
      "text": "three",
-     "start": 4.247,
-     "end": 4.536
+     "start": 4.217,
+     "end": 4.506
     },
     {
      "text": "did",
-     "start": 4.536,
-     "end": 4.744
+     "start": 4.506,
+     "end": 4.714
     },
     {
      "text": "only",
-     "start": 4.744,
-     "end": 5.034
+     "start": 4.714,
+     "end": 5.004
     },
     {
      "text": "incline.",
-     "start": 5.034,
-     "end": 5.601
+     "start": 5.004,
+     "end": 5.571
     }
    ]
   },
@@ -411,8 +411,8 @@
   {
    "id": 6,
    "file": "audio/reel-chest/vo-06.wav",
-   "text": "That's about double. But the middle and lower chest? No clear difference.",
-   "duration": 4.07,
+   "text": "That's about double.",
+   "duration": 0.99,
    "words": [
     {
      "text": "That's",
@@ -427,58 +427,192 @@
     {
      "text": "double.",
      "start": 0.525,
-     "end": 1.085
-    },
-    {
-     "text": "But",
-     "start": 1.085,
-     "end": 1.235
-    },
-    {
-     "text": "the",
-     "start": 1.235,
-     "end": 1.316
-    },
-    {
-     "text": "middle",
-     "start": 1.316,
-     "end": 1.641
-    },
-    {
-     "text": "and",
-     "start": 1.641,
-     "end": 1.768
-    },
-    {
-     "text": "lower",
-     "start": 1.768,
-     "end": 2.046
-    },
-    {
-     "text": "chest?",
-     "start": 2.046,
-     "end": 2.775
-    },
-    {
-     "text": "No",
-     "start": 2.775,
-     "end": 3.053
-    },
-    {
-     "text": "clear",
-     "start": 3.053,
-     "end": 3.365
-    },
-    {
-     "text": "difference.",
-     "start": 3.365,
-     "end": 3.967
+     "end": 0.93
     }
    ]
   },
   {
    "id": 7,
    "file": "audio/reel-chest/vo-07.wav",
+   "text": "Why? Upper chest fibers run from your collarbone to your arm.",
+   "duration": 3.39,
+   "words": [
+    {
+     "text": "Why?",
+     "start": 0.0,
+     "end": 0.561
+    },
+    {
+     "text": "Upper",
+     "start": 0.561,
+     "end": 0.862
+    },
+    {
+     "text": "chest",
+     "start": 0.862,
+     "end": 1.198
+    },
+    {
+     "text": "fibers",
+     "start": 1.198,
+     "end": 1.626
+    },
+    {
+     "text": "run",
+     "start": 1.626,
+     "end": 1.869
+    },
+    {
+     "text": "from",
+     "start": 1.869,
+     "end": 2.008
+    },
+    {
+     "text": "your",
+     "start": 2.008,
+     "end": 2.124
+    },
+    {
+     "text": "collarbone",
+     "start": 2.124,
+     "end": 2.644
+    },
+    {
+     "text": "to",
+     "start": 2.644,
+     "end": 2.76
+    },
+    {
+     "text": "your",
+     "start": 2.76,
+     "end": 2.957
+    },
+    {
+     "text": "arm.",
+     "start": 2.957,
+     "end": 3.304
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-chest/vo-08.wav",
+   "text": "On an incline, you press along those fibers. So they work harder.",
+   "duration": 3.85,
+   "words": [
+    {
+     "text": "On",
+     "start": 0.0,
+     "end": 0.153
+    },
+    {
+     "text": "an",
+     "start": 0.153,
+     "end": 0.246
+    },
+    {
+     "text": "incline,",
+     "start": 0.246,
+     "end": 0.993
+    },
+    {
+     "text": "you",
+     "start": 1.01,
+     "end": 1.102
+    },
+    {
+     "text": "press",
+     "start": 1.102,
+     "end": 1.426
+    },
+    {
+     "text": "along",
+     "start": 1.426,
+     "end": 1.762
+    },
+    {
+     "text": "those",
+     "start": 1.762,
+     "end": 1.982
+    },
+    {
+     "text": "fibers.",
+     "start": 1.982,
+     "end": 2.73
+    },
+    {
+     "text": "So",
+     "start": 2.73,
+     "end": 2.985
+    },
+    {
+     "text": "they",
+     "start": 2.985,
+     "end": 3.124
+    },
+    {
+     "text": "work",
+     "start": 3.124,
+     "end": 3.367
+    },
+    {
+     "text": "harder.",
+     "start": 3.367,
+     "end": 3.806
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-chest/vo-09.wav",
+   "text": "The middle and lower chest? No clear difference.",
+   "duration": 2.77,
+   "words": [
+    {
+     "text": "The",
+     "start": 0.0,
+     "end": 0.084
+    },
+    {
+     "text": "middle",
+     "start": 0.084,
+     "end": 0.408
+    },
+    {
+     "text": "and",
+     "start": 0.408,
+     "end": 0.535
+    },
+    {
+     "text": "lower",
+     "start": 0.535,
+     "end": 0.813
+    },
+    {
+     "text": "chest?",
+     "start": 0.813,
+     "end": 1.475
+    },
+    {
+     "text": "No",
+     "start": 1.475,
+     "end": 1.753
+    },
+    {
+     "text": "clear",
+     "start": 1.753,
+     "end": 2.066
+    },
+    {
+     "text": "difference.",
+     "start": 2.066,
+     "end": 2.667
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/reel-chest/vo-10.wav",
    "text": "So if your upper chest is behind, give incline more of your sets.",
    "duration": 3.58,
    "words": [
@@ -550,8 +684,8 @@
    ]
   },
   {
-   "id": 8,
-   "file": "audio/reel-chest/vo-08.wav",
+   "id": 11,
+   "file": "audio/reel-chest/vo-11.wav",
    "text": "Send this to the friend who only does flat.",
    "duration": 2.12,
    "words": [

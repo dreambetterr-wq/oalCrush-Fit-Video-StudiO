@@ -8,10 +8,11 @@ import {buildVoTimeline, type VoManifest} from '../voTimeline';
 import {Gym, repAt} from './Chest';
 import {ChestCircle} from './ChestFront';
 import {FreeBench, FreeBenchDefs} from './FreeBench';
+import {Lens, WhyDefs} from './Why';
 import vo from './vo.json';
 
 /** "Flat, incline or both?" The study and its numbers are described in Chest.tsx. */
-const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.1, pauseAfter: {1: 0.15, 4: 0.15, 5: 0.35, 6: 0.3, 7: 0.15}});
+const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.1, pauseAfter: {1: 0.15, 4: 0.15, 5: 0.35, 6: 0.25, 7: 0.8, 8: 0.25, 9: 0.3, 10: 0.15}});
 const {S, word: W} = T;
 export const CHEST_SECONDS = Math.ceil((T.speechEnd + 0.9) * 30) / 30;
 const END = CHEST_SECONDS;
@@ -26,9 +27,11 @@ const cut = {
   scan: frame(S(4) - 0.05),
   bars: S(5) - 0.05,
   twice: frame(S(6) - 0.05),
-  middle: W(6, 'but') - 0.1,
-  single: frame(S(7) - 0.08),
-  send: frame(S(8) - 0.08),
+  why: S(7) - 0.12,
+  dive: S(8) - 0.8,
+  middle: S(9) - 0.12,
+  single: frame(S(10) - 0.08),
+  send: frame(S(11) - 0.08),
 };
 
 // ── movement ────────────────────────────────────────────────────────────
@@ -156,22 +159,54 @@ const TrioText: React.FC<{t: number}> = ({t}) => {
 };
 
 // ── one large circle, then the large incline press ──────────────────────
+/** the lens: through the skin, along the fibres, in between them, and back out */
+const Why: React.FC<{t: number; at: {x: number; y: number; r: number}}> = ({t, at}) => {
+  const p = (a: number, b: number, e = 'power2.inOut') => pr(t, a, b, e);
+  const back = p(cut.middle - 0.12, cut.middle + 0.38);
+  const go = p(cut.dive, cut.dive + 0.65);
+  const move = go * (1 - back);
+  const press = W(8, 'press');
+  const k = p(W(8, 'incline'), W(8, 'incline') + 0.65);
+  // the bar stays up while the bench is tilted, then one rep on the incline
+  const rep = t < press ? 1 : repAt(t - press, 1.15);
+  const load = p(W(8, 'along'), W(8, 'fibers') + 0.35) * (1 - back);
+  const bench = p(cut.dive + 0.3, cut.dive + 0.6, 'power2.out') * (1 - p(cut.middle - 0.2, cut.middle + 0.05));
+  const squeeze = load * (0.35 + 0.65 * (t < press + 1.15 ? 0 : rep));
+  return (
+    <>
+      {bench > 0 ? <g opacity={bench}><FreeBench k={k} rep={rep} x={510 - 82 * 0.47} floor={1478} z={0.47} /></g> : null}
+      <Lens
+        t={t}
+        x={at.x} y={lerp(at.y, 822, move)} r={lerp(at.r, 292, move)}
+        xray={p(W(7, 'why') + 0.35, W(7, 'upper') + 0.35) * (1 - back)}
+        bone={p(W(7, 'collarbone') - 0.1, W(7, 'collarbone') + 0.2) * (1 - back)}
+        trace={p(W(7, 'collarbone') + 0.15, W(7, 'arm') + 0.15) * (1 - back)}
+        arm={p(W(7, 'arm') - 0.1, W(7, 'arm') + 0.2) * (1 - back)}
+        near={p(W(7, 'why') + 0.4, W(7, 'fibers') + 0.5) * (1 - back)}
+        dive={move}
+        k={k} arrow={p(cut.dive + 0.45, cut.dive + 0.7, 'power2.out') * (1 - back)}
+        load={load} squeeze={squeeze}
+      />
+    </>
+  );
+};
 const BIG = {x: 510, y: 950, r: 410};
 const SMALL = {x: 868, y: 682, r: 150};
 const Single: React.FC<{t: number}> = ({t}) => {
   const scene = pr(t, cut.single, cut.single + 0.3, 'power2.out');
   const go = pr(t, cut.single, cut.single + 0.5, 'power2.inOut');
-  const pop = pr(t, cut.middle, cut.middle + 0.35, 'power3.out');
+  const pop = pr(t, cut.why, cut.why + 0.35, 'power3.out');
   const rep = repAt(Math.max(0, t - cut.single), 2);
   const at = {x: lerp(BIG.x, SMALL.x, go), y: lerp(BIG.y, SMALL.y, go), r: lerp(BIG.r * (0.8 + 0.2 * pop), SMALL.r, go)};
   const beat = 0.5 + 0.5 * Math.sin((t - cut.middle) * 4.2);
-  const no = pr(t, W(6, 'middle') - 0.05, W(6, 'middle') + 0.3);
+  const no = pr(t, W(9, 'middle') - 0.05, W(9, 'middle') + 0.3);
   return (
     <AbsoluteFill style={{opacity: clamp(pop * 1.5)}}>
       <Gym floor={1520}>
-        <defs><FreeBenchDefs /></defs>
+        <defs><FreeBenchDefs /><WhyDefs /></defs>
         {scene > 0 ? <g opacity={scene}><FreeBench k={1} rep={rep} x={338} floor={1440} z={1} /></g> : null}
-        <ChestCircle {...at} upper={lerp(0.25 * (1 - no), 1, go)} lower={lerp(1 + 0.2 * no * (0.4 + 0.6 * beat), 0.88, go)} squeeze={lerp(beat, rep, go)} />
+        {t < cut.middle + 0.4 ? <Why t={t} at={at} /> : null}
+        {t < cut.middle + 0.4 ? null : <ChestCircle {...at} upper={lerp(0.25 * (1 - no), 1, go)} lower={lerp(1 + 0.2 * no * (0.4 + 0.6 * beat), 0.88, go)} squeeze={lerp(beat, rep, go)} />}
       </Gym>
     </AbsoluteFill>
   );
@@ -189,12 +224,18 @@ const TITLES: Title[] = [
   {from: GROUP[2], to: cut.scan, size: 112, rows: [[w('INCLINE', W(3, 'group', 2))], [w('ONLY', W(3, 'only', 1), LIME)]]},
   {from: cut.scan, to: cut.bars, size: 134, rows: [[w('UPPER', S(4)), w('CHEST', S(4))], [w('SCAN', W(4, 'scanned'), LIME)]]},
   {from: cut.bars, to: cut.twice, size: 134, rows: [[w('UPPER', -1), w('CHEST', -1)], [w('THICKNESS', S(5), LIME)]]},
-  {from: cut.twice, to: cut.middle, size: 134, rows: [[w('ABOUT', S(6), LIME), w('2X', W(6, 'double'), LIME)], [w('UPPER', W(6, 'double')), w('CHEST', W(6, 'double'))]]},
-  {from: cut.middle, to: W(6, 'no') - 0.08, size: 134, rows: [[w('MIDDLE', W(6, 'middle')), w('&', W(6, 'and')), w('LOWER', W(6, 'lower'))], [w('CHEST?', W(6, 'chest'))]]},
-  {from: W(6, 'no') - 0.08, to: cut.single, size: 134, rows: [[w('NO', W(6, 'no')), w('CLEAR', W(6, 'clear'))], [w('DIFFERENCE', W(6, 'difference'), '#FF3B3B')]]},
-  {from: cut.single, to: W(7, 'give') - 0.08, size: 116, rows: [[w('UPPER', S(7)), w('CHEST', S(7))], [w('BEHIND?', W(7, 'behind'))]]},
-  {from: W(7, 'give') - 0.08, to: cut.send, size: 116, rows: [[w('MORE', W(7, 'give')), w('INCLINE', W(7, 'incline'), LIME)], [w('SETS', W(7, 'more'))]]},
-  {from: cut.send, to: loopAt, size: 134, rows: [[w('SEND', S(8)), w('THIS', W(8, 'this'))], [w('TO', W(8, 'to')), w('A', W(8, 'the')), w('FRIEND', W(8, 'friend'), LIME)]]},
+  {from: cut.twice, to: cut.why, size: 134, rows: [[w('ABOUT', S(6), LIME), w('2X', W(6, 'double'), LIME)], [w('UPPER', W(6, 'double')), w('CHEST', W(6, 'double'))]]},
+  {from: cut.why, to: W(7, 'fibers') - 0.05, size: 134, rows: [[w('WHY?', S(7), LIME)]]},
+  {from: W(7, 'fibers') - 0.05, to: cut.dive + 0.1, size: 116, rows: [[w('COLLARBONE', W(7, 'collarbone'))], [w('TO', W(7, 'to')), w('ARM', W(7, 'arm'), LIME)]]},
+  {from: cut.dive + 0.1, to: W(8, 'incline') - 0.03, size: 134, rows: [[w('FLAT', cut.dive + 0.35)]]},
+  {from: W(8, 'incline') - 0.03, to: W(8, 'press') - 0.08, size: 134, rows: [[w('INCLINE', W(8, 'incline'), LIME)]]},
+  {from: W(8, 'press') - 0.08, to: W(8, 'so') - 0.05, size: 116, rows: [[w('PRESS', W(8, 'press')), w('ALONG', W(8, 'along'))], [w('THE', W(8, 'those'), LIME), w('FIBERS', W(8, 'fibers'), LIME)]]},
+  {from: W(8, 'so') - 0.05, to: cut.middle, size: 116, rows: [[w('THEY', W(8, 'they')), w('WORK', W(8, 'work'))], [w('HARDER', W(8, 'harder'), LIME)]]},
+  {from: cut.middle, to: W(9, 'no') - 0.08, size: 134, rows: [[w('MIDDLE', W(9, 'middle')), w('&', W(9, 'and')), w('LOWER', W(9, 'lower'))], [w('CHEST?', W(9, 'chest'))]]},
+  {from: W(9, 'no') - 0.08, to: cut.single, size: 134, rows: [[w('NO', W(9, 'no')), w('CLEAR', W(9, 'clear'))], [w('DIFFERENCE', W(9, 'difference'), '#FF3B3B')]]},
+  {from: cut.single, to: W(10, 'give') - 0.08, size: 116, rows: [[w('UPPER', S(10)), w('CHEST', S(10))], [w('BEHIND?', W(10, 'behind'))]]},
+  {from: W(10, 'give') - 0.08, to: cut.send, size: 116, rows: [[w('MORE', W(10, 'give')), w('INCLINE', W(10, 'incline'), LIME)], [w('SETS', W(10, 'more'))]]},
+  {from: cut.send, to: loopAt, size: 134, rows: [[w('SEND', S(11)), w('THIS', W(11, 'this'))], [w('TO', W(11, 'to')), w('A', W(11, 'the')), w('FRIEND', W(11, 'friend'), LIME)]]},
   {from: loopAt, to: 99, size: 134, rows: OPEN},
 ];
 
@@ -223,13 +264,18 @@ const Sound: React.FC<{clean: boolean}> = ({clean}) => {
       {fx('hit', RESULT[2].at, 0.65)}
       {fx('hit', W(6, 'double'), 0.5)}
       {fx('ding', W(6, 'double') + 0.05, 0.5)}
-      {fx('dive', cut.middle - 0.35, 0.6)}
-      {fx('hit', W(6, 'no'), 0.45)}
+      {fx('dive', cut.why - 0.35, 0.6)}
+      {fx('pull', W(7, 'collarbone') + 0.1, 0.4)}
+      {fx('dive', cut.dive - 0.1, 0.7)}
+      {fx('pin-in', W(8, 'incline') + 0.5, 0.4)}
+      {fx('strain', W(8, 'along'), 0.4)}
+      {fx('swish', cut.middle - 0.15, 0.5)}
+      {fx('hit', W(9, 'no'), 0.45)}
       {fx('swish', cut.single - 0.1, 0.6)}
       {fx('strain', cut.single + 2, 0.4)}
-      {fx('ding', W(7, 'incline'), 0.4)}
+      {fx('ding', W(10, 'incline'), 0.4)}
       {fx('swish', cut.send - 0.12, 0.55)}
-      {fx('send', W(8, 'send'), 0.7)}
+      {fx('send', W(11, 'send'), 0.7)}
     </>
   );
 };
@@ -238,8 +284,9 @@ const Sound: React.FC<{clean: boolean}> = ({clean}) => {
 export const ChestReel: React.FC<{clean?: boolean}> = ({clean = false}) => {
   const f = useCurrentFrame();
   const t = f / 30;
-  const single = t >= cut.middle && t < cut.send;
-  const trio = !single || t < cut.middle + 0.3;
+  const single = t >= cut.why && t < cut.send;
+  const trio = !single || t < cut.why + 0.3;
+  const source = t >= cut.why && t < cut.middle ? 'Rodríguez-Ridao et al., 2020 · muscle activity, 30 adults' : 'Chaves et al., 2020 · 30 men scanned';
   return (
     <AbsoluteFill style={{background: '#050706', overflow: 'hidden'}}>
       {/* rebuilt for every frame, see Soreness.tsx */}
@@ -248,7 +295,7 @@ export const ChestReel: React.FC<{clean?: boolean}> = ({clean = false}) => {
         {trio && !clean ? <TrioText t={t} /> : null}
         {single ? <Single t={t} /> : null}
         {clean ? null : <Titles t={t} list={TITLES} />}
-        {clean ? null : <div style={{...TXT, left: 0, width: 1020, top: 1464, fontSize: 36, fontWeight: 600, color: '#DCE6E0', opacity: env(t, cut.scan, cut.single + 0.1, 0.2, 0.15)}}>Chaves et al., 2020 · 30 men scanned</div>}
+        {clean ? null : <div style={{...TXT, left: 0, width: 1020, top: t >= cut.why && t < cut.middle ? 1530 : 1464, fontSize: 36, fontWeight: 600, color: '#DCE6E0', opacity: t < cut.why ? env(t, cut.scan, cut.why, 0.2, 0.15) : t < cut.middle ? env(t, W(8, 'so'), cut.middle, 0.2, 0.15) : env(t, cut.middle, cut.single + 0.1, 0.2, 0.15)}}>{source}</div>}
       </AbsoluteFill>
       <Sound clean={clean} />
       {clean ? null : T.lines.map((l) => <Sequence key={l.file} from={Math.round(l.start * 30)} layout="none"><Audio src={staticFile(l.file)} /></Sequence>)}
