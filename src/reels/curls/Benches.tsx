@@ -7,8 +7,6 @@ import {DARK, SKIN, U, add, cross, lerp, solidKit, type Slice, type V} from '../
  * All places in cm: x toward the back of the athlete (hip = 0), y up (floor =
  * 0), z toward the viewer's side. rep: 0 arms long, 1 top of the curl.
  */
-const K = solidKit(30, 15);
-const {project, VIEW, path, Box, Rod, ring, Plate, Slices, Limb, Lit, Leg, Fade} = K;
 const RED = '#EE3A36';
 const HIP = 57;
 const UPPER = 29;
@@ -16,6 +14,10 @@ const FORE = 29; // elbow to the middle of the hand
 const Z: V = [0, 0, 1];
 const X: V = [1, 0, 0];
 const rad = (d: number) => (d * Math.PI) / 180;
+type P = {rep: number; x: number; floor: number; z: number; /** 0..1 light in the working muscle */ glow?: number; /** 0..1 */ breath?: number};
+
+const make = (yaw: number, tilt: number) => {
+const {project, VIEW, path, Box, Rod, ring, Plate, Slices, Limb, Lit, Leg, Fade} = solidKit(yaw, tilt);
 const facing = (n: V) => n[0] * VIEW[0] + n[1] * VIEW[1] + n[2] * VIEW[2] > 0;
 const ARM_R: [number, number][] = [[0, 6.6], [0.12, 6.7], [0.3, 5.9], [0.5, 4.6], [0.6, 5], [0.84, 3.4], [1, 3]];
 const part = (from: number, to: number) => ARM_R.filter(([u]) => u >= from && u <= to).map(([u, r]): [number, number] => [(u - from) / (to - from), r]);
@@ -37,13 +39,13 @@ const armAt = (s: V, m: number, upper: number, fore: number, zs: [number, number
 };
 const Skin: React.FC<{a: Arm; from?: number}> = ({a, from = 0}) => (from ? <Limb p={[a.e, a.wrist]} r={part(0.5, 1)} fill={SKIN} /> : <Limb p={[a.s, a.e, a.wrist]} r={ARM_R} fill={SKIN} />);
 /** the working muscle on the front of the upper arm; it gets shorter and rounder */
-const Biceps: React.FC<{a: Arm; rep: number}> = ({a, rep}) => {
+const Biceps: React.FC<{a: Arm; rep: number; glow?: number}> = ({a, rep, glow = 0}) => {
   const at = (u: number, out: number): V => add([lerp(a.s[0], a.e[0], u), lerp(a.s[1], a.e[1], u), lerp(a.s[2], a.e[2], u)], a.bi, out);
   const top = lerp(0.28, 0.34, rep);
   return (
-    <g filter="url(#fbPec)">
+    <g style={glow > 0.01 ? {filter: `brightness(${1 + 0.18 * glow}) drop-shadow(0 0 ${(9 * glow).toFixed(1)}px rgba(255,70,60,${(0.9 * glow).toFixed(2)}))`} : undefined}><g filter="url(#fbPec)">
       <Limb p={[at(top, 2.2), at((top + 0.92) / 2, 2.4 + 0.9 * rep), at(0.92, 1.6)]} r={[[0, 1.5], [0.14, 2.6], [0.34, 3.7 + 0.4 * rep], [0.55, 4 + 0.6 * rep], [0.78, 3.1 + 0.3 * rep], [1, 1.5]]} fill={RED} />
-    </g>
+    </g></g>
   );
 };
 const Tube: React.FC<{p: V[]; w: number}> = ({p, w}) => {
@@ -81,11 +83,11 @@ const shape = (u: number) => {
   const t = (u - SHAPE[i - 1][0]) / (SHAPE[i][0] - SHAPE[i - 1][0]);
   return SHAPE[i].map((v, j) => lerp(SHAPE[i - 1][j], v, t * t * (3 - 2 * t)));
 };
-const body = (deg: number) => {
+const body = (deg: number, breath = 0) => {
   const T: V = [Math.cos(rad(deg)), Math.sin(rad(deg)), 0];
   const N = cross([0, 0, 1], T);
   const on = (u: number, n = 0, z = 0): V => [T[0] * u + N[0] * n, HIP + T[1] * u + N[1] * n, z];
-  const trunk = (a: number, b: number, grow = 0): Slice[] => Array.from({length: 261}, (_, i) => { const u = lerp(a, b, i / 260); const [, w, d, l] = shape(u); return {o: on(u, l), a: [0, 0, w + grow], b: [N[0] * (d + grow), N[1] * (d + grow), 0]}; });
+  const trunk = (a: number, b: number, grow = 0): Slice[] => Array.from({length: 261}, (_, i) => { const u = lerp(a, b, i / 260); const [, w, d0, l] = shape(u); const d = d0 + 0.7 * breath * Math.max(0, 1 - ((u - 36) / 14) ** 2); return {o: on(u, l), a: [0, 0, w + grow], b: [N[0] * (d + grow), N[1] * (d + grow), 0]}; });
   const skin = (u: number, a: number): V => { const [, w, d, l] = shape(u); return on(u, l + d * Math.cos(rad(a)), w * Math.sin(rad(a))); };
   const head = (u: number, n: number): Slice[] => { const c0 = on(u, n); return Array.from({length: 71}, (_, i) => { const c = -Math.cos((Math.PI * (i + 0.5)) / 71); const w = Math.sqrt(1 - c * c); return {o: add(c0, T, 11.6 * c), a: [0, 0, 8.6 * w], b: [N[0] * 10 * w, N[1] * 10 * w, 0]}; }); };
   const line = (p: V[]) => p.map((q, i) => { const s = project(q); return `${i ? 'L' : 'M'}${s.x.toFixed(1)} ${s.y.toFixed(1)}`; }).join('');
@@ -98,7 +100,6 @@ const body = (deg: number) => {
   );
   return {on, trunk, head, seams};
 };
-type P = {rep: number; x: number; floor: number; z: number};
 const Stage: React.FC<Omit<P, 'rep'> & {mid: number; wide: number; children: React.ReactNode}> = ({x, floor, z, mid, wide, children}) => (
   <g transform={`translate(${x} ${floor}) scale(${z})`}>
     <ellipse cx={mid} cy={4} rx={wide} ry={52} fill="#000" opacity={0.55} filter="url(#soft)" />
@@ -111,12 +112,14 @@ const Dumbbell: React.FC<{o: V; n: V; side: 1 | -1}> = ({o, n, side}) => (side >
   ? <><Plate n={n} o={add(o, n, 10.4)} r={6.3} deep={4} /><Plate n={n} o={add(o, n, 12.6)} r={4.8} deep={2.2} /></>
   : <><Plate n={n} o={add(o, n, -10.4)} r={4.8} deep={2.2} /><Plate n={n} o={add(o, n, -6.4)} r={6.3} deep={4} /></>);
 
+const SLOPE = -43;
+const inclineArm = (m: number, rep: number) => armAt(body(45).on(47, -1, 18.5 * m), m, -91, lerp(-87, 42, rep), [23, 29], m > 0 ? 26 : 0);
+const preacherArm = (m: number, rep: number) => armAt(body(99).on(46, 1.5, 17.5 * m), m, SLOPE, lerp(-29, 78, rep), [17, 18.5]);
 /** back on a 45 degree bench, arms hang behind the body */
-export const InclineCurl: React.FC<P> = ({rep, ...place}) => {
+const InclineCurl: React.FC<P> = ({rep, glow = 0, breath = 0, ...place}) => {
   const id = `ic${React.useId().replace(/\W/g, '')}`;
-  const {on, trunk, head, seams} = body(45);
-  const arm = (m: number) => armAt(on(47, -1, 18.5 * m), m, -91, lerp(-87, 42, rep), [23, 29], m > 0 ? 26 : 0);
-  const [far, near] = [arm(-1), arm(1)];
+  const {on, trunk, head, seams} = body(45, breath);
+  const [far, near] = [inclineArm(-1, rep), inclineArm(1, rep)];
   const hand = (a: Arm) => (
     <>
       <Dumbbell o={a.o} n={add([0, 0, 0], a.q, a.m)} side={-1} />
@@ -132,13 +135,13 @@ export const InclineCurl: React.FC<P> = ({rep, ...place}) => {
       <Box a={[-10, 5, 0]} b={[46, 5, 0]} side={Z} w={8} h={7} />
       <Box a={[44, 8, 0]} b={on(56, -20)} side={Z} w={8} h={6} />
       <Box a={on(10, -20)} b={on(76, -20)} side={Z} w={12} h={4} />
-      {up ? null : <><Lit><Skin a={far} /></Lit><Biceps a={far} rep={rep} />{hand(far)}</>}
+      {up ? null : <><Lit><Skin a={far} /></Lit><Biceps a={far} rep={rep} glow={glow} />{hand(far)}</>}
       <Box a={[-10, 3, -20]} b={[-10, 3, 20]} side={X} w={7} h={6} />
       <Box a={[-9, 8, 0]} b={[-9, HIP - 18, 0]} side={Z} w={9} h={7} />
       <Box a={on(7, -15)} b={on(86, -15)} side={Z} w={29} h={8} pad />
       <Box a={[-15, HIP - 15, 0]} b={[5, HIP - 15, 0]} side={Z} w={29} h={8} pad />
       {/* athlete */}
-      {up ? <><Lit><Skin a={far} /></Lit><Biceps a={far} rep={rep} />{hand(far)}</> : null}
+      {up ? <><Lit><Skin a={far} /></Lit><Biceps a={far} rep={rep} glow={glow} />{hand(far)}</> : null}
       <Lit><Limb p={[far.s, far.e]} r={part(0, 0.5)} fill={SKIN} /><Slices list={trunk(0, 65)} fill={SKIN} /><Limb p={[near.s, near.e]} r={part(0, 0.5)} fill={SKIN} /></Lit>
       <Lit><Slices list={head(73, -1.2)} fill={SKIN} /></Lit>
       {seams}
@@ -146,7 +149,7 @@ export const InclineCurl: React.FC<P> = ({rep, ...place}) => {
       <Leg m={-1} />
       <Leg m={1} />
       <Fade id={`${id}a`} a={near.s} b={near.e} from={0.15} to={0.5}><Lit><Skin a={near} /></Lit></Fade>
-      <Biceps a={near} rep={rep} />
+      <Biceps a={near} rep={rep} glow={glow} />
       {rep > 0.3 ? <Fade id={`${id}f`} a={near.e} b={near.o} from={0} to={0.12}><Lit><Skin a={near} from={0.5} /></Lit></Fade> : null}
       {hand(near)}
     </Stage>
@@ -156,12 +159,10 @@ export const InclineCurl: React.FC<P> = ({rep, ...place}) => {
 /** zigzag bar: offsets along the forearm for each place across */
 const EZ: [number, number][] = [[-60, 0], [-29, 0], [-24.5, 2], [-13, -2], [-6, 1.6], [6, 1.6], [13, -2], [24.5, 2], [29, 0], [60, 0]];
 /** chest on the pad, both upper arms flat on the slope */
-export const PreacherCurl: React.FC<P> = ({rep, ...place}) => {
+const PreacherCurl: React.FC<P> = ({rep, glow = 0, breath = 0, ...place}) => {
   const id = `pc${React.useId().replace(/\W/g, '')}`;
-  const {on, trunk, head, seams} = body(99);
-  const SLOPE = -43;
-  const arm = (m: number) => armAt(add(on(46, 1.5, 17.5 * m), [0, 0, 0]), m, SLOPE, lerp(-29, 78, rep), [17, 18.5]);
-  const [far, near] = [arm(-1), arm(1)];
+  const {on, trunk, head, seams} = body(99, breath);
+  const [far, near] = [preacherArm(-1, rep), preacherArm(1, rep)];
   const c = near.d;
   const o: V = [near.o[0], near.o[1], 0];
   const bar = (z: number): V => { const i = Math.max(1, EZ.findIndex((q) => z <= q[0])); const [p, q] = [EZ[i - 1], EZ[i]]; return add([o[0], o[1], z], c, lerp(p[1], q[1], (z - p[0]) / (q[0] - p[0]))); };
@@ -196,10 +197,10 @@ export const PreacherCurl: React.FC<P> = ({rep, ...place}) => {
       <Bar a={-60} b={-22} />
       <Plate o={bar(-45)} r={8} deep={4} />
       <Fade id={`${id}b`} a={far.s} b={far.e} from={0.1} to={0.45}><Lit><Skin a={far} /></Lit></Fade>
-      <Biceps a={far} rep={rep} />
+      <Biceps a={far} rep={rep} glow={glow} />
       {rep > 0.3 ? <Fade id={`${id}g`} a={far.e} b={far.o} from={0} to={0.12}><Lit><Skin a={far} from={0.5} /></Lit></Fade> : null}
       <Fade id={`${id}a`} a={near.s} b={near.e} from={0.1} to={0.45}><Lit><Skin a={near} /></Lit></Fade>
-      <Biceps a={near} rep={rep} />
+      <Biceps a={near} rep={rep} glow={glow} />
       {rep > 0.3 ? <Fade id={`${id}f`} a={near.e} b={near.o} from={0} to={0.12}><Lit><Skin a={near} from={0.5} /></Lit></Fade> : null}
       <Hands arms={[far, near]}><Bar a={-26} b={46} /></Hands>
       <Plate o={bar(49)} r={8} deep={4} />
@@ -208,3 +209,15 @@ export const PreacherCurl: React.FC<P> = ({rep, ...place}) => {
     </Stage>
   );
 };
+/** places on the near arm, in drawing units from the hip's place on the floor */
+const spots = (ex: number, rep: number) => {
+  const a = ex === 0 ? inclineArm(1, rep) : preacherArm(1, rep);
+  const mid = add([lerp(a.s[0], a.e[0], 0.6), lerp(a.s[1], a.e[1], 0.6), lerp(a.s[2], a.e[2], 0.6)], a.bi, 2.5);
+  return {shoulder: project(a.s), elbow: project(a.e), hand: project(a.o), biceps: project(mid), hip: project([0, HIP, 0])};
+};
+return {InclineCurl, PreacherCurl, spots};
+};
+const views: Record<string, ReturnType<typeof make>> = {};
+/** the two exercises from any side: yaw 10 (nearly side view) to 45 (nearly front) */
+export const benchesAt = (yaw: number, tilt = 15) => { const [y, t] = [Math.round(yaw * 4) / 4, Math.round(tilt * 4) / 4]; return (views[`${y} ${t}`] ??= make(y, t)); };
+export const {InclineCurl, PreacherCurl} = benchesAt(30, 15);

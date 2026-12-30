@@ -1,0 +1,733 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-curls-science/vo-01.wav",
+   "text": "Incline curl or preacher curl? They don't grow your arm the same way.",
+   "duration": 3.78,
+   "words": [
+    {
+     "text": "Incline",
+     "start": 0.0,
+     "end": 0.49
+    },
+    {
+     "text": "curl",
+     "start": 0.49,
+     "end": 0.861
+    },
+    {
+     "text": "or",
+     "start": 0.861,
+     "end": 0.988
+    },
+    {
+     "text": "preacher",
+     "start": 0.988,
+     "end": 1.37
+    },
+    {
+     "text": "curl?",
+     "start": 1.37,
+     "end": 1.887
+    },
+    {
+     "text": "They",
+     "start": 1.887,
+     "end": 2.049
+    },
+    {
+     "text": "don't",
+     "start": 2.049,
+     "end": 2.257
+    },
+    {
+     "text": "grow",
+     "start": 2.257,
+     "end": 2.512
+    },
+    {
+     "text": "your",
+     "start": 2.512,
+     "end": 2.72
+    },
+    {
+     "text": "arm",
+     "start": 2.72,
+     "end": 2.963
+    },
+    {
+     "text": "the",
+     "start": 2.963,
+     "end": 3.056
+    },
+    {
+     "text": "same",
+     "start": 3.056,
+     "end": 3.368
+    },
+    {
+     "text": "way.",
+     "start": 3.368,
+     "end": 3.727
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-curls-science/vo-02.wav",
+   "text": "Incline: your arms hang behind your body.",
+   "duration": 2.44,
+   "words": [
+    {
+     "text": "Incline:",
+     "start": 0.0,
+     "end": 0.74
+    },
+    {
+     "text": "your",
+     "start": 0.768,
+     "end": 0.965
+    },
+    {
+     "text": "arms",
+     "start": 0.965,
+     "end": 1.312
+    },
+    {
+     "text": "hang",
+     "start": 1.312,
+     "end": 1.52
+    },
+    {
+     "text": "behind",
+     "start": 1.52,
+     "end": 1.868
+    },
+    {
+     "text": "your",
+     "start": 1.868,
+     "end": 1.972
+    },
+    {
+     "text": "body.",
+     "start": 1.972,
+     "end": 2.4
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-curls-science/vo-03.wav",
+   "text": "Preacher: your arms rest in front, on the pad.",
+   "duration": 2.71,
+   "words": [
+    {
+     "text": "Preacher:",
+     "start": 0.0,
+     "end": 0.614
+    },
+    {
+     "text": "your",
+     "start": 0.614,
+     "end": 0.811
+    },
+    {
+     "text": "arms",
+     "start": 0.811,
+     "end": 1.158
+    },
+    {
+     "text": "rest",
+     "start": 1.158,
+     "end": 1.424
+    },
+    {
+     "text": "in",
+     "start": 1.424,
+     "end": 1.517
+    },
+    {
+     "text": "front,",
+     "start": 1.517,
+     "end": 2.003
+    },
+    {
+     "text": "on",
+     "start": 2.003,
+     "end": 2.13
+    },
+    {
+     "text": "the",
+     "start": 2.13,
+     "end": 2.211
+    },
+    {
+     "text": "pad.",
+     "start": 2.211,
+     "end": 2.662
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-curls-science/vo-04.wav",
+   "text": "This is your biceps. It runs from your shoulder to just below your elbow.",
+   "duration": 3.86,
+   "words": [
+    {
+     "text": "This",
+     "start": 0.0,
+     "end": 0.221
+    },
+    {
+     "text": "is",
+     "start": 0.221,
+     "end": 0.348
+    },
+    {
+     "text": "your",
+     "start": 0.348,
+     "end": 0.487
+    },
+    {
+     "text": "biceps.",
+     "start": 0.487,
+     "end": 1.39
+    },
+    {
+     "text": "It",
+     "start": 1.39,
+     "end": 1.563
+    },
+    {
+     "text": "runs",
+     "start": 1.563,
+     "end": 1.818
+    },
+    {
+     "text": "from",
+     "start": 1.818,
+     "end": 1.945
+    },
+    {
+     "text": "your",
+     "start": 1.945,
+     "end": 2.072
+    },
+    {
+     "text": "shoulder",
+     "start": 2.072,
+     "end": 2.454
+    },
+    {
+     "text": "to",
+     "start": 2.454,
+     "end": 2.582
+    },
+    {
+     "text": "just",
+     "start": 2.582,
+     "end": 2.813
+    },
+    {
+     "text": "below",
+     "start": 2.813,
+     "end": 3.137
+    },
+    {
+     "text": "your",
+     "start": 3.137,
+     "end": 3.369
+    },
+    {
+     "text": "elbow.",
+     "start": 3.369,
+     "end": 3.82
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-curls-science/vo-05.wav",
+   "text": "One study trained sixty-three young women for eight weeks. One exercise per group.",
+   "duration": 4.68,
+   "words": [
+    {
+     "text": "One",
+     "start": 0.0,
+     "end": 0.257
+    },
+    {
+     "text": "study",
+     "start": 0.257,
+     "end": 0.616
+    },
+    {
+     "text": "trained",
+     "start": 0.616,
+     "end": 0.963
+    },
+    {
+     "text": "sixty-three",
+     "start": 0.963,
+     "end": 1.565
+    },
+    {
+     "text": "young",
+     "start": 1.565,
+     "end": 1.831
+    },
+    {
+     "text": "women",
+     "start": 1.831,
+     "end": 2.144
+    },
+    {
+     "text": "for",
+     "start": 2.144,
+     "end": 2.352
+    },
+    {
+     "text": "eight",
+     "start": 2.352,
+     "end": 2.526
+    },
+    {
+     "text": "weeks.",
+     "start": 2.526,
+     "end": 3.187
+    },
+    {
+     "text": "One",
+     "start": 3.187,
+     "end": 3.476
+    },
+    {
+     "text": "exercise",
+     "start": 3.476,
+     "end": 4.055
+    },
+    {
+     "text": "per",
+     "start": 4.055,
+     "end": 4.228
+    },
+    {
+     "text": "group.",
+     "start": 4.228,
+     "end": 4.61
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-curls-science/vo-06.wav",
+   "text": "They measured muscle thickness, not activation, at three spots.",
+   "duration": 3.71,
+   "words": [
+    {
+     "text": "They",
+     "start": 0.0,
+     "end": 0.131
+    },
+    {
+     "text": "measured",
+     "start": 0.131,
+     "end": 0.502
+    },
+    {
+     "text": "muscle",
+     "start": 0.502,
+     "end": 0.826
+    },
+    {
+     "text": "thickness,",
+     "start": 0.826,
+     "end": 1.532
+    },
+    {
+     "text": "not",
+     "start": 1.532,
+     "end": 1.798
+    },
+    {
+     "text": "activation,",
+     "start": 1.798,
+     "end": 2.689
+    },
+    {
+     "text": "at",
+     "start": 2.689,
+     "end": 2.851
+    },
+    {
+     "text": "three",
+     "start": 2.851,
+     "end": 3.094
+    },
+    {
+     "text": "spots.",
+     "start": 3.094,
+     "end": 3.662
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/reel-curls-science/vo-07.wav",
+   "text": "Upper arm? Incline grew more. Eleven point two percent, against eight point three.",
+   "duration": 4.95,
+   "words": [
+    {
+     "text": "Upper",
+     "start": 0.0,
+     "end": 0.269
+    },
+    {
+     "text": "arm?",
+     "start": 0.269,
+     "end": 0.778
+    },
+    {
+     "text": "Incline",
+     "start": 0.778,
+     "end": 1.299
+    },
+    {
+     "text": "grew",
+     "start": 1.299,
+     "end": 1.495
+    },
+    {
+     "text": "more.",
+     "start": 1.495,
+     "end": 2.041
+    },
+    {
+     "text": "Eleven",
+     "start": 2.041,
+     "end": 2.48
+    },
+    {
+     "text": "point",
+     "start": 2.48,
+     "end": 2.793
+    },
+    {
+     "text": "two",
+     "start": 2.793,
+     "end": 2.967
+    },
+    {
+     "text": "percent,",
+     "start": 2.967,
+     "end": 3.638
+    },
+    {
+     "text": "against",
+     "start": 3.638,
+     "end": 4.031
+    },
+    {
+     "text": "eight",
+     "start": 4.031,
+     "end": 4.217
+    },
+    {
+     "text": "point",
+     "start": 4.217,
+     "end": 4.494
+    },
+    {
+     "text": "three.",
+     "start": 4.494,
+     "end": 4.876
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-curls-science/vo-08.wav",
+   "text": "Middle? Almost the same.",
+   "duration": 1.64,
+   "words": [
+    {
+     "text": "Middle?",
+     "start": 0.0,
+     "end": 0.591
+    },
+    {
+     "text": "Almost",
+     "start": 0.591,
+     "end": 1.008
+    },
+    {
+     "text": "the",
+     "start": 1.008,
+     "end": 1.1
+    },
+    {
+     "text": "same.",
+     "start": 1.1,
+     "end": 1.552
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-curls-science/vo-09.wav",
+   "text": "Near the elbow? Preacher grew more. Ten point three, against six point four.",
+   "duration": 4.6,
+   "words": [
+    {
+     "text": "Near",
+     "start": 0.0,
+     "end": 0.209
+    },
+    {
+     "text": "the",
+     "start": 0.209,
+     "end": 0.302
+    },
+    {
+     "text": "elbow?",
+     "start": 0.302,
+     "end": 0.945
+    },
+    {
+     "text": "Preacher",
+     "start": 0.945,
+     "end": 1.361
+    },
+    {
+     "text": "grew",
+     "start": 1.361,
+     "end": 1.546
+    },
+    {
+     "text": "more.",
+     "start": 1.546,
+     "end": 2.102
+    },
+    {
+     "text": "Ten",
+     "start": 2.102,
+     "end": 2.379
+    },
+    {
+     "text": "point",
+     "start": 2.379,
+     "end": 2.669
+    },
+    {
+     "text": "three,",
+     "start": 2.669,
+     "end": 3.224
+    },
+    {
+     "text": "against",
+     "start": 3.224,
+     "end": 3.583
+    },
+    {
+     "text": "six",
+     "start": 3.583,
+     "end": 3.884
+    },
+    {
+     "text": "point",
+     "start": 3.884,
+     "end": 4.15
+    },
+    {
+     "text": "four.",
+     "start": 4.15,
+     "end": 4.579
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/reel-curls-science/vo-10.wav",
+   "text": "Same muscle. Two different growth patterns.",
+   "duration": 2.58,
+   "words": [
+    {
+     "text": "Same",
+     "start": 0.0,
+     "end": 0.363
+    },
+    {
+     "text": "muscle.",
+     "start": 0.363,
+     "end": 1.012
+    },
+    {
+     "text": "Two",
+     "start": 1.012,
+     "end": 1.255
+    },
+    {
+     "text": "different",
+     "start": 1.255,
+     "end": 1.591
+    },
+    {
+     "text": "growth",
+     "start": 1.591,
+     "end": 1.892
+    },
+    {
+     "text": "patterns.",
+     "start": 1.892,
+     "end": 2.517
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "file": "audio/reel-curls-science/vo-11.wav",
+   "text": "So pick the curl for the area you want. Doing both was not tested here.",
+   "duration": 3.96,
+   "words": [
+    {
+     "text": "So",
+     "start": 0.0,
+     "end": 0.214
+    },
+    {
+     "text": "pick",
+     "start": 0.214,
+     "end": 0.469
+    },
+    {
+     "text": "the",
+     "start": 0.469,
+     "end": 0.584
+    },
+    {
+     "text": "curl",
+     "start": 0.584,
+     "end": 0.92
+    },
+    {
+     "text": "for",
+     "start": 0.92,
+     "end": 1.047
+    },
+    {
+     "text": "the",
+     "start": 1.047,
+     "end": 1.128
+    },
+    {
+     "text": "area",
+     "start": 1.128,
+     "end": 1.476
+    },
+    {
+     "text": "you",
+     "start": 1.476,
+     "end": 1.638
+    },
+    {
+     "text": "want.",
+     "start": 1.638,
+     "end": 2.206
+    },
+    {
+     "text": "Doing",
+     "start": 2.206,
+     "end": 2.519
+    },
+    {
+     "text": "both",
+     "start": 2.519,
+     "end": 2.808
+    },
+    {
+     "text": "was",
+     "start": 2.808,
+     "end": 2.97
+    },
+    {
+     "text": "not",
+     "start": 2.97,
+     "end": 3.213
+    },
+    {
+     "text": "tested",
+     "start": 3.213,
+     "end": 3.572
+    },
+    {
+     "text": "here.",
+     "start": 3.572,
+     "end": 3.919
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "file": "audio/reel-curls-science/vo-12.wav",
+   "text": "Send this to the friend who only does one curl.",
+   "duration": 2.35,
+   "words": [
+    {
+     "text": "Send",
+     "start": 0.0,
+     "end": 0.272
+    },
+    {
+     "text": "this",
+     "start": 0.272,
+     "end": 0.457
+    },
+    {
+     "text": "to",
+     "start": 0.457,
+     "end": 0.561
+    },
+    {
+     "text": "the",
+     "start": 0.561,
+     "end": 0.665
+    },
+    {
+     "text": "friend",
+     "start": 0.665,
+     "end": 0.978
+    },
+    {
+     "text": "who",
+     "start": 0.978,
+     "end": 1.128
+    },
+    {
+     "text": "only",
+     "start": 1.128,
+     "end": 1.383
+    },
+    {
+     "text": "does",
+     "start": 1.383,
+     "end": 1.615
+    },
+    {
+     "text": "one",
+     "start": 1.615,
+     "end": 1.869
+    },
+    {
+     "text": "curl.",
+     "start": 1.869,
+     "end": 2.286
+    }
+   ]
+  }
+ ]
+}

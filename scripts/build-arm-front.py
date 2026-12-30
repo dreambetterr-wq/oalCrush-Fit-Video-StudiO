@@ -83,7 +83,7 @@ def muscle():
     al = np.clip(blur(a, .9 * S) * 1.7 - .7, 0, 1) * step(36, 50, Y)
     up = 1 - step(MID - 11, MID + 11, Y + 3 * noise(rng, h, w, 30, 5))
     red = red * (.7 + .36 * up)[..., None]                                                    # the lower zone is a deeper red
-    save(red, al, 'red'); save(lime, al * up, 'upper'); save(lime, al * (1 - up), 'lower')
+    save(red, al, 'red'); save(lime, al, 'lime'); save(lime, al * up, 'upper'); save(lime, al * (1 - up), 'lower')
 
 
 skin(); muscle()
