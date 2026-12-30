@@ -183,3 +183,66 @@ export const Curl: React.FC<{ex: number; rep: number; id: string; breath?: numbe
   );
   return <>{body}{over ? <g transform={`translate(${j.shoulder.x} ${j.shoulder.y}) rotate(${-pose.nearArm.upper})`}>{over}</g> : null}</>;
 };
+
+// ── large view: the same mannequin standing, head to waist ──────────────
+export const standPose = (bend = 0): Pose2D => ({lean: 3, hip: {x: 0, y: -391}, nearLeg: {thigh: 2, shin: 0}, farLeg: {thigh: 2, shin: 0}, nearArm: {upper: 3, elbow: 66 + bend}, farArm: {upper: 3, elbow: 8}, head: 0});
+/** the biceps of the large view: middle and half width at u = 0 (shoulder) .. 1 (elbow), frame of the upper arm */
+const BIG = {y0: 26, y1: 127};
+export const bigAt = (u: number) => {
+  const s = Math.sin(Math.PI * Math.min(1, Math.max(0, u)) ** 0.92);
+  return {x: 15 + 5.5 * s - 6 * u, y: lerp(BIG.y0, BIG.y1, u), half: 25 * s ** 0.72};
+};
+const bigEdge = (m: number, a = 0, z = 1) => Array.from({length: 49}, (_, i) => { const p = bigAt(lerp(a, z, i / 48)); return `${f1(p.x + m * p.half)} ${f1(p.y)}`; });
+const BIG_SHAPE = `M${bigEdge(1).join('L')}L${bigEdge(-1).reverse().join('L')}Z`;
+/** zones: higher, middle, near the elbow */
+const BORDERS = [0.4, 0.62];
+export const BIG_SPOTS = [0.24, 0.51, 0.77];
+const SOFT = 0.075;
+const BigBiceps: React.FC<{id: string; lit: number[]}> = ({id, lit}) => {
+  const [a, b] = BORDERS;
+  // opacity of the lime along the muscle, in soft steps
+  const stops: [number, number][] = [[0, lit[0]], [a - SOFT, lit[0]], [a + SOFT, lit[1]], [b - SOFT, lit[1]], [b + SOFT, lit[2]], [1, lit[2]]];
+  const fibres = (color: string, o: number) => <g fill="none" stroke={color} strokeWidth={1.1} strokeLinecap="round" opacity={o}>{[-0.68, -0.34, 0, 0.34, 0.68].map((m) => <path key={m} d={`M${bigEdge(m, 0.1, 0.9).join('L')}`} />)}</g>;
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1={0} y1={BIG.y0} x2={0} y2={BIG.y1}>{stops.map(([o, v], i) => <stop key={i} offset={o} stopColor="#fff" stopOpacity={v} />)}</linearGradient>
+        <mask id={`${id}k`} maskUnits="userSpaceOnUse" x={-60} y={0} width={140} height={160}><rect x={-60} width={140} height={160} fill={`url(#${id}m)`} /></mask>
+      </defs>
+      <path d={BIG_SHAPE} fill={RED} stroke="#0A0C0F" strokeWidth={2.2} strokeLinejoin="round" paintOrder="stroke" />
+      {fibres('#FFB0B0', 0.75)}
+      <g mask={`url(#${id}k)`}><path d={BIG_SHAPE} fill={LIME} />{fibres('#E2FFCB', 0.9)}</g>
+    </g>
+  );
+};
+/** place of a point of the biceps in the frame of the figure; side -1 = toward the back, 1 = front */
+export const onBig = (u: number, side = 0, bend = 0): P2 => {
+  const pose = standPose(bend);
+  const {shoulder} = solve(pose);
+  const a = (pose.nearArm.upper * Math.PI) / 180;
+  const q = bigAt(u);
+  const x = q.x + side * q.half;
+  return {x: shoulder.x + Math.sin(a) * q.y + Math.cos(a) * x, y: shoulder.y + Math.cos(a) * q.y - Math.sin(a) * x};
+};
+/** closed fist seen from the outside, thumb on top; forearm frame: y toward the knuckles, x up */
+const Fist: React.FC<{p: P2; deg: number}> = ({p, deg}) => (
+  <g transform={`translate(${p.x} ${p.y}) rotate(${-deg})`} filter="url(#m2d-fist)">
+    <g fill="#F4F6F8" stroke="#0A0C0F" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">
+      <path d="M-12 -8 L12 -8 C17 0 20 8 21 18 C22 30 19 40 11 42 C2 45 -10 44 -16 39 C-21 34 -21 20 -18 10 C-16 3 -14 -2 -12 -8 Z" />
+      <path d="M12 -4 C20 0 27 9 27 20 C27 30 23 35 18 33 C14 31 15 24 13 18 C11 12 9 4 12 -4 Z" strokeWidth={3} />
+    </g>
+    <path d="M9 41 C10 35 9 31 7 27 M-1 43 C0 37 -1 32 -3 28 M-10 42 C-9 36 -10 32 -12 29" fill="none" stroke="#8D98A6" strokeWidth={2} strokeLinecap="round" />
+  </g>
+);
+/** over: drawn on the muscle, in the frame of the upper arm */
+export const Bust: React.FC<{id: string; lit: number[]; bend?: number; breath?: number; over?: React.ReactNode}> = ({id, lit, bend = 0, breath = 0.5, over}) => {
+  const pose = standPose(bend);
+  pose.lean += (breath - 0.5) * 0.5;
+  const j = solve(pose);
+  return (
+    <>
+      <Mannequin2D pose={pose} activation={0} muscle={<g />} neck="M-25 -26 C-22 0 -21 16 -12 52 L22 52 C19 20 24 -4 34 -22 Z" hands={{near: <Fist p={j.near.wrist} deg={j.near.foreDeg} />, far: null}} whiteFarArm farShift={{x: -6, y: 0}} />
+      <g transform={`translate(${j.shoulder.x} ${j.shoulder.y}) rotate(${-pose.nearArm.upper})`}><BigBiceps id={id} lit={lit} />{over}</g>
+    </>
+  );
+};

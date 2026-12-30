@@ -4,32 +4,31 @@ import {MannequinDefs, solve, type P2} from '../../../mannequin2d/Mannequin2D';
 import {env, pr} from '../../kit';
 import {FreeBenchDefs} from '../../chest/FreeBench';
 import {LIME} from '../../macro-test/MacroTest';
-import {Titles} from '../../titles';
+import {Titles, w, type Title} from '../../titles';
 import {BarDefs, TXT} from '../Columns';
 import {repAt, Whip} from '../science/View';
-import {cut, END, LATIN, PCT, REGION, ROUND, roundOf, SAID, SIDE, Sound, T, Text, TITLES} from '../science/ScienceReel';
-import {bicepsAt, Biceps, Curl, FlatDefs, poseOf, SPOTS} from './Figures';
+import {cut, END, LATIN, PCT, ROUND, roundOf, SAID, SIDE, Sound, T, Text, TITLES as SCIENCE_TITLES} from '../science/ScienceReel';
+import {BIG_SPOTS, bigAt, Bust, Curl, FlatDefs, onBig, poseOf} from './Figures';
 
 /**
  * The curls reel with the flat side-view mannequin of triceps-swap. Script,
- * numbers, titles and sound come from ../science; one gym, one camera that
- * travels between the two athletes and into the arm.
+ * numbers, titles and sound come from ../science; one gym and one camera
+ * for the exercises, then the same mannequin large, head to waist, for the muscle.
  */
-const {word: W} = T;
+const {S, word: W} = T;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const io = (t: number, a: number, b: number) => pr(t, a, b, 'power2.inOut');
 const FLOOR = 1270;
 const X = [308, 970]; // hips of the two athletes
-/** figure units to the gym: both look left */
-const world = (ex: number, p: P2): P2 => ({x: X[ex] - p.x, y: FLOOR + p.y});
-/** point in the frame of the upper arm to figure units */
-const onArm = (ex: number, rep: number, x: number, y: number): P2 => {
-  const pose = poseOf(ex, rep);
-  const {shoulder} = solve(pose);
-  const a = (pose.nearArm.upper * Math.PI) / 180;
-  return {x: shoulder.x + Math.sin(a) * y + Math.cos(a) * x, y: shoulder.y + Math.cos(a) * y - Math.sin(a) * x};
-};
+const GREY = '#D3DDD6'; // the loser, everywhere
+/** same script, but the winner is always the lime word */
+const NEW_TITLES: [number, Title['rows']][] = [
+  [cut.upper, [[w('HIGHER', S(6)), w('UP', W(6, 'arm'))], [w('INCLINE', W(6, 'incline'), LIME), w('LED', W(6, 'led'))]]],
+  [cut.lower, [[w('NEAR', S(8)), w('THE', S(8)), w('ELBOW', W(8, 'elbow'))], [w('PREACHER', W(8, 'preacher'), LIME), w('LED', W(8, 'led'))]]],
+  [cut.pattern, [[w('SAME', S(9)), w('MUSCLE,', W(9, 'muscle'))], [w('DIFFERENT', W(9, 'two')), w('SPOTS', W(9, 'growth'))]]],
+];
+const TITLES: Title[] = SCIENCE_TITLES.map((q) => { const n = NEW_TITLES.find(([at]) => at === q.from); return n ? {...q, rows: n[1]} : q; });
 
 const Defs: React.FC = () => (
   <defs>
@@ -41,6 +40,9 @@ const Defs: React.FC = () => (
     <filter id="blurS" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation={3.5} /></filter>
     <radialGradient id="flGlow"><stop offset="0" stopColor="#1C5932" stopOpacity={0.95} /><stop offset="0.5" stopColor="#0E2D1A" stopOpacity={0.75} /><stop offset="1" stopColor="#040605" stopOpacity={0} /></radialGradient>
     <radialGradient id="flPool"><stop offset="0" stopColor="#2F4D39" stopOpacity={0.95} /><stop offset="0.6" stopColor="#13231A" stopOpacity={0.7} /><stop offset="1" stopColor="#040605" stopOpacity={0} /></radialGradient>
+    {/* the large mannequin ends softly under the waist */}
+    <linearGradient id="flWaist" gradientUnits="userSpaceOnUse" x1="0" y1="1385" x2="0" y2="1455"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+    <mask id="flBust" maskUnits="userSpaceOnUse" x="-200" y="0" width="1500" height="1920"><rect x="-200" width="1500" height="1920" fill="url(#flWaist)" /></mask>
     <linearGradient id="flHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#040605" /><stop offset="0.78" stopColor="#040605" stopOpacity="0.93" /><stop offset="1" stopColor="#040605" stopOpacity="0" /></linearGradient>
     <linearGradient id="flFoot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#040605" stopOpacity="0" /><stop offset="0.4" stopColor="#040605" stopOpacity="0.9" /><stop offset="1" stopColor="#040605" /></linearGradient>
   </defs>
@@ -60,29 +62,21 @@ const Backdrop: React.FC = () => (
 type Cam = {x: number; y: number; sx: number; sy: number; z: number};
 const mix = (a: Cam, b: Cam, k: number): Cam => ({x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), sx: lerp(a.sx, b.sx, k), sy: lerp(a.sy, b.sy, k), z: a.z * (b.z / a.z) ** k});
 const HOME: Cam = {x: 535, y: 980, sx: 540, sy: 975, z: 0.96};
-const armPoint = (u: number) => { const b = bicepsAt(u); return world(0, onArm(0, 0, b.x, b.y)); };
-const armCam = (u: number, sx: number, sy: number, z: number): Cam => ({...armPoint(u), sx, sy, z});
 const camAt = (t: number): Cam => {
-  if (t >= cut.pattern) return HOME;
+  if (t >= cut.anatomy) return HOME;
   let c: Cam = {...HOME, z: 0.96 + 0.03 * io(t, 0, cut.incline)};
   const go = (b: Cam, at: number, d: number) => { c = mix(c, b, io(t, at, at + d)); };
   const drift = (at: number, len: number) => clamp((t - at) / len);
   go({x: X[0] + 0, y: 1010, sx: 540, sy: 1035, z: 1.66 + 0.08 * drift(cut.incline, 2.4)}, cut.incline - 0.2, 0.6);
   go({x: X[1] - 155, y: 1000, sx: 540, sy: 1075, z: 1.56 + 0.08 * drift(cut.preacher, 2.6)}, cut.preacher - 0.2, 0.65);
   go({...HOME, z: 0.96 + 0.02 * drift(cut.study, 4)}, cut.study - 0.2, 0.65);
-  go(armCam(0.5, 520, 985, 5.2 + 0.25 * drift(cut.anatomy, 2.4)), cut.anatomy - 0.35, 0.9);
-  go(armCam(0.45, 400, 985, 5.9), cut.spots, 0.8);
-  go(armCam(0.62, 400, 985, 6.1), W(5, 'upper'), W(5, 'elbow') + 0.3 - W(5, 'upper'));
-  go(armCam(0.24, 262, 960, 6.6), cut.upper, 0.6);
-  go(armCam(0.5, 262, 985, 6.6), cut.middle, 0.5);
-  go(armCam(0.76, 262, 1010, 6.6), cut.lower, 0.6);
   return c;
 };
 
 /** repetition of each athlete: long arms while the position is explained, still during the anatomy */
 const repOf = (ex: number, t: number) => {
   if (t < cut.incline) return repAt(t);
-  if (t >= cut.pattern) return repAt(t - END);
+  if (t >= cut.anatomy) return repAt(t - END);
   const word = ex ? W(3, 'arms') : W(2, 'arms');
   const go = word + 0.4;
   const before = ex ? repAt(t) * (1 - io(t, cut.preacher - 0.3, cut.preacher + 0.35)) : 0;
@@ -92,17 +86,21 @@ const repOf = (ex: number, t: number) => {
 const breathe = (t: number, ex: number) => 0.5 + 0.5 * Math.sin((2 * Math.PI * 12 * t) / END + ex);
 
 /** thickness marks across the muscle, in the frame of the upper arm */
-const Gauge: React.FC<{i: number; k: number; color?: string}> = ({i, k, color = LIME}) => {
+const Gauge: React.FC<{i: number; k: number}> = ({i, k}) => {
   if (k <= 0.02) return null;
-  const b = bicepsAt(SPOTS[i]);
+  const b = bigAt(BIG_SPOTS[i]);
   const h = (b.half + 5) * k;
-  const d = `M${b.x - h} ${b.y} H${b.x + h} M${b.x - h} ${b.y - 4.5} v9 M${b.x + h} ${b.y - 4.5} v9`;
-  return <g fill="none" strokeLinecap="round"><path d={d} stroke="#050706" strokeWidth={2.6} opacity={0.85} /><path d={d} stroke={color} strokeWidth={1.25} /></g>;
+  const d = `M${b.x - h} ${b.y} H${b.x + h} M${b.x - h} ${b.y - 6} v12 M${b.x + h} ${b.y - 6} v12`;
+  return <g fill="none" strokeLinecap="round"><path d={d} stroke="#050706" strokeWidth={5} opacity={0.85} /><path d={d} stroke="#fff" strokeWidth={2.2} /></g>;
 };
 
-const BARX = [630, 838];
+// the large mannequin: one size and one place in all zoom scenes
+const BUST = {x: 436, y: 2268, s: 2.28};
+const bust = (p: P2): [number, number] => [BUST.x - p.x * BUST.s, BUST.y + p.y * BUST.s];
+const BARX = [670, 890];
 const BASE = 1330;
-const PX = 41;
+const PX = 41; // px per percent, from zero
+const EVEN = 330; // the two equal bars of the middle: no numbers, no scale
 const Ring: React.FC<{x: number; y: number; r: number; k: number; children: React.ReactNode; id: string}> = ({x, y, r, k, children, id}) => (k <= 0 ? null : (
   <g transform={`translate(${x} ${y}) scale(${k})`}>
     <clipPath id={id}><circle r={r} /></clipPath>
@@ -117,28 +115,9 @@ const Inset: React.FC<{ex: number; x: number; r: number; k: number; rep: number}
   const s = r / (ex ? 190 : 175);
   return <Ring id={`fi${ex}`} x={x} y={640} r={r} k={k}><g transform={`scale(${-s} ${s}) translate(${-e.x - (ex ? 20 : 35)} ${-e.y + (ex ? 25 : 20)})`}><Curl ex={ex} rep={rep} id={`in${ex}`} /></g></Ring>;
 };
-/** arm of the incline athlete, for the small views; origin = middle of the biceps */
-const ArmView: React.FC<{id: string; lit: number[]; power?: number[]; s: number}> = ({id, lit, power, s}) => {
-  const p = onArm(0, 0, 14, 84);
-  return <g transform={`scale(${-s} ${s}) translate(${-p.x} ${-p.y})`}><Curl ex={0} rep={0} id={`${id}b`} dim={0.8} over={<Biceps id={id} lit={lit} power={power} tendons line={1} />} /></g>;
-};
 
 const Gym: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
   const c = camAt(t);
-  const scr = (p: P2): [number, number] => [c.sx + (p.x - c.x) * c.z, c.sy + (p.y - c.y) * c.z];
-  const close = io(t, cut.anatomy - 0.15, cut.anatomy + 0.45) * (t < cut.pattern ? 1 : 0);
-  const results = t >= cut.upper && t < cut.pattern;
-  const names = t >= cut.spots && t < cut.upper;
-  const r = roundOf(t);
-  const R = ROUND[r];
-  const lit = [0, 1, 2].map((i) => (t >= cut.pattern ? 0 : results
-    ? io(t, ROUND[i].at + 0.25, ROUND[i].at + 0.7) * (i < 2 ? 1 - io(t, ROUND[i + 1].at, ROUND[i + 1].at + 0.3) : 1)
-    : io(t, SAID[i] - 0.05, SAID[i] + 0.3) * (i < 2 ? 1 - io(t, SAID[i + 1] - 0.05, SAID[i + 1] + 0.25) : 1 - io(t, cut.upper - 0.1, cut.upper + 0.2))));
-  const spot = SAID.map((a) => (results ? 0 : pr(t, a - 0.08, a + 0.18, 'back.out(1.6)')));
-  const thick = results ? 0 : pr(t, W(5, 'thickness') - 0.05, W(5, 'thickness') + 0.35, 'power2.out') * (1 - io(t, SAID[0] - 0.3, SAID[0]));
-  const name = pr(t, W(5, 'biceps') - 0.08, W(5, 'biceps') + 0.2, 'power2.out') * (1 - io(t, cut.spots, cut.spots + 0.3));
-  const scan = clamp((t - cut.spots - 0.05) / 1.15);
-  const muscle = (u: number, side = 0): [number, number] => { const b = bicepsAt(u); return scr(world(0, onArm(0, 0, b.x + side * b.half, b.y))); };
   const rep = [repOf(0, t), repOf(1, t)];
   // where the arm is: body line and arm line while each position is explained
   const mark = [
@@ -169,14 +148,8 @@ const Gym: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
   const week = Math.max(1, Math.min(8, 1 + Math.floor((t - wk) / 0.07)));
   const hook = t < cut.incline ? 1 - io(t, cut.incline - 0.25, cut.incline) : t >= cut.send ? pr(t, cut.send, cut.send + 0.25) : 0;
   const group = env(t, cut.groups, cut.anatomy - 0.3, 0.25, 0.2);
-  // each group lights up in turn
-  const winner = R.win[0] ? 0 : 1;
-  const shown = results ? pr(t, R.grow[winner] - 0.15, R.grow[winner] + 0.2, 'back.out(1.4)') : 0;
-  const lift = repAt(t - R.grow[winner] + 0.1);
-  const panel = results ? pr(t, cut.upper + 0.1, cut.upper + 0.5) : 0;
-  const wide = 1 - close;
   // the other athlete leaves while one is alone on screen
-  const away = [env(t, cut.preacher + 0.02, cut.study + 0.25, 0.3, 0.3), Math.max(env(t, cut.incline - 0.05, cut.preacher + 0.02, 0.25, 0.22), close)];
+  const away = [env(t, cut.preacher + 0.02, cut.study + 0.25, 0.3, 0.3), Math.max(env(t, cut.incline - 0.05, cut.preacher + 0.02, 0.25, 0.22), 0)];
   return (
     <>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
@@ -184,55 +157,95 @@ const Gym: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
         <Backdrop />
         <g transform={`translate(${c.sx} ${c.sy}) scale(${c.z}) translate(${-c.x} ${-c.y})`}>
           <ellipse cx={620} cy={FLOOR + 14} rx={760} ry={92} fill="url(#flPool)" />
-          {[0, 1].map((ex) => (ex && close >= 0.999 ? null : (
+          {[0, 1].map((ex) => (
             <g key={ex} opacity={1 - away[ex]}>
               <Shadow ex={ex} />
               <g transform={`translate(${X[ex]} ${FLOOR}) scale(-1 1)`}>
-                <Curl ex={ex} rep={rep[ex]} id={`gy${ex}`} breath={breathe(t, ex) * wide + 0.5 * close} dim={0.78 * close}
-                  over={ex === 0 && close > 0.01 ? (
-                    <g opacity={clamp(close * 1.4)}>
-                      <Biceps id="big" lit={lit} dim={Math.max(results ? 1 : 0, ...lit)} tendons round line={0.8} />
-                      <Gauge i={1} k={thick} />
-                      {[0, 1, 2].map((i) => <Gauge key={i} i={i} k={results ? (lit[i] > 0.02 ? lit[i] : 0) : spot[i]} color={results ? '#fff' : LIME} />)}
-                      {scan > 0 && scan < 1 ? <path d={`M-70 ${lerp(-5, 165, scan)} H90`} stroke="#D9FFB8" strokeWidth={1} opacity={Math.min(1, 8 * scan, 8 * (1 - scan))} /> : null}
-                    </g>
-                  ) : undefined}
-                />
+                <Curl ex={ex} rep={rep[ex]} id={`gy${ex}`} breath={breathe(t, ex)} />
                 {lines(ex)}
               </g>
             </g>
-          )))}
+          ))}
         </g>
-        <rect width={1080} height={lerp(530, 600, close)} fill="url(#flHead)" opacity={Math.max(close, env(t, cut.incline, cut.study, 0.3, 0.3)) * 0.96} />
-        <rect y={1360} width={1080} height={560} fill="url(#flFoot)" opacity={Math.max(close, env(t, cut.incline, cut.study, 0.3, 0.3))} />
-        {name > 0 ? (() => { const a = muscle(0.42, -1); return <path d={`M${a[0]} ${a[1]} L${lerp(a[0], 742, name)} ${lerp(a[1], a[1] - 60, name)}`} stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={name} />; })() : null}
+        <rect width={1080} height={530} fill="url(#flHead)" opacity={env(t, cut.incline, cut.study, 0.3, 0.3) * 0.96} />
+        <rect y={1360} width={1080} height={560} fill="url(#flFoot)" opacity={env(t, cut.incline, cut.study, 0.3, 0.3)} />
+      </svg>
+      {clean ? null : (
+        <>
+          {[0, 1].map((ex) => <Text key={ex} x={ex ? 815 : 270} y={1322} size={76} k={hook}>{ex ? 'PREACHER' : 'INCLINE'}</Text>)}
+          {[0, 1].map((ex) => <Text key={ex} x={ex ? 800 : 280} y={560} size={68} color={SIDE[ex]} k={group}>{ex ? '30 PREACHER' : '33 INCLINE'}</Text>)}
+          {weekK > 0 ? <Text x={540} y={1312} size={140} k={weekK}>WEEK <span style={{color: LIME}}>{week}</span></Text> : null}
+        </>
+      )}
+    </>
+  );
+};
+
+const LABELS = ['HIGHER UP', 'MIDDLE', 'NEAR ELBOW'];
+const LABEL_Y = [735, 945, 1155];
+/** all zoom scenes: only the lit zone and the right side of the screen change */
+const Zoom: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
+  const results = t >= cut.upper;
+  const r = roundOf(t);
+  const R = ROUND[r];
+  const even = r === 1;
+  const lit = [0, 1, 2].map((i) => (results
+    ? io(t, ROUND[i].at + 0.2, ROUND[i].at + 0.65) * (i < 2 ? 1 - io(t, ROUND[i + 1].at, ROUND[i + 1].at + 0.35) : 1)
+    : io(t, SAID[i] - 0.05, SAID[i] + 0.3) * (i < 2 ? 1 - io(t, SAID[i + 1] - 0.05, SAID[i + 1] + 0.25) : 1 - io(t, cut.upper - 0.15, cut.upper + 0.15))));
+  const names = 1 - io(t, cut.upper - 0.15, cut.upper + 0.1);
+  const spot = SAID.map((a) => pr(t, a - 0.08, a + 0.22, 'back.out(1.4)') * names);
+  const name = pr(t, W(5, 'biceps') - 0.08, W(5, 'biceps') + 0.2, 'power2.out') * (1 - io(t, cut.spots, cut.spots + 0.3));
+  const thick = pr(t, W(5, 'thickness') - 0.05, W(5, 'thickness') + 0.35, 'power2.out') * (1 - io(t, SAID[0] - 0.3, SAID[0]));
+  const panel = pr(t, cut.upper + 0.1, cut.upper + 0.5);
+  const winner = R.win[0] ? 0 : 1;
+  const shown = results ? pr(t, R.grow[winner] - 0.15, R.grow[winner] + 0.2, 'back.out(1.4)') : 0;
+  const lift = repAt(t - R.grow[winner] + 0.1);
+  const bend = 3 * Math.sin((t - cut.anatomy) * 1.7);
+  const leader = (u: number, to: [number, number], k: number, key: string) => {
+    if (k <= 0.02) return null;
+    const a = bust(onBig(u, -1, bend));
+    const d = `M${a[0] + 8} ${a[1]} L${lerp(a[0] + 8, to[0], k)} ${lerp(a[1], to[1], k)}`;
+    return <g key={key} fill="none" strokeLinecap="round"><path d={d} stroke="#050706" strokeWidth={11} opacity={0.8} /><path d={d} stroke={LIME} strokeWidth={5} /></g>;
+  };
+  return (
+    <>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
+        <Defs />
+        <Backdrop />
+        <g mask="url(#flBust)"><g transform={`translate(${BUST.x} ${BUST.y}) scale(${-BUST.s} ${BUST.s})`}>
+          <Bust id="big" lit={lit} bend={bend} breath={breathe(t, 0)} over={<><Gauge i={1} k={thick} />{[0, 1, 2].map((i) => <Gauge key={i} i={i} k={spot[i]} />)}</>} />
+        </g></g>
+        {leader(0.45, [612, 900], name, 'n')}
+        {leader(0.51, [612, 945], thick, 't')}
+        {LABELS.map((l, i) => leader(BIG_SPOTS[i], [612, LABEL_Y[i]], clamp(spot[i]), l))}
         {results ? (
           <g opacity={panel}>
-            {R.win[0] || R.win[1] ? <Inset ex={winner} x={734} r={112} k={shown} rep={lift} /> : [0, 1].map((ex) => <Inset key={ex} ex={ex} x={BARX[ex]} r={94} k={shown} rep={lift} />)}
+            {even ? [0, 1].map((ex) => <Inset key={ex} ex={ex} x={BARX[ex]} r={98} k={shown} rep={lift} />) : <Inset ex={winner} x={780} r={112} k={shown} rep={lift} />}
             {BARX.map((x, i) => {
               const up = pr(t, R.grow[i], Math.max(R.grow[i] + 0.35, R.num[i] + 0.1), 'power2.out');
               const old = r > 0 ? 1 - pr(t, R.at, R.at + 0.22, 'power2.in') : 0;
-              const h = PX * (old > 0 ? PCT[r - 1][i] * old : PCT[r][i] * up);
-              return <g key={x}>{h > 0.5 ? <rect x={x - 68} y={BASE - h} width={136} height={h} fill={i ? 'url(#barGrey)' : 'url(#barLime)'} /> : null}<rect x={x - 90} y={BASE} width={180} height={5} rx={2.5} fill="#98A49E" /></g>;
+              const full = (n: number) => (n === 1 ? EVEN : PX * PCT[n][i]);
+              const h = old > 0 ? full(r - 1) * old : full(r) * up;
+              const win = old > 0 ? ROUND[r - 1].win[i] : R.win[i];
+              return <g key={x}>{h > 0.5 ? <rect x={x - 76} y={BASE - h} width={152} height={h} fill={win ? 'url(#barLime)' : 'url(#barGrey)'} /> : null}<rect x={x - 98} y={BASE} width={196} height={5} rx={2.5} fill="#98A49E" /></g>;
             })}
           </g>
         ) : null}
       </svg>
       {clean ? null : (
         <>
-          {[0, 1].map((ex) => <Text key={ex} x={ex ? 815 : 270} y={1322} size={76} color={SIDE[ex]} k={hook}>{ex ? 'PREACHER' : 'INCLINE'}</Text>)}
-          {[0, 1].map((ex) => <Text key={ex} x={ex ? 800 : 280} y={560} size={68} color={SIDE[ex]} k={group}>{ex ? '30 PREACHER' : '33 INCLINE'}</Text>)}
-          {weekK > 0 ? <Text x={540} y={1312} size={140} k={weekK}>WEEK <span style={{color: LIME}}>{week}</span></Text> : null}
-          <Text x={752} y={muscle(0.42, -1)[1] - 108} size={80} align="left" k={name}>BICEPS</Text>
-          <Text x={690} y={muscle(0.5)[1] - 38} size={60} align="left" k={thick}>THICKNESS</Text>
-          {names ? REGION.map((n, i) => {
-            const y = muscle(SPOTS[i])[1];
-            return <React.Fragment key={n}><Text x={690} y={y - 62} size={82} align="left" color={lit[i] > 0.4 ? LIME : '#fff'} k={spot[i]}>{n}</Text><Text x={692} y={y + 22} size={46} align="left" weight={600} color="#BFD0C5" k={spot[i]}>{LATIN[i]}</Text></React.Fragment>;
-          }) : null}
+          <Text x={626} y={850} size={92} align="left" k={name}>BICEPS</Text>
+          <Text x={626} y={905} size={76} align="left" k={thick}>THICKNESS</Text>
+          {LABELS.map((n, i) => (
+            <React.Fragment key={n}>
+              <Text x={626} y={LABEL_Y[i] - 46} size={80} align="left" color={lit[i] > 0.4 ? LIME : '#fff'} k={spot[i]}>{n}</Text>
+              <Text x={628} y={LABEL_Y[i] + 36} size={46} align="left" weight={600} color="#BFD0C5" k={spot[i]}>{LATIN[i]}</Text>
+            </React.Fragment>
+          ))}
           {results ? BARX.map((x, i) => (
             <React.Fragment key={x}>
-              <Text x={x} y={BASE - PCT[r][i] * PX - (R.win[i] ? 94 : 82)} size={R.win[i] ? 86 : 72} color={SIDE[i]} k={pr(t, R.num[i] - 0.05, R.num[i] + 0.18)}>+{PCT[r][i].toFixed(1)}%</Text>
-              <Text x={x} y={BASE + 22} size={50} color={SIDE[i]} k={panel}>{i ? 'PREACHER' : 'INCLINE'}</Text>
+              {even ? null : <Text x={x} y={BASE - PCT[r][i] * PX - (R.win[i] ? 98 : 86)} size={R.win[i] ? 90 : 76} color={R.win[i] ? LIME : GREY} k={pr(t, R.num[i] - 0.05, R.num[i] + 0.18)}>+{PCT[r][i].toFixed(1)}%</Text>}
+              <Text x={x} y={BASE + 22} size={56} color={R.win[i] ? LIME : GREY} k={panel}>{i ? 'PREACHER' : 'INCLINE'}</Text>
             </React.Fragment>
           )) : null}
         </>
@@ -241,34 +254,23 @@ const Gym: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
   );
 };
 
-/** all six numbers next to the same muscle */
+/** the same mannequin twice, each with the zone its exercise favoured */
 const Pattern: React.FC<{t: number; clean: boolean}> = ({t, clean}) => {
-  const z = lerp(1.12, 1, pr(t, cut.pattern, cut.pattern + 0.7, 'power3.out'));
-  const on = (i: number, j: number) => { const a = (i ? W(9, 'growth') : W(9, 'muscle')) + j * 0.12; return io(t, a - 0.1, a + 0.3); };
-  const s = 3.7;
-  const best = [[1, 0, 0], [0, 0, 1]];
+  const on = [io(t, W(9, 'muscle') - 0.1, W(9, 'muscle') + 0.35), io(t, W(9, 'two') - 0.1, W(9, 'two') + 0.35)];
+  const s = 2.12;
+  const X2 = [392, 896];
   return (
     <>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
         <Defs />
         <Backdrop />
-        <g transform={`translate(540 960) scale(${z}) translate(-540 -960)`}>
-          {[0, 1].map((i) => (
-            <g key={i}>
-              <clipPath id={`fp${i}`}><rect x={i ? 550 : 60} y={560} width={470} height={800} rx={28} /></clipPath>
-              <rect x={i ? 550 : 60} y={560} width={470} height={800} rx={28} fill="#0C2716" />
-              <g clipPath={`url(#fp${i})`}><g transform={`translate(${i ? 670 : 180} 960)`}><ArmView id={`pt${i}`} s={s} lit={[0, 1, 2].map((j) => on(i, j))} power={[0, 1, 2].map((j) => lerp(0.42, 1, (PCT[j][i] - 6.4) / 4.8))} /></g></g>
-              <rect x={i ? 550 : 60} y={560} width={470} height={800} rx={28} fill="none" stroke={SIDE[i]} strokeWidth={5} />
-            </g>
-          ))}
+        <linearGradient id="flWaist2" gradientUnits="userSpaceOnUse" x1="0" y1="1310" x2="0" y2="1380"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <mask id="flBust2" maskUnits="userSpaceOnUse" x="-200" y="0" width="1500" height="1920"><rect x="-200" width="1500" height="1920" fill="url(#flWaist2)" /></mask>
+        <g mask="url(#flBust2)">
+          {[0, 1].map((i) => <g key={i} transform={`translate(${X2[i]} 2140) scale(${-s} ${s})`}><Bust id={`pt${i}`} lit={i ? [0, 0, on[1]] : [on[0], 0, 0]} bend={2 * Math.sin((t - cut.pattern) * 2)} breath={breathe(t, i)} /></g>)}
         </g>
       </svg>
-      {clean ? null : [0, 1].map((i) => (
-        <React.Fragment key={i}>
-          <Text x={i ? 785 : 295} y={1384} size={64} color={SIDE[i]}>{i ? 'PREACHER' : 'INCLINE'}</Text>
-          {[0, 1, 2].map((j) => <Text key={j} x={i ? 784 : 298} y={960 + (bicepsAt(SPOTS[j]).y - 84) * s * 1.12 - (best[i][j] ? 42 : 34)} size={best[i][j] ? 76 : 64} align="left" color={SIDE[i]} k={on(i, j)}>+{PCT[j][i].toFixed(1)}%</Text>)}
-        </React.Fragment>
-      ))}
+      {clean ? null : [0, 1].map((i) => <Text key={i} x={X2[i] - 84} y={1386} size={72}>{i ? 'PREACHER' : 'INCLINE'}</Text>)}
     </>
   );
 };
@@ -288,18 +290,18 @@ const Both: React.FC<{t: number}> = ({t}) => {
         <ellipse cx={600} cy={FLOOR + 14} rx={720} ry={80} fill="url(#flPool)" />
         {[0, 1].map((ex) => <g key={ex}><Shadow ex={ex} /><g transform={`translate(${X[ex]} ${FLOOR}) scale(-1 1)`}><Curl ex={ex} rep={rep} id={`bo${ex}`} breath={breathe(t, ex)} lit={lit} /></g></g>)}
       </g>
-      <Ring id="boR" x={540} y={700} r={172} k={0.7 + 0.3 * ring}><ArmView id="boA" s={1.9 + 0.08 * k} lit={lit} /></Ring>
+      <Ring id="boR" x={540} y={700} r={172} k={0.7 + 0.3 * ring}><g transform={`scale(${-(1.55 + 0.06 * k)} ${1.55 + 0.06 * k}) translate(-30 505)`}><Bust id="boA" lit={lit} /></g></Ring>
     </svg>
   );
 };
 
-const WHIPS: {at: number; dir: [number, number]}[] = [{at: cut.pattern, dir: [1, 0]}, {at: cut.both, dir: [0, 1]}, {at: cut.send, dir: [1, 0]}];
+const WHIPS: {at: number; dir: [number, number]}[] = [{at: cut.anatomy, dir: [1, 0]}, {at: cut.pattern, dir: [1, 0]}, {at: cut.both, dir: [0, 1]}, {at: cut.send, dir: [1, 0]}];
 
 /** clean: no text, numbers, voice or music */
 export const FlatReel: React.FC<{clean?: boolean}> = ({clean = false}) => {
   const f = useCurrentFrame();
   const t = f / 30;
-  const scene = t < cut.pattern || t >= cut.send ? <Gym t={t} clean={clean} /> : t < cut.both ? <Pattern t={t} clean={clean} /> : <Both t={t} />;
+  const scene = t < cut.anatomy || t >= cut.send ? <Gym t={t} clean={clean} /> : t < cut.pattern ? <Zoom t={t} clean={clean} /> : t < cut.both ? <Pattern t={t} clean={clean} /> : <Both t={t} />;
   return (
     <AbsoluteFill style={{background: '#040605', overflow: 'hidden'}}>
       <AbsoluteFill key={f} style={{willChange: 'transform'}}>
