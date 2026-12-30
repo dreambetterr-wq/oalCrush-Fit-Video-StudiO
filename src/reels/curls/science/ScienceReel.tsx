@@ -158,7 +158,7 @@ const Position: React.FC<{t: number; ex: number; from: number; to: number}> = ({
 // ── 4, 6, 7 to 9: one large arm, the camera travels along it ────────────
 const armCam = (t: number) => {
   const go = (a: number, d = 0.6) => io(t, a, a + d);
-  let c = [6, 100, 520, 985, lerp(2.7, 4, pr(t, cut.anatomy, cut.anatomy + 0.9, 'power3.out')) + 0.14 * clamp((t - cut.anatomy) / 2.5)];
+  let c = [6, 100, 520, 985, lerp(3.5, 4.1, pr(t, cut.anatomy, cut.anatomy + 1.1, 'power2.out')) + 0.14 * clamp((t - cut.anatomy) / 2.5)];
   const to = (n: number[], k: number) => { c = c.map((v, i) => lerp(v, n[i], k)); };
   // to the side for the names, then slowly down the muscle, region by region
   to([6, 98, 400, 985, 4.9], go(cut.spots, 0.8));
@@ -357,13 +357,13 @@ const Both: React.FC<{t: number}> = ({t}) => {
   const come = (a: number) => pr(t, a, a + 0.5, 'power3.out');
   const k = clamp((t - cut.both) / 3);
   const lit = [0, 1, 2].map((i) => io(t, W(10, 'both') + 0.1 + i * 0.22, W(10, 'both') + 0.5 + i * 0.22));
-  const ring = come(cut.both + 0.05);
+  const ring = come(cut.both - 0.15);
   const beat = lit[2] * (0.5 + 0.5 * Math.sin((t - cut.both) * 5));
   return (
     <Set weights>
       <g transform={`translate(510 1000) scale(${1 + 0.035 * k}) translate(-510 -1000)`}>
         {[0, 1].map((ex) => {
-          const m = come(cut.both + ex * 0.12);
+          const m = come(cut.both - 0.3 + ex * 0.1);
           return <g key={ex} opacity={m} transform={`translate(${(1 - m) * (ex ? 260 : -260)} 0)`}><Shot ex={ex} rep={rep} yaw={lerp(ex ? 38 : 24, 31, k)} glow={rep} breath={breathe(t)} look={ex ? [-107, 45] : [15, 45]} at={[ex ? 775 : 262, 985]} z={0.7} /></g>;
         })}
         <g transform={`translate(${RING.x} ${RING.y}) scale(${0.7 + 0.3 * ring})`} opacity={ring}>
