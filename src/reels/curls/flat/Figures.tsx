@@ -235,13 +235,13 @@ export const Fist: React.FC<{p: P2; deg: number}> = ({p, deg}) => (
   </g>
 );
 /** over: drawn on the muscle, in the frame of the upper arm */
-export const Bust: React.FC<{id: string; lit: number[]; bend?: number; breath?: number; over?: React.ReactNode}> = ({id, lit, bend = 0, breath = 0.5, over}) => {
+export const Bust: React.FC<{id: string; lit: number[]; bend?: number; breath?: number; over?: React.ReactNode; /** drawn on the trunk, in its own frame */ chest?: React.ReactNode}> = ({id, lit, bend = 0, breath = 0.5, over, chest}) => {
   const pose = standPose(bend);
   pose.lean += (breath - 0.5) * 0.5;
   const j = solve(pose);
   return (
     <>
-      <Mannequin2D pose={pose} activation={0} muscle={<g />} neck="M-25 -26 C-22 0 -21 16 -12 52 L22 52 C19 20 24 -4 34 -22 Z" hands={{near: <Fist p={j.near.wrist} deg={j.near.foreDeg} />, far: null}} whiteFarArm farShift={{x: -6, y: 0}} />
+      <Mannequin2D pose={pose} activation={0} muscle={<g />} chest={chest} neck="M-25 -26 C-22 0 -21 16 -12 52 L22 52 C19 20 24 -4 34 -22 Z" hands={{near: <Fist p={j.near.wrist} deg={j.near.foreDeg} />, far: null}} whiteFarArm farShift={{x: -6, y: 0}} />
       <g transform={`translate(${j.shoulder.x} ${j.shoulder.y}) rotate(${-pose.nearArm.upper})`}><BigBiceps id={id} lit={lit} />{over}</g>
     </>
   );

@@ -1,0 +1,505 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-rest-pause/vo-01.wav",
+   "text": "You're growing your legs the slow way.",
+   "duration": 1.83,
+   "words": [
+    {
+     "text": "You're",
+     "start": 0.0,
+     "end": 0.168
+    },
+    {
+     "text": "growing",
+     "start": 0.168,
+     "end": 0.503
+    },
+    {
+     "text": "your",
+     "start": 0.503,
+     "end": 0.642
+    },
+    {
+     "text": "legs",
+     "start": 0.642,
+     "end": 0.978
+    },
+    {
+     "text": "the",
+     "start": 0.978,
+     "end": 1.082
+    },
+    {
+     "text": "slow",
+     "start": 1.082,
+     "end": 1.395
+    },
+    {
+     "text": "way.",
+     "start": 1.395,
+     "end": 1.777
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-rest-pause/vo-02.wav",
+   "text": "This could be the fast way.",
+   "duration": 1.34,
+   "words": [
+    {
+     "text": "This",
+     "start": 0.0,
+     "end": 0.211
+    },
+    {
+     "text": "could",
+     "start": 0.211,
+     "end": 0.373
+    },
+    {
+     "text": "be",
+     "start": 0.373,
+     "end": 0.489
+    },
+    {
+     "text": "the",
+     "start": 0.489,
+     "end": 0.604
+    },
+    {
+     "text": "fast",
+     "start": 0.604,
+     "end": 0.975
+    },
+    {
+     "text": "way.",
+     "start": 0.975,
+     "end": 1.287
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-rest-pause/vo-03.wav",
+   "text": "Same weight. Same eighteen reps.",
+   "duration": 2.41,
+   "words": [
+    {
+     "text": "Same",
+     "start": 0.0,
+     "end": 0.351
+    },
+    {
+     "text": "weight.",
+     "start": 0.351,
+     "end": 0.951
+    },
+    {
+     "text": "Same",
+     "start": 0.951,
+     "end": 1.356
+    },
+    {
+     "text": "eighteen",
+     "start": 1.356,
+     "end": 1.843
+    },
+    {
+     "text": "reps.",
+     "start": 1.843,
+     "end": 2.294
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-rest-pause/vo-04.wav",
+   "text": "Eighteen trained lifters. Six weeks.",
+   "duration": 2.55,
+   "words": [
+    {
+     "text": "Eighteen",
+     "start": 0.0,
+     "end": 0.452
+    },
+    {
+     "text": "trained",
+     "start": 0.452,
+     "end": 0.823
+    },
+    {
+     "text": "lifters.",
+     "start": 0.823,
+     "end": 1.568
+    },
+    {
+     "text": "Six",
+     "start": 1.568,
+     "end": 1.962
+    },
+    {
+     "text": "weeks.",
+     "start": 1.962,
+     "end": 2.482
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-rest-pause/vo-05.wav",
+   "text": "One group did three sets of six, resting two minutes.",
+   "duration": 3.26,
+   "words": [
+    {
+     "text": "One",
+     "start": 0.0,
+     "end": 0.259
+    },
+    {
+     "text": "group",
+     "start": 0.259,
+     "end": 0.571
+    },
+    {
+     "text": "did",
+     "start": 0.571,
+     "end": 0.768
+    },
+    {
+     "text": "three",
+     "start": 0.768,
+     "end": 1.057
+    },
+    {
+     "text": "sets",
+     "start": 1.057,
+     "end": 1.358
+    },
+    {
+     "text": "of",
+     "start": 1.358,
+     "end": 1.451
+    },
+    {
+     "text": "six,",
+     "start": 1.451,
+     "end": 2.145
+    },
+    {
+     "text": "resting",
+     "start": 2.145,
+     "end": 2.527
+    },
+    {
+     "text": "two",
+     "start": 2.527,
+     "end": 2.712
+    },
+    {
+     "text": "minutes.",
+     "start": 2.712,
+     "end": 3.199
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-rest-pause/vo-06.wav",
+   "text": "The other went to failure, rested twenty seconds, and went again until eighteen.",
+   "duration": 4.25,
+   "words": [
+    {
+     "text": "The",
+     "start": 0.0,
+     "end": 0.088
+    },
+    {
+     "text": "other",
+     "start": 0.088,
+     "end": 0.355
+    },
+    {
+     "text": "went",
+     "start": 0.355,
+     "end": 0.493
+    },
+    {
+     "text": "to",
+     "start": 0.493,
+     "end": 0.574
+    },
+    {
+     "text": "failure,",
+     "start": 0.574,
+     "end": 1.292
+    },
+    {
+     "text": "rested",
+     "start": 1.292,
+     "end": 1.651
+    },
+    {
+     "text": "twenty",
+     "start": 1.651,
+     "end": 1.929
+    },
+    {
+     "text": "seconds,",
+     "start": 1.929,
+     "end": 2.635
+    },
+    {
+     "text": "and",
+     "start": 2.635,
+     "end": 2.785
+    },
+    {
+     "text": "went",
+     "start": 2.785,
+     "end": 2.947
+    },
+    {
+     "text": "again",
+     "start": 2.947,
+     "end": 3.26
+    },
+    {
+     "text": "until",
+     "start": 3.26,
+     "end": 3.595
+    },
+    {
+     "text": "eighteen.",
+     "start": 3.595,
+     "end": 4.162
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/reel-rest-pause/vo-07.wav",
+   "text": "Strength? Similar.",
+   "duration": 1.46,
+   "words": [
+    {
+     "text": "Strength?",
+     "start": 0.0,
+     "end": 0.74
+    },
+    {
+     "text": "Similar.",
+     "start": 0.74,
+     "end": 1.423
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-rest-pause/vo-08.wav",
+   "text": "Thigh growth? One percent versus eleven.",
+   "duration": 2.44,
+   "words": [
+    {
+     "text": "Thigh",
+     "start": 0.0,
+     "end": 0.212
+    },
+    {
+     "text": "growth?",
+     "start": 0.212,
+     "end": 0.819
+    },
+    {
+     "text": "One",
+     "start": 0.819,
+     "end": 1.085
+    },
+    {
+     "text": "percent",
+     "start": 1.085,
+     "end": 1.49
+    },
+    {
+     "text": "versus",
+     "start": 1.49,
+     "end": 1.872
+    },
+    {
+     "text": "eleven.",
+     "start": 1.872,
+     "end": 2.37
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-rest-pause/vo-09.wav",
+   "text": "But in the arms and chest, no clear difference.",
+   "duration": 2.76,
+   "words": [
+    {
+     "text": "But",
+     "start": 0.0,
+     "end": 0.12
+    },
+    {
+     "text": "in",
+     "start": 0.12,
+     "end": 0.224
+    },
+    {
+     "text": "the",
+     "start": 0.224,
+     "end": 0.34
+    },
+    {
+     "text": "arms",
+     "start": 0.34,
+     "end": 0.756
+    },
+    {
+     "text": "and",
+     "start": 0.756,
+     "end": 0.872
+    },
+    {
+     "text": "chest,",
+     "start": 0.872,
+     "end": 1.509
+    },
+    {
+     "text": "no",
+     "start": 1.509,
+     "end": 1.729
+    },
+    {
+     "text": "clear",
+     "start": 1.729,
+     "end": 2.064
+    },
+    {
+     "text": "difference.",
+     "start": 2.064,
+     "end": 2.666
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/reel-rest-pause/vo-10.wav",
+   "text": "Short on time? Try it on your last leg set.",
+   "duration": 2.65,
+   "words": [
+    {
+     "text": "Short",
+     "start": 0.0,
+     "end": 0.272
+    },
+    {
+     "text": "on",
+     "start": 0.272,
+     "end": 0.434
+    },
+    {
+     "text": "time?",
+     "start": 0.434,
+     "end": 1.036
+    },
+    {
+     "text": "Try",
+     "start": 1.036,
+     "end": 1.313
+    },
+    {
+     "text": "it",
+     "start": 1.313,
+     "end": 1.406
+    },
+    {
+     "text": "on",
+     "start": 1.406,
+     "end": 1.568
+    },
+    {
+     "text": "your",
+     "start": 1.568,
+     "end": 1.684
+    },
+    {
+     "text": "last",
+     "start": 1.684,
+     "end": 2.019
+    },
+    {
+     "text": "leg",
+     "start": 2.019,
+     "end": 2.205
+    },
+    {
+     "text": "set.",
+     "start": 2.205,
+     "end": 2.563
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "file": "audio/reel-rest-pause/vo-11.wav",
+   "text": "Send this to the friend who rests too long.",
+   "duration": 2.24,
+   "words": [
+    {
+     "text": "Send",
+     "start": 0.0,
+     "end": 0.282
+    },
+    {
+     "text": "this",
+     "start": 0.282,
+     "end": 0.479
+    },
+    {
+     "text": "to",
+     "start": 0.479,
+     "end": 0.583
+    },
+    {
+     "text": "the",
+     "start": 0.583,
+     "end": 0.687
+    },
+    {
+     "text": "friend",
+     "start": 0.687,
+     "end": 1.011
+    },
+    {
+     "text": "who",
+     "start": 1.011,
+     "end": 1.162
+    },
+    {
+     "text": "rests",
+     "start": 1.162,
+     "end": 1.532
+    },
+    {
+     "text": "too",
+     "start": 1.532,
+     "end": 1.752
+    },
+    {
+     "text": "long.",
+     "start": 1.752,
+     "end": 2.145
+    }
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import {RestPauseStills} from './reels/rest-pause/Stills';
+import {RestPause, REST_PAUSE_FRAMES} from './reels/rest-pause/RestPause';
 import React from 'react';
 import {Composition, Folder} from 'remotion';
 import {ensureFonts} from './brand/fonts';
@@ -62,7 +62,8 @@ export const Root: React.FC = () => (
       <Composition id="curls-science-clean" component={ScienceReel} defaultProps={{clean: true}} durationInFrames={SCIENCE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-flat" component={FlatReel} defaultProps={{clean: false}} durationInFrames={SCIENCE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-flat-clean" component={FlatReel} defaultProps={{clean: true}} durationInFrames={SCIENCE_FRAMES} fps={30} width={1080} height={1920} />
-      <Composition id="rest-pause-stills" component={RestPauseStills} durationInFrames={3} fps={30} width={1080} height={1920} />
+      <Composition id="rest-pause" component={RestPause} defaultProps={{clean: false}} durationInFrames={REST_PAUSE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="rest-pause-clean" component={RestPause} defaultProps={{clean: true}} durationInFrames={REST_PAUSE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-stills" component={CurlsStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="curls-work" component={CurlsWork} durationInFrames={5} fps={30} width={1080} height={1920} />
       <Composition id="chest-test" component={ChestTest} durationInFrames={180} fps={30} width={1080} height={1920} />
