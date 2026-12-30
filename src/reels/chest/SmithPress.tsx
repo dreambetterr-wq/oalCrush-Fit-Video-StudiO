@@ -60,7 +60,7 @@ const angle = (p: P2, q: P2) => Math.atan2(q.x - p.x, q.y - p.y) / rad;
  * the front: bar at the origin, wrist below, fingers over the top toward the
  * feet, thumb up from below to meet them.
  */
-const Fist: React.FC<{far?: boolean}> = ({far}) => {
+const Fist: React.FC = () => {
   const fill = C.body; // both arms are white
   const edge = '#7F8A96';
   const finger = 'M-15 -7 C-13 -21 6 -24 14 -13 C19 -6 18 3 12 9';
@@ -73,16 +73,18 @@ const Fist: React.FC<{far?: boolean}> = ({far}) => {
   return (
     <g filter="url(#m2d-fist)">
       {/* index, middle, ring finger further along the bar, then the little finger */}
-      {[3, 2, 1].map((i) => <g key={i} transform={`translate(${6 * i} ${-4.6 * i})`}>{tube(finger, 11.5)}</g>)}
+      {[3, 2, 1].map((i) => <g key={i} transform={`translate(${5.4 * i} ${-3.4 * i})`}>{tube(finger, 11.5)}</g>)}
       <path d="M-20 12 C-24 2 -24 -8 -18 -13 L2 -8 L12 10 L10 20 L-8 20 Z" fill={fill} />
       {tube(finger, 11.5)}
       <circle cx={-16.5} cy={-5} r={6.4} fill={fill} />
       {tube('M3 25 C13 26 24 20 26 6', 12)}
       <path d="M2 27 C5 28 8 28 11 27" fill="none" stroke={fill} strokeWidth={12} strokeLinecap="round" />
-      {far ? null : <path d="M23.4 4.6 C24.6 2.4 27.6 2.4 28.8 4.8" fill="none" stroke={edge} strokeWidth={1.3} strokeLinecap="round" />}
+      <path d="M23.4 4.6 C24.6 2.4 27.6 2.4 28.8 4.8" fill="none" stroke={edge} strokeWidth={1.3} strokeLinecap="round" />
     </g>
   );
 };
+/** size of the hand: a fist about 9 cm wide next to a 23 cm head */
+const HAND = 0.7;
 const PALM = 'M-13 40 C-14 28 -22 18 -23 4 C-24 -6 -20 -14 -13 -16 L2 -8 L12 10 C16 18 14 30 13 40 Z';
 
 /** one continuous arm: shoulder, upper arm, elbow, forearm and a fist closed around the bar */
@@ -102,8 +104,8 @@ const PressArm: React.FC<{shoulder: P2; elbow: P2; hand: P2; su: number; sf: num
   const fore = (
     <g transform={at(elbow, fo)}>
       {/* the palm is lit together with the forearm: no seam at the wrist */}
-      <g transform={`translate(0 ${FORE * sf}) rotate(180)`}><path d={PALM} fill={fill} /></g>
-      <path transform={`scale(1 ${sf})`} d="M-20 0 C-26 24 -25 50 -19 76 C-16 94 -14 106 -14 120 L-14 130 L14 130 L14 119 C15 106 19 88 23 62 C27 38 25 18 20 0 A20 20 0 0 0 -20 0 Z" fill={fill} />
+      <g transform={`translate(0 ${FORE * sf}) rotate(180) scale(${HAND})`}><path d={PALM} fill={fill} /></g>
+      <path transform={`scale(1 ${sf})`} d="M-20 0 C-26 24 -25 50 -19 74 C-15 94 -11.5 106 -11 118 L-10.5 131 L10.5 131 L11 118 C12 104 18 86 22.5 62 C27 38 25 18 20 0 A20 20 0 0 0 -20 0 Z" fill={fill} />
     </g>
   );
   return (
@@ -112,7 +114,8 @@ const PressArm: React.FC<{shoulder: P2; elbow: P2; hand: P2; su: number; sf: num
       {/* folded: the forearm lies in front of the upper arm; straight: one line, blended in gradually */}
       <g filter="url(#armShadow)"><g filter="url(#m2d-vol)">{fore}</g></g>
       {line > 0 ? <g opacity={line}><g filter="url(#m2d-vol)">{upper}{fore}</g></g> : null}
-      <g transform={`translate(${hand.x} ${hand.y}) rotate(${180 - fo})`}><Fist far={far} /></g>
+      {/* the far hand is exactly behind the near one */}
+      {far ? null : <g transform={`translate(${hand.x} ${hand.y}) rotate(${180 - fo}) scale(${HAND})`}><Fist /></g>}
     </g>
   );
 };
@@ -182,9 +185,9 @@ export const SmithPress: React.FC<PressProps> = ({k, rep, x, floor, z, glow = 0,
         />
         {/* end of the bar in the fist */}
         <g transform={`translate(0 ${s.bar})`}>
-          <circle r={11} fill="#1B221E" opacity={0.5} />
-          <circle r={9} fill="url(#smCap)" stroke="#1A201D" strokeWidth={1.4} />
-          <circle r={3} fill="#39433D" />
+          <circle r={8.4} fill="#1B221E" opacity={0.5} />
+          <circle r={7} fill="url(#smCap)" stroke="#1A201D" strokeWidth={1.4} />
+          <circle r={2.3} fill="#39433D" />
         </g>
       </g>
     </g>
