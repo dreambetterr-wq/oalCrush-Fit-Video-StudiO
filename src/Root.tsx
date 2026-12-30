@@ -17,6 +17,7 @@ import {episodeDuration, episodeSchema} from './videos/schema';
 import {ChestStills, ChestTest} from './reels/chest/Chest';
 import {FreeBenchStills, FreeBenchTest} from './reels/chest/FreeBenchTest';
 import {CHEST_SECONDS, ChestReel} from './reels/chest/ChestReel';
+import {CurlsReel, CURLS_FRAMES} from './reels/curls/CurlsReel';
 import {CurlsStills, CurlsWork} from './reels/curls/CurlsStills';
 
 ensureFonts();
@@ -52,6 +53,8 @@ export const Root: React.FC = () => (
       <Composition id="GCF-04-OverheadVsPushdown" component={ReelTriceps} durationInFrames={Math.round(REEL_TRICEPS_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="triceps-swap" component={TricepsSwap} durationInFrames={Math.round(TRICEPS_SWAP_SECONDS * format.fps)} fps={format.fps} width={format.width} height={format.height} />
       <Composition id="chest-stills" component={ChestStills} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="curls" component={CurlsReel} defaultProps={{clean: false}} durationInFrames={CURLS_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="curls-clean" component={CurlsReel} defaultProps={{clean: true}} durationInFrames={CURLS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-stills" component={CurlsStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="curls-work" component={CurlsWork} durationInFrames={5} fps={30} width={1080} height={1920} />
       <Composition id="chest-test" component={ChestTest} durationInFrames={180} fps={30} width={1080} height={1920} />

@@ -14,10 +14,11 @@ const PCT = 330 / 11.2; // px per percent, from zero
 const NAMES = ['INCLINE', 'PREACHER'];
 export const TXT: React.CSSProperties = {position: 'absolute', fontFamily: FONT, fontWeight: 800, color: '#fff', textAlign: 'center', whiteSpace: 'nowrap', lineHeight: 1, textShadow: '0 3px 16px rgba(0,0,0,0.9)'};
 
-export const Exercises: React.FC<{rep: number}> = ({rep}) => (
+/** only: draw one of the two */
+export const Exercises: React.FC<{rep: number; only?: number}> = ({rep, only}) => (
   <>
-    <InclineCurl rep={rep} x={COL[0] - MIDDLE[0] * Z} floor={FLOOR} z={Z} />
-    <PreacherCurl rep={rep} x={COL[1] - MIDDLE[1] * Z} floor={FLOOR} z={Z} />
+    {only === 1 ? null : <InclineCurl rep={rep} x={COL[0] - MIDDLE[0] * Z} floor={FLOOR} z={Z} />}
+    {only === 0 ? null : <PreacherCurl rep={rep} x={COL[1] - MIDDLE[1] * Z} floor={FLOOR} z={Z} />}
   </>
 );
 export const BarDefs: React.FC = () => (
@@ -46,15 +47,16 @@ export const BarText: React.FC<B & {show: [number, number]}> = ({values, win, sh
     {COL.map((x, i) => (show[i] > 0 ? <div key={x} style={{...TXT, left: x - 200, width: 400, top: BASE - values[i] * PCT - 116, fontSize: 108, color: i === win ? LIME : '#fff', opacity: Math.min(1, show[i] * 2), transform: `scale(${show[i]})`, transformOrigin: '50% 100%'}}>+{values[i].toFixed(1)}%</div> : null))}
   </>
 );
-export const Labels: React.FC = () => (
-  <>{COL.map((x, i) => <div key={x} style={{...TXT, left: x - 200, width: 400, top: 1385, fontSize: 60}}><span style={{color: LIME}}>{i + 1}</span> {NAMES[i]}</div>)}</>
+type Two = {size?: number[]; opacity?: number[]};
+export const Labels: React.FC<Two> = ({size = [1, 1], opacity = [1, 1]}) => (
+  <>{COL.map((x, i) => <div key={x} style={{...TXT, left: x - 200, width: 400, top: 1385, fontSize: 60, opacity: opacity[i], transform: `scale(${size[i]})`}}><span style={{color: LIME}}>{i + 1}</span> {NAMES[i]}</div>)}</>
 );
 /** names of the two zones, beside the arm in the circle; 1 = lit (upper on arm 1, lower on arm 2) */
-export const ZoneText: React.FC<{upper?: number; lower?: number}> = ({upper = 0, lower = 0}) => (
+export const ZoneText: React.FC<Two & {upper?: number; lower?: number}> = ({upper = 0, lower = 0, size = [1, 1], opacity = [1, 1]}) => (
   <>
     {COL.map((x, i) => (['UPPER', 'LOWER'] as const).map((n, j) => {
       const lit = (j === 0 ? upper : lower) * (i === j ? 1 : 0) > 0.5;
-      return <div key={`${x}${n}`} style={{...TXT, left: x + 47, textAlign: 'left', top: 1180 + j * 62, fontSize: 27, color: lit ? LIME : '#E8EFEA'}}>{n}</div>;
+      return <div key={`${x}${n}`} style={{...TXT, left: x + 47, textAlign: 'left', top: 1180 + j * 62, fontSize: 27, opacity: opacity[i], transform: `scale(${size[i]})`, transformOrigin: `-47px ${RING.y - 1180 - j * 62}px`, color: lit ? LIME : '#E8EFEA'}}>{n}</div>;
     }))}
   </>
 );

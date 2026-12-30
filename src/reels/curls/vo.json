@@ -1,0 +1,516 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-curls/vo-01.wav",
+   "text": "Incline curl or preacher curl? Which one builds bigger biceps? Lock in your answer.",
+   "duration": 4.91,
+   "words": [
+    {
+     "text": "Incline",
+     "start": 0.0,
+     "end": 0.49
+    },
+    {
+     "text": "curl",
+     "start": 0.49,
+     "end": 0.861
+    },
+    {
+     "text": "or",
+     "start": 0.861,
+     "end": 0.988
+    },
+    {
+     "text": "preacher",
+     "start": 0.988,
+     "end": 1.37
+    },
+    {
+     "text": "curl?",
+     "start": 1.37,
+     "end": 1.917
+    },
+    {
+     "text": "Which",
+     "start": 1.917,
+     "end": 2.16
+    },
+    {
+     "text": "one",
+     "start": 2.16,
+     "end": 2.391
+    },
+    {
+     "text": "builds",
+     "start": 2.391,
+     "end": 2.727
+    },
+    {
+     "text": "bigger",
+     "start": 2.727,
+     "end": 3.016
+    },
+    {
+     "text": "biceps?",
+     "start": 3.016,
+     "end": 3.849
+    },
+    {
+     "text": "Lock",
+     "start": 3.849,
+     "end": 4.162
+    },
+    {
+     "text": "in",
+     "start": 4.162,
+     "end": 4.254
+    },
+    {
+     "text": "your",
+     "start": 4.254,
+     "end": 4.416
+    },
+    {
+     "text": "answer.",
+     "start": 4.416,
+     "end": 4.879
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-curls/vo-02.wav",
+   "text": "One study split sixty-three young women into two groups. Same sets, twice a week, for eight weeks.",
+   "duration": 6.32,
+   "words": [
+    {
+     "text": "One",
+     "start": 0.0,
+     "end": 0.257
+    },
+    {
+     "text": "study",
+     "start": 0.257,
+     "end": 0.628
+    },
+    {
+     "text": "split",
+     "start": 0.628,
+     "end": 0.963
+    },
+    {
+     "text": "sixty-three",
+     "start": 0.963,
+     "end": 1.588
+    },
+    {
+     "text": "young",
+     "start": 1.588,
+     "end": 1.854
+    },
+    {
+     "text": "women",
+     "start": 1.854,
+     "end": 2.155
+    },
+    {
+     "text": "into",
+     "start": 2.155,
+     "end": 2.387
+    },
+    {
+     "text": "two",
+     "start": 2.387,
+     "end": 2.607
+    },
+    {
+     "text": "groups.",
+     "start": 2.607,
+     "end": 3.238
+    },
+    {
+     "text": "Same",
+     "start": 3.238,
+     "end": 3.631
+    },
+    {
+     "text": "sets,",
+     "start": 3.631,
+     "end": 4.303
+    },
+    {
+     "text": "twice",
+     "start": 4.303,
+     "end": 4.627
+    },
+    {
+     "text": "a",
+     "start": 4.627,
+     "end": 4.696
+    },
+    {
+     "text": "week,",
+     "start": 4.696,
+     "end": 5.24
+    },
+    {
+     "text": "for",
+     "start": 5.24,
+     "end": 5.564
+    },
+    {
+     "text": "eight",
+     "start": 5.564,
+     "end": 5.749
+    },
+    {
+     "text": "weeks.",
+     "start": 5.749,
+     "end": 6.259
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-curls/vo-03.wav",
+   "text": "Group one did only incline curls. Group two did only preacher curls.",
+   "duration": 4.19,
+   "words": [
+    {
+     "text": "Group",
+     "start": 0.0,
+     "end": 0.234
+    },
+    {
+     "text": "one",
+     "start": 0.234,
+     "end": 0.454
+    },
+    {
+     "text": "did",
+     "start": 0.454,
+     "end": 0.628
+    },
+    {
+     "text": "only",
+     "start": 0.628,
+     "end": 0.917
+    },
+    {
+     "text": "incline",
+     "start": 0.917,
+     "end": 1.392
+    },
+    {
+     "text": "curls.",
+     "start": 1.392,
+     "end": 2.147
+    },
+    {
+     "text": "Group",
+     "start": 2.147,
+     "end": 2.448
+    },
+    {
+     "text": "two",
+     "start": 2.448,
+     "end": 2.702
+    },
+    {
+     "text": "did",
+     "start": 2.702,
+     "end": 2.934
+    },
+    {
+     "text": "only",
+     "start": 2.934,
+     "end": 3.177
+    },
+    {
+     "text": "preacher",
+     "start": 3.177,
+     "end": 3.582
+    },
+    {
+     "text": "curls.",
+     "start": 3.582,
+     "end": 4.137
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-curls/vo-04.wav",
+   "text": "Then they scanned the arm at different points.",
+   "duration": 2.07,
+   "words": [
+    {
+     "text": "Then",
+     "start": 0.0,
+     "end": 0.211
+    },
+    {
+     "text": "they",
+     "start": 0.211,
+     "end": 0.35
+    },
+    {
+     "text": "scanned",
+     "start": 0.35,
+     "end": 0.72
+    },
+    {
+     "text": "the",
+     "start": 0.72,
+     "end": 0.824
+    },
+    {
+     "text": "arm",
+     "start": 0.824,
+     "end": 1.114
+    },
+    {
+     "text": "at",
+     "start": 1.114,
+     "end": 1.218
+    },
+    {
+     "text": "different",
+     "start": 1.218,
+     "end": 1.507
+    },
+    {
+     "text": "points.",
+     "start": 1.507,
+     "end": 2.016
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-curls/vo-05.wav",
+   "text": "Higher up the arm? Incline won. Eleven percent against eight.",
+   "duration": 3.78,
+   "words": [
+    {
+     "text": "Higher",
+     "start": 0.0,
+     "end": 0.327
+    },
+    {
+     "text": "up",
+     "start": 0.327,
+     "end": 0.454
+    },
+    {
+     "text": "the",
+     "start": 0.454,
+     "end": 0.57
+    },
+    {
+     "text": "arm?",
+     "start": 0.57,
+     "end": 1.147
+    },
+    {
+     "text": "Incline",
+     "start": 1.147,
+     "end": 1.691
+    },
+    {
+     "text": "won.",
+     "start": 1.691,
+     "end": 2.226
+    },
+    {
+     "text": "Eleven",
+     "start": 2.226,
+     "end": 2.631
+    },
+    {
+     "text": "percent",
+     "start": 2.631,
+     "end": 3.025
+    },
+    {
+     "text": "against",
+     "start": 3.025,
+     "end": 3.395
+    },
+    {
+     "text": "eight.",
+     "start": 3.395,
+     "end": 3.708
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-curls/vo-06.wav",
+   "text": "But lower, near the elbow? Preacher won. Ten percent against six.",
+   "duration": 4.13,
+   "words": [
+    {
+     "text": "But",
+     "start": 0.0,
+     "end": 0.155
+    },
+    {
+     "text": "lower,",
+     "start": 0.155,
+     "end": 0.775
+    },
+    {
+     "text": "near",
+     "start": 0.78,
+     "end": 0.942
+    },
+    {
+     "text": "the",
+     "start": 0.942,
+     "end": 1.023
+    },
+    {
+     "text": "elbow?",
+     "start": 1.023,
+     "end": 1.665
+    },
+    {
+     "text": "Preacher",
+     "start": 1.665,
+     "end": 2.07
+    },
+    {
+     "text": "won.",
+     "start": 2.07,
+     "end": 2.583
+    },
+    {
+     "text": "Ten",
+     "start": 2.583,
+     "end": 2.826
+    },
+    {
+     "text": "percent",
+     "start": 2.826,
+     "end": 3.208
+    },
+    {
+     "text": "against",
+     "start": 3.208,
+     "end": 3.555
+    },
+    {
+     "text": "six.",
+     "start": 3.555,
+     "end": 4.076
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/reel-curls/vo-07.wav",
+   "text": "So for the whole arm? Do both.",
+   "duration": 2.0,
+   "words": [
+    {
+     "text": "So",
+     "start": 0.0,
+     "end": 0.249
+    },
+    {
+     "text": "for",
+     "start": 0.249,
+     "end": 0.365
+    },
+    {
+     "text": "the",
+     "start": 0.365,
+     "end": 0.457
+    },
+    {
+     "text": "whole",
+     "start": 0.457,
+     "end": 0.735
+    },
+    {
+     "text": "arm?",
+     "start": 0.735,
+     "end": 1.277
+    },
+    {
+     "text": "Do",
+     "start": 1.277,
+     "end": 1.462
+    },
+    {
+     "text": "both.",
+     "start": 1.462,
+     "end": 1.925
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-curls/vo-08.wav",
+   "text": "Send this to the friend who only does one curl.",
+   "duration": 2.35,
+   "words": [
+    {
+     "text": "Send",
+     "start": 0.0,
+     "end": 0.272
+    },
+    {
+     "text": "this",
+     "start": 0.272,
+     "end": 0.457
+    },
+    {
+     "text": "to",
+     "start": 0.457,
+     "end": 0.561
+    },
+    {
+     "text": "the",
+     "start": 0.561,
+     "end": 0.665
+    },
+    {
+     "text": "friend",
+     "start": 0.665,
+     "end": 0.978
+    },
+    {
+     "text": "who",
+     "start": 0.978,
+     "end": 1.128
+    },
+    {
+     "text": "only",
+     "start": 1.128,
+     "end": 1.383
+    },
+    {
+     "text": "does",
+     "start": 1.383,
+     "end": 1.615
+    },
+    {
+     "text": "one",
+     "start": 1.615,
+     "end": 1.869
+    },
+    {
+     "text": "curl.",
+     "start": 1.869,
+     "end": 2.286
+    }
+   ]
+  }
+ ]
+}
