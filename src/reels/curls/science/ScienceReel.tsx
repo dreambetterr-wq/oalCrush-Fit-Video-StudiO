@@ -19,20 +19,20 @@ import vo from './vo.json';
  * two together were not tested, so the ending says so on screen.
  * Colours in every chart: incline lime, preacher white.
  */
-const PCT = [[11.2, 8.3], [8.6, 9.3], [6.4, 10.3]];
-const REGION = ['UPPER', 'MIDDLE', 'LOWER'];
-const LATIN = ['proximal', 'mid-arm', 'distal'];
-const SIDE = [LIME, '#FFFFFF']; // incline, preacher
+export const PCT = [[11.2, 8.3], [8.6, 9.3], [6.4, 10.3]];
+export const REGION = ['UPPER', 'MIDDLE', 'LOWER'];
+export const LATIN = ['proximal', 'mid-arm', 'distal'];
+export const SIDE = [LIME, '#FFFFFF']; // incline, preacher
 
-const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.06, pauseAfter: {1: 0.1, 2: 0.36, 3: 0.32, 4: 0.2, 5: 0.12, 6: 0.3, 7: 0.7, 8: 0.4, 9: 0.25, 10: 0.6}});
+export const T = buildVoTimeline(vo as VoManifest, {start: 0.06, gap: 0.06, pauseAfter: {1: 0.1, 2: 0.36, 3: 0.32, 4: 0.2, 5: 0.12, 6: 0.3, 7: 0.7, 8: 0.4, 9: 0.25, 10: 0.6}});
 const {S, word: W} = T;
-const END = Math.ceil((T.speechEnd + 0.85) * 30) / 30;
+export const END = Math.ceil((T.speechEnd + 0.85) * 30) / 30;
 export const SCIENCE_FRAMES = Math.round(END * 30);
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const frame = (s: number) => Math.round(s * 30) / 30;
 const io = (t: number, a: number, b: number) => pr(t, a, b, 'power2.inOut');
-const cut = {
+export const cut = {
   incline: frame(S(2) - 0.08),
   preacher: frame(S(3) - 0.1),
   study: frame(S(4) - 0.1),
@@ -76,7 +76,7 @@ const Line: React.FC<{a: [number, number]; b: [number, number]; k?: number; colo
 };
 const Dot: React.FC<{at: [number, number]; k?: number; r?: number}> = ({at, k = 1, r = 13}) => (k <= 0 ? null : <g transform={`translate(${pt(at)}) scale(${k})`}><circle r={r + 5} fill="#050706" /><circle r={r} fill="#fff" /><circle r={r * 0.55} fill={LIME} /></g>);
 /** text placed by its left edge, right edge or middle */
-const Text: React.FC<{x: number; y: number; size: number; k?: number; color?: string; align?: 'left' | 'center' | 'right'; weight?: number; children: React.ReactNode}> = ({x, y, size, k = 1, color = '#fff', align = 'center', weight = 800, children}) => (
+export const Text: React.FC<{x: number; y: number; size: number; k?: number; color?: string; align?: 'left' | 'center' | 'right'; weight?: number; children: React.ReactNode}> = ({x, y, size, k = 1, color = '#fff', align = 'center', weight = 800, children}) => (
   k <= 0.01 ? null : <div style={{...TXT, left: align === 'left' ? x : align === 'center' ? x - 400 : x - 800, width: 800, textAlign: align, top: y, fontSize: size, fontWeight: weight, color, opacity: clamp(k * 1.6), transform: `translateY(${(1 - k) * 18}px)`}}>{children}</div>
 );
 
@@ -169,13 +169,13 @@ const armCam = (t: number) => {
   return {look: [c[0], c[1]] as [number, number], at: [c[2], c[3]] as [number, number], s: c[4]};
 };
 /** the three names in the anatomy scene */
-const SAID = [W(5, 'upper'), W(5, 'middle'), W(5, 'near')];
-const ROUND = [
+export const SAID = [W(5, 'upper'), W(5, 'middle'), W(5, 'near')];
+export const ROUND = [
   {at: cut.upper, grow: [W(6, 'incline'), W(6, 'against') - 0.1], num: [W(6, 'eleven'), W(6, 'eight')], win: [1, 0]},
   {at: cut.middle, grow: [S(7) + 0.2, S(7) + 0.3], num: [W(7, 'almost'), W(7, 'almost') + 0.12], win: [0, 0]},
   {at: cut.lower, grow: [W(8, 'against') - 0.1, W(8, 'preacher')], num: [W(8, 'six'), W(8, 'ten')], win: [0, 1]},
 ];
-const roundOf = (t: number) => (t >= cut.lower ? 2 : t >= cut.middle ? 1 : 0);
+export const roundOf = (t: number) => (t >= cut.lower ? 2 : t >= cut.middle ? 1 : 0);
 const BARX = [644, 846];
 const BASE = 1330;
 const PX = 41; // px per percent, from zero
@@ -380,8 +380,8 @@ const Both: React.FC<{t: number}> = ({t}) => {
 
 // ── text ────────────────────────────────────────────────────────────────
 const OPEN = [[w('INCLINE', -1, LIME), w('OR', -1, LIME)], [w('PREACHER?', -1, LIME)]];
-const loopAt = frame(T.speechEnd + 0.3);
-const TITLES: Title[] = [
+export const loopAt = frame(T.speechEnd + 0.3);
+export const TITLES: Title[] = [
   {from: -1, to: W(1, 'they') - 0.06, size: 134, rows: OPEN},
   {from: W(1, 'they') - 0.06, to: cut.incline, size: 134, rows: [[w('NOT', W(1, "don't")), w('THE', W(1, "don't")), w('SAME', W(1, 'grow'))], [w('GROWTH', W(1, 'grow') + 0.1, LIME)]]},
   {from: cut.incline, to: cut.preacher, size: 134, rows: [[w('INCLINE', S(2))], [w('ARMS', W(2, 'arms'), LIME), w('BEHIND', W(2, 'behind'), LIME)]]},
@@ -402,7 +402,7 @@ const TITLES: Title[] = [
 const WHIPS: {at: number; dir: [number, number]}[] = [{at: cut.incline, dir: [1, 0]}, {at: cut.preacher, dir: [1, 0]}, {at: cut.study, dir: [0, 1]}, {at: cut.pattern, dir: [1, 0]}, {at: cut.both, dir: [0, 1]}, {at: cut.send, dir: [1, 0]}];
 
 /** the music only plays in the version with voice */
-const Sound: React.FC<{clean: boolean}> = ({clean}) => {
+export const Sound: React.FC<{clean: boolean; people?: boolean}> = ({clean, people = true}) => {
   const fx = (name: string, s: number, volume = 1) => (
     <Sequence key={`${name}${s}`} from={Math.max(0, Math.round(s * 30))} layout="none"><Audio src={staticFile(`audio/reel-dropset/${name}.wav`)} volume={volume} /></Sequence>
   );
@@ -417,7 +417,7 @@ const Sound: React.FC<{clean: boolean}> = ({clean}) => {
       {WHIPS.map((x) => fx('swish', x.at - 0.13, 0.5))}
       {fx('tick', W(2, 'arms'), 0.5)}
       {fx('tick', W(3, 'arms'), 0.5)}
-      {fx('pops', S(4) + 0.1, 0.45)}
+      {people ? fx('pops', S(4) + 0.1, 0.45) : null}
       {Array.from({length: 8}, (_, i) => fx('tick', W(4, 'eight') - 0.05 + i * 0.07, 0.36))}
       {fx('dive', cut.anatomy - 0.42, 0.65)}
       {fx('pull', cut.spots + 0.1, 0.4)}

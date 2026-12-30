@@ -18,6 +18,7 @@ import {ChestStills, ChestTest} from './reels/chest/Chest';
 import {FreeBenchStills, FreeBenchTest} from './reels/chest/FreeBenchTest';
 import {CHEST_SECONDS, ChestReel} from './reels/chest/ChestReel';
 import {CurlsReel, CURLS_FRAMES} from './reels/curls/CurlsReel';
+import {FlatReel} from './reels/curls/flat/FlatReel';
 import {SCIENCE_FRAMES, ScienceReel} from './reels/curls/science/ScienceReel';
 import {CurlsStills, CurlsWork} from './reels/curls/CurlsStills';
 
@@ -58,6 +59,8 @@ export const Root: React.FC = () => (
       <Composition id="curls-clean" component={CurlsReel} defaultProps={{clean: true}} durationInFrames={CURLS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-science" component={ScienceReel} defaultProps={{clean: false}} durationInFrames={SCIENCE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-science-clean" component={ScienceReel} defaultProps={{clean: true}} durationInFrames={SCIENCE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="curls-flat" component={FlatReel} defaultProps={{clean: false}} durationInFrames={SCIENCE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="curls-flat-clean" component={FlatReel} defaultProps={{clean: true}} durationInFrames={SCIENCE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-stills" component={CurlsStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="curls-work" component={CurlsWork} durationInFrames={5} fps={30} width={1080} height={1920} />
       <Composition id="chest-test" component={ChestTest} durationInFrames={180} fps={30} width={1080} height={1920} />
