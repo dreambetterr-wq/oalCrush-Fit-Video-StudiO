@@ -54,7 +54,18 @@ const Disc: React.FC<{p: P2; r: number}> = ({p, r}) => (
 );
 
 const RAIL_V = 112; // the rails run under the legs
-const Frame: React.FC = () => (
+/** how far the floor is raised in the low version of the machine */
+export const LOW = 70;
+const Frame: React.FC<{low?: boolean}> = ({low}) => (low ? (
+  <g>
+    <g transform={`translate(0 ${-LOW})`}><Base x0={-176} x1={362} /></g>
+    <Post a={at(376, RAIL_V)} b={{x: at(376, RAIL_V).x, y: -16 - LOW}} w={20} />
+    <Post a={at(-36, RAIL_V)} b={at(402, RAIL_V)} w={22} />
+    <Post a={{x: -118, y: -262}} b={{x: -118, y: -16 - LOW}} w={18} />
+    <Board a={along(HIP, 180 - LEAN, 290, 41)} deg={-LEAN} len={250} thick={30} />
+    <Board a={{x: -34, y: -129}} deg={98} len={118} thick={28} />
+  </g>
+) : (
   <g>
     <Base x0={-176} x1={374} />
     {/* rail and its two legs */}
@@ -66,24 +77,25 @@ const Frame: React.FC = () => (
     <Board a={along(HIP, 180 - LEAN, 290, 41)} deg={-LEAN} len={250} thick={30} />
     <Board a={{x: -34, y: -129}} deg={98} len={118} thick={28} />
   </g>
-);
+));
 /** sled: platform for the feet, arm to the rail, plates on their horn */
-const Sled: React.FC<{u: number; front?: boolean}> = ({u, front}) => {
-  const plate = at(u + 106, -14);
-  if (front) return <><Disc p={plate} r={62} /></>;
+const Sled: React.FC<{u: number; front?: boolean; low?: boolean}> = ({u, front, low}) => {
+  const plate = low ? at(u + 80, 52) : at(u + 106, -14);
+  const R = low ? 56 : 62;
+  if (front) return <><Disc p={plate} r={R} /></>;
   return (
     <g>
-      <Disc p={{x: plate.x + 15, y: plate.y - 9}} r={62} />
-      <Post a={at(u + 36, -12)} b={at(u + 128, -12)} w={30} />
+      <Disc p={{x: plate.x + 15, y: plate.y - 9}} r={R} />
+      <Post a={at(u + 36, -12)} b={at(u + (low ? 78 : 128), -12)} w={30} />
       <Post a={at(u + 40, 40)} b={at(u + 40, RAIL_V + 6)} w={26} />
       <Post a={at(u + 100, -10)} b={at(u + 52, RAIL_V - 4)} w={20} />
       <Post a={at(u - 8, RAIL_V)} b={at(u + 66, RAIL_V)} w={36} />
-      <Board a={at(u + 30, -106)} deg={RAIL - 90} len={214} thick={18} />
+      <Board a={at(u + 30, low ? -72 : -106)} deg={RAIL - 90} len={low ? 180 : 214} thick={18} />
     </g>
   );
 };
 
-export const LegPress: React.FC<{push: number; work?: number; breath?: number; dim?: number}> = ({push, work = 1, breath = 0.5, dim = 0}) => {
+export const LegPress: React.FC<{push: number; work?: number; breath?: number; dim?: number; /** shorter legs under the machine, plates closer to the rail */ low?: boolean}> = ({push, work = 1, breath = 0.5, dim = 0, low}) => {
   const pose = pressPose(push);
   pose.head = (pose.head ?? 0) + (breath - 0.5) * 1.5;
   const j = solve(pose);
@@ -91,11 +103,11 @@ export const LegPress: React.FC<{push: number; work?: number; breath?: number; d
   const grip = j.near.hand;
   return (
     <g style={{filter: `brightness(${(0.999 - 0.66 * dim).toFixed(3)})`}}>
-      <Frame />
-      <Sled u={u} />
+      <Frame low={low} />
+      <Sled u={u} low={low} />
       <Mannequin2D pose={pose} activation={0} muscle={<g />} roundAnkles whiteFarArm neck="M-25 -26 C-22 0 -21 16 -12 52 L22 52 C19 20 24 -4 34 -22 Z" farShift={{x: 6, y: -4}} quads={{near: <Quad work={work} />, far: null}} hands={{near: <Fist p={j.near.wrist} deg={j.near.foreDeg} />, far: <g />}}
         held={<Post a={{x: grip.x + 2, y: grip.y - 16}} b={{x: grip.x - 6, y: -112}} w={13} />} />
-      <Sled u={u} front />
+      <Sled u={u} front low={low} />
     </g>
   );
 };
