@@ -1,3 +1,4 @@
+import {HeavyLight, HEAVY_LIGHT_FRAMES} from './reels/heavy-light/HeavyLight';
 import {RestPause, REST_PAUSE_FRAMES} from './reels/rest-pause/RestPause';
 import React from 'react';
 import {Composition, Folder} from 'remotion';
@@ -64,6 +65,7 @@ export const Root: React.FC = () => (
       <Composition id="curls-flat-clean" component={FlatReel} defaultProps={{clean: true}} durationInFrames={SCIENCE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="rest-pause" component={RestPause} defaultProps={{clean: false}} durationInFrames={REST_PAUSE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="rest-pause-clean" component={RestPause} defaultProps={{clean: true}} durationInFrames={REST_PAUSE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="heavy-light-clean" component={HeavyLight} durationInFrames={HEAVY_LIGHT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-stills" component={CurlsStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="curls-work" component={CurlsWork} durationInFrames={5} fps={30} width={1080} height={1920} />
       <Composition id="chest-test" component={ChestTest} durationInFrames={180} fps={30} width={1080} height={1920} />

@@ -108,9 +108,16 @@ const Stage: React.FC<Omit<P, 'rep'> & {mid: number; wide: number; children: Rea
 );
 
 /** near or far end; n points along the handle toward the viewer */
-const Dumbbell: React.FC<{o: V; n: V; side: 1 | -1}> = ({o, n, side}) => (side > 0
-  ? <><Plate n={n} o={add(o, n, 10.4)} r={6.3} deep={4} /><Plate n={n} o={add(o, n, 12.6)} r={4.8} deep={2.2} /></>
-  : <><Plate n={n} o={add(o, n, -10.4)} r={4.8} deep={2.2} /><Plate n={n} o={add(o, n, -6.4)} r={6.3} deep={4} /></>);
+/** head of a dumbbell: radius and depth in cm */
+type Head = {r: number; deep: number};
+const HEAD: Head = {r: 6.3, deep: 4};
+const Dumbbell: React.FC<{o: V; n: V; side: 1 | -1; head?: Head}> = ({o, n, side, head}) => {
+  const {r, deep} = head ?? HEAD;
+  const steps = head ? 22 : 4;
+  return side > 0
+  ? <><Plate steps={steps} n={n} o={add(o, n, 6.4 + deep)} r={r} deep={deep} /><Plate steps={steps} n={n} o={add(o, n, 8.6 + deep)} r={r * 0.762} deep={2.2} /></>
+  : <><Plate steps={steps} n={n} o={add(o, n, -6.4 - deep)} r={r * 0.762} deep={2.2} /><Plate steps={steps} n={n} o={add(o, n, -6.4)} r={r} deep={deep} /></>;
+};
 
 const SLOPE = -43;
 const inclineArm = (m: number, rep: number) => armAt(body(45).on(47, -1, 18.5 * m), m, -91, lerp(-87, 42, rep), [23, 29], m > 0 ? 26 : 0);
@@ -234,10 +241,10 @@ const gripArm = (m: number, screen: number, turn: number, z: number): Arm => {
   const move = (v: V): V => [v[0] - a.o[0], v[1] - a.o[1], v[2] - a.o[2] + z];
   return {...a, s: move(a.s), e: move(a.e), o: move(a.o), wrist: move(a.wrist)};
 };
-const DumbbellGrip: React.FC<{screen: number; m?: 1 | -1; turn?: number}> = ({screen, m = 1, turn = 0}) => {
+const DumbbellGrip: React.FC<{screen: number; m?: 1 | -1; turn?: number; head?: Head}> = ({screen, m = 1, turn = 0, head}) => {
   const a = gripArm(m, screen, turn, 0);
   const n = add([0, 0, 0], a.q, a.m);
-  return <><Dumbbell o={a.o} n={n} side={-1} /><Hands arms={[a]}><Rod a={add(a.o, n, -6.4)} b={add(a.o, n, 6.4)} w={11} /></Hands><Dumbbell o={a.o} n={n} side={1} /></>;
+  return <><Dumbbell o={a.o} n={n} side={-1} head={head} /><Hands arms={[a]}><Rod a={add(a.o, n, -6.4)} b={add(a.o, n, 6.4)} w={11} /></Hands><Dumbbell o={a.o} n={n} side={1} head={head} /></>;
 };
 /** near: the near hand with its half of the bar, else the far half. gap: cm between the hands */
 const BarGrip: React.FC<{screen: number; near: boolean; gap: number}> = ({screen, near, gap}) => {

@@ -84,10 +84,10 @@ const Rod: React.FC<{a: V; b: V; w: number}> = ({a, b, w}) => {
 /** n: the way the disc faces (level with the floor or not) */
 const ring = (o: V, r: number, n: V = [0, 0, 1]): V[] => { const a1 = norm(cross([0, 1, 0], n)); const a2 = cross(n, a1); return Array.from({length: 56}, (_, i) => { const a = (i / 56) * 2 * Math.PI; return add(add(o, a1, r * Math.cos(a)), a2, r * Math.sin(a)); }); };
 /** round plate across the bar; `o` is the middle of the face toward the viewer */
-const Plate: React.FC<{o: V; r: number; deep: number; n?: V}> = ({o, r, deep, n = [0, 0, 1]}) => (
+const Plate: React.FC<{o: V; r: number; deep: number; n?: V; /** slices of the rim: more for a thick plate seen from the side */ steps?: number}> = ({o, r, deep, n = [0, 0, 1], steps = 4}) => (
   <g>
-    {[1, 0.75, 0.5, 0.25, 0].map((k) => <path key={k} d={path(ring(add(o, n, -deep * k), r, n))} fill="#7B8781" stroke={DARK} strokeWidth={5} />)}
-    {[1, 0.75, 0.5, 0.25].map((k) => <path key={k} d={path(ring(add(o, n, -deep * k), r, n))} fill="#7B8781" />)}
+    {Array.from({length: steps + 1}, (_, i) => 1 - i / steps).map((k) => <path key={k} d={path(ring(add(o, n, -deep * k), r, n))} fill="#7B8781" stroke={DARK} strokeWidth={5} />)}
+    {Array.from({length: steps}, (_, i) => 1 - i / steps).map((k) => <path key={k} d={path(ring(add(o, n, -deep * k), r, n))} fill="#7B8781" />)}
     <path d={path(ring(o, r, n))} fill="url(#fbFace)" stroke="#F4F8F6" strokeWidth={3.5} />
     <path d={path(ring(o, r * 0.8, n))} fill="none" stroke="#6C7872" strokeWidth={5} />
     <path d={path(ring(o, r * 0.36, n))} fill="#A7B2AD" stroke="#5F6B65" strokeWidth={4} />
