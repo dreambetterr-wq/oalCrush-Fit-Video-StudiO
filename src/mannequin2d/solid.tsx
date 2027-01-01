@@ -26,9 +26,9 @@ export const table = (t: number[][], u: number) => {
   const e = k * k * (3 - 2 * k);
   return t[i].map((v, n) => lerp(t[i - 1][n], v, e));
 };
-const SHOE = 28;
+export const SHOE = 28;
 /** half width and height of the shoe at u cm from the heel, round at both ends */
-const shoeAt = (u: number): [number, number] => {
+export const shoeAt = (u: number): [number, number] => {
   const ends = Math.sqrt(Math.max(0, Math.min(1, 1 - ((4.5 - u) / 4.5) ** 2 * (u < 4.5 ? 1 : 0)) * (1 - ((u - 19) / (SHOE - 19)) ** 2 * (u > 19 ? 1 : 0))));
   const [, w, h] = table([[0, 4.1, 12], [9, 4.2, 12], [20, 5, 6.4], [SHOE, 4.8, 5.4]], u);
   return [w * ends, u < 9 ? lerp(9, h, ends) : lerp(3, h, ends)];

@@ -22,3 +22,6 @@ const chromiumOptions = {gl: 'angle'};
 const composition = await selectComposition({serveUrl, id: args.comp, inputProps, browserExecutable, chromiumOptions});
 await renderMedia({serveUrl, composition, inputProps, codec: 'wav', outputLocation: args.out, browserExecutable, chromiumOptions});
 console.log('->', args.out);
+
+// the bundle is a temporary copy of about 190 MB
+(await import("node:fs")).rmSync(serveUrl, {recursive: true, force: true});

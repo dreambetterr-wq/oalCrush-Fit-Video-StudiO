@@ -31,3 +31,6 @@ for (const frame of frames) {
   await renderStill({serveUrl, composition, inputProps, frame, output, browserExecutable, chromiumOptions, imageFormat: 'jpeg', jpegQuality: 88, onBrowserLog: (l) => { if (args.log || l.type === 'error') console.log('[browser]', l.type, l.text.slice(0, 600)); }, scale: Number(args.scale ?? 0.5), timeoutInMilliseconds: 120000});
   console.log(output, `${Date.now() - t}ms`);
 }
+
+// the bundle is a temporary copy of about 190 MB
+(await import("node:fs")).rmSync(serveUrl, {recursive: true, force: true});

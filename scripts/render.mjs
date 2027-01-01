@@ -60,3 +60,6 @@ await renderMedia({
   },
 });
 console.log(`Done in ${((Date.now() - t0) / 1000).toFixed(0)}s → ${out}`);
+
+// the bundle is a temporary copy of about 190 MB
+(await import("node:fs")).rmSync(serveUrl, {recursive: true, force: true});

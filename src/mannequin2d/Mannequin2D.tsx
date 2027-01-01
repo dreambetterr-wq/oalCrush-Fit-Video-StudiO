@@ -138,9 +138,11 @@ export const SHORTS_LEG = 'M-48 106 C-55 72 -56 34 -50 0 A50 50 0 0 1 50 0 C53 3
 export const SHORTS_HEM = 'M-48 99 C-18 109 22 108 47 97';
 // trunk frame, y up
 const PELVIS = 'M-43 58 C-18 51 20 51 45 58 C49 40 50 18 50 0 C50 -27 27 -50 0 -50 C-27 -50 -50 -27 -50 0 C-51 20 -49 40 -43 58 Z';
+/** without shorts it runs into the belly without a step */
+const PELVIS_BARE = 'M-43 60 C-18 55 8 56 24 66 C35 50 50 26 50 0 C50 -27 27 -50 0 -50 C-27 -50 -50 -27 -50 0 C-51 20 -49 40 -43 60 Z';
 const WAISTBAND = 'M-43 59 C-18 52 20 52 45 59 C47 53 48 47 49 41 C22 33 -20 33 -48 41 C-47 47 -45 53 -43 59 Z';
 
-const Leg: React.FC<{hip: P2; knee: P2; ankle: P2; pose: Pose2D['nearLeg']; far?: boolean; muscle?: React.ReactNode; tint?: string; round?: boolean}> = ({round, hip, knee, ankle, pose, far, muscle, tint}) => {
+const Leg: React.FC<{hip: P2; knee: P2; ankle: P2; pose: Pose2D['nearLeg']; far?: boolean; muscle?: React.ReactNode; tint?: string; round?: boolean; bare?: boolean}> = ({round, bare, hip, knee, ankle, pose, far, muscle, tint}) => {
   const fill = far ? C.far : tint ?? C.body;
   const shade = far ? C.farShade : C.shade;
   const shoe = (
@@ -167,7 +169,7 @@ const Leg: React.FC<{hip: P2; knee: P2; ankle: P2; pose: Pose2D['nearLeg']; far?
       <Bone p={hip} deg={pose.thigh}>
         <path d={ART.thigh} fill={fill} />
         <path d={ART.thighShade} fill={shade} opacity={0.45} />
-        {far ? <path d={SHORTS_LEG} fill="#15181C" /> : null}
+        {far && !bare ? <path d={SHORTS_LEG} fill="#15181C" /> : null}
       </Bone>
       </g>
       {/* mannequin knee joint */}
@@ -341,9 +343,11 @@ export const Mannequin2D: React.FC<{
   whiteFarArm?: boolean;
   /** place of the far arm from the near one */
   farShift?: P2;
+  /** without shorts: skin from the waist to the knee, for the muscle close-ups */
+  bare?: boolean;
   /** colour of the near leg, default = body */
   legs?: string;
-}> = ({hands, whiteFarArm, farShift: fs = {x: 8, y: 4}, legs, chest, neck, roundAnkles, arms, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
+}> = ({bare, hands, whiteFarArm, farShift: fs = {x: 8, y: 4}, legs, chest, neck, roundAnkles, arms, pose, activation, longHeadK = 0, xray = 0, colors = DEFAULT_COLORS, held, muscle, quads}) => {
   const j = solve(pose);
   const up = 180 - pose.lean;
   return (
@@ -351,7 +355,7 @@ export const Mannequin2D: React.FC<{
       {/* always filtered: without this isolated layer Chromium drops the
           lighting on the parts painted first (legs, far arm) */}
       <g style={{filter: `brightness(${0.999 - 0.7 * xray})`}}>
-      <Leg hip={pose.hip} {...j.farLeg} pose={pose.farLeg} round={roundAnkles} far muscle={quads?.far} />
+      <Leg hip={pose.hip} {...j.farLeg} pose={pose.farLeg} round={roundAnkles} far bare={bare} muscle={quads?.far} />
       {arms ? arms.far : <Arm shoulder={{x: j.shoulder.x + fs.x, y: j.shoulder.y + fs.y}} elbow={{x: j.far.elbow.x + fs.x, y: j.far.elbow.y + fs.y}} wrist={{x: j.far.wrist.x + fs.x, y: j.far.wrist.y + fs.y}} foreDeg={j.far.foreDeg} pose={pose.farArm} far white={whiteFarArm} hand={hands?.far} />}
       <Leg hip={pose.hip} {...j.nearLeg} pose={pose.nearLeg} round={roundAnkles} tint={legs} />
       {/* trunk frame: y grows from hip toward the shoulder, front stays +x */}
@@ -372,12 +376,12 @@ export const Mannequin2D: React.FC<{
       {/* shorts: waist and near leg are lit as one garment */}
       <g filter={VOL}>
         <Bone p={pose.hip} deg={pose.nearLeg.thigh}>
-          <path d={SHORTS_LEG} fill={C.shorts} />
-          <path d={SHORTS_HEM} fill="none" stroke="#4A525D" strokeWidth={2} />
+          {bare ? <path d={ART.thigh} fill={C.body} /> : <><path d={SHORTS_LEG} fill={C.shorts} /><path d={SHORTS_HEM} fill="none" stroke="#4A525D" strokeWidth={2} /></>}
         </Bone>
         <g transform={`translate(${pose.hip.x} ${pose.hip.y}) rotate(${180 - up}) scale(1 -1)`}>
-          <path d={PELVIS} fill={C.shorts} />
-          <path d={WAISTBAND} fill="#3A414B" />
+          {bare ? <linearGradient id="m2d-bare" gradientUnits="userSpaceOnUse" x1={0} y1={26} x2={0} y2={60}><stop offset="0" stopColor={C.body} /><stop offset="1" stopColor={C.body} stopOpacity={0} /></linearGradient> : null}
+          <path d={bare ? PELVIS_BARE : PELVIS} fill={bare ? 'url(#m2d-bare)' : C.shorts} />
+          {bare ? null : <path d={WAISTBAND} fill="#3A414B" />}
         </g>
       </g>
       {quads ? <Bone p={pose.hip} deg={pose.nearLeg.thigh}>{quads.near}</Bone> : null}

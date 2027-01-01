@@ -5,7 +5,8 @@ import {BarDefs} from '../curls/Columns';
 import {FlatDefs} from '../curls/flat/Figures';
 import {env, pr} from '../kit';
 import {PressDefs} from '../rest-pause/LegPress';
-import {SquatFront, SquatSide, frontCentre, squat, type Muscle} from './Squat';
+import {SquatFront, hipHeight} from './Front';
+import {SquatSide, squat, type Muscle} from './Squat';
 
 /**
  * Half or full squat, no text, no voice. Kubo et al. 2019, Eur J Appl Physiol
@@ -75,18 +76,31 @@ const Pair: React.FC<{t: number}> = ({t}) => {
 const WIN = {x: [70, 520], y: 722, w: 410, h: 452};
 const BASE = 1490;
 const PX = 38; // px per percent, from zero, the same in every scene
-const LOOKS: {muscle: Muscle; n: number; values: [number, number]}[] = [
+const LOOKS: {muscle: Muscle | 'adductors'; n: number; values: [number, number]}[] = [
   {muscle: 'quads', n: 4, values: [4.6, 4.9]},
   {muscle: 'glutes', n: 5, values: [2.2, 6.7]},
   {muscle: 'adductors', n: 6, values: [2.7, 6.2]},
 ];
-const Close: React.FC<{t: number; muscle: Muscle; i: number}> = ({t, muscle, i}) => {
+const Close: React.FC<{t: number; muscle: Muscle | 'adductors'; i: number}> = ({t, muscle, i}) => {
   const knee = kneeAt(i, t);
-  if (muscle === 'adductors') return <g transform={`scale(1.17) translate(0 ${-frontCentre(knee).y})`}><SquatFront knee={knee} muscle={muscle} /></g>;
+  if (muscle === 'adductors') {
+    // both windows share one floor line; they rise together when the higher hips would leave the picture
+    const z = 1.38;
+    const up = Math.max(0, hipHeight(kneeAt(0, t)) + 34 - (WIN.h - 24) / z);
+    const floor = WIN.h / 2 - 15 + up * z;
+    return (
+      <g transform={`translate(0 ${floor}) scale(${z})`}>
+        <ellipse cx={0} cy={4} rx={190} ry={13} fill="url(#sqPool)" />
+        <path d="M-220 0 H220" stroke="#3F8A5F" strokeOpacity={0.5} strokeWidth={1.5} />
+        <SquatFront knee={knee} />
+      </g>
+    );
+  }
   // the window stays with the muscle
   const s = squat(knee);
-  const c = muscle === 'quads' ? along(s.hip, s.thigh, 92, 6) : along(s.hip, -100 - s.lean * 0.5, 12);
-  const z = muscle === 'quads' ? 1.5 : 1.75;
+  const c = muscle === 'quads' ? along(s.hip, s.thigh, 84 + 22 * Math.min(1, knee / 80), 4) : along(s.hip, (s.thigh - 90 - 82 - s.lean) / 2 + 30, 26);
+  if (muscle === 'glutes') { c.x += 23; c.y -= 30 - 16 * Math.max(0, 1 - knee / 70); }
+  const z = muscle === 'quads' ? 1.95 : 2.7;
   return <g transform={`scale(${-z} ${z}) translate(${-c.x} ${-c.y})`}><SquatSide knee={knee} muscle={muscle} /></g>;
 };
 const Look: React.FC<{t: number; q: (typeof LOOKS)[number]}> = ({t, q}) => {
