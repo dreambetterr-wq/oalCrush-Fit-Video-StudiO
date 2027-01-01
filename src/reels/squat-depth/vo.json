@@ -102,33 +102,33 @@
   {
    "id": 3,
    "file": "audio/reel-squat-depth/vo-03.wav",
-   "text": "One study, 17 untrained men.",
-   "duration": 2.57,
+   "text": "They tested 17 untrained men.",
+   "duration": 2.11,
    "words": [
     {
-     "text": "One",
+     "text": "They",
      "start": 0.0,
-     "end": 0.247
+     "end": 0.098
     },
     {
-     "text": "study,",
-     "start": 0.247,
-     "end": 0.945
+     "text": "tested",
+     "start": 0.098,
+     "end": 0.515
     },
     {
      "text": "17",
-     "start": 0.945,
-     "end": 1.593
+     "start": 0.515,
+     "end": 1.14
     },
     {
      "text": "untrained",
-     "start": 1.593,
-     "end": 2.114
+     "start": 1.14,
+     "end": 1.661
     },
     {
      "text": "men.",
-     "start": 2.114,
-     "end": 2.484
+     "start": 1.661,
+     "end": 2.031
     }
    ]
   },
