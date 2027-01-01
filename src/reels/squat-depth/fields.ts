@@ -14,7 +14,7 @@ type Surface = (u: number, v: number) => P2;
 const quad = (a: P2, b: P2, c: P2, k: number): P2 => ({x: (1 - k) ** 2 * a.x + 2 * k * (1 - k) * b.x + k * k * c.x, y: (1 - k) ** 2 * a.y + 2 * k * (1 - k) * b.y + k * k * c.y});
 
 /** side view, measured from the middle of the sheet: gluteAt(s) */
-export const gluteAt = (knee: number): P2 => { const s = squat(knee); return along(s.hip, (s.thigh - 90 - 84 - s.lean) / 2, 18); };
+export const gluteAt = (knee: number, hinge = 0): P2 => { const s = squat(knee, hinge); return along(s.hip, (s.thigh - 90 - 84 - s.lean) / 2, 18); };
 export const gluteField = (knee: number): Surface => {
   const s = squat(knee);
   const femur = (x: number, y: number) => along(s.hip, s.thigh, y, x);
@@ -90,5 +90,21 @@ export const adductorField = (knee: number): Surface => {
     const e = thigh(lerp(0.36, 0.95, k), lerp(lerp(-0.25, -0.45, open), 0.78, k));
     const c = thigh(lerp(0.2, 0.45, k), lerp(lerp(0.1, -0.2, open), 1.15, k));
     return quad(o, c, e, u);
+  };
+};
+
+/** standing: groin to just above the knee, on the inner side of the thigh */
+export const adductorStandAt = (f: FrontState): P2 => { const l = f.legs[1]; return FRONT.project(mix(l.hip, l.knee, 0.5)); };
+export const adductorStandField = (knee: number): Surface => {
+  const {body, legs} = frontState(knee);
+  const l = legs[1];
+  const [h, k2] = [FRONT.project(l.hip), FRONT.project(l.knee)];
+  const len = Math.hypot(k2.x - h.x, k2.y - h.y) || 1;
+  const ax = {x: (k2.x - h.x) / len, y: (k2.y - h.y) / len};
+  const thigh = (u: number, side: number): P2 => { const r = (thighR(u) / CM) * side; return {x: lerp(h.x, k2.x, u) - ax.y * r, y: lerp(h.y, k2.y, u) + ax.x * r}; };
+  return (u, v) => {
+    const k = (v + 1) / 2;
+    const o = FRONT.project(body(lerp(1.5, -6.5, k), lerp(9.2, 7, k), lerp(4.6, 2, k)));
+    return quad(o, thigh(lerp(0.3, 0.5, k), lerp(-0.28, 1.04, k)), thigh(lerp(0.74, 0.97, k), lerp(-0.2, 0.9, k)), u);
   };
 };

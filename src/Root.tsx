@@ -1,4 +1,5 @@
 import {SquatDepth, SQUAT_DEPTH_FRAMES} from './reels/squat-depth/SquatDepth';
+import {SQUAT_FILM_FRAMES, SquatFilm} from './reels/squat-depth/SquatFilm';
 import {RestPauseB, REST_PAUSE_B_FRAMES} from './reels/rest-pause/RestPauseB';
 import {HeavyLight, HEAVY_LIGHT_FRAMES} from './reels/heavy-light/HeavyLight';
 import {RestPause, REST_PAUSE_FRAMES} from './reels/rest-pause/RestPause';
@@ -70,6 +71,7 @@ export const Root: React.FC = () => (
       <Composition id="heavy-light-clean" component={HeavyLight} durationInFrames={HEAVY_LIGHT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="rest-pause-b-clean" component={RestPauseB} durationInFrames={REST_PAUSE_B_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="squat-depth-clean" component={SquatDepth} durationInFrames={SQUAT_DEPTH_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="squat-depth-final" component={SquatFilm} durationInFrames={SQUAT_FILM_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="curls-stills" component={CurlsStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="curls-work" component={CurlsWork} durationInFrames={5} fps={30} width={1080} height={1920} />
       <Composition id="chest-test" component={ChestTest} durationInFrames={180} fps={30} width={1080} height={1920} />

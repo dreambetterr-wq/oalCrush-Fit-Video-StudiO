@@ -19,8 +19,10 @@ export const Quad: React.FC<{red: number; pulse: number}> = ({red, pulse}) =>
 
 /** sheets with one picture per knee angle: the muscle bends and stretches with the squat */
 export const SHEET = {from: 6, to: 141, n: 56, cols: 8, box: 168};
-export const GlowSheet: React.FC<{name: 'glute' | 'adductor'; knee: number; pulse: number}> = ({name, knee, pulse}) => {
-  const {from, to, n, cols, box} = SHEET;
+/** the whole inner thigh of somebody who stands with soft knees */
+export const STAND = {from: 4, to: 18, n: 8, cols: 4, box: 228};
+export const GlowSheet: React.FC<{name: 'glute' | 'adductor' | 'adductor-stand'; knee: number; pulse: number}> = ({name, knee, pulse}) => {
+  const {from, to, n, cols, box} = name === 'adductor-stand' ? STAND : SHEET;
   const f = Math.min(n - 1.001, Math.max(0, ((knee - from) / (to - from)) * (n - 1)));
   const i = Math.floor(f);
   const rows = Math.ceil(n / cols);
@@ -36,6 +38,6 @@ export const GlowSheet: React.FC<{name: 'glute' | 'adductor'; knee: number; puls
 export const useGlowTextures = () => {
   const [handle] = useState(() => delayRender('muscle textures'));
   useEffect(() => {
-    Promise.all(['quad', 'glute', 'adductor'].map((n) => { const im = new Image(); im.src = staticFile(`textures/${n}.webp`); return im.decode(); })).then(() => continueRender(handle));
+    Promise.all(['quad', 'glute', 'adductor', 'adductor-stand'].map((n) => { const im = new Image(); im.src = staticFile(`textures/${n}.webp`); return im.decode(); })).then(() => continueRender(handle));
   }, [handle]);
 };

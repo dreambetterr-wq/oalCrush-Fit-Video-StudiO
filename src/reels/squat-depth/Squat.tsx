@@ -23,8 +23,9 @@ const shinLean = (knee: number) => (knee < 90 ? lerp(7, 28, Math.sin(knee * rad)
 const barAt = (hip: P2, lean: number): P2 => ({x: hip.x + Math.sin(lean * rad) * BAR.y + Math.cos(lean * rad) * BAR.x, y: hip.y - Math.cos(lean * rad) * BAR.y + Math.sin(lean * rad) * BAR.x});
 
 export type SquatState = {pose: Pose2D; bar: P2; hip: P2; thigh: number; shin: number; lean: number};
-export const squat = (knee: number): SquatState => {
-  const s = shinLean(knee);
+/** hinge: the shin is this many degrees ahead (+) or behind (-): hips first on the way down, knees first out of the bottom */
+export const squat = (knee: number, hinge = 0): SquatState => {
+  const s = shinLean(knee) + hinge;
   const thigh = knee - s;
   const k: P2 = {x: ANKLE.x + Math.sin(s * rad) * SHIN, y: ANKLE.y - Math.cos(s * rad) * SHIN};
   const hip: P2 = {x: k.x - Math.sin(thigh * rad) * THIGH, y: k.y - Math.cos(thigh * rad) * THIGH};
@@ -50,10 +51,10 @@ export const squat = (knee: number): SquatState => {
 const FRONT_LEG = 'M-48 106 C-52 86 -54 66 -53 44 C-30 20 8 8 50 6 C53 34 52 70 47 104 C22 115 -18 116 -48 106 Z';
 
 export type Muscle = 'quads' | 'glutes';
-export const SquatSide: React.FC<{knee: number; muscle?: Muscle; pulse?: number; on?: number}> = ({knee, muscle, pulse = 0, on = 1}) => {
-  const s = squat(knee);
+export const SquatSide: React.FC<{knee: number; muscle?: Muscle; pulse?: number; on?: number; hinge?: number}> = ({knee, muscle, pulse = 0, on = 1, hinge = 0}) => {
+  const s = squat(knee, hinge);
   const j = solve(s.pose);
-  const seat = gluteAt(knee);
+  const seat = gluteAt(knee, hinge);
   const fold = Math.min(1, Math.max(0, (knee - 62) / 30));
   return (
     <g>
@@ -66,7 +67,7 @@ export const SquatSide: React.FC<{knee: number; muscle?: Muscle; pulse?: number;
         neck="M-25 -26 C-22 0 -21 16 -12 52 L22 52 C19 20 24 -4 34 -22 Z"
         hands={{near: <Fist p={j.near.wrist} deg={j.near.foreDeg} />, far: <g />}}
         quads={fold > 0 || muscle === 'quads' ? {near: <>{fold > 0 ? <g filter="url(#m2d-vol)" opacity={fold}><path d={FRONT_LEG} fill={C.shorts} /><path d={SHORTS_HEM} fill="none" stroke="#4A525D" strokeWidth={2} /></g> : null}{muscle === 'quads' ? <Quad red={on} pulse={pulse} /> : null}</>, far: null} : undefined}
-        held={muscle === 'glutes' ? <g transform={`translate(${seat.x} ${seat.y})`} opacity={on}><GlowSheet name="glute" knee={knee} pulse={pulse} /></g> : undefined}
+        held={muscle === 'glutes' ? <g transform={`translate(${seat.x} ${seat.y}) rotate(${hinge * 0.5})`} opacity={on}><GlowSheet name="glute" knee={knee} pulse={pulse} /></g> : undefined}
       />
       <Disc p={s.bar} r={60} />
     </g>

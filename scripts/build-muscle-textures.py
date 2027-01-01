@@ -346,7 +346,7 @@ def squat_sheet(kind, d):
     """One picture per knee angle on a sheet; d comes from scripts/build-squat-muscles.sh"""
     k = 3
     n, cols, size = d['n'], d['cols'], d['box'] * k
-    rgb, a = strip(kind)
+    rgb, a = strip(kind.split('-')[0])
     h, w = a.shape
     fu, fv = np.linspace(0, 40, h, dtype='f4'), np.linspace(0, 24, w, dtype='f4')
     iu, iv = np.minimum(fu.astype(int), 39), np.minimum(fv.astype(int), 23)
@@ -383,7 +383,7 @@ def squat_sheet(kind, d):
 if __name__ == '__main__' and '--squat' in sys.argv:
     grids = json.loads(Path(sys.argv[-1]).read_text())
     with ProcessPoolExecutor(2) as ex:
-        for j in [ex.submit(squat_sheet, q, grids) for q in ('glute', 'adductor')]:
+        for j in [ex.submit(squat_sheet, q, d) for q, d in (('glute', grids), ('adductor', grids), ('adductor-stand', grids['stand']))]:
             j.result()
 elif __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
