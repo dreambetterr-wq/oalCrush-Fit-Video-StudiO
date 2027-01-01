@@ -19,23 +19,26 @@ import {SquatSide, squat} from './Squat';
  */
 const FPS = 30;
 export const SQUAT_FILM_FRAMES = 45 * FPS;
+/** follows the Darija script: 0-4 hook, 4-11 experiment, 11-25 results, 25-35 limits, 35-45 conclusion and question */
 const CUE = {
-  which: 2.4, // "which builds more muscle?"
-  half: 4.5,
-  deep: 7.5,
-  study: 10.5,
-  mri: 12.8,
-  quads: 15,
-  quadBars: 16.9,
-  glutes: 22.5,
-  gluteBars: 24.6,
-  both: 25.6, // camera back to both
-  adductors: 30,
-  adductorBars: 31.9,
-  result: 36.3,
-  equal: 39.4,
-  brand: 42,
-  end: 45,
+  which: 2.2, // "or does a half squat give the same results?"
+  study: 4,
+  half: 6,
+  deep: 7.9,
+  weeks: 10,
+  mri: 11.3,
+  quads: 13.6,
+  quadBars: 15.2,
+  glutes: 18,
+  gluteBars: 19.1,
+  both: 19.9, // camera back to both
+  adductors: 21.4,
+  adductorBars: 22.6,
+  limit: 25,
+  rule: 30.2, // "one experiment, not a rule for everybody"
+  result: 35,
+  ask: 39.4,
+  brand: 42.6,
 };
 const GREEN = '#2FDB87', GREY = '#AEB8B3';
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -43,11 +46,13 @@ const soft = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * 
 const io = (t: number, a: number, b: number) => soft((t - a) / (b - a));
 
 // ── the rep ─────────────────────────────────────────────────────────────
-/** 3 s: controlled way down, short load at the bottom, stronger way up, breath at the top. Bottom at 0, 3, 6 ... */
+/** about 3 s: controlled way down, short load at the bottom, stronger way up, breath at the top. Deepest at these times */
 const REP = 3;
+const LOW = [0, 3.4, 6.9, 9.6, ...Array.from({length: 13}, (_, i) => 9.6 + 2.95 * (i + 1))];
+const phase = (t: number) => { const i = Math.max(1, LOW.findIndex((q) => t < q)); return ((t - LOW[i - 1]) / (LOW[i] - LOW[i - 1])) * REP; };
 const DEEP = [90, 140];
 const rep = (t: number) => {
-  const x = ((t % REP) + REP) % REP;
+  const x = phase(t);
   if (x < 1.15) { const k = (x - 0.07) / 1.08; return {d: 1 - soft(k), hinge: 3 * Math.sin(Math.PI * Math.min(1, Math.max(0, k))) ** 2 * (k < 0 ? 0 : 1) * -1}; }
   if (x < 1.5) return {d: 0, hinge: 0};
   const k = (x - 1.5) / 1.5;
@@ -55,7 +60,7 @@ const rep = (t: number) => {
 };
 export const bodyAt = (i: number, t: number) => {
   const {d, hinge} = rep(t);
-  const breath = 0.9 * Math.sin((2 * Math.PI * t) / REP) * (1 - d); // never frozen at the top
+  const breath = 0.9 * Math.sin((2 * Math.PI * phase(t)) / REP) * (1 - d); // never frozen at the top
   return {knee: lerp(7.5, DEEP[i], d) + breath, hinge: hinge * (i ? 1 : 0.7)};
 };
 
@@ -67,24 +72,29 @@ const CAM: Cam[] = [
   {t: 0, x: 104, y: -235, z: 1.72, sy: 1110},
   {t: 1.1, x: 42, y: -240, z: 1.27, sy: 1235},
   {t: 1.7, x: 42, y: -240, z: 1.28, sy: 1235},
-  {t: 3.1, x: 46, y: -235, z: 1.42, sy: 1235},
-  {t: 4.3, x: 30, y: -235, z: 1.33, sy: 1240},
-  {t: 5.2, x: -96, y: -230, z: 1.4, sy: 1245},
-  {t: 7.4, x: -90, y: -230, z: 1.43, sy: 1245},
-  {t: 8.2, x: 132, y: -230, z: 1.43, sy: 1245},
-  {t: 10.3, x: 138, y: -230, z: 1.46, sy: 1245},
-  {t: 11.3, x: 42, y: -240, z: 1.28, sy: 1235},
-  {t: 14.7, x: 42, y: -240, z: 1.34, sy: 1240},
-  {t: 16.3, x: 212, y: -205, z: 1.98, sy: 725},
-  {t: 22.2, x: 208, y: -200, z: 2.12, sy: 725},
-  {t: 23.5, x: 252, y: -190, z: 2.2, sy: 725},
-  {t: 25.5, x: 254, y: -190, z: 2.26, sy: 725},
-  {t: 27, x: 42, y: -215, z: 1.3, sy: 800},
-  {t: 30, x: 42, y: -215, z: 1.34, sy: 800},
-  {t: 36.2, x: 42, y: -230, z: 1.24, sy: 832},
-  {t: 37.4, x: 42, y: -230, z: 0.79, sy: 943},
-  {t: 42, x: 42, y: -230, z: 0.82, sy: 940},
-  {t: 45, x: 42, y: -230, z: 0.86, sy: 928},
+  {t: 3.2, x: 46, y: -235, z: 1.42, sy: 1235},
+  {t: 4.4, x: 42, y: -240, z: 1.27, sy: 1235},
+  {t: 5.7, x: 42, y: -240, z: 1.3, sy: 1235},
+  {t: 6.5, x: -96, y: -230, z: 1.4, sy: 1245},
+  {t: 7.8, x: -90, y: -230, z: 1.43, sy: 1245},
+  {t: 8.6, x: 132, y: -230, z: 1.43, sy: 1245},
+  {t: 9.9, x: 138, y: -230, z: 1.46, sy: 1245},
+  {t: 10.8, x: 42, y: -240, z: 1.28, sy: 1235},
+  {t: 13.4, x: 42, y: -240, z: 1.34, sy: 1240},
+  {t: 14.8, x: 212, y: -205, z: 1.98, sy: 725},
+  {t: 17.8, x: 208, y: -200, z: 2.12, sy: 725},
+  {t: 18.7, x: 252, y: -190, z: 2.2, sy: 725},
+  {t: 19.8, x: 254, y: -190, z: 2.24, sy: 725},
+  {t: 21, x: 42, y: -215, z: 1.3, sy: 800},
+  {t: 24.9, x: 42, y: -230, z: 1.1, sy: 870},
+  {t: 26.2, x: 42, y: -230, z: 0.79, sy: 943},
+  {t: 30.2, x: 42, y: -230, z: 0.83, sy: 940},
+  {t: 35, x: 42, y: -230, z: 0.79, sy: 943},
+  {t: 39.2, x: 42, y: -230, z: 0.83, sy: 940},
+  {t: 40.5, x: 42, y: -230, z: 1.22, sy: 1195},
+  {t: 42.4, x: 42, y: -230, z: 1.27, sy: 1195},
+  {t: 43.6, x: 42, y: -230, z: 0.86, sy: 928},
+  {t: 45, x: 42, y: -230, z: 0.84, sy: 930},
 ];
 const camAt = (t: number): Cam => {
   const i = Math.max(1, CAM.findIndex((c) => t < c.t) < 0 ? CAM.length - 1 : CAM.findIndex((c) => t < c.t));
@@ -143,16 +153,16 @@ const Measure: React.FC<{i: number; t: number; k: number}> = ({i, t, k}) => {
 
 const Side: React.FC<{t: number}> = ({t}) => {
   const c = camAt(t);
-  const quads = env(t, CUE.quads + 0.9, CUE.glutes + 0.25, 0.6, 0.4);
+  const quads = env(t, CUE.quads + 0.6, CUE.glutes + 0.25, 0.6, 0.4);
   const glutes = env(t, CUE.glutes + 0.3, CUE.adductors + 0.6, 0.6, 0.1);
   const pulse = 0.3 + 0.3 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.5));
   const dim = [
-    Math.max(0.62 * env(t, CUE.deep, CUE.study + 0.3, 0.5, 0.5), 0.8 * env(t, CUE.quads + 0.2, CUE.both + 0.7, 0.8, 0.8)),
+    Math.max(0.62 * env(t, CUE.deep, CUE.weeks + 0.3, 0.5, 0.5), 0.8 * env(t, CUE.quads + 0.2, CUE.both + 0.7, 0.8, 0.8)),
     0.62 * env(t, CUE.half, CUE.deep + 0.2, 0.5, 0.5),
   ];
-  const ang = [env(t, CUE.half + 0.3, CUE.deep + 0.1), env(t, CUE.deep + 0.3, CUE.study + 0.1)];
-  const scan = env(t, CUE.study + 1, CUE.quads, 0.4, 0.5);
-  const sy = -215 + 130 * Math.cos(((t - CUE.study - 1) * 2 * Math.PI) / 3.2);
+  const ang = [env(t, CUE.half + 0.3, CUE.deep + 0.1), env(t, CUE.deep + 0.3, CUE.weeks + 0.1)];
+  const scan = env(t, CUE.mri, CUE.quads + 0.2, 0.4, 0.5);
+  const sy = -215 + 130 * Math.cos(((t - CUE.mri) * 2 * Math.PI) / 3.2);
   return (
     <>
       <Gym c={c} />
@@ -167,6 +177,7 @@ const Side: React.FC<{t: number}> = ({t}) => {
               <g style={{filter: `brightness(${(0.999 - 0.72 * dim[i]).toFixed(3)})`}}>
                 <g transform="scale(-1 1)"><SquatSide {...b} muscle={on > 0.01 ? 'quads' : g > 0.01 ? 'glutes' : undefined} on={on > 0.01 ? on : g} pulse={pulse} /></g>
               </g>
+              <text x={-20} y={50} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={48} letterSpacing={1.5} fill={i ? GREEN : '#E6ECE9'} opacity={env(t, CUE.ask + 0.7, CUE.brand + 0.1)}>{i ? 'DEEP' : 'HALF'}</text>
               <Measure i={i} t={t} k={ang[i]} />
             </g>
           );
@@ -184,7 +195,7 @@ const Side: React.FC<{t: number}> = ({t}) => {
 
 /** adductors: one athlete from the front, standing; only the knees give a little */
 const FrontStage: React.FC<{t: number}> = ({t}) => {
-  const z = lerp(1.33, 1.36, io(t, CUE.adductors, CUE.result + 0.4));
+  const z = lerp(1.33, 1.36, io(t, CUE.adductors, CUE.limit + 0.4));
   const c: Cam = {t, x: 0, y: 0, z, sy: 1092};
   const knee = 9.5 - 5 * Math.cos((2 * Math.PI * (t - CUE.adductors)) / 3.2); // 4.5 to 14.5 degrees
   const pulse = 0.45 + 0.25 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.6));
@@ -217,7 +228,7 @@ const Row: React.FC<{t: number; from: number; at: number; y: number; name: strin
 const LOOKS = [
   {name: 'QUADRICEPS', part: 'FRONT OF THE THIGH', from: CUE.quads + 0.2, to: CUE.glutes, at: CUE.quadBars, deep: 4.9, half: 4.6},
   {name: 'GLUTEUS MAXIMUS', part: 'BACK OF THE HIP', from: CUE.glutes + 0.1, to: CUE.adductors - 0.1, at: CUE.gluteBars, deep: 6.7, half: 2.2},
-  {name: 'ADDUCTORS', part: 'INNER THIGH', from: CUE.adductors - 0.02, to: CUE.result, at: CUE.adductorBars, deep: 6.2, half: 2.7},
+  {name: 'ADDUCTORS', part: 'INNER THIGH', from: CUE.adductors - 0.02, to: CUE.limit - 0.1, at: CUE.adductorBars, deep: 6.2, half: 2.7},
 ];
 const Look: React.FC<{t: number; q: (typeof LOOKS)[number]}> = ({t, q}) => {
   const k = env(t, q.from, q.to + 0.1, 0.35, 0.25);
@@ -236,7 +247,7 @@ const Look: React.FC<{t: number; q: (typeof LOOKS)[number]}> = ({t, q}) => {
   );
 };
 const Summary: React.FC<{t: number}> = ({t}) => {
-  const k = env(t, CUE.result + 0.3, CUE.brand + 0.2, 0.4, 0.35);
+  const k = env(t, CUE.result + 0.3, CUE.ask + 0.15, 0.4, 0.3);
   if (k <= 0.001) return null;
   const S = 62;
   return (
@@ -244,9 +255,8 @@ const Summary: React.FC<{t: number}> = ({t}) => {
       {[LOOKS[1], LOOKS[2], LOOKS[0]].map((q, n) => {
         const at = CUE.result + 0.6 + 0.3 * n;
         const g = pr(t, at, at + 0.8);
-        const back = n === 2 ? 0.55 * (1 - io(t, CUE.equal - 0.1, CUE.equal + 0.3)) : 0.55 * io(t, CUE.equal - 0.1, CUE.equal + 0.3);
         return (
-          <div key={q.name} style={{position: 'absolute', left: 0, top: 1136 + n * 118, opacity: pr(t, at - 0.2, at + 0.1) * (1 - back)}}>
+          <div key={q.name} style={{position: 'absolute', left: 0, top: 1136 + n * 118, opacity: pr(t, at - 0.2, at + 0.1)}}>
             <div style={{...T, left: 80, top: 25, fontWeight: 800, fontSize: 50}}>{n === 0 ? 'GLUTES' : q.name}</div>
             {[q.deep, q.half].map((v, i) => (
               <React.Fragment key={i}>
@@ -261,16 +271,37 @@ const Summary: React.FC<{t: number}> = ({t}) => {
   );
 };
 
+/** how small the study is: every man, every week */
+const MAN = 'M0 -39 a8.5 8.5 0 1 0 0.01 0 Z M-12 -18 H12 C17 -18 18 -14 18 -10 V12 H12 V-6 H10.5 V39 H2 V14 H-2 V39 H-10.5 V-6 H-12 V12 H-18 V-10 C-18 -14 -17 -18 -12 -18 Z';
+const Limits: React.FC<{t: number}> = ({t}) => {
+  const k = env(t, CUE.limit + 0.3, CUE.result + 0.15, 0.4, 0.3);
+  if (k <= 0.001) return null;
+  return (
+    <div style={{position: 'absolute', inset: 0, opacity: k}}>
+      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+        {Array.from({length: 17}, (_, i) => { const q = pr(t, CUE.limit + 0.6 + 0.09 * i, CUE.limit + 0.9 + 0.09 * i); return <path key={i} d={MAN} transform={`translate(${104 + i * 51.4} ${1200 + 14 * (1 - q)}) scale(1.16)`} fill={i < 8 ? GREEN : GREY} opacity={q} />; })}
+        {Array.from({length: 10}, (_, i) => { const q = pr(t, CUE.limit + 2.9 + 0.13 * i, CUE.limit + 3.2 + 0.13 * i); return <g key={i}><rect x={80 + i * 88.4} y={1366} width={78} height={40} rx={8} fill="#fff" opacity={0.08} /><rect x={80 + i * 88.4} y={1366} width={78 * q} height={40} rx={8} fill="#E6ECE9" opacity={0.92} /></g>; })}
+      </svg>
+      <div style={{...T, left: 80, top: 1270, fontWeight: 800, fontSize: 42, letterSpacing: '0.03em', color: GREEN, opacity: pr(t, CUE.limit + 1.2, CUE.limit + 1.5)}}>8 DEEP SQUAT</div>
+      <div style={{...T, left: 492, top: 1270, fontWeight: 800, fontSize: 42, letterSpacing: '0.03em', color: GREY, opacity: pr(t, CUE.limit + 2, CUE.limit + 2.3)}}>9 HALF SQUAT</div>
+      <div style={{...T, left: 80, top: 1420, fontWeight: 800, fontSize: 42, letterSpacing: '0.03em', opacity: pr(t, CUE.limit + 3, CUE.limit + 3.3)}}>10 WEEKS, 2 DAYS A WEEK</div>
+    </div>
+  );
+};
+
 const TITLES: Title[] = [
   {from: 0, to: CUE.which, size: 150, rows: [[w('DEEP SQUAT', -1, GREEN)], [w('OR', -1), w('HALF', -1), w('SQUAT?', -1)]]},
-  {from: CUE.which, to: CUE.half, size: 150, rows: [[w('WHICH', CUE.which), w('BUILDS', CUE.which + 0.2)], [w('MORE', CUE.which + 0.5), w('MUSCLE?', CUE.which + 0.7, GREEN)]]},
-  {from: CUE.half, to: CUE.deep, size: 150, rows: [[w('HALF', CUE.half), w('SQUAT', CUE.half + 0.15)], [w('THIGHS STAY ABOVE PARALLEL', CUE.half + 0.7, '#DCE5E0', 64)]]},
-  {from: CUE.deep, to: CUE.study, size: 150, rows: [[w('DEEP', CUE.deep, GREEN), w('SQUAT', CUE.deep + 0.15, GREEN)], [w('HIPS GO BELOW THE KNEES', CUE.deep + 0.7, '#DCE5E0', 64)]]},
-  {from: CUE.study, to: CUE.mri, size: 150, rows: [[w('17', CUE.study, GREEN), w('MEN', CUE.study + 0.15)], [w('10', CUE.study + 0.7, GREEN), w('WEEKS', CUE.study + 0.85)], [w('FULL SQUAT GROUP VS HALF SQUAT GROUP', CUE.study + 1.2, '#DCE5E0', 46)]]},
+  {from: CUE.which, to: CUE.study, size: 150, rows: [[w('WHICH', CUE.which), w('BUILDS', CUE.which + 0.15)], [w('MORE', CUE.which + 0.35), w('MUSCLE?', CUE.which + 0.5, GREEN)]]},
+  {from: CUE.study, to: CUE.half, size: 150, rows: [[w('2019', CUE.study), w('STUDY', CUE.study + 0.15)], [w('17', CUE.study + 0.6, GREEN), w('MEN', CUE.study + 0.75)]]},
+  {from: CUE.half, to: CUE.deep, size: 150, rows: [[w('HALF', CUE.half), w('SQUAT', CUE.half + 0.15)], [w('THIGHS STAY ABOVE PARALLEL', CUE.half + 0.4, '#DCE5E0', 64)]]},
+  {from: CUE.deep, to: CUE.weeks, size: 150, rows: [[w('DEEP', CUE.deep, GREEN), w('SQUAT', CUE.deep + 0.15, GREEN)], [w('HIPS GO BELOW THE KNEES', CUE.deep + 0.4, '#DCE5E0', 64)]]},
+  {from: CUE.weeks, to: CUE.mri, size: 150, rows: [[w('10', CUE.weeks, GREEN), w('WEEKS', CUE.weeks + 0.1)], [w('2', CUE.weeks + 0.3, GREEN, 110), w('DAYS A WEEK', CUE.weeks + 0.4, undefined, 110)]]},
   {from: CUE.mri, to: CUE.quads + 0.2, size: 130, rows: [[w('MUSCLE', CUE.mri), w('VOLUME', CUE.mri + 0.2)], [w('MEASURED', CUE.mri + 0.5), w('BY', CUE.mri + 0.65), w('MRI', CUE.mri + 0.8, GREEN)]]},
-  {from: CUE.result + 0.1, to: CUE.equal, size: 132, rows: [[w('DEEPER', CUE.result + 0.15, GREEN), w('SQUAT:', CUE.result + 0.3)], [w('MORE', CUE.result + 0.7, undefined, 86), w('GLUTES', CUE.result + 0.85, undefined, 86), w('+', CUE.result + 1, undefined, 86), w('ADDUCTORS', CUE.result + 1.1, undefined, 86)]]},
-  {from: CUE.equal, to: CUE.brand, size: 132, rows: [[w('QUADRICEPS:', CUE.equal)], [w('ALMOST', CUE.equal + 0.4, undefined, 110), w('THE', CUE.equal + 0.55, undefined, 110), w('SAME', CUE.equal + 0.7, undefined, 110)]]},
-  {from: CUE.brand, to: 99, size: 108, rows: [[w('TRAIN', CUE.brand + 0.1), w('SMARTER.', CUE.brand + 0.25)], [w('UNDERSTAND', CUE.brand + 0.7, GREEN), w('BETTER.', CUE.brand + 0.9, GREEN)]]},
+  {from: CUE.limit + 0.15, to: CUE.rule, size: 132, rows: [[w('ONLY', CUE.limit + 0.2), w('17', CUE.limit + 0.4, GREEN), w('MEN', CUE.limit + 0.5)], [w('ONLY', CUE.limit + 2.7, undefined, 110), w('10', CUE.limit + 2.85, GREEN, 110), w('WEEKS', CUE.limit + 3, undefined, 110)]]},
+  {from: CUE.rule, to: CUE.result, size: 132, rows: [[w('ONE', CUE.rule), w('EXPERIMENT', CUE.rule + 0.2)], [w('NOT A RULE', CUE.rule + 1, GREEN, 86), w('FOR EVERYONE', CUE.rule + 1.3, undefined, 86)]]},
+  {from: CUE.result, to: CUE.ask, size: 132, rows: [[w('SQUAT', CUE.result + 0.1), w('DEPTH', CUE.result + 0.25, GREEN)], [w('CAN CHANGE', CUE.result + 0.7, undefined, 78), w('MUSCLE GROWTH', CUE.result + 1, undefined, 78)]]},
+  {from: CUE.ask, to: CUE.brand, size: 150, rows: [[w('DEEP', CUE.ask, GREEN), w('OR', CUE.ask + 0.2), w('HALF?', CUE.ask + 0.35)], [w('TELL US', CUE.ask + 0.9, undefined, 92), w('IN THE COMMENTS', CUE.ask + 1.1, undefined, 92)]]},
+  {from: CUE.brand, to: 99, size: 138, rows: [[w('TRAIN', CUE.brand + 0.1), w('SMARTER.', CUE.brand + 0.3, GREEN)]]},
 ];
 
 /** crossfade between the side stage and the front stage */
@@ -279,8 +310,8 @@ export const SquatFilm: React.FC = () => {
   useGlowTextures();
   const t = useCurrentFrame() / FPS;
   const cross = (c: number) => Math.min(1, Math.max(0, (t - c) / FADE + 0.5));
-  const front = cross(CUE.adductors) - cross(CUE.result); // 0 side, 1 front
-  const chart = Math.max(env(t, CUE.quads + 0.2, 99, 0.9, 0.5));
+  const front = cross(CUE.adductors) - cross(CUE.limit); // 0 side, 1 front
+  const chart = Math.max(env(t, CUE.quads + 0.2, CUE.ask + 0.4, 0.9, 0.8), io(t, CUE.brand - 0.1, CUE.brand + 0.8));
   return (
     <AbsoluteFill style={{backgroundColor: '#030504'}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
@@ -300,14 +331,15 @@ export const SquatFilm: React.FC = () => {
         <Defs />
         {front < 1 ? <Side t={t} /> : null}
         {front > 0 ? <g opacity={front}><FrontStage t={t} /></g> : null}
-        <rect width={1080} height={lerp(470, 550, chart) - 75 * front - 70 * io(t, CUE.result, CUE.result + 0.8)} fill="url(#sfTop)" />
+        <rect width={1080} height={lerp(470, 550, chart) - 75 * front - 70 * io(t, CUE.limit, CUE.limit + 0.8)} fill="url(#sfTop)" />
         <rect y={1080} width={1080} height={840} fill="url(#sfLow)" opacity={chart} />
       </svg>
       <Titles t={t} list={TITLES} />
       {LOOKS.map((q) => <Look key={q.name} t={t} q={q} />)}
+      <Limits t={t} />
       <Summary t={t} />
       {t > CUE.brand ? <Logo x={540} y={1335} k={pr(t, CUE.brand + 0.3, CUE.brand + 1.6, 'none')} scale={0.72} /> : null}
-      <div style={{...T, left: 0, width: 1080, textAlign: 'center', top: 1504, fontWeight: 600, fontSize: 30, color: 'rgba(220,229,224,0.72)', opacity: env(t, CUE.quads + 0.6, CUE.brand + 0.2, 0.4, 0.3)}}>Kubo et al., 2019 · Eur J Appl Physiol</div>
+      <div style={{...T, left: 0, width: 1080, textAlign: 'center', top: 1504, fontWeight: 600, fontSize: 30, color: 'rgba(220,229,224,0.72)', opacity: env(t, CUE.quads + 0.6, CUE.ask + 0.2, 0.4, 0.3)}}>Kubo et al., 2019 · Eur J Appl Physiol</div>
     </AbsoluteFill>
   );
 };
