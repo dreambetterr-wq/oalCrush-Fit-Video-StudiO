@@ -75,22 +75,22 @@ const CAM: Cam[] = [
   {t: 3.2, x: 46, y: -235, z: 1.42, sy: 1235},
   {t: 4.4, x: 42, y: -240, z: 1.27, sy: 1235},
   {t: 5.7, x: 42, y: -240, z: 1.3, sy: 1235},
-  {t: 6.5, x: -96, y: -230, z: 1.4, sy: 1245},
-  {t: 7.8, x: -90, y: -230, z: 1.43, sy: 1245},
-  {t: 8.6, x: 132, y: -230, z: 1.43, sy: 1245},
-  {t: 9.9, x: 138, y: -230, z: 1.46, sy: 1245},
+  {t: 6.5, x: -96, y: -230, z: 1.31, sy: 1256},
+  {t: 7.8, x: -90, y: -230, z: 1.33, sy: 1256},
+  {t: 8.6, x: 132, y: -230, z: 1.33, sy: 1256},
+  {t: 9.9, x: 138, y: -230, z: 1.35, sy: 1256},
   {t: 10.8, x: 42, y: -240, z: 1.28, sy: 1235},
-  {t: 13.4, x: 42, y: -240, z: 1.34, sy: 1240},
+  {t: 13.4, x: 42, y: -240, z: 1.29, sy: 1242},
   {t: 14.8, x: 212, y: -205, z: 1.98, sy: 725},
   {t: 17.8, x: 208, y: -200, z: 2.12, sy: 725},
   {t: 18.7, x: 252, y: -190, z: 2.2, sy: 725},
   {t: 19.8, x: 254, y: -190, z: 2.24, sy: 725},
   {t: 21, x: 42, y: -215, z: 1.3, sy: 800},
   {t: 24.9, x: 42, y: -230, z: 1.1, sy: 870},
-  {t: 26.2, x: 42, y: -230, z: 0.79, sy: 943},
-  {t: 30.2, x: 42, y: -230, z: 0.83, sy: 940},
-  {t: 35, x: 42, y: -230, z: 0.79, sy: 943},
-  {t: 39.2, x: 42, y: -230, z: 0.83, sy: 940},
+  {t: 26.2, x: 42, y: -230, z: 0.77, sy: 949},
+  {t: 30.2, x: 42, y: -230, z: 0.8, sy: 946},
+  {t: 35, x: 42, y: -230, z: 0.77, sy: 949},
+  {t: 39.2, x: 42, y: -230, z: 0.8, sy: 946},
   {t: 40.5, x: 42, y: -230, z: 1.22, sy: 1195},
   {t: 42.4, x: 42, y: -230, z: 1.27, sy: 1195},
   {t: 43.6, x: 42, y: -230, z: 0.86, sy: 928},
@@ -226,7 +226,7 @@ const Row: React.FC<{t: number; from: number; at: number; y: number; name: strin
   );
 };
 const LOOKS = [
-  {name: 'QUADRICEPS', part: 'FRONT OF THE THIGH', from: CUE.quads + 0.2, to: CUE.glutes, at: CUE.quadBars, deep: 4.9, half: 4.6},
+  {name: 'QUADRICEPS', part: 'FRONT OF THE THIGH', from: CUE.quads + 0.4, to: CUE.glutes, at: CUE.quadBars, deep: 4.9, half: 4.6},
   {name: 'GLUTEUS MAXIMUS', part: 'BACK OF THE HIP', from: CUE.glutes + 0.1, to: CUE.adductors - 0.1, at: CUE.gluteBars, deep: 6.7, half: 2.2},
   {name: 'ADDUCTORS', part: 'INNER THIGH', from: CUE.adductors - 0.02, to: CUE.limit - 0.1, at: CUE.adductorBars, deep: 6.2, half: 2.7},
 ];
@@ -311,7 +311,7 @@ export const SquatFilm: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   const cross = (c: number) => Math.min(1, Math.max(0, (t - c) / FADE + 0.5));
   const front = cross(CUE.adductors) - cross(CUE.limit); // 0 side, 1 front
-  const chart = Math.max(env(t, CUE.quads + 0.2, CUE.ask + 0.4, 0.9, 0.8), io(t, CUE.brand - 0.1, CUE.brand + 0.8));
+  const chart = Math.max(env(t, CUE.quads + 0.1, CUE.ask + 0.4, 0.45, 0.8), io(t, CUE.brand - 0.1, CUE.brand + 0.8));
   return (
     <AbsoluteFill style={{backgroundColor: '#030504'}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
