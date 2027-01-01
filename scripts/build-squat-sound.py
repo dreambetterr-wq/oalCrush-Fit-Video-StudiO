@@ -1,6 +1,6 @@
 """Voice, bed and effects for squat-depth-en-voice.mp4. Needs numpy.
 
-    python3 scripts/build-squat-sound.py out.wav
+    python3 scripts/build-squat-sound.py out.wav [--no-voice]
 
 The picture is fixed (CUE in src/reels/squat-depth/SquatFilm.tsx), so every
 line has a start time here. The bed is periodic: the loop has no seam.
@@ -59,7 +59,8 @@ for name, at, g in FX:
 for l, at, end in zip(json.loads(Path('src/reels/squat-depth/vo.json').read_text())['lines'], VOICE, WINDOW):
     last = at + l['duration']
     print(f"{at:6.2f} {last:6.2f} / {end:5.2f} {'' if last <= end else 'TOO LONG '}", ' '.join(f"{w['text']}@{at + w['start']:.1f}" for w in l['words']))
-    put(read('public/' + l['file']), at)
+    if '--no-voice' not in sys.argv:
+        put(read('public/' + l['file']), at)
 mix = np.tanh(mix * 1.25) / np.tanh(1.25) if np.abs(mix).max() > 1 else mix
 with wave.open(sys.argv[1], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype('<i2').tobytes())
