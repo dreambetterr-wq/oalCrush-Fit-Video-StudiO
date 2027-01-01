@@ -70,8 +70,9 @@ export const Root: React.FC = () => (
       <Composition id="rest-pause-clean" component={RestPause} defaultProps={{clean: true}} durationInFrames={REST_PAUSE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="heavy-light-clean" component={HeavyLight} durationInFrames={HEAVY_LIGHT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="rest-pause-b-clean" component={RestPauseB} durationInFrames={REST_PAUSE_B_FRAMES} fps={30} width={1080} height={1920} />
-      <Composition id="squat-depth-clean" component={SquatDepth} durationInFrames={SQUAT_DEPTH_FRAMES} fps={30} width={1080} height={1920} />
-      <Composition id="squat-depth-final" component={SquatFilm} durationInFrames={SQUAT_FILM_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="squat-depth-first" component={SquatDepth} durationInFrames={SQUAT_DEPTH_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="squat-depth-en" component={SquatFilm} durationInFrames={SQUAT_FILM_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="squat-depth-clean" component={SquatFilm} durationInFrames={SQUAT_FILM_FRAMES} fps={30} width={1080} height={1920} defaultProps={{words: false}} />
       <Composition id="curls-stills" component={CurlsStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="curls-work" component={CurlsWork} durationInFrames={5} fps={30} width={1080} height={1920} />
       <Composition id="chest-test" component={ChestTest} durationInFrames={180} fps={30} width={1080} height={1920} />
