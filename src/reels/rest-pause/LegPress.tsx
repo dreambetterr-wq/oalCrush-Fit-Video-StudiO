@@ -31,7 +31,7 @@ const edge = (m: number, a = 0, z = 1) => Array.from({length: 41}, (_, i) => {
 });
 const SHAPE = `M${edge(1).join('L')}L${edge(-1).reverse().join('L')}Z`;
 /** work: 0 resting .. 1 pushing */
-const Quad: React.FC<{work: number}> = ({work}) => (
+export const Quad: React.FC<{work: number}> = ({work}) => (
   <g>
     <path d={SHAPE} fill="#FF3B3B" stroke="#0A0C0F" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke" style={{filter: `brightness(${(0.8 + 0.2 * work).toFixed(3)})`}} />
     <g fill="none" stroke="#FFB0B0" strokeWidth={1.8} strokeLinecap="round" opacity={0.45 + 0.35 * work}>{[-0.6, -0.2, 0.2, 0.6].map((m) => <path key={m} d={`M${edge(m, 0.1, 0.9).join('L')}`} />)}</g>
@@ -44,7 +44,7 @@ export const PressDefs: React.FC = () => (
     <linearGradient id="lpFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7E8A84" /><stop offset="1" stopColor="#CBD4CF" /></linearGradient>
   </>
 );
-const Disc: React.FC<{p: P2; r: number}> = ({p, r}) => (
+export const Disc: React.FC<{p: P2; r: number}> = ({p, r}) => (
   <g transform={`translate(${p.x} ${p.y})`} stroke="#070A08">
     <circle r={r} fill="url(#lpPlate)" strokeWidth={3} />
     <circle r={r * 0.78} fill="url(#lpFace)" strokeWidth={2} strokeOpacity={0.55} />

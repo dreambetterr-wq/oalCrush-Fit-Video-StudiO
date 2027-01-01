@@ -81,6 +81,29 @@ export const ART = {
 const SHIN_ROUND = 'M-24 0 C-41 34 -42 74 -27 112 C-20 136 -17 158 -17 180 A16.5 16.5 0 0 0 16 180 C16 150 24 104 26 62 C27 34 27 16 25 0 A24 24 0 0 0 -24 0 Z';
 
 /**
+ * The same look without the light filter of the browser: Chromium drops that
+ * one when a figure is taller than about 700 px on screen. The light comes
+ * from the slope of the blurred silhouette, as the difference of two copies
+ * moved toward the light and away from it.
+ */
+export const MannequinDefsTall: React.FC = () => (
+  <>
+    {([['m2d-vol', 13, 5, 1.6], ['m2d-vol-s', 8, 3.4, 1.4]] as const).map(([id, blur, d, gain]) => (
+      <filter key={id} id={id} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation={blur} result="h" />
+        <feColorMatrix in="h" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1" result="g" />
+        <feOffset in="g" dx={0.47 * d} dy={-0.88 * d} result="a" />
+        <feColorMatrix in="h" values="0 0 0 -1 1  0 0 0 -1 1  0 0 0 -1 1  0 0 0 0 1" result="n" />
+        <feOffset in="n" dx={-0.47 * d} dy={0.88 * d} result="b" />
+        <feComposite in="a" in2="b" operator="arithmetic" k1={0} k2={gain} k3={gain} k4={0.9 - gain} result="lit" />
+        <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k1={0.9} k2={0.14} k3={0} k4={0} result="shaded" />
+        <feComposite in="shaded" in2="SourceAlpha" operator="in" />
+      </filter>
+    ))}
+  </>
+);
+
+/**
  * Studio lighting: the blurred silhouette of each body part is used as a
  * height map, so flat vector shapes get a rounded, lit volume. Render once
  * per <svg>, inside <defs>. Apply to un-rotated groups so that the light
