@@ -1,4 +1,5 @@
 import React from 'react';
+import {Quad} from '../../mannequin2d/GlowMuscle';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Mannequin2D, type P2, type Pose2D} from '../../mannequin2d/Mannequin2D';
 import {env, pr} from '../kit';
@@ -99,14 +100,6 @@ const camX = (t: number) =>
 const camY = (t: number) => (t < cut.mills || t >= cut.day2 ? 960 : kf(t, [[cut.flat, 960], [cut.flat + 0.7, 1042]]));
 
 // ── muscle on the thigh ─────────────────────────────────────────────────
-const Quad: React.FC<{red: number; pulse: number}> = ({red, pulse}) =>
-  red <= 0.01 ? null : (
-    <g opacity={red}>
-      <ellipse cx={4} cy={92} rx={44} ry={92} fill={RED} opacity={0.12 + 0.3 * pulse} filter="url(#glow)" />
-      <image href={staticFile('textures/quad.webp')} x={-50} y={0} width={100} height={200} style={{filter: `brightness(${1.02 + 0.34 * pulse}) saturate(${1 + 0.2 * pulse})`}} />
-    </g>
-  );
-
 const LEGS = '#CBD1D8';
 const Figure: React.FC<{at: {x: number; y: number; scale: number}; pose: Pose2D; red: number; pulse: number}> = ({at, pose, red, pulse}) => (
   <g transform={`translate(${at.x} ${at.y}) scale(${at.scale})`}>

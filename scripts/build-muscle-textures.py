@@ -8,6 +8,8 @@ field that is lit from the upper left, so the three scales share one light.
 """
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import json
+import sys
 import numpy as np
 from PIL import Image
 
@@ -313,7 +315,77 @@ def cell(seed):
     save(f'cell{seed}', rgb, 1 - step(0.955, 1.0, q))
 
 
-if __name__ == '__main__':
+def strip(kind, h=900, w=640):
+    """The same flesh as quad(), unrolled: fibres run down (u), v goes across. Returns rgb and alpha."""
+    rng = np.random.default_rng({'glute': 51, 'adductor': 52}[kind])
+    y, x = np.mgrid[0:h, 0:w].astype('f4')
+    U, V = y / h, x / w * 2 - 1
+    vv = V + noise(rng, h, w, 260, 70) * 0.03
+    grain = noise(rng, h, w, 150, 3.0)
+    heads = {'glute': [-1.2, 1.2], 'adductor': [-1.15, -0.4, 0.2, 1.15]}[kind]
+    rgb = np.broadcast_to(C('3A0C0F'), (h, w, 3)).astype('f4')
+    for a, b in zip(heads, heads[1:]):
+        u = (V - (a + b) / 2 - 0.03 * np.sin(3 * U + a)) / ((b - a) / 2)
+        m = 1 - step(0.9, 1.1, np.abs(u)) * 0.75
+        hw = (b - a) / 4 * w
+        dome = np.sqrt(np.clip(1 - np.abs(u) ** 2.2, 0, 1)) * hw * 0.5
+        ridge = sum(q * np.sqrt(np.abs(np.sin(np.pi * (vv * n + noise(rng, h, w, 300, 60) * 0.25) / 2)) + 0.02) for n, q in ((13, 6.5), (34, 2.4), (80, 0.9)))
+        d, s = light(dome + ridge, 34)
+        base = mix(np.broadcast_to(C('8A1416'), (h, w, 3)), C('E0463D'), step(-1.5, 1.7, grain * 0.7 + noise(rng, h, w, 240, 40) * 0.7))
+        ins = {'glute': 0.78, 'adductor': 0.84}[kind]
+        ten = np.maximum(step(ins, ins + 0.1, U + noise(rng, h, w, 120, 6) * 0.02 - 0.03 * np.abs(u)), (1 - step(0.05, 0.14, U + noise(rng, h, w, 120, 6) * 0.015)) * (kind == 'adductor'))
+        base = mix(base, C('E6DAC6') * 0.95, ten * 0.85)
+        col = base * (0.15 + 1.02 * d[..., None]) + s[..., None] * np.array([1, .86, .8]) * 0.36
+        rgb = mix(rgb, col, m)
+    # feathered on all sides, round corners
+    q = ((np.abs(2 * U - 1)) ** 5 + np.abs(V) ** 5) ** 0.2
+    return rgb * (0.5 + 0.5 * (1 - step(0.6, 0.95, q)))[..., None], 1 - step(0.68, 0.98, q)
+
+
+def squat_sheet(kind, d):
+    """One picture per knee angle on a sheet; d comes from scripts/build-squat-muscles.sh"""
+    k = 3
+    n, cols, size = d['n'], d['cols'], d['box'] * k
+    rgb, a = strip(kind)
+    h, w = a.shape
+    fu, fv = np.linspace(0, 40, h, dtype='f4'), np.linspace(0, 24, w, dtype='f4')
+    iu, iv = np.minimum(fu.astype(int), 39), np.minimum(fv.astype(int), 23)
+    ku, kv = (fu - iu)[:, None], (fv - iv)[None]
+    sheet = np.zeros((-(-n // cols) * size, cols * size, 4), 'f4')
+    def blur(im, s):
+        r = np.arange(-3 * s, 3 * s + 1); g = np.exp(-(r / s) ** 2 / 2); g /= g.sum()
+        im = np.apply_along_axis(np.convolve, 0, im, g, 'same')
+        return np.apply_along_axis(np.convolve, 1, im, g, 'same').astype('f4')
+    for i, grid in enumerate(np.array(d[kind], 'f4')):
+        g = [grid[iu + a1][:, iv + b1] for a1, b1 in ((0, 0), (0, 1), (1, 0), (1, 1))]
+        p = (g[0] * ((1 - ku) * (1 - kv))[..., None] + g[1] * ((1 - ku) * kv)[..., None] + g[2] * (ku * (1 - kv))[..., None] + g[3] * (ku * kv)[..., None]) * k + size / 2
+        # every texel goes to its place; four neighbours share it
+        acc = np.zeros((size * size, 5))
+        fl = np.floor(p - 0.5).astype(int); fr = p - 0.5 - fl
+        for ox in (0, 1):
+            for oy in (0, 1):
+                xx, yy = fl[..., 0] + ox, fl[..., 1] + oy
+                wt = np.abs(1 - ox - fr[..., 0]) * np.abs(1 - oy - fr[..., 1])
+                ok = (xx >= 0) & (yy >= 0) & (xx < size) & (yy < size)
+                idx = (yy * size + xx)[ok]
+                for c, val in enumerate([rgb[..., 0], rgb[..., 1], rgb[..., 2], a, None]):
+                    acc[:, c] += np.bincount(idx, (wt if val is None else wt * val)[ok], size * size)
+        im = (acc[:, :4] / np.maximum(acc[:, 4:], 1e-6)).reshape(size, size, 4).astype('f4')
+        alpha = im[..., 3] * np.clip(acc[:, 4].reshape(size, size) * 3, 0, 1)
+        halo = np.clip(blur(alpha, 20), 0, 1) * 0.42  # red light on the fabric
+        total = alpha + halo * (1 - alpha)
+        col = (im[..., :3] * alpha[..., None] + C('FF3B3B') * (halo * (1 - alpha))[..., None]) / np.maximum(total, 1e-4)[..., None]
+        r, c = i // cols * size, i % cols * size
+        sheet[r:r + size, c:c + size] = np.dstack([col, total])
+    save(kind, sheet[..., :3], sheet[..., 3])
+
+
+if __name__ == '__main__' and '--squat' in sys.argv:
+    grids = json.loads(Path(sys.argv[-1]).read_text())
+    with ProcessPoolExecutor(2) as ex:
+        for j in [ex.submit(squat_sheet, q, grids) for q in ('glute', 'adductor')]:
+            j.result()
+elif __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(3) as ex:
         for j in [ex.submit(f) for f in (muscle, bundle, fibre, quad)] + [ex.submit(fibre, True)] + [ex.submit(cell, k) for k in (1, 2, 3)]:

@@ -3,7 +3,8 @@ import {C, Mannequin2D, SHORTS_HEM, along, legTo, solve, type P2, type Pose2D} f
 import {lerp} from '../../mannequin2d/solid';
 import {Fist} from '../curls/flat/Figures';
 import {Disc} from '../rest-pause/LegPress';
-import {GluteusMaximus, Quadriceps, ShortsLine} from './Muscles';
+import {GlowSheet, Quad} from '../../mannequin2d/GlowMuscle';
+import {gluteAt} from './fields';
 
 /**
  * Barbell squat with the flat mannequin, side view. It faces +x, the origin
@@ -49,9 +50,10 @@ export const squat = (knee: number): SquatState => {
 const FRONT_LEG = 'M-48 106 C-52 86 -54 66 -53 44 C-30 20 8 8 50 6 C53 34 52 70 47 104 C22 115 -18 116 -48 106 Z';
 
 export type Muscle = 'quads' | 'glutes';
-export const SquatSide: React.FC<{knee: number; muscle?: Muscle}> = ({knee, muscle}) => {
+export const SquatSide: React.FC<{knee: number; muscle?: Muscle; pulse?: number}> = ({knee, muscle, pulse = 0}) => {
   const s = squat(knee);
   const j = solve(s.pose);
+  const seat = gluteAt(knee);
   const fold = Math.min(1, Math.max(0, (knee - 62) / 30));
   return (
     <g>
@@ -59,13 +61,12 @@ export const SquatSide: React.FC<{knee: number; muscle?: Muscle}> = ({knee, musc
       <Mannequin2D
         pose={s.pose}
         activation={0}
-        bare={Boolean(muscle)}
         muscle={<g />}
         roundAnkles
         neck="M-25 -26 C-22 0 -21 16 -12 52 L22 52 C19 20 24 -4 34 -22 Z"
         hands={{near: <Fist p={j.near.wrist} deg={j.near.foreDeg} />, far: <g />}}
-        quads={fold > 0 && !muscle ? {near: <g filter="url(#m2d-vol)" opacity={fold}><path d={FRONT_LEG} fill={C.shorts} /><path d={SHORTS_HEM} fill="none" stroke="#4A525D" strokeWidth={2} /></g>, far: null} : undefined}
-        held={muscle ? <>{muscle === 'quads' ? <Quadriceps s={s} /> : <GluteusMaximus s={s} />}<ShortsLine s={s} /></> : undefined}
+        quads={fold > 0 || muscle === 'quads' ? {near: <>{fold > 0 ? <g filter="url(#m2d-vol)" opacity={fold}><path d={FRONT_LEG} fill={C.shorts} /><path d={SHORTS_HEM} fill="none" stroke="#4A525D" strokeWidth={2} /></g> : null}{muscle === 'quads' ? <Quad red={1} pulse={pulse} /> : null}</>, far: null} : undefined}
+        held={muscle === 'glutes' ? <g transform={`translate(${seat.x} ${seat.y})`}><GlowSheet name="glute" knee={knee} pulse={pulse} /></g> : undefined}
       />
       <Disc p={s.bar} r={60} />
     </g>

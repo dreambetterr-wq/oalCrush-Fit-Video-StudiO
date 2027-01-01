@@ -1,12 +1,13 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {MannequinDefsTall, along} from '../../mannequin2d/Mannequin2D';
+import {MannequinDefsTall} from '../../mannequin2d/Mannequin2D';
 import {BarDefs} from '../curls/Columns';
 import {FlatDefs} from '../curls/flat/Figures';
 import {env, pr} from '../kit';
 import {PressDefs} from '../rest-pause/LegPress';
-import {SquatFront, hipHeight} from './Front';
-import {SquatSide, squat, type Muscle} from './Squat';
+import {useGlowTextures} from '../../mannequin2d/GlowMuscle';
+import {SquatFront} from './Front';
+import {SquatSide, type Muscle} from './Squat';
 
 /**
  * Half or full squat, no text, no voice. Kubo et al. 2019, Eur J Appl Physiol
@@ -73,7 +74,8 @@ const Pair: React.FC<{t: number}> = ({t}) => {
 };
 
 // ── close windows and bars ──────────────────────────────────────────────
-const WIN = {x: [70, 520], y: 722, w: 410, h: 452};
+const WIN = {x: [70, 520], y: 708, w: 410, h: 504};
+const ZOOM = 0.9;
 const BASE = 1490;
 const PX = 38; // px per percent, from zero, the same in every scene
 const LOOKS: {muscle: Muscle | 'adductors'; n: number; values: [number, number]}[] = [
@@ -83,25 +85,14 @@ const LOOKS: {muscle: Muscle | 'adductors'; n: number; values: [number, number]}
 ];
 const Close: React.FC<{t: number; muscle: Muscle | 'adductors'; i: number}> = ({t, muscle, i}) => {
   const knee = kneeAt(i, t);
-  if (muscle === 'adductors') {
-    // both windows share one floor line; they rise together when the higher hips would leave the picture
-    const z = 1.38;
-    const up = Math.max(0, hipHeight(kneeAt(0, t)) + 34 - (WIN.h - 24) / z);
-    const floor = WIN.h / 2 - 15 + up * z;
-    return (
-      <g transform={`translate(0 ${floor}) scale(${z})`}>
-        <ellipse cx={0} cy={4} rx={190} ry={13} fill="url(#sqPool)" />
-        <path d="M-220 0 H220" stroke="#3F8A5F" strokeOpacity={0.5} strokeWidth={1.5} />
-        <SquatFront knee={knee} />
-      </g>
-    );
-  }
-  // the window stays with the muscle
-  const s = squat(knee);
-  const c = muscle === 'quads' ? along(s.hip, s.thigh, 84 + 22 * Math.min(1, knee / 80), 4) : along(s.hip, (s.thigh - 90 - 82 - s.lean) / 2 + 30, 26);
-  if (muscle === 'glutes') { c.x += 23; c.y -= 30 - 16 * Math.max(0, 1 - knee / 70); }
-  const z = muscle === 'quads' ? 1.95 : 2.7;
-  return <g transform={`scale(${-z} ${z}) translate(${-c.x} ${-c.y})`}><SquatSide knee={knee} muscle={muscle} /></g>;
+  // the whole squat from the chest to the feet; the camera and the floor stand still
+  const pulse = 0.3 + 0.35 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.5));
+  return (
+    <g transform={`translate(0 ${WIN.h / 2 - 24}) scale(${ZOOM})`}>
+      <ellipse cx={0} cy={4} rx={200} ry={17} fill="url(#sqPool)" />
+      {muscle === 'adductors' ? <SquatFront knee={knee} pulse={pulse} /> : <g transform="translate(-22 0) scale(-1 1)"><SquatSide knee={knee} muscle={muscle} pulse={pulse} /></g>}
+    </g>
+  );
 };
 const Look: React.FC<{t: number; q: (typeof LOOKS)[number]}> = ({t, q}) => {
   const [a, b] = [AT[q.n], AT[q.n + 1]];
@@ -135,6 +126,7 @@ const Look: React.FC<{t: number; q: (typeof LOOKS)[number]}> = ({t, q}) => {
 };
 
 export const SquatDepth: React.FC = () => {
+  useGlowTextures();
   const t = useCurrentFrame() / FPS;
   const away = io(t, AT[4], AT[4] + 0.4) * (1 - io(t, AT[7], AT[7] + 0.5));
   return (
@@ -142,6 +134,7 @@ export const SquatDepth: React.FC = () => {
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
         <defs>
           <MannequinDefsTall /><FlatDefs /><BarDefs /><PressDefs />
+          <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation={8} /></filter>
           <radialGradient id="sqGlow"><stop offset="0" stopColor="#0F5536" /><stop offset="0.45" stopColor="#082C1C" /><stop offset="1" stopColor="#030504" stopOpacity="0" /></radialGradient>
           <radialGradient id="sqWin"><stop offset="0" stopColor="#115B3A" /><stop offset="1" stopColor="#06150D" stopOpacity="0" /></radialGradient>
           <radialGradient id="sqPool"><stop offset="0" stopColor="#2F8A5E" stopOpacity="0.55" /><stop offset="1" stopColor="#2F8A5E" stopOpacity="0" /></radialGradient>
