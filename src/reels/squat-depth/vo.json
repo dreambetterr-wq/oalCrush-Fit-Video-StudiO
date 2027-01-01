@@ -1,0 +1,674 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": 8,
+ "sampleRate": 24000,
+ "lines": [
+  {
+   "id": 1,
+   "file": "audio/reel-squat-depth/vo-01.wav",
+   "text": "Can squat depth change how your legs grow?",
+   "duration": 2.07,
+   "words": [
+    {
+     "text": "Can",
+     "start": 0.0,
+     "end": 0.153
+    },
+    {
+     "text": "squat",
+     "start": 0.153,
+     "end": 0.489
+    },
+    {
+     "text": "depth",
+     "start": 0.489,
+     "end": 0.813
+    },
+    {
+     "text": "change",
+     "start": 0.813,
+     "end": 1.137
+    },
+    {
+     "text": "how",
+     "start": 1.137,
+     "end": 1.229
+    },
+    {
+     "text": "your",
+     "start": 1.229,
+     "end": 1.368
+    },
+    {
+     "text": "legs",
+     "start": 1.368,
+     "end": 1.658
+    },
+    {
+     "text": "grow?",
+     "start": 1.658,
+     "end": 2.016
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "file": "audio/reel-squat-depth/vo-02.wav",
+   "text": "Or does a half squat do the same?",
+   "duration": 1.6,
+   "words": [
+    {
+     "text": "Or",
+     "start": 0.0,
+     "end": 0.097
+    },
+    {
+     "text": "does",
+     "start": 0.097,
+     "end": 0.27
+    },
+    {
+     "text": "a",
+     "start": 0.27,
+     "end": 0.34
+    },
+    {
+     "text": "half",
+     "start": 0.34,
+     "end": 0.618
+    },
+    {
+     "text": "squat",
+     "start": 0.618,
+     "end": 0.907
+    },
+    {
+     "text": "do",
+     "start": 0.907,
+     "end": 1.023
+    },
+    {
+     "text": "the",
+     "start": 1.023,
+     "end": 1.115
+    },
+    {
+     "text": "same?",
+     "start": 1.115,
+     "end": 1.52
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "file": "audio/reel-squat-depth/vo-03.wav",
+   "text": "One study, 17 untrained men.",
+   "duration": 2.57,
+   "words": [
+    {
+     "text": "One",
+     "start": 0.0,
+     "end": 0.247
+    },
+    {
+     "text": "study,",
+     "start": 0.247,
+     "end": 0.945
+    },
+    {
+     "text": "17",
+     "start": 0.945,
+     "end": 1.593
+    },
+    {
+     "text": "untrained",
+     "start": 1.593,
+     "end": 2.114
+    },
+    {
+     "text": "men.",
+     "start": 2.114,
+     "end": 2.484
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "file": "audio/reel-squat-depth/vo-04.wav",
+   "text": "One group did half squats.",
+   "duration": 1.65,
+   "words": [
+    {
+     "text": "One",
+     "start": 0.0,
+     "end": 0.247
+    },
+    {
+     "text": "group",
+     "start": 0.247,
+     "end": 0.548
+    },
+    {
+     "text": "did",
+     "start": 0.548,
+     "end": 0.71
+    },
+    {
+     "text": "half",
+     "start": 0.71,
+     "end": 0.976
+    },
+    {
+     "text": "squats.",
+     "start": 0.976,
+     "end": 1.601
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "file": "audio/reel-squat-depth/vo-05.wav",
+   "text": "The other did deep squats.",
+   "duration": 1.51,
+   "words": [
+    {
+     "text": "The",
+     "start": 0.0,
+     "end": 0.097
+    },
+    {
+     "text": "other",
+     "start": 0.097,
+     "end": 0.351
+    },
+    {
+     "text": "did",
+     "start": 0.351,
+     "end": 0.606
+    },
+    {
+     "text": "deep",
+     "start": 0.606,
+     "end": 0.838
+    },
+    {
+     "text": "squats.",
+     "start": 0.838,
+     "end": 1.463
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "file": "audio/reel-squat-depth/vo-06.wav",
+   "text": "10 weeks, twice a week.",
+   "duration": 1.7,
+   "words": [
+    {
+     "text": "10",
+     "start": 0.0,
+     "end": 0.246
+    },
+    {
+     "text": "weeks,",
+     "start": 0.246,
+     "end": 0.871
+    },
+    {
+     "text": "twice",
+     "start": 0.871,
+     "end": 1.183
+    },
+    {
+     "text": "a",
+     "start": 1.183,
+     "end": 1.253
+    },
+    {
+     "text": "week.",
+     "start": 1.253,
+     "end": 1.635
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "file": "audio/reel-squat-depth/vo-07.wav",
+   "text": "Then MRI measured their muscles.",
+   "duration": 1.87,
+   "words": [
+    {
+     "text": "Then",
+     "start": 0.0,
+     "end": 0.246
+    },
+    {
+     "text": "MRI",
+     "start": 0.246,
+     "end": 0.72
+    },
+    {
+     "text": "measured",
+     "start": 0.72,
+     "end": 1.091
+    },
+    {
+     "text": "their",
+     "start": 1.091,
+     "end": 1.229
+    },
+    {
+     "text": "muscles.",
+     "start": 1.229,
+     "end": 1.808
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "file": "audio/reel-squat-depth/vo-08.wav",
+   "text": "Quads were almost even: 4.9% deep, 4.6% half.",
+   "duration": 4.4,
+   "words": [
+    {
+     "text": "Quads",
+     "start": 0.0,
+     "end": 0.398
+    },
+    {
+     "text": "were",
+     "start": 0.398,
+     "end": 0.548
+    },
+    {
+     "text": "almost",
+     "start": 0.548,
+     "end": 0.884
+    },
+    {
+     "text": "even:",
+     "start": 0.884,
+     "end": 1.411
+    },
+    {
+     "text": "4.9%",
+     "start": 1.411,
+     "end": 2.592
+    },
+    {
+     "text": "deep,",
+     "start": 2.592,
+     "end": 3.102
+    },
+    {
+     "text": "4.6%",
+     "start": 3.102,
+     "end": 3.912
+    },
+    {
+     "text": "half.",
+     "start": 3.912,
+     "end": 4.399
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "file": "audio/reel-squat-depth/vo-09.wav",
+   "text": "Glutes? 6.7% deep, 2.2% half.",
+   "duration": 3.38,
+   "words": [
+    {
+     "text": "Glutes?",
+     "start": 0.0,
+     "end": 0.662
+    },
+    {
+     "text": "6.7%",
+     "start": 0.662,
+     "end": 1.657
+    },
+    {
+     "text": "deep,",
+     "start": 1.657,
+     "end": 2.19
+    },
+    {
+     "text": "2.2%",
+     "start": 2.19,
+     "end": 2.873
+    },
+    {
+     "text": "half.",
+     "start": 2.873,
+     "end": 3.359
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "file": "audio/reel-squat-depth/vo-10.wav",
+   "text": "Inner thighs? 6.2% deep, 2.7% half.",
+   "duration": 3.6,
+   "words": [
+    {
+     "text": "Inner",
+     "start": 0.0,
+     "end": 0.224
+    },
+    {
+     "text": "thighs?",
+     "start": 0.224,
+     "end": 0.923
+    },
+    {
+     "text": "6.2%",
+     "start": 0.923,
+     "end": 1.791
+    },
+    {
+     "text": "deep,",
+     "start": 1.791,
+     "end": 2.3
+    },
+    {
+     "text": "2.7%",
+     "start": 2.3,
+     "end": 3.087
+    },
+    {
+     "text": "half.",
+     "start": 3.087,
+     "end": 3.573
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "file": "audio/reel-squat-depth/vo-11.wav",
+   "text": "But be careful. This study had only 17 people, and it lasted just 10 weeks.",
+   "duration": 4.78,
+   "words": [
+    {
+     "text": "But",
+     "start": 0.0,
+     "end": 0.13
+    },
+    {
+     "text": "be",
+     "start": 0.13,
+     "end": 0.246
+    },
+    {
+     "text": "careful.",
+     "start": 0.246,
+     "end": 0.966
+    },
+    {
+     "text": "This",
+     "start": 0.966,
+     "end": 1.198
+    },
+    {
+     "text": "study",
+     "start": 1.198,
+     "end": 1.522
+    },
+    {
+     "text": "had",
+     "start": 1.522,
+     "end": 1.695
+    },
+    {
+     "text": "only",
+     "start": 1.695,
+     "end": 1.95
+    },
+    {
+     "text": "17",
+     "start": 1.95,
+     "end": 2.517
+    },
+    {
+     "text": "people,",
+     "start": 2.517,
+     "end": 3.142
+    },
+    {
+     "text": "and",
+     "start": 3.142,
+     "end": 3.235
+    },
+    {
+     "text": "it",
+     "start": 3.235,
+     "end": 3.35
+    },
+    {
+     "text": "lasted",
+     "start": 3.35,
+     "end": 3.767
+    },
+    {
+     "text": "just",
+     "start": 3.767,
+     "end": 3.987
+    },
+    {
+     "text": "10",
+     "start": 3.987,
+     "end": 4.218
+    },
+    {
+     "text": "weeks.",
+     "start": 4.218,
+     "end": 4.681
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "file": "audio/reel-squat-depth/vo-12.wav",
+   "text": "So this is one experiment, not a rule for everyone.",
+   "duration": 2.83,
+   "words": [
+    {
+     "text": "So",
+     "start": 0.0,
+     "end": 0.201
+    },
+    {
+     "text": "this",
+     "start": 0.201,
+     "end": 0.409
+    },
+    {
+     "text": "is",
+     "start": 0.409,
+     "end": 0.537
+    },
+    {
+     "text": "one",
+     "start": 0.537,
+     "end": 0.722
+    },
+    {
+     "text": "experiment,",
+     "start": 0.722,
+     "end": 1.474
+    },
+    {
+     "text": "not",
+     "start": 1.474,
+     "end": 1.706
+    },
+    {
+     "text": "a",
+     "start": 1.706,
+     "end": 1.74
+    },
+    {
+     "text": "rule",
+     "start": 1.74,
+     "end": 2.053
+    },
+    {
+     "text": "for",
+     "start": 2.053,
+     "end": 2.238
+    },
+    {
+     "text": "everyone.",
+     "start": 2.238,
+     "end": 2.747
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "file": "audio/reel-squat-depth/vo-13.wav",
+   "text": "The takeaway? Squat depth can change how some leg muscles grow.",
+   "duration": 3.49,
+   "words": [
+    {
+     "text": "The",
+     "start": 0.0,
+     "end": 0.077
+    },
+    {
+     "text": "takeaway?",
+     "start": 0.077,
+     "end": 0.81
+    },
+    {
+     "text": "Squat",
+     "start": 0.81,
+     "end": 1.262
+    },
+    {
+     "text": "depth",
+     "start": 1.262,
+     "end": 1.621
+    },
+    {
+     "text": "can",
+     "start": 1.621,
+     "end": 1.794
+    },
+    {
+     "text": "change",
+     "start": 1.794,
+     "end": 2.107
+    },
+    {
+     "text": "how",
+     "start": 2.107,
+     "end": 2.257
+    },
+    {
+     "text": "some",
+     "start": 2.257,
+     "end": 2.477
+    },
+    {
+     "text": "leg",
+     "start": 2.477,
+     "end": 2.685
+    },
+    {
+     "text": "muscles",
+     "start": 2.685,
+     "end": 3.067
+    },
+    {
+     "text": "grow.",
+     "start": 3.067,
+     "end": 3.438
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "file": "audio/reel-squat-depth/vo-14.wav",
+   "text": "But is that enough to choose deep over half? Champions, tell us in the comments!",
+   "duration": 4.17,
+   "words": [
+    {
+     "text": "But",
+     "start": 0.0,
+     "end": 0.098
+    },
+    {
+     "text": "is",
+     "start": 0.098,
+     "end": 0.237
+    },
+    {
+     "text": "that",
+     "start": 0.237,
+     "end": 0.399
+    },
+    {
+     "text": "enough",
+     "start": 0.399,
+     "end": 0.642
+    },
+    {
+     "text": "to",
+     "start": 0.642,
+     "end": 0.758
+    },
+    {
+     "text": "choose",
+     "start": 0.758,
+     "end": 1.105
+    },
+    {
+     "text": "deep",
+     "start": 1.105,
+     "end": 1.36
+    },
+    {
+     "text": "over",
+     "start": 1.36,
+     "end": 1.58
+    },
+    {
+     "text": "half?",
+     "start": 1.58,
+     "end": 2.155
+    },
+    {
+     "text": "Champions,",
+     "start": 2.155,
+     "end": 2.942
+    },
+    {
+     "text": "tell",
+     "start": 2.942,
+     "end": 3.138
+    },
+    {
+     "text": "us",
+     "start": 3.138,
+     "end": 3.289
+    },
+    {
+     "text": "in",
+     "start": 3.289,
+     "end": 3.37
+    },
+    {
+     "text": "the",
+     "start": 3.37,
+     "end": 3.451
+    },
+    {
+     "text": "comments!",
+     "start": 3.451,
+     "end": 4.076
+    }
+   ]
+  }
+ ]
+}
