@@ -93,18 +93,10 @@ export const adductorField = (knee: number): Surface => {
   };
 };
 
-/** standing: groin to just above the knee, on the inner side of the thigh */
-export const adductorStandAt = (f: FrontState): P2 => { const l = f.legs[1]; return FRONT.project(mix(l.hip, l.knee, 0.5)); };
-export const adductorStandField = (knee: number): Surface => {
-  const {body, legs} = frontState(knee);
-  const l = legs[1];
-  const [h, k2] = [FRONT.project(l.hip), FRONT.project(l.knee)];
-  const len = Math.hypot(k2.x - h.x, k2.y - h.y) || 1;
-  const ax = {x: (k2.x - h.x) / len, y: (k2.y - h.y) / len};
-  const thigh = (u: number, side: number): P2 => { const r = (thighR(u) / CM) * side; return {x: lerp(h.x, k2.x, u) - ax.y * r, y: lerp(h.y, k2.y, u) + ax.x * r}; };
-  return (u, v) => {
-    const k = (v + 1) / 2;
-    const o = FRONT.project(body(lerp(1.5, -6.5, k), lerp(9.2, 7, k), lerp(4.6, 2, k)));
-    return quad(o, thigh(lerp(0.3, 0.5, k), lerp(-0.28, 1.04, k)), thigh(lerp(0.74, 0.97, k), lerp(-0.2, 0.9, k)), u);
-  };
+/** front view, standing: groin to just above the knee, in thigh coordinates (inner side -x). One picture, it moves with the thigh */
+export const STAND = {n: 1, cols: 1, box: 228};
+export const standAt: P2 = {x: -22, y: 90};
+export const standField: Surface = (u, v) => {
+  const k = (v + 1) / 2;
+  return quad({x: lerp(-24, -41, k), y: lerp(4, 26, k)}, {x: lerp(-8, -52, k), y: lerp(54, 92, k)}, {x: lerp(4, -23, k), y: lerp(134, 172, k)}, u);
 };

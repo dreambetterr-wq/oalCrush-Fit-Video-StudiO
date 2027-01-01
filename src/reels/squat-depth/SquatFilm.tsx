@@ -8,7 +8,7 @@ import {Logo, env, pr} from '../kit';
 import {Defs, FLOOR, FONT, Room} from '../macro-test/MacroTest';
 import {PressDefs} from '../rest-pause/LegPress';
 import {Titles, w, type Title} from '../titles';
-import {LegsFront} from './Front';
+import {FrontLegs} from './FrontLegs';
 import {SquatSide, squat} from './Squat';
 
 /**
@@ -192,7 +192,7 @@ const FrontStage: React.FC<{t: number}> = ({t}) => {
     <>
       <Gym c={c} />
       <g mask="url(#sfWaist)">
-        <g transform={`translate(540 ${c.sy}) scale(${z})`}><ellipse cx={0} cy={8} rx={250} ry={24} fill="url(#sfPool)" />{[-1, 1].map((m) => <ellipse key={m} cx={104 * m} cy={9} rx={66} ry={9} fill="url(#sfShade)" />)}<LegsFront knee={knee} pulse={pulse} /></g>
+        <g transform={`translate(540 ${c.sy}) scale(${z})`}><ellipse cx={0} cy={8} rx={250} ry={24} fill="url(#sfPool)" />{[-1, 1].map((m) => <ellipse key={m} cx={102 * m} cy={3} rx={72} ry={8} fill="url(#sfShade)" />)}<FrontLegs knee={knee} pulse={pulse} /></g>
       </g>
     </>
   );

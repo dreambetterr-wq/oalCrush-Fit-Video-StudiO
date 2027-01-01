@@ -78,7 +78,7 @@ export const ART = {
   shinShade: 'M-24 0 C-41 34 -42 74 -27 112 C-20 136 -17 158 -16 184 L-4 184 C-4 150 -14 120 -18 84 C-21 50 -14 20 -6 -10 Z',
 };
 
-const SHIN_ROUND = 'M-24 0 C-41 34 -42 74 -27 112 C-20 136 -17 158 -17 180 A16.5 16.5 0 0 0 16 180 C16 150 24 104 26 62 C27 34 27 16 25 0 A24 24 0 0 0 -24 0 Z';
+export const SHIN_ROUND = 'M-24 0 C-41 34 -42 74 -27 112 C-20 136 -17 158 -17 180 A16.5 16.5 0 0 0 16 180 C16 150 24 104 26 62 C27 34 27 16 25 0 A24 24 0 0 0 -24 0 Z';
 
 /**
  * The same look without the light filter of the browser: Chromium drops that
