@@ -16,7 +16,7 @@ const at = (t: number[][], u: number) => { const n = Math.max(1, t.findIndex((q)
 const TRUNK = [[-9, 7.5, 8, 0], [-4, 14.5, 9.5, 0], [2, 16.6, 10, 0], [10, 15, 9.6, 0], [18, 14, 9, 0], [28, 16, 9.6, 0], [40, 18.5, 10.4, 0], [47, 18, 9.4, 0], [51, 12, 7.4, 0], [55, 6.4, 6, 0.5], [64, 5.6, 5.6, 2]];
 const HEAD = [[0, 2.4, 3, 2.6], [1.5, 4.6, 5.6, 1.6], [5, 6.2, 7.6, 0.6], [10, 7.5, 9, 0], [15, 7.9, 9.6, 0], [17.5, 7.5, 9, 0], [23.4, 0, 1, 0]];
 
-export const SquatFront: React.FC<{knee: number; pulse: number}> = ({knee, pulse}) => {
+export const SquatFront: React.FC<{knee: number; pulse: number; on?: number}> = ({knee, pulse, on = 1}) => {
   const state = frontState(knee);
   const {s, body, legs, Tf} = state;
   const tube = (t: number[][], from: number, to: number, k: number, n: number) => Array.from({length: n}, (_, i): Slice => { const u = lerp(from, to, i / (n - 1)); const [, w, d, fw] = at(t, u); return {o: body(u, fw, 0), a: [0, 0, w * k], b: [Tf[0] * d * k, Tf[1] * d * k, 0]}; });
@@ -58,7 +58,7 @@ export const SquatFront: React.FC<{knee: number; pulse: number}> = ({knee, pulse
   const head = `M${[...rim.map((q) => headAt(q.u, q.fw, q.w)), ...[...rim].reverse().map((q) => headAt(q.u, q.fw, -q.w))].map((q) => f1(project(q))).join('L')}Z`;
   /** waistband where the belly meets the thighs: straight, a little lower at the sides */
   const belt = Array.from({length: 25}, (_, i): V => { const z = lerp(-14.5, 14.5, i / 24); const o = Math.max(0, Math.abs(z) - 8.8); return add(legs[0].hip, [0, Math.sqrt(Math.max(0, 8.7 * 8.7 - o * o)), z - legs[0].hip[2]]); });
-  const fold = ease((knee - 58) / 34);
+  const fold = ease((knee - 78) / 3);
   const pelvis = <Slices list={tube(TRUNK, -9, 12, 1.035, 90)} fill={C.shorts} />;
   const shortsLegs = legs.map((l) => <g key={l.m}><Limb p={[l.hip, mix(l.hip, l.knee, 0.05)]} r={[[0, 10], [1, 10]]} fill={C.shorts} /><Slices list={Array.from({length: 160}, (_, i) => ring(l, (HEM * i) / 159, 1.08))} fill={C.shorts} /></g>);
   const waist = at(TRUNK, 11.5);
@@ -85,7 +85,7 @@ export const SquatFront: React.FC<{knee: number; pulse: number}> = ({knee, pulse
       {legs.map((l) => { const r = ring(l, HEM, 1.06); return <React.Fragment key={l.m}>{line(Array.from({length: 49}, (_, i) => { const t = (i / 48) * 2 * Math.PI; return add(add(r.o, r.a, Math.cos(t)), r.b, Math.sin(t)); }), 2.5, 1, '#4A525D')}</React.Fragment>; })}
       <Lit>{legs.map((l) => <g key={l.m}><Slices list={Array.from({length: 70}, (_, i) => ring(l, lerp(HEM, 0.97, i / 69), 1))} fill={SKIN} /><Limb p={[mix(l.hip, l.knee, 0.96), l.knee]} r={[[0, 5.7], [1, 5.7]]} fill={SKIN} /></g>)}</Lit>
       {legs.map((l) => <React.Fragment key={l.m}>{cap(l)}</React.Fragment>)}
-      {[-1, 1].map((m) => <g key={m} transform={`scale(${m} 1) translate(${seat.x} ${seat.y})`}><GlowSheet name="adductor" knee={knee} pulse={pulse} /></g>)}
+      {[-1, 1].map((m) => <g key={m} transform={`scale(${m} 1) translate(${seat.x} ${seat.y})`} opacity={on}><GlowSheet name="adductor" knee={knee} pulse={pulse} /></g>)}
     </g>
   );
 };

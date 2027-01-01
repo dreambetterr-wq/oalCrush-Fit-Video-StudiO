@@ -50,7 +50,7 @@ export const squat = (knee: number): SquatState => {
 const FRONT_LEG = 'M-48 106 C-52 86 -54 66 -53 44 C-30 20 8 8 50 6 C53 34 52 70 47 104 C22 115 -18 116 -48 106 Z';
 
 export type Muscle = 'quads' | 'glutes';
-export const SquatSide: React.FC<{knee: number; muscle?: Muscle; pulse?: number}> = ({knee, muscle, pulse = 0}) => {
+export const SquatSide: React.FC<{knee: number; muscle?: Muscle; pulse?: number; on?: number}> = ({knee, muscle, pulse = 0, on = 1}) => {
   const s = squat(knee);
   const j = solve(s.pose);
   const seat = gluteAt(knee);
@@ -65,8 +65,8 @@ export const SquatSide: React.FC<{knee: number; muscle?: Muscle; pulse?: number}
         roundAnkles
         neck="M-25 -26 C-22 0 -21 16 -12 52 L22 52 C19 20 24 -4 34 -22 Z"
         hands={{near: <Fist p={j.near.wrist} deg={j.near.foreDeg} />, far: <g />}}
-        quads={fold > 0 || muscle === 'quads' ? {near: <>{fold > 0 ? <g filter="url(#m2d-vol)" opacity={fold}><path d={FRONT_LEG} fill={C.shorts} /><path d={SHORTS_HEM} fill="none" stroke="#4A525D" strokeWidth={2} /></g> : null}{muscle === 'quads' ? <Quad red={1} pulse={pulse} /> : null}</>, far: null} : undefined}
-        held={muscle === 'glutes' ? <g transform={`translate(${seat.x} ${seat.y})`}><GlowSheet name="glute" knee={knee} pulse={pulse} /></g> : undefined}
+        quads={fold > 0 || muscle === 'quads' ? {near: <>{fold > 0 ? <g filter="url(#m2d-vol)" opacity={fold}><path d={FRONT_LEG} fill={C.shorts} /><path d={SHORTS_HEM} fill="none" stroke="#4A525D" strokeWidth={2} /></g> : null}{muscle === 'quads' ? <Quad red={on} pulse={pulse} /> : null}</>, far: null} : undefined}
+        held={muscle === 'glutes' ? <g transform={`translate(${seat.x} ${seat.y})`} opacity={on}><GlowSheet name="glute" knee={knee} pulse={pulse} /></g> : undefined}
       />
       <Disc p={s.bar} r={60} />
     </g>

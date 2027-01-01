@@ -83,22 +83,25 @@ const LOOKS: {muscle: Muscle | 'adductors'; n: number; values: [number, number]}
   {muscle: 'glutes', n: 5, values: [2.2, 6.7]},
   {muscle: 'adductors', n: 6, values: [2.7, 6.2]},
 ];
-const Close: React.FC<{t: number; muscle: Muscle | 'adductors'; i: number}> = ({t, muscle, i}) => {
+const Close: React.FC<{t: number; muscle: Muscle | 'adductors'; i: number; on: number}> = ({t, muscle, i, on}) => {
   const knee = kneeAt(i, t);
   // the whole squat from the chest to the feet; the camera and the floor stand still
   const pulse = 0.3 + 0.35 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.5));
   return (
     <g transform={`translate(0 ${WIN.h / 2 - 24}) scale(${ZOOM})`}>
       <ellipse cx={0} cy={4} rx={200} ry={17} fill="url(#sqPool)" />
-      {muscle === 'adductors' ? <SquatFront knee={knee} pulse={pulse} /> : <g transform="translate(-22 0) scale(-1 1)"><SquatSide knee={knee} muscle={muscle} pulse={pulse} /></g>}
+      {muscle === 'adductors' ? <SquatFront knee={knee} pulse={pulse} on={on} /> : <g transform="translate(-22 0) scale(-1 1)"><SquatSide knee={knee} muscle={muscle} pulse={pulse} on={on} /></g>}
     </g>
   );
 };
 const Look: React.FC<{t: number; q: (typeof LOOKS)[number]}> = ({t, q}) => {
   const [a, b] = [AT[q.n], AT[q.n + 1]];
-  // one picture leaves before the next one comes: never two muscles at once
-  const k = io(t, a + (q.n > 4 ? 0.2 : 0), a + 0.5) * (1 - io(t, b, b + 0.2));
+  // the athletes stay: the next picture comes over the last one, and its muscle only when the last one is gone
+  const [first, last] = [q.n === 4, q.n === 6];
+  const k = io(t, a, a + (first ? 0.5 : 0.2)) * (last ? 1 - io(t, b, b + 0.4) : t < b + 0.2 ? 1 : 0);
   if (k <= 0.001) return null;
+  const on = first ? 1 : io(t, a + 0.2, a + 0.5);
+  const bars = 1 - io(t, b, b + 0.2);
   const rise = pr(t, b - 2, b - 1.05, 'power2.inOut');
   const win = q.values[1] - q.values[0] > 1;
   return (
@@ -113,10 +116,10 @@ const Look: React.FC<{t: number; q: (typeof LOOKS)[number]}> = ({t, q}) => {
             <g clipPath={`url(#sqw${q.n}${i})`}>
               <rect x={x} y={y} width={WIN.w} height={WIN.h} fill="#06150D" />
               <ellipse cx={cx} cy={y + WIN.h * 0.5} rx={330} ry={300} fill="url(#sqWin)" />
-              <g transform={`translate(${cx} ${y + WIN.h / 2}) scale(${lerp(0.93, 1, pr(t, a, a + 0.8))})`}><Close t={t} muscle={q.muscle} i={i} /></g>
+              <g transform={`translate(${cx} ${y + WIN.h / 2}) scale(${first ? lerp(0.93, 1, pr(t, a, a + 0.8)) : 1})`}><Close t={t} muscle={q.muscle} i={i} on={on} /></g>
             </g>
             <rect x={x} y={y} width={WIN.w} height={WIN.h} rx={26} fill="none" stroke="#3F8A5F" strokeOpacity={0.75} strokeWidth={3} />
-            {h > 0.4 ? <rect x={cx - 78} y={BASE - h} width={156} height={h} fill={win && i ? 'url(#barLime)' : 'url(#barGrey)'} /> : null}
+            {h > 0.4 ? <rect x={cx - 78} y={BASE - h} width={156} height={h} fill={win && i ? 'url(#barLime)' : 'url(#barGrey)'} opacity={bars} /> : null}
             <rect x={cx - 125} y={BASE} width={250} height={5} rx={2.5} fill="#98A49E" />
           </g>
         );
