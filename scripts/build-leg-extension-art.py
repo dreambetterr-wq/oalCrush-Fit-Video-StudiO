@@ -9,6 +9,7 @@ src/reels/leg-extension/art.json (boxes, attachments, lengths).
 """
 import json
 import re
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -85,10 +86,11 @@ K = 3
 MBOX = {'rf': (-26, -78, 226, 18), 'vl': (-14, -48, 226, 48)}
 
 
-def muscle(kind, i, flex, K=2 * K):
+def muscle(kind, i, flex, K=2 * K, shape=None):
     """returns colour, sharp alpha, soft alpha, shadow"""
-    o, c, e, bent = line(kind, i, flex)
-    x0, y0, x1, y1 = MBOX[kind]
+    g = shape or {}
+    o, c, e, bent = g['line'] if g else line(kind, i, flex)
+    x0, y0, x1, y1 = g['box'] if g else MBOX[kind]
     w, h = (x1 - x0) * K, (y1 - y0) * K
     Y, X = np.mgrid[0:h, 0:w].astype('f8')
     X, Y = X / K + x0, Y / K + y0
@@ -113,6 +115,8 @@ def muscle(kind, i, flex, K=2 * K):
         b0, b1 = -0.03, 0.97 - 0.07 * (1 - bent)
         W = 22.5 - 4.5 * bent
         peak, ten0, ten1 = 0.92, 2.0, 2.6
+    if g:
+        b0, b1, W, peak, ten0, ten1 = g['belly']
     s = np.clip((t - b0) / (b1 - b0), 0, 1)
     bell = np.sin(np.pi * s ** peak) ** 1.12
     half = ten0 + (ten1 - ten0) * np.clip(t, 0, 1) + (W - 2) * bell
@@ -122,7 +126,7 @@ def muscle(kind, i, flex, K=2 * K):
     ang = np.arcsin(np.clip(v, -1, 1)) / (np.pi / 2)
     nh, nw = 300, 900
     at = lambda sd, sy, sx, g=1: map_coordinates(noise(sd, nh, nw, sy, sx), [np.clip((ang * g + 1) / 2, 0, 1) * (nh - 1), np.clip(t, 0, 1) * (nw - 1)], order=1, mode='nearest')
-    skew = 0.0 if kind == 'rf' else 0.34
+    skew = g.get('skew', 0.0 if kind == 'rf' else 0.34)
     q = ang + skew * (t - 0.5) * np.sqrt(np.clip(1 - v * v, 0, 1)) + 0.035 * at(1, 26, 90) + 0.012 * at(2, 9, 40)
     wave = lambda n, ph=0.: np.abs(np.sin(np.pi * (q * n / 2 + ph)))
     bundle, strand, fine = wave(7, .3) ** 0.42, wave(25, .1) ** 0.6, wave(64) ** 0.8
@@ -141,6 +145,8 @@ def muscle(kind, i, flex, K=2 * K):
     j = 0.030 * at(5, 3, 26) + 0.016 * at(6, 1.4, 30)
     edge0 = 0.105 if kind == 'rf' else 0.05
     edge1 = (0.845 - 0.07 * (1 - bent)) if kind == 'rf' else 0.87
+    if g:
+        edge0, edge1 = g['tendon']
     ten = np.maximum(1 - step(edge0 - 0.05, edge0 + 0.055, t + j + 0.05 * (1 - r)), step(edge1 - 0.075, edge1 + 0.06, t + j - 0.055 * (1 - r)))
     rgb = flesh + (sinew - flesh) * (ten * 0.93)[..., None]
     wet = spec * (0.55 + 0.45 * step(-0.6, 1.2, at(7, 8, 24)))
@@ -326,6 +332,99 @@ def pads():
     return info
 
 
+# ── the thigh from above ──────────────────────────────────────────────
+# hip at the top, kneecap at the bottom; side -1: the outer side is on the left
+KT, NT = 6, 10
+TOP = {'rf': (-26, -12, 28, 192), 'vl': (-62, 2, 12, 196), 'vm': (-4, 46, 52, 200)}
+
+
+def top_shape(m, side, p):
+    """p = 0 relaxed, long and slim .. 1 contracted, short and thick"""
+    f = lambda *q: np.array([-side * q[0], q[1]], 'f8')
+    if m == 'rf':
+        g = {'line': (f(-7, -6), f(2, 88), f(1, 184), 0), 'belly': (0.0 + 0.03 * p, 0.97 - 0.07 * p, 15.6 + 3.0 * p, 0.90, 3.0, 6.0), 'skew': 0, 'tendon': (0.075 + 0.02 * p, 0.83 - 0.05 * p)}
+    elif m == 'vl':
+        g = {'line': (f(-27, 8), f(-50, 104), f(-6, 189), 0), 'belly': (-0.04 + 0.02 * p, 0.97 - 0.05 * p, 19.5 + 2.8 * p, 0.95, 2.4, 4.0), 'skew': 0.55 * side, 'tendon': (0.03, 0.84 - 0.03 * p)}
+    else:
+        g = {'line': (f(13, 54), f(41, 134), f(8, 193), 0), 'belly': (-0.02 + 0.03 * p, 1.02 - 0.03 * p, 16.5 + 2.6 * p, 1.55, 2.0, 3.6), 'skew': -0.60 * side, 'tendon': (0.04, 0.88 - 0.02 * p)}
+    x0, y0, x1, y1 = TOP[m]
+    g['box'] = (x0, y0, x1, y1) if side < 0 else (-x1, y0, -x0, y1)
+    return g
+
+
+def top_cell(job):
+    m, side, n = job
+    g = top_shape(m, side, n / (NT - 1))
+    rgb, aa, _ = muscle(m, 0, 0, 2 * KT, g)
+    h = lambda q: (q[::2, ::2] + q[1::2, ::2] + q[::2, 1::2] + q[1::2, 1::2]) / 4
+    rgb, aa = h(rgb), h(aa)
+    sh = np.roll(blur(aa, 14), (10, 6), (0, 1)) * 0.75 * (1 - aa)
+    tot = aa + sh
+    return m, side, n, np.dstack([rgb * (aa / np.maximum(tot, 1e-4))[..., None], tot]).astype('f4'), g['box']
+
+
+def top_body(side):
+    """soft body outline with the charcoal shorts, and the kneecap with its tendon"""
+    box = (-72, -24, 72, 226)
+    m = lambda pts: [(-side * x, y) for x, y in pts]
+    out = m([(-49, -60), (-56, -10), (-59, 40), (-57, 92), (-48, 140), (-37, 178), (-35, 200), (-36, 250), (34, 250), (34, 200), (37, 180), (47, 150), (55, 100), (56, 40), (50, -10), (46, -60)])
+    a = mask([spline(out)], box, 5)
+    h, w = a.shape
+    Y, X = np.mgrid[0:h, 0:w] / 5
+    X, Y = X + box[0], Y + box[1]
+    d = edt(a > 0.5) / 5
+    z = blur(np.sqrt(np.clip(1 - (1 - np.minimum(d, 30) / 30) ** 2, 0, 1)) * 30 * 5, 9)
+    dif, spec, _ = light(z * 0.8, 20)
+    skin = ramp(dif, [(0, '191C1E'), (.5, '54595D'), (.8, '8E9499'), (1, 'C3C9CD')])
+    cloth = ramp(dif, [(0, '07080A'), (.5, '1B1E23'), (.8, '2F343B'), (1, '474E57')]) * (1 + 0.03 * noise(91, h, w, 1, 3))[..., None]
+    hem = 97 + 5 * (X / 56) ** 2
+    shorts = 1 - step(hem - 0.5, hem + 0.5, Y)
+    col = skin + (cloth - skin) * shorts[..., None]
+    stitch = np.exp(-((Y - hem + 5) / 0.6) ** 2)
+    col += stitch[..., None] * 0.10
+    # the middle opens up to the muscles
+    hole = step(2, 25, d) * step(-2, 50, Y)
+    col = col * (1 - 0.90 * hole)[..., None] + C('0A0507') * (0.9 * hole)[..., None]
+    top = step(-24, -3, Y)
+    alpha = a * (1 - step(196, 218, Y)) * top
+    save(f'top-body-{"ab"[side > 0]}', col, alpha)
+    # shorts over the upper ends of the muscles
+    veil = a * top * (1 - step(-6, 20, Y + 4 * np.cos(X / 20)))
+    save(f'top-shorts-{"ab"[side > 0]}', cloth, veil)
+    # kneecap, its ligament
+    box2 = (-20, 168, 20, 226)
+    lig = mask([spline(m([(-8, 196), (-7, 212), (-6, 232), (6, 232), (7, 212), (8, 196)]))], box2, 10)
+    hh, ww = lig.shape
+    yy, xx = np.mgrid[0:hh, 0:ww] / 10
+    xx, yy = xx + box2[0], yy + box2[1]
+    zz = np.sqrt(np.clip(1 - (xx / 8.4) ** 2, 0, 1)) * 26 + 2.2 * np.abs(np.sin(xx * 3.1 + 0.3 * noise(92, hh, ww, 60, 6)))
+    dl, sl, _ = light(zz, 30)
+    cl = ramp(0.2 + 0.72 * dl, [(0, '4B3A30'), (.5, 'BBA68C'), (.8, 'EBDDC4'), (1, 'FFF8E8')]) + sl[..., None] * 0.2
+    cap = mask([spline(m([(-12.5, 184), (-8, 177), (0, 175), (9, 177), (13, 184), (12, 193), (6, 201), (0, 204.5), (-6, 201), (-12, 193)]))], box2, 10)
+    global KB
+    KB = 10
+    cb = bone(cap, 11, 95)
+    sh = np.roll(blur(cap, 9), 10, 0) * 0.6
+    col = cl * (1 - sh)[..., None]
+    col = col * (1 - cap[..., None]) + cb * cap[..., None]
+    save(f'top-knee-{"ab"[side > 0]}', col, np.maximum(cap, lig * (1 - step(201, 215, yy))))
+
+
+def top_view():
+    """everything for the view from above"""
+    with ProcessPoolExecutor(4) as ex:
+        b = [ex.submit(top_body, s) for s in (-1, 1)]
+        cells = list(ex.map(top_cell, [(m, s, n) for m in TOP for s in (-1, 1) for n in range(NT)], chunksize=3))
+        [q.result() for q in b]
+    for m in TOP:
+        for s in (-1, 1):
+            mine = [c for c in cells if c[0] == m and c[1] == s]
+            save(f'top-{m}-{"ab"[s > 0]}', *(lambda sh: (sh[..., :3], sh[..., 3]))(np.concatenate([np.concatenate([c[3] for c in mine[k:k + 5]], 1) for k in (0, 5)], 0)))
+            a = np.pad(mine[NT // 2][3][..., 3], 20 * KT)[::4, ::4]   # light around the muscle
+            a = np.where(a > 0.9, 1, 0).astype('f4')
+            save(f'top-{m}-halo-{"ab"[s > 0]}', np.broadcast_to(C('FF3030'), (*a.shape, 3)), (blur(a, 9) * 0.55 + blur(a, 4) * 0.35))
+
+
 def skin():
     """surface of the rectus femoris unrolled for the 3D view: along x, once around y (seamless).
     red = height, green = groove, blue = where the tendon starts to run in"""
@@ -340,8 +439,11 @@ def skin():
     save('rf-skin', np.dstack([z / 3.4, 1 - step(0.25, 0.80, bundle), 0.5 + tongue * 4]), np.ones((h, w)))
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and '--top' in sys.argv:
+    top_view()
+elif __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
+    top_view()
     jobs = [('rf', i, m) for i in (0, 1) for m in range(N)] + [('vl', 0, m) for m in range(N)]
     with ProcessPoolExecutor(4) as ex:
         fb, fp, fs = ex.submit(bones), ex.submit(pads), ex.submit(skin)

@@ -236,7 +236,7 @@ export const endsAt = (i: number, flex: number) => {
   const mix = (p: number[], q: number[]): P2 => ({x: lerp(p[0], q[0], k), y: lerp(p[1], q[1], k)});
   return {o: mix(a.o, b.o), e: mix(a.e, b.e), knee: [0, 1, 2].map((m) => lerp(art.knee[n][m], art.knee[n + 1][m], k))};
 };
-const Bones: React.FC<{i: number; flex: number; k: number; line: number; pulse: number; solid?: number}> = ({i, flex, k, line, pulse, solid}) => {
+const Bones: React.FC<{i: number; flex: number; k: number; line: number; pulse: number}> = ({i, flex, k, line, pulse}) => {
   const {o, e, knee} = endsAt(i, flex);
   const len = Math.hypot(e.x - o.x, e.y - o.y);
   const n = {x: (e.y - o.y) / len, y: -(e.x - o.x) / len};
@@ -247,10 +247,10 @@ const Bones: React.FC<{i: number; flex: number; k: number; line: number; pulse: 
   const shape = `M${a.x} ${a.y}L${to.x} ${to.y}${tick(a)}${line > 0.98 ? tick(b) : ''}`;
   return (
     <g opacity={k}>
-      {solid === undefined ? <Art name="femur" /> : null}
-      <g opacity={solid}><Art name={i ? 'pelvis-1' : 'pelvis-0'} /></g>
-      {solid !== undefined ? null : <Muscle s="rf" i={i} flex={flex} pulse={pulse} />}
-      {solid === undefined ? <g transform={`translate(${knee[0]} ${knee[1]}) rotate(${knee[2]})`}><Art name="patella" /></g> : null}
+      <Art name="femur" />
+      <Art name={i ? 'pelvis-1' : 'pelvis-0'} />
+      <Muscle s="rf" i={i} flex={flex} pulse={pulse} />
+      <g transform={`translate(${knee[0]} ${knee[1]}) rotate(${knee[2]})`}><Art name="patella" /></g>
       {line > 0.001 ? (
         <>
           <path d={shape} stroke="#050B08" strokeOpacity={0.75} strokeWidth={6} strokeLinecap="round" fill="none" />
@@ -261,8 +261,8 @@ const Bones: React.FC<{i: number; flex: number; k: number; line: number; pulse: 
   );
 };
 
-export type Show = {dim: number; vl: number; rf: number; xray: number; line: number; pulse: number; /** hides the lower part of the frame */ noBase: boolean; /** muscle, femur and kneecap are drawn by the 3D view; value = what is left of the pelvis */ solid?: number};
-export const LegExtension: React.FC<{i: number; flex: number; breath?: number} & Show> = ({i, flex, breath = 0, dim, vl, rf, xray, line, pulse, noBase, solid}) => {
+export type Show = {dim: number; vl: number; rf: number; xray: number; line: number; pulse: number; /** hides the lower part of the frame */ noBase: boolean};
+export const LegExtension: React.FC<{i: number; flex: number; breath?: number} & Show> = ({i, flex, breath = 0, dim, vl, rf, xray, line, pulse, noBase}) => {
   const pose = seatPose(i, flex, breath);
   const j = solve(pose);
   const light = (b: number) => ({filter: `brightness(${(0.999 * b * (1 - 0.7 * dim)).toFixed(3)})`});
@@ -289,7 +289,7 @@ export const LegExtension: React.FC<{i: number; flex: number; breath?: number} &
         />
         <Roller flex={flex} />
       </g>
-      {xray > 0.01 ? <Bones i={i} flex={flex} k={xray} line={line} pulse={pulse} solid={solid} /> : null}
+      {xray > 0.01 ? <Bones i={i} flex={flex} k={xray} line={line} pulse={pulse} /> : null}
     </g>
   );
 };
