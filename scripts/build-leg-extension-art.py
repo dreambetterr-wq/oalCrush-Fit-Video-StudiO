@@ -363,66 +363,74 @@ def top_cell(job):
     return m, side, n, np.dstack([rgb * (aa / np.maximum(tot, 1e-4))[..., None], tot]).astype('f4'), g['box']
 
 
-def top_body(side):
-    """soft body outline with the charcoal shorts, and the kneecap with its tendon"""
-    box = (-72, -24, 72, 226)
-    m = lambda pts: [(-side * x, y) for x, y in pts]
-    out = m([(-49, -60), (-56, -10), (-59, 40), (-57, 92), (-48, 140), (-37, 178), (-35, 200), (-36, 250), (34, 250), (34, 200), (37, 180), (47, 150), (55, 100), (56, 40), (50, -10), (46, -60)])
-    a = mask([spline(out)], box, 5)
+GLASS = (-72, -44, 72, 250)
+
+
+def top_glass():
+    """the leg as clear glass, brightest along its edge"""
+    out = [(-46, -70), (-50, -36), (-56, 0), (-60, 46), (-57, 92), (-48, 140), (-36, 176), (-31, 200), (-32, 224), (-31, 270), (29, 270), (30, 224), (31, 200), (37, 176), (50, 130), (59, 80), (64, 30), (68, -10), (66, -40), (60, -70)]
+    a = mask([spline(out)], GLASS, 5)
     h, w = a.shape
     Y, X = np.mgrid[0:h, 0:w] / 5
-    X, Y = X + box[0], Y + box[1]
+    X, Y = X + GLASS[0], Y + GLASS[1]
     d = edt(a > 0.5) / 5
-    z = blur(np.sqrt(np.clip(1 - (1 - np.minimum(d, 30) / 30) ** 2, 0, 1)) * 30 * 5, 9)
-    dif, spec, _ = light(z * 0.8, 20)
-    skin = ramp(dif, [(0, '191C1E'), (.5, '54595D'), (.8, '8E9499'), (1, 'C3C9CD')])
-    cloth = ramp(dif, [(0, '07080A'), (.5, '1B1E23'), (.8, '2F343B'), (1, '474E57')]) * (1 + 0.03 * noise(91, h, w, 1, 3))[..., None]
-    hem = 97 + 5 * (X / 56) ** 2
-    shorts = 1 - step(hem - 0.5, hem + 0.5, Y)
-    col = skin + (cloth - skin) * shorts[..., None]
-    stitch = np.exp(-((Y - hem + 5) / 0.6) ** 2)
-    col += stitch[..., None] * 0.10
-    # the middle opens up to the muscles
-    hole = step(2, 25, d) * step(-2, 50, Y)
-    col = col * (1 - 0.90 * hole)[..., None] + C('0A0507') * (0.9 * hole)[..., None]
-    top = step(-24, -3, Y)
-    alpha = a * (1 - step(196, 218, Y)) * top
-    save(f'top-body-{"ab"[side > 0]}', col, alpha)
-    # shorts over the upper ends of the muscles
-    veil = a * top * (1 - step(-6, 20, Y + 4 * np.cos(X / 20)))
-    save(f'top-shorts-{"ab"[side > 0]}', cloth, veil)
-    # kneecap, its ligament
-    box2 = (-20, 168, 20, 226)
-    lig = mask([spline(m([(-8, 196), (-7, 212), (-6, 232), (6, 232), (7, 212), (8, 196)]))], box2, 10)
-    hh, ww = lig.shape
+    rim = np.exp(-d / 5.0)
+    line = np.exp(-((d - 0.5) / 0.6) ** 2)
+    shine = np.exp(-((d - 9) / 3.5) ** 2) * (X < 0) * step(20, 70, Y) * (1 - step(120, 170, Y))
+    col = ramp(np.clip(0.15 + rim * 0.75 + line * 0.3, 0, 1), [(0, '1B4A37'), (.5, '4E8A72'), (.8, '86BDA6'), (1, 'C4EBDA')])
+    al = np.clip(0.34 + 0.50 * rim + 0.35 * line + 0.10 * shine, 0, 1) * a
+    save('top-glass', col, al * step(-42, -22, Y) * (1 - step(222, 247, Y)))
+
+
+def top_bones():
+    """pelvis, thigh bone and shin from the front"""
+    global KB
+    KB = 8
+    h, w = (GLASS[3] - GLASS[1]) * KB, (GLASS[2] - GLASS[0]) * KB
+    Y = np.mgrid[0:h, 0:w][0] / KB + GLASS[1]
+    pel = [(-24, -80), (-25, -40), (-21, -18), (-13, -4), (-6, 3), (2, 8), (9, 16), (17, 25), (27, 31), (40, 36), (50, 42), (57, 41), (60, 34), (56, 27), (46, 22), (38, 16), (35, 8), (41, -2), (48, -14), (52, -30), (50, -80)]
+    fem = [(-28, 14), (-25, 6), (-18, 6), (-12, 13), (-4, 14), (6, 8), (14, 0), (24, 0), (29, 8), (26, 17), (17, 20), (6, 25), (-1, 33), (-4, 48), (-3, 90), (-1, 130), (4, 156), (15, 172), (22, 184), (19, 198), (9, 203), (0, 197), (-9, 203), (-19, 198), (-22, 185), (-15, 172), (-11, 156), (-13, 130), (-17, 90), (-19, 48), (-25, 30)]
+    tib = [(-21, 210), (-12, 207), (0, 209), (12, 207), (21, 210), (22, 219), (14, 230), (10, 242), (9, 280), (-9, 280), (-10, 242), (-14, 230), (-22, 219)]
+    col, al = np.zeros((h, w, 3)), np.zeros((h, w))
+    for pts, r, seed in ((pel, 13, 70), (tib, 10, 71), (fem, 9, 72)):
+        m = mask([spline(pts)], GLASS, KB)
+        sh = np.roll(blur(m, 12), (10, 6), (0, 1)) * 0.6 * (1 - m)
+        b = bone(m, r, seed) * C("D8D6CC") * 0.86
+        col = col * (1 - sh)[..., None]
+        al = al + sh * (1 - al)
+        col = col * (1 - m)[..., None] + b * m[..., None]
+        al = al * (1 - m) + m
+    save('top-bones', col, al * step(-42, -20, Y) * (1 - step(222, 246, Y)))
+    # kneecap and its ligament, in front of everything
+    box = (-20, 168, 20, 232)
+    hh, ww = (box[3] - box[1]) * 10, (box[2] - box[0]) * 10
     yy, xx = np.mgrid[0:hh, 0:ww] / 10
-    xx, yy = xx + box2[0], yy + box2[1]
-    zz = np.sqrt(np.clip(1 - (xx / 8.4) ** 2, 0, 1)) * 26 + 2.2 * np.abs(np.sin(xx * 3.1 + 0.3 * noise(92, hh, ww, 60, 6)))
+    xx, yy = xx + box[0], yy + box[1]
+    lig = mask([spline([(-7, 194), (-5.5, 208), (-4, 224), (4, 224), (5.5, 208), (7, 194)])], box, 10)
+    zz = np.sqrt(np.clip(1 - (xx / 7.4) ** 2, 0, 1)) * 26 + 2.2 * np.abs(np.sin(xx * 3.1 + 0.3 * noise(92, hh, ww, 60, 6)))
     dl, sl, _ = light(zz, 30)
     cl = ramp(0.2 + 0.72 * dl, [(0, '4B3A30'), (.5, 'BBA68C'), (.8, 'EBDDC4'), (1, 'FFF8E8')]) + sl[..., None] * 0.2
-    cap = mask([spline(m([(-12.5, 184), (-8, 177), (0, 175), (9, 177), (13, 184), (12, 193), (6, 201), (0, 204.5), (-6, 201), (-12, 193)]))], box2, 10)
-    global KB
+    cap = mask([spline([(-12.5, 184), (-8, 177), (0, 175), (9, 177), (13, 184), (12, 193), (6, 201), (0, 204.5), (-6, 201), (-12, 193)])], box, 10)
     KB = 10
     cb = bone(cap, 11, 95)
     sh = np.roll(blur(cap, 9), 10, 0) * 0.6
     col = cl * (1 - sh)[..., None]
-    col = col * (1 - cap[..., None]) + cb * cap[..., None]
-    save(f'top-knee-{"ab"[side > 0]}', col, np.maximum(cap, lig * (1 - step(201, 215, yy))))
+    save('top-knee', col * (1 - cap[..., None]) + cb * cap[..., None], np.maximum(cap, lig * (1 - step(212, 223, yy))))
 
 
 def top_view():
-    """everything for the view from above"""
+    """everything for the view from above; both thighs use the same drawing"""
     with ProcessPoolExecutor(4) as ex:
-        b = [ex.submit(top_body, s) for s in (-1, 1)]
-        cells = list(ex.map(top_cell, [(m, s, n) for m in TOP for s in (-1, 1) for n in range(NT)], chunksize=3))
+        b = [ex.submit(top_glass), ex.submit(top_bones)]
+        cells = list(ex.map(top_cell, [(m, -1, n) for m in TOP for n in range(NT)], chunksize=2))
         [q.result() for q in b]
     for m in TOP:
-        for s in (-1, 1):
-            mine = [c for c in cells if c[0] == m and c[1] == s]
-            save(f'top-{m}-{"ab"[s > 0]}', *(lambda sh: (sh[..., :3], sh[..., 3]))(np.concatenate([np.concatenate([c[3] for c in mine[k:k + 5]], 1) for k in (0, 5)], 0)))
-            a = np.pad(mine[NT // 2][3][..., 3], 20 * KT)[::4, ::4]   # light around the muscle
-            a = np.where(a > 0.9, 1, 0).astype('f4')
-            save(f'top-{m}-halo-{"ab"[s > 0]}', np.broadcast_to(C('FF3030'), (*a.shape, 3)), (blur(a, 9) * 0.55 + blur(a, 4) * 0.35))
+        mine = [c for c in cells if c[0] == m]
+        sh = np.concatenate([np.concatenate([c[3] for c in mine[k:k + 5]], 1) for k in (0, 5)], 0)
+        save(f'top-{m}', sh[..., :3], sh[..., 3])
+        a = np.pad(mine[NT // 2][3][..., 3], 20 * KT)[::4, ::4]   # light around the muscle
+        a = np.where(a > 0.9, 1, 0).astype('f4')
+        save(f'top-{m}-halo', np.broadcast_to(C('FF5A2E'), (*a.shape, 3)), blur(a, 9) * 0.55 + blur(a, 4) * 0.35)
 
 
 def skin():

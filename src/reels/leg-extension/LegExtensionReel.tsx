@@ -6,7 +6,7 @@ import {FlatDefs} from '../curls/flat/Figures';
 import {env} from '../kit';
 import {Defs, FLOOR, Room} from '../macro-test/MacroTest';
 import art from './art.json';
-import {TOP_IMAGES, TopDefs, TopView} from './TopView';
+import {TOP_CENTRES, TOP_IMAGES, TopDefs, TopView} from './TopView';
 import {LegExtension, MachineDefs} from './Machine';
 
 /**
@@ -52,11 +52,11 @@ const in3 = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a)
 const pushed = ([x, y, s]: number[], z: number, fx: number, fy: number) => [fx + (x - fx) * z, fy + (y - fy) * z, s * z];
 
 // ── bars ────────────────────────────────────────────────────────────────
-const PX = 66; // per percent, from zero, all four bars
-const Bar: React.FC<{y: number; v: number; lime?: boolean; on: number; k: number}> = ({y, v, lime, on, k}) => (
-  <g opacity={on}>
-    <rect x={80} y={y} width={12.9 * PX} height={40} rx={8} fill="#fff" opacity={0.07} />
-    {k > 0.002 ? <rect x={80} y={y} width={v * PX * k} height={40} rx={Math.min(8, (v * PX * k) / 2)} fill={lime ? 'url(#lxLime)' : 'url(#lxGrey)'} /> : null}
+const PX = 30.2; // per percent, from zero, all four bars; each bar stands under its own leg
+const Bar: React.FC<{x: number; v: number; lime?: boolean; on: number; k: number}> = ({x, v, lime, on, k}) => (
+  <g opacity={on} transform={`translate(${x - 195} 1456)`}>
+    <rect width={12.9 * PX} height={40} rx={8} fill="#fff" opacity={0.08} />
+    {k > 0.002 ? <rect width={v * PX * k} height={40} rx={Math.min(8, (v * PX * k) / 2)} fill={lime ? 'url(#lxLime)' : 'url(#lxGrey)'} /> : null}
   </g>
 );
 const DATA = [
@@ -113,6 +113,7 @@ export const LegExtensionReel: React.FC = () => {
         <defs>
           <MannequinDefsTall /><FlatDefs /><MachineDefs /><TopDefs />
           <radialGradient id="lxHalo"><stop offset="0" stopColor="#1F8A58" stopOpacity="0.5" /><stop offset="0.55" stopColor="#125437" stopOpacity="0.26" /><stop offset="1" stopColor="#0B2E1E" stopOpacity="0" /></radialGradient>
+          <radialGradient id="lxAbove"><stop offset="0" stopColor="#10492F" /><stop offset="0.5" stopColor="#0A2C1D" stopOpacity="0.85" /><stop offset="1" stopColor="#030A06" stopOpacity="0" /></radialGradient>
           <radialGradient id="lxPool"><stop offset="0" stopColor="#2F8A5E" stopOpacity="0.62" /><stop offset="1" stopColor="#2F8A5E" stopOpacity="0" /></radialGradient>
           <radialGradient id="lxShade"><stop offset="0" stopColor="#000" stopOpacity="0.85" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
           <linearGradient id="lxGrey"><stop offset="0" stopColor="#66706B" /><stop offset="1" stopColor="#B9C3BE" /></linearGradient>
@@ -135,8 +136,7 @@ export const LegExtensionReel: React.FC = () => {
         {above ? (
           <g opacity={top}>
             <rect width={1080} height={1920} fill="#030A06" />
-            <ellipse cx={266} cy={960} rx={430} ry={640} fill="url(#lxHalo)" opacity={0.9} />
-            <ellipse cx={724} cy={960} rx={430} ry={640} fill="url(#lxHalo)" opacity={0.9} />
+            <ellipse cx={495} cy={1000} rx={820} ry={760} fill="url(#lxAbove)" />
             <TopView zoom={topZoom} tip={tip} vl={1 - io(t, 15.9, 16.5)} rf={io(t, 16, 16.6)} work={1 - flex / 110} pulse={pulse} />
           </g>
         ) : null}
@@ -148,7 +148,7 @@ export const LegExtensionReel: React.FC = () => {
         {DATA.map((d) => {
           const end = d.to - 0.25;
           const on = env(t, d.to - 1.95, end, 0.35, 0.3);
-          return on > 0.01 ? <g key={d.from}><Bar y={1412} v={d.v[0]} on={on} k={io(t, d.to - 1.7, d.to - 0.9)} /><Bar y={1468} v={d.v[1]} lime={d.lime} on={on} k={io(t, d.to - 1.5, d.to - 0.7)} /></g> : null;
+          return on > 0.01 ? <g key={d.from}><Bar x={TOP_CENTRES[0]} v={d.v[0]} on={on} k={io(t, d.to - 1.7, d.to - 0.9)} /><Bar x={TOP_CENTRES[1]} v={d.v[1]} lime={d.lime} on={on} k={io(t, d.to - 1.5, d.to - 0.7)} /></g> : null;
         })}
       </svg>
     </AbsoluteFill>
