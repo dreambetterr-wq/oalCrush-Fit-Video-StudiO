@@ -317,12 +317,12 @@ def cell(seed):
 
 def strip(kind, h=900, w=640):
     """The same flesh as quad(), unrolled: fibres run down (u), v goes across. Returns rgb and alpha."""
-    rng = np.random.default_rng({'glute': 51, 'adductor': 52}[kind])
+    rng = np.random.default_rng({'glute': 51, 'adductor': 52, 'rf': 53, 'vl': 54}[kind])
     y, x = np.mgrid[0:h, 0:w].astype('f4')
     U, V = y / h, x / w * 2 - 1
     vv = V + noise(rng, h, w, 260, 70) * 0.03
     grain = noise(rng, h, w, 150, 3.0)
-    heads = {'glute': [-1.2, 1.2], 'adductor': [-1.15, -0.4, 0.2, 1.15]}[kind]
+    heads = {'glute': [-1.2, 1.2], 'adductor': [-1.15, -0.4, 0.2, 1.15], 'rf': [-1.15, 0, 1.15], 'vl': [-1.2, 1.2]}[kind]
     rgb = np.broadcast_to(C('3A0C0F'), (h, w, 3)).astype('f4')
     for a, b in zip(heads, heads[1:]):
         u = (V - (a + b) / 2 - 0.03 * np.sin(3 * U + a)) / ((b - a) / 2)
@@ -332,13 +332,15 @@ def strip(kind, h=900, w=640):
         ridge = sum(q * np.sqrt(np.abs(np.sin(np.pi * (vv * n + noise(rng, h, w, 300, 60) * 0.25) / 2)) + 0.02) for n, q in ((13, 6.5), (34, 2.4), (80, 0.9)))
         d, s = light(dome + ridge, 34)
         base = mix(np.broadcast_to(C('8A1416'), (h, w, 3)), C('E0463D'), step(-1.5, 1.7, grain * 0.7 + noise(rng, h, w, 240, 40) * 0.7))
-        ins = {'glute': 0.78, 'adductor': 0.84}[kind]
-        ten = np.maximum(step(ins, ins + 0.1, U + noise(rng, h, w, 120, 6) * 0.02 - 0.03 * np.abs(u)), (1 - step(0.05, 0.14, U + noise(rng, h, w, 120, 6) * 0.015)) * (kind == 'adductor'))
+        ins = {'glute': 0.78, 'adductor': 0.84, 'rf': 0.86, 'vl': 0.9}[kind]
+        ten = np.maximum(step(ins, ins + 0.1, U + noise(rng, h, w, 120, 6) * 0.02 - 0.03 * np.abs(u)), (1 - step(0.05, 0.14, U + noise(rng, h, w, 120, 6) * 0.015)) * (kind in ('adductor', 'rf')))
         base = mix(base, C('E6DAC6') * 0.95, ten * 0.85)
         col = base * (0.15 + 1.02 * d[..., None]) + s[..., None] * np.array([1, .86, .8]) * 0.36
         rgb = mix(rgb, col, m)
     # feathered on all sides, round corners
     q = ((np.abs(2 * U - 1)) ** 5 + np.abs(V) ** 5) ** 0.2
+    if kind == 'rf':  # stays whole up to both bones
+        q = ((np.abs(2 * U - 1) * 0.9) ** 9 + np.abs(V) ** 5) ** 0.2
     return rgb * (0.5 + 0.5 * (1 - step(0.6, 0.95, q)))[..., None], 1 - step(0.68, 0.98, q)
 
 
@@ -380,7 +382,11 @@ def squat_sheet(kind, d):
     save(kind, sheet[..., :3], sheet[..., 3])
 
 
-if __name__ == '__main__' and '--squat' in sys.argv:
+if __name__ == '__main__' and '--glow' in sys.argv:
+    with ProcessPoolExecutor(2) as ex:
+        for j in [ex.submit(squat_sheet, q, d) for q, d in json.loads(Path(sys.argv[-1]).read_text()).items()]:
+            j.result()
+elif __name__ == '__main__' and '--squat' in sys.argv:
     grids = json.loads(Path(sys.argv[-1]).read_text())
     with ProcessPoolExecutor(2) as ex:
         for j in [ex.submit(squat_sheet, q, d) for q, d in (('glute', grids), ('adductor', grids), ('adductor-stand', grids['stand']))]:

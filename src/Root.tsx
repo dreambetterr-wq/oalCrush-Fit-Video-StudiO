@@ -1,3 +1,4 @@
+import {LEG_EXTENSION_FRAMES, LegExtensionReel} from './reels/leg-extension/LegExtensionReel';
 import {SquatDepth, SQUAT_DEPTH_FRAMES} from './reels/squat-depth/SquatDepth';
 import {SQUAT_FILM_FRAMES, SquatFilm} from './reels/squat-depth/SquatFilm';
 import {RestPauseB, REST_PAUSE_B_FRAMES} from './reels/rest-pause/RestPauseB';
@@ -72,6 +73,7 @@ export const Root: React.FC = () => (
       <Composition id="rest-pause-b-clean" component={RestPauseB} durationInFrames={REST_PAUSE_B_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="squat-depth-first" component={SquatDepth} durationInFrames={SQUAT_DEPTH_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="squat-depth-en" component={SquatFilm} durationInFrames={SQUAT_FILM_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="leg-extension-clean" component={LegExtensionReel} durationInFrames={LEG_EXTENSION_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="squat-depth-clean" component={SquatFilm} durationInFrames={SQUAT_FILM_FRAMES} fps={30} width={1080} height={1920} defaultProps={{words: false}} />
       <Composition id="curls-stills" component={CurlsStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="curls-work" component={CurlsWork} durationInFrames={5} fps={30} width={1080} height={1920} />
