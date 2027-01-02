@@ -135,7 +135,7 @@ const fibreFrag = `
     float pulse = exp(-pow((w-.5)/.045,2.));
     col += pulse*(vec3(1.,.46,.30)*.75 + vec3(1.,.9,.75)*pow(clamp(dot(n,V),0.,1.),4.)*.55);
     col = mix(hex(20.,3.,7.), col, exp(-pow(d/uFog,1.6)));
-    float al = uOn*smoothstep(1.2,3.4,d);
+    float al = uOn*smoothstep(.8,3.2,d);
     gl_FragColor = vec4(col*al, al);
   }`;
 
@@ -185,7 +185,7 @@ const grid = (nu: number, na: number, cells?: number[][]) => {
   g.setIndex(idx);
   return g;
 };
-/** bundles packed side by side; a lane stays free for the camera */
+/** bundles packed side by side; a lane stays free for the camera, and the way in to it */
 const CELLS = (() => {
   const out: number[][] = [];
   const s = 0.185;
@@ -193,7 +193,7 @@ const CELLS = (() => {
     const n = Math.abs(Math.sin(r * 127.1 + q * 311.7) * 43758.5453) % 1, m = Math.abs(Math.sin(r * 269.5 + q * 183.3) * 43758.5453) % 1;
     const x = (q + (r & 1) / 2) * s + (n - 0.5) * 0.04, y = r * s * 0.866 + (m - 0.5) * 0.04;
     const d = Math.hypot(x, y);
-    if (d < 0.9 && d > 0.15) out.push([x, y, 0.074 + 0.022 * n, m]);
+    if (d < 0.9 && d > 0.15 && !(x > 0 && Math.abs(y) < (x > 0.3 ? 0.3 : 0.17))) out.push([x, y, 0.074 + 0.022 * n, m]);
   }
   return out;
 })();

@@ -29,8 +29,8 @@ export const flexAt = (t: number) => {
 
 // ── one camera for each athlete: place of the hip and scale ─────────────
 type Shot = {t: number; a: [number, number, number]; b: [number, number, number]; cut: [number, number, number]};
-const WIDE: Omit<Shot, 't'> = {a: [472, 962, 1.045], b: [472, 1279, 1.045], cut: [0, 0, 0]};
-const SOLO: Omit<Shot, 't'> = {a: [447, 1102, 1.42], b: [447, 1102, 1.42], cut: [0, 0, 0]};
+const WIDE: Omit<Shot, 't'> = {a: [472, 972, 1.045], b: [472, 1281, 1.045], cut: [0, 0, 0]};
+const SOLO: Omit<Shot, 't'> = {a: [447, 1114, 1.42], b: [447, 1114, 1.42], cut: [0, 0, 0]};
 const PAIR: Omit<Shot, 't'> = {a: [330, 805, 1.35], b: [330, 1283, 1.35], cut: [1, 966, 1052]};
 const XRAY: Omit<Shot, 't'> = {a: [330, 838, 2.02], b: [330, 1318, 2.02], cut: [1, 1018, 1046]};
 const FAR: Omit<Shot, 't'> = {a: [-170, 890, 5], b: [-170, 1370, 5], cut: [1, 1018, 1046]}; // out of the muscle
@@ -88,7 +88,7 @@ export const LegExtensionReel: React.FC = () => {
   const diveOn = diving ? solid : 1 - io(t, DIVE.out, DIVE.out + 0.28);
   const breath = 1.2 * Math.sin((2 * Math.PI * t) / REP);
   const pulse = 0.35 + 0.3 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.5));
-  const one = env(t, AT.one - 0.1, AT.two + 0.15, 0.4, 0.4), two = env(t, AT.two - 0.15, AT.both + 0.2, 0.4, 0.5);
+  const one = env(t, AT.one - 0.1, AT.two + 0.1, 0.4, 0.4), two = env(t, AT.two - 0.05, AT.both + 0.2, 0.4, 0.5);
   const show = {
     vl: env(t, AT.vl + 0.2, AT.rf + 0.4, 0.4, 0.4),
     rf: env(t, AT.rf + 0.1, AT.xray + 0.6, 0.5, 0.4),
@@ -97,7 +97,7 @@ export const LegExtensionReel: React.FC = () => {
     pulse,
   };
   // muscle scenes: first 1 alone, then 2 alone from the same camera, both only with the bars
-  const on0 = 1 - env(t, 13, 14.35, 0.3, 0.4) - env(t, 18.35, 21.15, 0.3, 0.4) - env(t, 30.7, 34.9, 0.6, 0.8) - env(t, AT.xray - 0.15, DIVE.out + 0.02, 0.4, 0.02);
+  const on0 = 1 - env(t, 13.25, 14.35, 0.3, 0.4) - env(t, 18.6, 21.15, 0.3, 0.4) - env(t, 30.7, 34.9, 0.6, 0.8) - env(t, AT.xray - 0.15, DIVE.out + 0.02, 0.4, 0.02);
   const on1 = 1 - env(t, 11.7, 13.3, 0.4, 0.3) - env(t, 15.95, 18.65, 0.4, 0.3);
   const [c, y0, y1] = cam.cut;
   const foot = env(t, 14, 16.3, 0.4, 0.4) + env(t, 20.9, 23.3, 0.4, 0.4);
@@ -123,7 +123,8 @@ export const LegExtensionReel: React.FC = () => {
           <radialGradient id="lxShade"><stop offset="0" stopColor="#000" stopOpacity="0.85" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
           <linearGradient id="lxGrey"><stop offset="0" stopColor="#66706B" /><stop offset="1" stopColor="#B9C3BE" /></linearGradient>
           <linearGradient id="lxLime"><stop offset="0" stopColor="#6FB51E" /><stop offset="1" stopColor="#B5FF3A" /></linearGradient>
-          <linearGradient id="lxDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#030A06" /><stop offset="0.84" stopColor="#030A06" /><stop offset="1" stopColor="#030A06" stopOpacity="0" /></linearGradient>
+          <linearGradient id="lxDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#030A06" /><stop offset="0.957" stopColor="#030A06" /><stop offset="1" stopColor="#030A06" stopOpacity="0" /></linearGradient>
+          <linearGradient id="lxSoft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#030A06" /><stop offset="1" stopColor="#030A06" stopOpacity="0" /></linearGradient>
           <linearGradient id="lxLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#030A06" stopOpacity="0" /><stop offset="0.3" stopColor="#030A06" stopOpacity="0.9" /><stop offset="1" stopColor="#030A06" /></linearGradient>
           {[[0, y0 - 46, y0], [1, y1 + 46, y1]].map(([n, a, b]) => (
             <React.Fragment key={n}>
@@ -143,6 +144,7 @@ export const LegExtensionReel: React.FC = () => {
       {t > DIVE.from && diveOn > 0.002 ? <Dive t={t} flex={flex} centre={CENTRE} opacity={diveOn} /> : null}
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
         <rect width={1080} height={585} fill="url(#lxDark)" />
+        <rect y={558} width={1080} height={90} fill="url(#lxSoft)" opacity={Math.max(c, diving ? io(t, AT.xray + 0.2, DIVE.from) : 0)} />
         <rect y={1420} width={1080} height={500} fill="url(#lxLow)" opacity={Math.max(c, diving ? io(t, AT.xray + 0.2, DIVE.from) : 0)} />
         {DATA.map((d) => {
           const on = env(t, d.to - 1.95, d.to + 0.1, 0.4, 0.3);
