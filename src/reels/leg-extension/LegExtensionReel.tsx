@@ -5,6 +5,7 @@ import {lerp} from '../../mannequin2d/solid';
 import {FlatDefs} from '../curls/flat/Figures';
 import {env} from '../kit';
 import {Defs, FLOOR, Room} from '../macro-test/MacroTest';
+import art from './art.json';
 import {LegExtension, MachineDefs} from './Machine';
 
 /**
@@ -27,14 +28,13 @@ export const flexAt = (t: number) => {
 
 // ── one camera for each athlete: place of the hip and scale ─────────────
 type Shot = {t: number; a: [number, number, number]; b: [number, number, number]; cut: [number, number, number]};
-const WIDE: Omit<Shot, 't'> = {a: [465, 880, 0.82], b: [465, 1320, 0.82], cut: [0, 0, 0]};
-const NEAR: Omit<Shot, 't'> = {a: [460, 890, 0.85], b: [460, 1320, 0.85], cut: [0, 0, 0]};
-const MUSCLE: Omit<Shot, 't'> = {a: [305, 800, 1.3], b: [305, 1280, 1.3], cut: [1, 966, 1052]};
+const WIDE: Omit<Shot, 't'> = {a: [472, 962, 1.045], b: [472, 1279, 1.045], cut: [0, 0, 0]};
+const SOLO: Omit<Shot, 't'> = {a: [447, 1102, 1.42], b: [447, 1102, 1.42], cut: [0, 0, 0]};
+const PAIR: Omit<Shot, 't'> = {a: [330, 805, 1.35], b: [330, 1283, 1.35], cut: [1, 966, 1052]};
 const XRAY: Omit<Shot, 't'> = {a: [330, 838, 2.02], b: [330, 1318, 2.02], cut: [1, 1018, 1046]};
-const SOLO: Omit<Shot, 't'> = {a: [360, 560, 1], b: [360, 1080, 1.25], cut: [0, 0, 0]};
 const SHOTS: Shot[] = [
-  {t: 0, ...WIDE}, {t: 4.8, ...WIDE}, {t: 6.2, ...NEAR}, {t: 7.8, ...NEAR}, {t: 9.4, ...WIDE}, {t: 11.6, ...WIDE},
-  {t: 12.9, ...MUSCLE}, {t: 22.7, ...MUSCLE}, {t: 24.1, ...XRAY}, {t: 30.6, ...XRAY}, {t: 31.7, ...SOLO}, {t: 33.7, ...SOLO}, {t: 35.1, ...WIDE}, {t: 38, ...WIDE},
+  {t: 0, ...WIDE}, {t: 11.7, ...WIDE}, {t: 12.5, ...SOLO}, {t: 13.8, ...SOLO}, {t: 14.5, ...PAIR}, {t: 16, ...PAIR},
+  {t: 16.7, ...SOLO}, {t: 20.6, ...SOLO}, {t: 21.3, ...PAIR}, {t: 22.7, ...PAIR}, {t: 24.1, ...XRAY}, {t: 30.6, ...XRAY}, {t: 31.7, ...SOLO}, {t: 33.7, ...SOLO}, {t: 35.1, ...WIDE}, {t: 38, ...WIDE},
 ];
 const camAt = (t: number) => {
   const i = Math.max(1, SHOTS.findIndex((s) => t < s.t) < 0 ? SHOTS.length - 1 : SHOTS.findIndex((s) => t < s.t));
@@ -60,7 +60,7 @@ const DATA = [
 
 const useTextures = () => {
   const [h] = useState(() => delayRender('muscle textures'));
-  useEffect(() => { Promise.all(['rf', 'vl'].map((n) => { const im = new Image(); im.src = staticFile(`textures/${n}.webp`); return im.decode(); })).then(() => continueRender(h)); }, [h]);
+  useEffect(() => { Promise.all(['rf', 'vl', 'rf-glow', 'vl-glow', ...Object.keys(art.boxes)].map((n) => { const im = new Image(); im.src = staticFile(`textures/legext/${n}.webp`); return im.decode(); })).then(() => continueRender(h)); }, [h]);
 };
 
 export const LegExtensionReel: React.FC = () => {
@@ -72,27 +72,29 @@ export const LegExtensionReel: React.FC = () => {
   const pulse = 0.35 + 0.3 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.5));
   const one = env(t, AT.one - 0.1, AT.two + 0.15, 0.4, 0.4), two = env(t, AT.two - 0.15, AT.both + 0.2, 0.4, 0.5);
   const show = {
-    vl: env(t, AT.vl + 0.5, AT.rf + 0.3, 0.5, 0.5),
-    rf: env(t, AT.rf, AT.xray + 0.5, 0.5, 0.4),
+    vl: env(t, AT.vl + 0.2, AT.rf + 0.4, 0.4, 0.4),
+    rf: env(t, AT.rf + 0.1, AT.xray + 0.5, 0.5, 0.4),
     xray: env(t, AT.xray + 0.2, AT.solo + 0.4, 0.8, 0.6),
     line: io(t, AT.xray + 1.9, AT.xray + 2.8),
     pulse,
   };
-  const soloK = io(t, AT.solo - 0.3, AT.solo + 0.35) - io(t, AT.back - 0.1, AT.back + 0.7);
+  // muscle scenes: first 1 alone, then 2 alone from the same camera, both only with the bars
+  const on0 = 1 - env(t, 13, 14.35, 0.3, 0.4) - env(t, 18.35, 21.15, 0.3, 0.4) - env(t, 30.7, 34.9, 0.6, 0.8);
+  const on1 = 1 - env(t, 11.7, 13.3, 0.4, 0.3) - env(t, 15.95, 18.65, 0.4, 0.3);
   const [c, y0, y1] = cam.cut;
-  const foot = env(t, AT.vl + 0.5, AT.xray + 0.9, 0.5, 0.7);
+  const foot = env(t, 14, 16.3, 0.4, 0.4) + env(t, 20.9, 23.9, 0.4, 0.7);
   const stage = (i: number) => {
     const [x, y, s] = i ? cam.b : cam.a;
+    const base = !i && Math.abs(cam.b[1] - cam.a[1]) > 200; // the lower row stands in front of its base
     return (
-      <g transform={`translate(${x} ${y}) scale(${s}) translate(0 232)`}>
-        <ellipse cx={60} cy={-190} rx={430} ry={270} fill="url(#lxHalo)" opacity={0.75 + 0.5 * (i ? two : one) - 0.4 * (i ? one : two)} />
-        <ellipse cx={40} cy={8} rx={430} ry={26} fill="url(#lxPool)" />
-        <ellipse cx={-50} cy={3} rx={240} ry={9} fill="url(#lxShade)" />
-        <LegExtension i={i} flex={flex} breath={breath} dim={i ? one : two} {...show} />
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <ellipse cx={20} cy={0} rx={430} ry={270} fill="url(#lxHalo)" opacity={0.75 + 0.5 * (i ? two : one) - 0.4 * (i ? one : two)} />
+        {base ? null : <><ellipse cx={-20} cy={238} rx={470} ry={28} fill="url(#lxPool)" /><ellipse cx={-110} cy={234} rx={330} ry={10} fill="url(#lxShade)" /></>}
+        <LegExtension i={i} flex={flex} breath={breath} dim={i ? one : two} noBase={base} {...show} />
       </g>
     );
   };
-  const roomZ = (cam.b[2] / 0.82) ** 0.5;
+  const roomZ = (cam.b[2] / 1.045) ** 0.5;
   return (
     <AbsoluteFill style={{backgroundColor: '#030504'}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
@@ -115,13 +117,13 @@ export const LegExtensionReel: React.FC = () => {
         </defs>
         <Defs />
         <g transform={`translate(540 ${cam.b[1] + 232 * cam.b[2]}) scale(${roomZ}) translate(-540 ${-FLOOR})`} opacity={1 - 0.45 * c}><Room rack={false} /></g>
-        <g mask="url(#lxCut0)" opacity={1 - soloK}>{stage(0)}</g>
-        <g mask="url(#lxCut1)">{stage(1)}</g>
+        <g mask="url(#lxCut0)" opacity={on0}>{on0 > 0.004 ? stage(0) : null}</g>
+        <g mask="url(#lxCut1)" opacity={on1}>{on1 > 0.004 ? stage(1) : null}</g>
         <rect width={1080} height={585} fill="url(#lxDark)" />
         <rect y={1420} width={1080} height={500} fill="url(#lxLow)" opacity={c} />
         {DATA.map((d) => {
-          const on = env(t, d.from + 0.5, d.to + 0.25, 0.4, 0.3);
-          const k = io(t, d.to - 2, d.to - 1);
+          const on = env(t, d.to - 1.95, d.to + 0.1, 0.4, 0.3);
+          const k = io(t, d.to - 1.7, d.to - 0.7);
           return on > 0.01 ? <g key={d.from}><Bar y={986} v={d.v[0]} on={on} k={k} /><Bar y={1464} v={d.v[1]} lime={d.lime} on={on} k={k} /></g> : null;
         })}
       </svg>
