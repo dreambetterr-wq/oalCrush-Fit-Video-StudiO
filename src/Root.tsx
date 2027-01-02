@@ -73,7 +73,7 @@ export const Root: React.FC = () => (
       <Composition id="rest-pause-b-clean" component={RestPauseB} durationInFrames={REST_PAUSE_B_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="squat-depth-first" component={SquatDepth} durationInFrames={SQUAT_DEPTH_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="squat-depth-en" component={SquatFilm} durationInFrames={SQUAT_FILM_FRAMES} fps={30} width={1080} height={1920} />
-      <Composition id="leg-extension-clean" component={LegExtensionReel} durationInFrames={LEG_EXTENSION_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="leg-extension-machine" component={LegExtensionReel} durationInFrames={LEG_EXTENSION_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="squat-depth-clean" component={SquatFilm} durationInFrames={SQUAT_FILM_FRAMES} fps={30} width={1080} height={1920} defaultProps={{words: false}} />
       <Composition id="curls-stills" component={CurlsStills} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="curls-work" component={CurlsWork} durationInFrames={5} fps={30} width={1080} height={1920} />
