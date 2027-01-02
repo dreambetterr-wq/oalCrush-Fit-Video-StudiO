@@ -238,6 +238,13 @@ def bones():
     p = [np.stack([o[:, 1], -o[:, 0]], 1) for o in path(FEMUR)]
     a = mask(p, box, KB)
     save('femur', bone(a, 12, 20), a); info['femur'] = box
+    # the same bone as a solid: middle and half height at every x
+    cols = np.nonzero(a.max(0) > 0.5)[0]
+    prof = []
+    for c in np.unique(np.linspace(cols[0], cols[-1], 110).astype(int)):
+        ys = np.nonzero(a[:, c] > 0.5)[0]
+        prof.append([round(float(v), 2) for v in (c / KB + box[0], (ys[0] + ys[-1] + 1) / 2 / KB + box[1], (ys[-1] - ys[0] + 1) / 2 / KB)])
+    (OUT / 'femur.json').write_text(json.dumps(prof))
     box = (-20, -20, 20, 20)
     a = mask([np.stack([o[:, 1], -o[:, 0]], 1) for o in path(PATELLA)], box, KB)
     save('patella', bone(a, 8, 30), a); info['patella'] = box
@@ -319,13 +326,27 @@ def pads():
     return info
 
 
+def skin():
+    """surface of the rectus femoris unrolled for the 3D view: along x, once around y (seamless).
+    red = height, green = groove, blue = where the tendon starts to run in"""
+    h, w = 1536, 2048
+    Y, X = np.mgrid[0:h, 0:w].astype('f8')
+    t, q = X / w, (Y / h - 0.5) * 4          # q = 1 is a quarter turn, as in muscle()
+    q = q + 0.035 * noise(81, h, w, 70, 200) + 0.012 * noise(82, h, w, 24, 90)
+    wave = lambda n, ph=0.: np.abs(np.sin(np.pi * (q * n / 2 + ph)))
+    bundle, strand, fine = wave(7, .3) ** 0.42, wave(25, .1) ** 0.6, wave(64) ** 0.8
+    z = bundle * 2.3 + strand * 0.75 + fine * 0.28
+    tongue = 0.030 * noise(83, h, w, 9, 60) + 0.016 * noise(84, h, w, 4, 70)
+    save('rf-skin', np.dstack([z / 3.4, 1 - step(0.25, 0.80, bundle), 0.5 + tongue * 4]), np.ones((h, w)))
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = [('rf', i, m) for i in (0, 1) for m in range(N)] + [('vl', 0, m) for m in range(N)]
     with ProcessPoolExecutor(4) as ex:
-        fb, fp = ex.submit(bones), ex.submit(pads)
+        fb, fp, fs = ex.submit(bones), ex.submit(pads), ex.submit(skin)
         cells = list(ex.map(cell, jobs, chunksize=4))
-        boxes = {**fb.result(), **fp.result()}
+        fs.result(); boxes = {**fb.result(), **fp.result()}
     cols = 4
     sheets = {}
     for kind in ('rf', 'vl'):
@@ -341,6 +362,7 @@ if __name__ == '__main__':
         sheets[kind] = {'box': MBOX[kind], 'cols': cols, 'rows': rows}
     r = lambda a: [round(float(x), 2) for x in a]
     ends = [[(lambda l: {'o': r(l[0]), 'e': r(l[2])})(line('rf', i, FLEX * m / (N - 1))) for m in range(N)] for i in (0, 1)]
-    Path('src/reels/leg-extension/art.json').write_text(json.dumps({'n': N, 'flex': FLEX, 'boxes': boxes, 'sheets': sheets, 'ends': ends, 'knee': [r(patella(FLEX * m / (N - 1))) for m in range(N)]}))
+    Path('src/reels/leg-extension/art.json').write_text(json.dumps({'femur': json.loads((OUT / 'femur.json').read_text()), 'n': N, 'flex': FLEX, 'boxes': boxes, 'sheets': sheets, 'ends': ends, 'knee': [r(patella(FLEX * m / (N - 1))) for m in range(N)]}))
+    (OUT / 'femur.json').unlink()
     for f in sorted(OUT.glob('*.webp')):
         print(f.name, Image.open(f).size, round(f.stat().st_size / 1e6, 2), 'MB')
